@@ -183,7 +183,13 @@
     "stats": {
       "attack": 6
     },
-    "desc": "Pedang besi satu tangan. Menambah 6 serangan."
+    "desc": "Pedang besi satu tangan. Menambah 6 serangan.",
+    "weapon_type": "sword",
+    "damage": 6,
+    "range": 58,
+    "cooldown": 0.42,
+    "animation": "slash",
+    "projectile_speed": 0
   },
   "battle_axe": {
     "name": "Kapak Perang",
@@ -279,5 +285,42 @@
       "intelligence": 1
     },
     "desc": "Meningkatkan perolehan XP sebesar 10% dan 1 Kecerdasan."
+  },
+  "iron_spear": {
+    "name": "Tombak Besi",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "b8a58b",
+    "icon": "spear",
+    "equip_slot": "main_hand",
+    "weapon_type": "spear",
+    "damage": 9,
+    "range": 105,
+    "cooldown": 0.72,
+    "animation": "thrust",
+    "stats": {
+      "attack": 3
+    },
+    "desc": "Tombak dengan jangkauan panjang dan ayunan lebih lambat."
+  },
+  "hunter_bow": {
+    "name": "Busur Pemburu",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "9a704b",
+    "icon": "bow",
+    "equip_slot": "main_hand",
+    "weapon_type": "bow",
+    "damage": 7,
+    "range": 285,
+    "cooldown": 0.58,
+    "animation": "shoot",
+    "projectile_speed": 430,
+    "stats": {
+      "attack": 2
+    },
+    "desc": "Busur jarak jauh. Panah tidak terbatas dan tidak memakai item amunisi."
   }
 }

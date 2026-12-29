@@ -4,11 +4,13 @@ const Inventory = preload("res://scripts/inventory.gd")
 const ItemDB = preload("res://scripts/item_db.gd")
 const Equipment = preload("res://scripts/equipment.gd")
 const Attributes = preload("res://scripts/attributes.gd")
+const WeaponSystem = preload("res://scripts/weapon_system.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
 var items = _json("items")
 var recipes = _json("recipes")
+var loot_tables = _json("loot_tables")
 var s = {}
 var slot = 1
 var active = 0
@@ -80,6 +82,9 @@ func take_damage(raw: float) -> float:
 	var dealt = incoming_damage(raw)
 	s.hp = maxf(0.0, float(s.hp) - dealt)
 	return dealt
+
+func weapon() -> Dictionary:
+	return WeaponSystem.attack_data(items, s.get("equipment", Equipment.empty_slots()), atk())
 
 func atk() -> int:
 	var gear = equipment_stats()

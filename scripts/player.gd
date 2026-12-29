@@ -4,6 +4,9 @@ var stamina = 100.0
 var swing = 0.0
 var dodge = 0.0
 var step = 0.0
+var attack_anim = "slash"
+var attack_total = 0.0
+var attack_elapsed = 0.0
 
 func _ready():
 	var c = Camera2D.new()
@@ -14,7 +17,9 @@ func _ready():
 	add_child(c)
 
 func move(delta, input, run, world):
-	swing -= delta
+	swing = maxf(0.0, swing - delta)
+	if swing <= 0.0: attack_elapsed = 0.0
+	else: attack_elapsed += delta
 	dodge -= delta
 	var speed = 130.0 * Game.move_speed_multiplier()
 	if input.length() > 0.2:
@@ -34,6 +39,13 @@ func move(delta, input, run, world):
 	position = position.clamp(Vector2(-1180,-780), Vector2(1180,780))
 	queue_redraw()
 
+func begin_attack(animation: String, duration: float) -> void:
+	attack_anim = animation
+	attack_total = duration
+	attack_elapsed = 0.0
+	swing = duration
+	queue_redraw()
+
 func roll():
 	if stamina >= 25 and dodge <= 0:
 		stamina -= 25
@@ -47,4 +59,13 @@ func _draw():
 	draw_circle(Vector2(0,-14), 9, Color("f0c090"))
 	draw_circle(Vector2(0,-14) + face * 6, 2.5, Color.BLACK)
 	if swing > 0:
-		draw_arc(Vector2.ZERO, 34, face.angle() - 1, face.angle() + 1, 12, Color.WHITE, 5)
+		var progress = 1.0 - swing / maxf(0.01, attack_total)
+		match attack_anim:
+			"thrust":
+				draw_line(face * 10.0, face * 72.0, Color("d8d8d8"), 5.0)
+				draw_colored_polygon(PackedVector2Array([face * 82.0, face * 70.0 + face.rotated(0.35) * 8.0, face * 70.0 + face.rotated(-0.35) * 8.0]), Color("c7cbd0"))
+			"shoot":
+				draw_arc(face * 5.0, 17.0, face.angle() - 1.15, face.angle() + 1.15, 12, Color("9a704b"), 4.0)
+			"slash":
+				var a = face.angle() - 1.2 + progress * 2.4
+				draw_arc(Vector2.ZERO, 38, a - 0.55, a + 0.55, 12, Color.WHITE, 5.0)

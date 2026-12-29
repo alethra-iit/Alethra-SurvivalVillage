@@ -9,11 +9,12 @@ const InventoryUI = preload("res://scripts/inv/inventory_ui.gd")
 const CharacterUI = preload("res://scripts/character_ui.gd")
 const Save = preload("res://scripts/save.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Projectiles = preload("res://scripts/projectiles.gd")
 var world = World.new(); var player = Player.new(); var hud = Hud.new(); var enemies = Enemies.new()
-var night = CanvasModulate.new(); var menu = Menu.new(); var inv_ui = InventoryUI.new(); var character_ui = CharacterUI.new()
+var night = CanvasModulate.new(); var projectiles = Projectiles.new(); var menu = Menu.new(); var inv_ui = InventoryUI.new(); var character_ui = CharacterUI.new()
 var auto_t = 0.0; var test_interval = 0.0; var flash = 0.0
 func _ready():
-	for n in [world, player, enemies, night]: add_child(n)
+	for n in [world, player, enemies, night, projectiles]: add_child(n)
 	var layer = CanvasLayer.new(); add_child(layer); layer.add_child(hud); hud.pressed.connect(act)
 	if ProjectSettings.get_setting("survival/debug/enabled", false):
 		var panel = DebugPanel.new(); panel.main = self; layer.add_child(panel)
@@ -24,7 +25,7 @@ func reset():
 	hud.release()
 	if inv_ui.visible: inv_ui.close()
 	if character_ui.visible: character_ui.close()
-	enemies.restore(Game.s.enemies); world.shots = []; player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
+	enemies.restore(Game.s.enemies); projectiles.clear_active(); world.shots = []; player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 func pack(): Game.s.pos = [player.position.x, player.position.y]; Game.s.enemies = enemies.serialize()
 func save_game():
 	pack(); var ok = Game.save_game()
@@ -68,14 +69,22 @@ func act(id):
 		return
 	match id:
 		"attack":
-			if player.swing > 0: return
-			player.swing = 0.25
-			var damage = Game.atk()
+			if player.swing > 0.0: return
+			var weapon = Game.weapon()
+			var damage = float(weapon.get("damage", Game.atk()))
 			var critical = randf() < Game.crit_chance()
-			if critical: damage *= 2; Game.msg = "Serangan kritis! %d damage" % damage
-			for e in enemies.alive():
-				var to = e.position - player.position
-				if to.length() < 55 and player.face.dot(to.normalized()) > 0.3: e.hurt(damage)
+			if critical: damage *= 2.0; Game.msg = "Serangan kritis! %d damage" % roundi(damage)
+			var weapon_type = str(weapon.get("weapon_type", "sword"))
+			var duration = float(weapon.get("cooldown", 0.5))
+			player.begin_attack(str(weapon.get("animation", "slash")), duration)
+			if weapon_type == "bow":
+				projectiles.fire(player.position + player.face * 18.0, player.face, float(weapon.get("projectile_speed", 430)), damage, float(weapon.get("range", 285)))
+				Game.msg = "Panah dilepaskan (amunisi tidak terbatas)" if not critical else Game.msg
+			else:
+				var reach = float(weapon.get("range", 55))
+				for e in enemies.alive():
+					var to = e.position - player.position
+					if to.length() <= reach and to.length() > 0.1 and player.face.dot(to.normalized()) > (0.2 if weapon_type == "spear" else 0.3): e.hurt(damage)
 		"dodge": player.roll()
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()

@@ -52,4 +52,11 @@ static func validate(db: Dictionary) -> Array:
 		if int(d.get("max_stack", 0)) < 1: errs.append("%s max_stack < 1" % id)
 		if str(d.get("equip_slot", "")) != "" and str(d.get("category", "")) != "equipment": errs.append("%s equip_slot harus category equipment" % id)
 		if str(d.get("category", "")) == "equipment" and str(d.get("equip_slot", "")) == "": errs.append("%s equipment tanpa equip_slot" % id)
+		var weapon_type = str(d.get("weapon_type", ""))
+		if weapon_type != "":
+			if weapon_type not in ["sword", "spear", "bow"]: errs.append("%s weapon_type tidak valid" % id)
+			if str(d.get("equip_slot", "")) != "main_hand": errs.append("%s senjata harus main_hand" % id)
+			if float(d.get("damage", 0.0)) <= 0.0: errs.append("%s damage senjata tidak valid" % id)
+			if float(d.get("range", 0.0)) <= 0.0: errs.append("%s range senjata tidak valid" % id)
+			if float(d.get("cooldown", 0.0)) <= 0.0: errs.append("%s cooldown senjata tidak valid" % id)
 	return errs

@@ -8,6 +8,7 @@ const ACTIONS = [
 	["minimize","Tes Minimize"],["old","Buat Save v2"],["inv_pack","+Item Uji"],["inv_fill","Penuhi Tas"],
 	["inv_clear","Kosongkan Tas"],["old_v3","Buat Save v3"],["gear_pack","+Equipment"],
 	["level","Level +1"],["old_v4","Buat Save v4"],
+	["combat_pack","+ Senjata Tahap 5"],["spawn_skeleton","Spawn Skeleton"],["spawn_orc","Spawn Orc"],["pool_stats","Stat Pool"],
 ]
 var main; var open = false; var fps = false
 func toggle_pos():
@@ -15,7 +16,7 @@ func toggle_pos():
 	return Vector2(v.x - Layout.current_insets(v).z - 320, Layout.current_insets(v).y + 40)
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 175 + (i % 2) * 180, 78 + (i / 2) * 47, 170, 42)
+	return Rect2(v.x / 2 - 175 + (i % 2) * 180, 70 + (i / 2) * 38, 170, 34)
 func run(id):
 	match id:
 		"items":
@@ -50,6 +51,12 @@ func run(id):
 			Game.msg = "Item equipment uji ditambahkan"
 		"level": Game.s.xp = int(Game.s.lvl) * 50 - 1; Game.gain(1)
 		"old_v4": make_old_save(4)
+		"combat_pack":
+			for weapon_id in ["iron_sword", "iron_spear", "hunter_bow"]: Game.add(weapon_id, 1)
+			Game.msg = "Senjata uji masuk TAS; pasang dari Character"
+		"spawn_skeleton": main.enemies.spawn("skeleton", main.player.position + Vector2(130, 0), false)
+		"spawn_orc": main.enemies.spawn("orc", main.player.position + Vector2(170, 20), false)
+		"pool_stats": Game.msg = "Pool monster aktif %d / tersimpan %d; panah aktif %d / pool %d" % [main.enemies.alive().size(), main.enemies.pool.size(), main.projectiles.active.size(), main.projectiles.pool.size()]
 func make_old_save(ver: int):
 	for n in range(1, Save.SLOTS + 1):
 		if FileAccess.file_exists(Save.path(n)): continue

@@ -83,3 +83,20 @@ Otomatis saat dimuat: seluruh jumlah bahan di `inv` dipindahkan ke `bag` sesuai 
 - Jari kedua di sisi kiri tidak merebut joystick; joystick dilepas saat app diminimalkan.
 - Save rusak atau dari versi lebih baru ditolak.
 - Save ditulis lewat file sementara agar tidak rusak bila app ditutup saat menyimpan.
+
+## v1.5.0 — Tahap 5: senjata, AI monster, loot, dan object pooling
+- Menambahkan senjata Pedang Besi, Tombak Besi, dan Busur Pemburu sebagai equipment tangan utama. Data jangkauan, damage, cooldown/kecepatan serangan, jenis animasi, serta kecepatan panah berada di `data/items.json`.
+- Serangan pedang memakai animasi tebas cepat dan jangkauan dekat; tombak memakai animasi tusuk, jangkauan lebih jauh, serta cooldown lebih lambat; busur melepas proyektil dengan jangkauan terjauh. Panah tidak memakai item amunisi dan jumlahnya tidak terbatas.
+- Menambahkan monster Skeleton dan Orc dengan data HP, serangan, kecepatan, jarak deteksi, XP, warna, jangkauan serang, cooldown, dan radius patroli di `data/monsters.json`.
+- AI monster memiliki state patroli, mengejar pemain, menyerang saat berada dalam jangkauan, serta kembali ke titik patroli/asal. Monster raid kembali menuju desa ketika kehilangan target.
+- Loot dipindahkan ke `data/loot_tables.json` dan menggunakan peluang serta rentang jumlah per monster. Loot dapat berupa material maupun equipment.
+- Menambahkan object pooling untuk instance monster dan proyektil panah. Instance yang mati/selesai dipakai ulang, bukan terus-menerus membuat dan membuang node.
+- Panel debug menambahkan alat untuk memberikan tiga senjata Tahap 5, spawn Skeleton/Orc, dan melihat statistik pool.
+- Save dinaikkan dari v5 ke v6. Migrasi v5→v6 menambahkan default state AI untuk monster lama; data posisi, HP, raid, dan cooldown monster lama tetap dipakai. Save v1–v4 tetap melewati migrasi berurutan yang sudah ada.
+- Versi aplikasi/APK dinaikkan ke 1.5.0 / versionCode 8. Nama paket Android `com.survivalvillage.game`, alias keystore `survival`, serta nama secrets tetap tidak berubah.
+- Tidak ada keystore atau password yang disertakan.
+- Ditambahkan `tests/smoke_combat.gd` untuk memeriksa statistik senjata, tembakan busur, data monster, pooling, dan migrasi save v5.
+
+### Validasi Tahap 5
+- Pemeriksaan JSON dan shell script dilakukan secara lokal.
+- Godot 4.4.1 tidak tersedia sebagai executable di lingkungan ini. Karena itu `--headless --import`, seluruh smoke test Godot, dan ekspor APK belum dapat dijalankan di sini. Workflow GitHub Actions tetap menjalankan rangkaian tes tersebut saat tersedia runner dengan Godot 4.4.1.

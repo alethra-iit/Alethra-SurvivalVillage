@@ -2,7 +2,7 @@ extends RefCounted
 const Inventory = preload("res://scripts/inventory.gd")
 const Equipment = preload("res://scripts/equipment.gd")
 const Attributes = preload("res://scripts/attributes.gd")
-const VERSION = 5
+const VERSION = 6
 const SLOTS = 3
 static var dir = "user://"
 static var items_db = {}
@@ -67,6 +67,16 @@ static func migrate(raw_data, defaults, db = null) -> Dictionary:
 		d.attributes = Attributes.defaults()
 		d.attribute_points = 0
 		d.erase("sword")
+	if version < 6:
+		# Tahap 5: state AI baru dan perlengkapan senjata ditambahkan secara opsional.
+		# Monster lama tetap valid; field AI akan memakai nilai default saat restore.
+		for enemy in d.get("enemies", []):
+			if enemy is Dictionary:
+				enemy["state"] = str(enemy.get("state", "patrol"))
+				enemy["pa"] = float(enemy.get("pa", 0.0))
+				enemy["pt"] = float(enemy.get("pt", 1.0))
+				enemy["fx"] = float(enemy.get("fx", 0.0))
+				enemy["fy"] = float(enemy.get("fy", 1.0))
 	d.version = VERSION
 	d.merge(defaults)
 	d.bag = Inventory.sanitize_bag(d.get("bag", []), use_db)
