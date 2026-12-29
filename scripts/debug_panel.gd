@@ -67,7 +67,7 @@ func run(id):
 			for farm_id in ["hoe","fertilizer","wheat_seed","carrot_seed","potato_seed","tomato_seed","corn_seed"]: Game.add(farm_id, 10 if farm_id.ends_with("_seed") or farm_id == "fertilizer" else 1)
 			Game.msg = "Cangkul, pupuk, dan lima jenis benih ditambahkan"
 		"test_farm":
-			var plot = null
+			var plot: Variant = null
 			for thing in Game.s.things:
 				if thing.k == "farm": plot = thing; break
 			if plot == null:

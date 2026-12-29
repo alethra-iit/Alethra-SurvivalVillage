@@ -1,3 +1,9 @@
+## Hotfix Tahap 7.1 — Godot 4.4.1
+
+- Memperbaiki deklarasi variabel `plot` pada `scripts/debug_panel.gd` dengan tipe `Variant` eksplisit. Nilai awal `null` tidak dapat diinferensikan tipenya oleh parser GDScript pada konfigurasi strict/warnings-as-errors tertentu.
+- Error `main.menu` pada smoke test merupakan efek lanjutan karena `main.gd` gagal dimuat akibat parse error debug panel, bukan bukti bahwa node menu sengaja dihapus.
+- Pesan `cannot connect to daemon at tcp:5037` berasal dari ADB dan terpisah dari parse error Godot; tidak menghalangi import/headless test bila tes tidak membutuhkan perangkat Android.
+
 # Changelog
 
 ## 1.7.0 (versionCode 10) — Tahap 7: pertanian, peternakan, memasak
