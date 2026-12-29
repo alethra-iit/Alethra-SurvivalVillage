@@ -44,7 +44,7 @@ func run(id):
 			if missed == 0: Game.msg = "Item uji ditambahkan ke tas"
 		"inv_fill":
 			var pool = ["wood", "stone", "berry", "herb"]; var n = 0
-			for i in Game.s.bag.size():
+			for i in range(Game.s.bag.size()):
 				if Inventory.slot_empty(Game.s.bag[i]): Game.s.bag[i] = {"id": pool[i % pool.size()], "qty": 3 + (i % 4)}; n += 1
 			Game.msg = "Diisi %d slot kosong dengan tumpukan kecil" % n
 		"inv_clear": Game.s.bag = Inventory.empty_bag(); Game.msg = "Tas dikosongkan"
@@ -101,7 +101,7 @@ func _input(e):
 	if not (e is InputEventScreenTouch and e.pressed): return
 	if e.position.distance_to(toggle_pos()) <= 34: open = not open; get_viewport().set_input_as_handled(); return
 	if not open: return
-	for i in ACTIONS.size():
+	for i in range(ACTIONS.size()):
 		if rect(i).has_point(e.position): run(ACTIONS[i][0]); get_viewport().set_input_as_handled()
 func _process(_delta): queue_redraw()
 func _draw():
@@ -112,7 +112,7 @@ func _draw():
 		draw_string(font, Vector2(v.x / 2 - 100, v.y - 74 - Layout.current_insets(v).w),
 			"FPS %d  Monster %d" % [Engine.get_frames_per_second(), main.enemies.alive().size()], HORIZONTAL_ALIGNMENT_CENTER, 200, 16)
 	if not open: return
-	for i in ACTIONS.size():
+	for i in range(ACTIONS.size()):
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
 		draw_string(font, r.position + Vector2(0,27), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14)
