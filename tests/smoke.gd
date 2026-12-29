@@ -47,13 +47,13 @@ func _ready():
 	panel.run("fps")
 
 	# Tombol game
-	var sword = int(Game.s.sword)
 	tap(main.hud.at("craft"))
-	check(int(Game.s.sword) == sword + 1, "TEMPA")
+	check(Game.s.equipment.main_hand == "sword_1", "TEMPA")
 	for id in Layout.BTN:
 		if id not in ["load", "pause"]: main.act(id)
 		if main.menu.visible: main.menu.close()
 		if main.inv_ui.visible: main.inv_ui.close()
+		if main.char_ui.visible: main.char_ui.close()
 	main.world.build = 0
 	Game.slot = 99
 
@@ -94,9 +94,9 @@ func _ready():
 	main.act("load")
 	check(main.player.position.distance_to(Vector2(10,20)) < 1, "posisi v1")
 	await frames(2)
-	check(int(Game.s.version) == Save.VERSION and int(Game.s.day) == 3 and Game.count("leather") == 7 and Game.count("wood") == 4 and Game.count("stone") == 5 and Game.count("food") == 6 and Game.population() == 1, "migrasi v1")
+	check(int(Game.s.version) == Save.VERSION and int(Game.s.day) == 3 and Game.s.equipment.main_hand == "sword_1" and not Game.s.has("sword") and int(Game.s.stat_points) == 3 and Game.count("leather") == 7 and Game.count("wood") == 4 and Game.count("stone") == 5 and Game.count("food") == 6 and Game.population() == 1, "migrasi v1->v5")
 
-	for bad in ["rusak{", "[1]", '{"version":99,"inv":{},"things":[]}', '{"version":4,"things":[],"inventory":{"slots":"bad"}}']:
+	for bad in ["rusak{", "[1]", '{"version":99,"inv":{},"things":[]}', '{"version":4,"things":[],"inventory":{"slots":"bad"}}', '{"version":5,"things":[],"inventory":{"slots":[],"quick":["","","",""]}}']:
 		put(bad)
 		check(not Game.load_game() and int(Game.s.day) == 3, "tolak save: " + bad)
 	DirAccess.remove_absolute(Save.path(99))

@@ -6,6 +6,7 @@ const Hud = preload("res://scripts/hud.gd")
 const DebugPanel = preload("res://scripts/debug_panel.gd")
 const Menu = preload("res://scripts/menu/menu.gd")
 const InvUI = preload("res://scripts/inv/inv_ui.gd")
+const CharUI = preload("res://scripts/char/char_ui.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const ItemDB = preload("res://scripts/item_db.gd")
 const Save = preload("res://scripts/save.gd")
@@ -17,6 +18,7 @@ var enemies = Enemies.new()
 var night = CanvasModulate.new()
 var menu = Menu.new()
 var inv_ui = InvUI.new()
+var char_ui = CharUI.new()
 var auto_t = 0.0
 var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
 var flash = 0.0  # lama tulisan "Tersimpan otomatis"
@@ -36,7 +38,9 @@ func _ready():
 	Settings.load_file()
 	menu.main = self
 	inv_ui.main = self
+	char_ui.main = self
 	add_child(inv_ui)
+	add_child(char_ui)
 	add_child(menu)
 	Game.active = 0
 	reset()
@@ -46,8 +50,9 @@ func reset():
 	auto_t = 0.0
 	flash = 0.0
 	world.build = 0
-	player.stamina = 100.0
+	player.stamina = Game.max_stamina()
 	player.swing = 0.0
+	player.crit_swing = false
 	player.dodge = 0.0
 	player.face = Vector2.DOWN
 	hud.release()
@@ -56,6 +61,8 @@ func reset():
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 	if inv_ui.visible:
 		inv_ui.close(false)
+	if char_ui.visible:
+		char_ui.close(false)
 
 func pack():
 	Game.s.pos = [player.position.x, player.position.y]
@@ -128,6 +135,7 @@ func to_background():
 	autosave()
 	if not menu.visible:
 		inv_ui.close(false)
+		char_ui.close(false)
 		menu.open_pause()
 
 func _notification(what):
@@ -140,11 +148,19 @@ func act(id):
 	match id:
 		"attack":
 			if player.swing > 0: return
-			player.swing = 0.25
+			var st = Game.stats()
+			var is_crit = randf() < float(st.crit_chance)
+			var dmg = int(round(float(st.atk) * float(st.crit_mult))) if is_crit else int(st.atk)
+			player.swing = float(st.swing_cd)
+			player.crit_swing = is_crit
+			var hit_any = false
 			for e in enemies.alive():
 				var to = e.position - player.position
-				if to.length() < 55 and player.face.dot(to.normalized()) > 0.3:
-					e.hurt(Game.atk())
+				if to.length() < float(st.reach) and (to.length() < 0.001 or player.face.dot(to.normalized()) > 0.3):
+					e.hurt(dmg)
+					hit_any = true
+			if is_crit and hit_any:
+				Game.msg = "Kritis! %d dmg" % dmg
 		"dodge": player.roll()
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()
@@ -153,14 +169,17 @@ func act(id):
 		"bag":
 			if inv_ui.visible: inv_ui.close()
 			else: inv_ui.open()
+		"char":
+			if char_ui.visible: char_ui.close()
+			else: char_ui.open()
 		"save": request_save(Game.slot)
 		"load": load_slot(Game.slot)
 		"pause": menu.open_pause()
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	if menu.visible or inv_ui.visible: return
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_I:"bag",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause"}
+	if menu.visible or inv_ui.visible or char_ui.visible: return
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_I:"bag",KEY_U:"char",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause"}
 	if e.pressed and not e.echo:
 		if keys.has(e.keycode):
 			act(keys[e.keycode])

@@ -1,10 +1,14 @@
 extends PanelContainer
-# Panel detail item terpilih, tombol pakai/pindah/buang, dan pengaturan quick slot.
+# Panel detail item terpilih, perbandingan perlengkapan, tombol pakai/pasang/pindah/buang, dan quick slot.
 const Inventory = preload("res://scripts/inventory.gd")
 const ItemDB = preload("res://scripts/item_db.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
+const Equipment = preload("res://scripts/equipment.gd")
+const InvCompare = preload("res://scripts/inv/inv_compare.gd")
 
 signal use_requested
+signal equip_requested(target_slot)
+signal acc_changed(target_slot)
 signal move_requested
 signal drop_requested
 signal quick_requested(q_idx)
@@ -15,11 +19,17 @@ var title_lbl = Label.new()
 var meta_lbl = Label.new()
 var desc_lbl = Label.new()
 var eff_lbl = Label.new()
+var compare_box = VBoxContainer.new()
+var acc_row = HBoxContainer.new()
+var acc_btns = []
 var msg_lbl = Label.new()
+var equip_btn = Button.new()
 var use_btn = Button.new()
 var move_btn = Button.new()
 var drop_btn = Button.new()
 var quick_btns = []
+var target_acc = "acc_1"
+var last_sel_key = ""
 
 func _make_box(border_col: Color) -> StyleBoxFlat:
 	var sb = StyleBoxFlat.new()
@@ -27,10 +37,10 @@ func _make_box(border_col: Color) -> StyleBoxFlat:
 	sb.border_color = border_col
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(10)
+	sb.set_content_margin_all(9)
 	return sb
 
-func _mk_btn(text: String, min_h: int = 42, fsize: int = 15) -> Button:
+func _mk_btn(text: String, min_h: int = 38, fsize: int = 14) -> Button:
 	var b = Button.new()
 	b.text = text
 	b.custom_minimum_size.y = min_h
@@ -42,14 +52,14 @@ func _mk_btn(text: String, min_h: int = 42, fsize: int = 15) -> Button:
 func _init():
 	add_theme_stylebox_override("panel", _make_box(Color("3b4a3e")))
 	var root = VBoxContainer.new()
-	root.add_theme_constant_override("separation", 7)
+	root.add_theme_constant_override("separation", 5)
 	add_child(root)
 
 	var head = HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
+	head.add_theme_constant_override("separation", 8)
 	root.add_child(head)
 
-	icon_view.custom_minimum_size = Vector2(52, 52)
+	icon_view.custom_minimum_size = Vector2(48, 48)
 	icon_view.draw.connect(_draw_icon)
 	head.add_child(icon_view)
 
@@ -58,35 +68,59 @@ func _init():
 	head_txt.add_theme_constant_override("separation", 2)
 	head.add_child(head_txt)
 
-	title_lbl.add_theme_font_size_override("font_size", 19)
+	title_lbl.add_theme_font_size_override("font_size", 18)
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head_txt.add_child(title_lbl)
 
-	meta_lbl.add_theme_font_size_override("font_size", 13)
+	meta_lbl.add_theme_font_size_override("font_size", 12)
 	meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head_txt.add_child(meta_lbl)
 
-	desc_lbl.add_theme_font_size_override("font_size", 14)
+	desc_lbl.add_theme_font_size_override("font_size", 12)
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_lbl.custom_minimum_size.y = 48
 	root.add_child(desc_lbl)
 
-	eff_lbl.add_theme_font_size_override("font_size", 13)
+	eff_lbl.add_theme_font_size_override("font_size", 12)
 	eff_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	eff_lbl.add_theme_color_override("font_color", Color("92e37d"))
 	root.add_child(eff_lbl)
 
-	msg_lbl.add_theme_font_size_override("font_size", 13)
+	compare_box.add_theme_constant_override("separation", 1)
+	root.add_child(compare_box)
+
+	acc_row.add_theme_constant_override("separation", 4)
+	acc_row.visible = false
+	root.add_child(acc_row)
+	var al = Label.new()
+	al.text = "Slot:"
+	al.add_theme_font_size_override("font_size", 11)
+	al.add_theme_color_override("font_color", Color("cfd6d0"))
+	acc_row.add_child(al)
+	for i in 3:
+		var sk = "acc_%d" % (i + 1)
+		var ab = _mk_btn("A%d" % (i + 1), 30, 11)
+		ab.pressed.connect(func():
+			target_acc = sk
+			acc_changed.emit(sk))
+		acc_row.add_child(ab)
+		acc_btns.append(ab)
+
+	msg_lbl.add_theme_font_size_override("font_size", 12)
 	msg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	msg_lbl.add_theme_color_override("font_color", Color("ffd859"))
-	msg_lbl.custom_minimum_size.y = 20
+	msg_lbl.custom_minimum_size.y = 18
 	root.add_child(msg_lbl)
 
 	var spacer = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(spacer)
 
-	use_btn = _mk_btn("Pakai", 42, 16)
+	equip_btn = _mk_btn("Pasang", 38, 15)
+	equip_btn.visible = false
+	equip_btn.pressed.connect(func(): equip_requested.emit(target_acc))
+	root.add_child(equip_btn)
+
+	use_btn = _mk_btn("Pakai", 38, 15)
 	use_btn.pressed.connect(func(): use_requested.emit())
 	root.add_child(use_btn)
 
@@ -94,17 +128,17 @@ func _init():
 	row.add_theme_constant_override("separation", 6)
 	root.add_child(row)
 
-	move_btn = _mk_btn("Pindah/Gabung", 40, 14)
+	move_btn = _mk_btn("Pindah/Gabung", 36, 13)
 	move_btn.pressed.connect(func(): move_requested.emit())
 	row.add_child(move_btn)
 
-	drop_btn = _mk_btn("Buang 1", 40, 14)
+	drop_btn = _mk_btn("Buang 1", 36, 13)
 	drop_btn.pressed.connect(func(): drop_requested.emit())
 	row.add_child(drop_btn)
 
 	var qlbl = Label.new()
 	qlbl.text = "Quick Slot (HUD):"
-	qlbl.add_theme_font_size_override("font_size", 13)
+	qlbl.add_theme_font_size_override("font_size", 12)
 	qlbl.add_theme_color_override("font_color", Color("cfd6d0"))
 	root.add_child(qlbl)
 
@@ -113,7 +147,7 @@ func _init():
 	root.add_child(qrow)
 
 	for i in Inventory.QUICK_SLOTS:
-		var qb = _mk_btn("Q%d" % (i + 1), 46, 12)
+		var qb = _mk_btn("Q%d" % (i + 1), 42, 11)
 		qb.clip_text = true
 		qb.pressed.connect(func(): quick_requested.emit(i))
 		qrow.add_child(qb)
@@ -124,14 +158,30 @@ func _draw_icon():
 	if icon_id != "":
 		ItemIcon.draw_icon(icon_view, Rect2(Vector2(4, 4), icon_view.size - Vector2(8, 8)), icon_id)
 
-func update_view(entry, inv: Dictionary, items: Dictionary, move_from: int, note: String):
+func _clear_compare():
+	for c in compare_box.get_children():
+		compare_box.remove_child(c)
+		c.queue_free()
+
+func update_view(entry, state: Dictionary, items: Dictionary, move_from: int, note: String, sel_idx: int = -1):
+	var inv = state.inventory
 	msg_lbl.text = note
+	_clear_compare()
+	acc_row.visible = false
+	equip_btn.visible = false
+	use_btn.visible = true
 	var has_item = entry is Dictionary
 	if has_item:
 		var id = str(entry.id)
 		var qty = int(entry.qty)
 		var def = ItemDB.def_of(items, id)
 		var rc = ItemDB.rarity_color(str(def.rarity))
+		var is_eq = ItemDB.is_equipment(items, id)
+		var sel_key = "%d:%s" % [sel_idx, id]
+		if sel_key != last_sel_key:
+			last_sel_key = sel_key
+			if is_eq and ItemDB.equip_slot(items, id) == "accessory":
+				target_acc = Equipment.default_target_slot(state.equipment, items, id)
 		icon_id = str(def.icon)
 		add_theme_stylebox_override("panel", _make_box(rc))
 		title_lbl.text = str(def.name)
@@ -144,20 +194,43 @@ func update_view(entry, inv: Dictionary, items: Dictionary, move_from: int, note
 			int(def.value)
 		]
 		desc_lbl.text = str(def.desc)
-		var eff = ItemDB.effect_text(items, id)
-		eff_lbl.text = ("Efek: " + eff) if eff != "" else "Tidak bisa dipakai langsung."
-		eff_lbl.add_theme_color_override("font_color", Color("92e37d") if eff != "" else Color("98a39b"))
-		use_btn.disabled = eff == ""
-		use_btn.clip_text = true
-		use_btn.text = "Buka Bungkusan" if ItemDB.def_of(items, id).use.has("loot") else "Pakai"
+		if is_eq:
+			var need = ItemDB.equip_slot(items, id)
+			var dest = target_acc if need == "accessory" else need
+			eff_lbl.text = "Slot %s: %s" % [Equipment.slot_label(need), ItemDB.equip_summary(items, id)]
+			eff_lbl.add_theme_color_override("font_color", Color("92e37d"))
+			for line in InvCompare.lines(state, items, id, dest):
+				var lb = Label.new()
+				lb.text = str(line.text)
+				lb.add_theme_font_size_override("font_size", 11)
+				lb.add_theme_color_override("font_color", line.color)
+				lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				compare_box.add_child(lb)
+			acc_row.visible = (need == "accessory")
+			if acc_row.visible:
+				for i in 3:
+					var sk = "acc_%d" % (i + 1)
+					acc_btns[i].text = ("*A%d" if sk == target_acc else "A%d") % (i + 1)
+			equip_btn.visible = true
+			equip_btn.text = "Pasang (%s)" % Equipment.slot_label(dest)
+			equip_btn.disabled = false
+			use_btn.visible = false
+		else:
+			var eff = ItemDB.effect_text(items, id)
+			eff_lbl.text = ("Efek: " + eff) if eff != "" else "Tidak bisa dipakai langsung."
+			eff_lbl.add_theme_color_override("font_color", Color("92e37d") if eff != "" else Color("98a39b"))
+			use_btn.disabled = eff == ""
+			use_btn.clip_text = true
+			use_btn.text = "Buka Bungkusan" if ItemDB.def_of(items, id).use.has("loot") else "Pakai"
 		drop_btn.disabled = false
 	else:
+		last_sel_key = ""
 		icon_id = ""
 		add_theme_stylebox_override("panel", _make_box(Color("3b4a3e")))
 		title_lbl.text = "Pilih Item"
 		title_lbl.add_theme_color_override("font_color", Color.WHITE)
 		meta_lbl.text = "%d/%d slot terisi" % [Inventory.used_slots(inv), inv.get("slots", []).size()]
-		desc_lbl.text = "Ketuk kotak item untuk melihat detail, memakai, memindah/menggabung stak, atau memasang ke Quick Slot."
+		desc_lbl.text = "Ketuk kotak item untuk melihat detail, membandingkan perlengkapan, memakai, memindah/menggabung stak, atau Quick Slot."
 		eff_lbl.text = ""
 		use_btn.disabled = true
 		use_btn.text = "Pakai"
@@ -178,8 +251,7 @@ func update_view(entry, inv: Dictionary, items: Dictionary, move_from: int, note
 		if qid != "":
 			var qdef = ItemDB.def_of(items, qid)
 			qtxt = "%s(%d)" % [str(qdef.name).left(4), Inventory.count(inv, qid)]
-		qb.text = "Q%d
-%s" % [i + 1, qtxt]
+		qb.text = "Q%d\n%s" % [i + 1, qtxt]
 		var is_here = has_item and qid == str(entry.id)
 		var sb = StyleBoxFlat.new()
 		sb.bg_color = Color("3a5e2c") if is_here else Color("232e26")

@@ -3,8 +3,11 @@ extends RefCounted
 # v1 = save lama tanpa "version". v2 = tambah monster, status raid, timer spawn.
 # v3 = tambah "saved_at" (waktu simpan, untuk Lanjutkan dan daftar slot).
 # v4 = pindahkan "inv" ke "inventory" berbasis grid (stack & quick slot) tanpa kehilangan jumlah.
+# v5 = tambah slot equipment (9 slot), 6 atribut + stat_points, ubah "sword" lama menjadi item pedang.
 const Inventory = preload("res://scripts/inventory.gd")
-const VERSION = 4
+const Equipment = preload("res://scripts/equipment.gd")
+const Stats = preload("res://scripts/stats.gd")
+const VERSION = 5
 const SLOTS = 3
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -50,18 +53,32 @@ static func migrate(d, defaults, items = {}) -> Dictionary:
 	else:
 		if not d.get("inventory") is Dictionary or not d.inventory.get("slots") is Array:
 			return {}
+	if version >= 5:
+		if not d.get("equipment") is Dictionary or not d.get("attrs") is Dictionary:
+			return {}
 	if version < 2:
 		d.enemies = []
-		# 0 = raid belum muncul; save malam v1 akan memunculkan raid lagi.
 		d.raid_day = 0
 		d.spawn_timer = 0.0
 	if version < 3:
-		d.saved_at = 0  # tidak diketahui; info() memakai waktu file
+		d.saved_at = 0
 	if version < 4:
 		d.inventory = Inventory.from_legacy(d.inv, db)
 		d.erase("inv")
 	else:
 		d.inventory = Inventory.normalize(d.inventory, db)
+	if version < 5:
+		var eq = Equipment.empty()
+		Equipment.migrate_sword(eq, int(d.get("sword", 0)))
+		d.equipment = eq
+		d.erase("sword")
+		d.attrs = Stats.base_attrs()
+		d.stat_points = Stats.POINTS_PER_LEVEL * (maxi(1, int(d.get("lvl", 1))) - 1)
+	else:
+		d.equipment = Equipment.normalize(d.equipment, db)
+		d.attrs = Stats.normalize_attrs(d.attrs)
+		d.stat_points = maxi(0, int(d.get("stat_points", 0)))
+		d.erase("sword")
 	d.version = VERSION
 	d.merge(defaults)
 	return d

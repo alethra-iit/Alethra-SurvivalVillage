@@ -55,10 +55,16 @@ func _draw():
 	var base = origin if finger >= 0 else Layout.stick_base(v, ins)
 	draw_circle(base, 70, Color(1,1,1,0.15))
 	draw_circle(base + stick * 70, 28, Color(1,1,1,0.4))
+	var pts = int(Game.s.get("stat_points", 0))
 	for id in Layout.BTN:
 		var b = Layout.BTN[id]
-		draw_circle(at(id), b[3], Color(0,0,0,Settings.button_alpha()))
-		draw_string(font, at(id) + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
+		var bp = at(id)
+		draw_circle(bp, b[3], Color(0,0,0,Settings.button_alpha()))
+		draw_string(font, bp + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
+		if id == "char" and pts > 0:
+			var dp = bp + Vector2(b[3] * 0.65, -b[3] * 0.65)
+			draw_circle(dp, 9.0, Color("ffd859"))
+			draw_string(font, dp + Vector2(-9, 4), str(mini(pts, 9)), HORIZONTAL_ALIGNMENT_CENTER, 18, 12, Color("141a15"))
 
 	# Quick slot bar di bawah tengah
 	var inv = Game.s.inventory
@@ -86,16 +92,19 @@ func _draw():
 
 	var m = get_parent().get_parent()
 	var o = Vector2(ins.x + 10, ins.y)
-	draw_rect(Rect2(o + Vector2(0,10), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
-	draw_rect(Rect2(o + Vector2(0,28), Vector2(2.0 * m.player.stamina, 10)), Color.GREEN)
-	text(o + Vector2(0,58), "Lv %d  XP %d  Pedang +%d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.s.sword, Game.slot,
-		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active])
+	draw_rect(Rect2(o + Vector2(0,10), Vector2(200.0 * clampf(float(Game.s.hp) / maxf(1.0, float(Game.max_hp())), 0.0, 1.0), 14)), Color.RED)
+	draw_rect(Rect2(o + Vector2(0,28), Vector2(200.0 * clampf(float(m.player.stamina) / maxf(1.0, Game.max_stamina()), 0.0, 1.0), 10)), Color.GREEN)
+	var mh = str(Game.s.equipment.get("main_hand", ""))
+	var wtxt = "Tgn" if mh == "" else ItemDB.def_of(Game.items, mh).name
+	var pt_txt = "  +%dP" % pts if pts > 0 else ""
+	text(o + Vector2(0,58), "Lv %d%s  XP %d  %s  Slot %d%s" % [Game.s.lvl, pt_txt, Game.s.xp, wtxt, Game.slot,
+		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active], 15)
 	var res = []
 	for k in ["wood", "stone", "food", "leather"]:
 		res.append("%s %d" % [Game.items[k].name, Game.count(k)])
 	res.append("Tas %d/%d" % [Inventory.used_slots(inv), inv.slots.size()])
 	text(o + Vector2(0,80), "  ".join(res), 15)
-	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population()])
+	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d  ATK %d DEF %d" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population(), Game.atk(), Game.def()], 14)
 	var bk = m.world.KINDS[m.world.build]
 	if bk != "": text(o + Vector2(0,124), "Bangun %s %s, tekan AKSI" % [bk, str(Game.buildings[bk].cost)])
 	text(o + Vector2(0,146), Game.msg)

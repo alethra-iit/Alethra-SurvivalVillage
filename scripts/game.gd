@@ -2,6 +2,8 @@ extends Node
 const Save = preload("res://scripts/save.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const ItemDB = preload("res://scripts/item_db.gd")
+const Equipment = preload("res://scripts/equipment.gd")
+const Stats = preload("res://scripts/stats.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
@@ -23,7 +25,9 @@ func base_state():
 		"hp": 100,
 		"lvl": 1,
 		"xp": 0,
-		"sword": 0,
+		"attrs": Stats.base_attrs(),
+		"stat_points": 0,
+		"equipment": Equipment.empty(),
 		"day": 1,
 		"t": 0.1,
 		"inventory": Inventory.empty(Inventory.BASE_SLOTS),
@@ -49,12 +53,14 @@ func fresh():
 			s.things.append({"k": "tree" if p.x < 200 else "rock", "x": p.x, "y": p.y, "hp": 3, "g": -1.0})
 
 func night(): return s.t > NIGHT
-func max_hp(): return 100 + 12 * (int(s.lvl) - 1)
-func atk(): return 10 + 2 * int(s.lvl) + 6 * int(s.sword)
+func stats() -> Dictionary: return Stats.compute(s, items)
+func max_hp() -> int: return int(stats().max_hp)
+func max_stamina() -> float: return float(stats().max_stamina)
+func atk() -> int: return int(stats().atk)
+func def() -> int: return int(stats().def)
 func count(k) -> int: return Inventory.count(s.inventory, str(k))
 func inv_totals() -> Dictionary: return Inventory.totals(s.inventory)
 
-# Tambah/kurangi item. Bila n > 0 dan tas penuh, kembalikan jumlah yang benar-benar masuk.
 func add(k, n) -> int:
 	var id = str(k)
 	var amt = int(n)
@@ -76,15 +82,91 @@ func pay(cost):
 		Inventory.remove(s.inventory, str(k), int(cost[k]))
 	return true
 
-func craft_sword():
-	var r = recipes.sword
-	var cost = r.cost.duplicate()
-	for k in r.per_level: cost[k] += r.per_level[k] * int(s.sword)
-	if pay(cost): s.sword += 1
+func craft_sword() -> bool:
+	var rec = Equipment.next_sword_recipe(s.inventory, s.equipment, recipes)
+	if rec.is_empty():
+		msg = "Pedang sudah tingkat tertinggi"
+		return false
+	var target_id = str(rec.item)
+	var cost = rec.cost
+	var sname = ItemDB.def_of(items, target_id).name
+	for k in cost:
+		if count(k) < int(cost[k]):
+			msg = "Bahan kurang (%s): %s" % [sname, ItemDB.def_of(items, str(k)).name]
+			return false
+	var auto_equip = str(s.equipment.get("main_hand", "")) == ""
+	if not auto_equip:
+		var sim = s.inventory.duplicate(true)
+		for k in cost:
+			Inventory.remove(sim, str(k), int(cost[k]))
+		if Inventory.add(sim, items, target_id, 1) > 0:
+			msg = "Tas penuh! Kosongkan 1 slot untuk menempa " + sname
+			return false
+	if not pay(cost):
+		return false
+	if auto_equip:
+		s.equipment["main_hand"] = target_id
+		msg = "Ditempa & dipasang: " + sname
+	else:
+		Inventory.add(s.inventory, items, target_id, 1)
+		msg = "Ditempa: %s (cek TAS/KAR untuk bandingkan)" % sname
+	return true
+
+func equip_item(from_slot: int, target_slot: String = "") -> bool:
+	var old_max = max_hp()
+	var res = Equipment.equip_from_bag(s.inventory, s.equipment, items, from_slot, target_slot)
+	msg = str(res.msg)
+	if not bool(res.ok):
+		return false
+	var new_max = max_hp()
+	if new_max > old_max:
+		s.hp = minf(float(new_max), float(s.hp) + float(new_max - old_max))
+	else:
+		s.hp = minf(float(new_max), float(s.hp))
+	return true
+
+func unequip_slot(slot_key: String) -> bool:
+	var res = Equipment.unequip_to_bag(s.inventory, s.equipment, items, slot_key)
+	msg = str(res.msg)
+	if not bool(res.ok):
+		return false
+	s.hp = minf(float(max_hp()), float(s.hp))
+	return true
+
+func spend_stat(key: String, player = null) -> bool:
+	if int(s.get("stat_points", 0)) <= 0:
+		msg = "Poin atribut habis"
+		return false
+	if not key in Stats.KEYS:
+		return false
+	var old_hp = max_hp()
+	var old_st = max_stamina()
+	s.attrs[key] = int(s.attrs.get(key, Stats.BASE_VAL)) + 1
+	s.stat_points = int(s.stat_points) - 1
+	var d_hp = max_hp() - old_hp
+	if d_hp > 0:
+		s.hp = minf(float(max_hp()), float(s.hp) + float(d_hp))
+	var d_st = max_stamina() - old_st
+	if player != null and d_st > 0:
+		player.stamina = minf(max_stamina(), float(player.stamina) + d_st)
+	msg = "%s naik jadi %d" % [Stats.NAMES[key], int(s.attrs[key])]
+	return true
 
 func use_item(id, player = null, from_slot = -1) -> bool:
 	var key = str(id)
 	var def = ItemDB.def_of(items, key)
+	if ItemDB.is_equipment(items, key):
+		var slot_idx = from_slot
+		if slot_idx < 0:
+			for i in s.inventory.slots.size():
+				var e = s.inventory.slots[i]
+				if e is Dictionary and str(e.id) == key:
+					slot_idx = i
+					break
+		if slot_idx < 0:
+			msg = "%s tidak ditemukan di tas" % def.name
+			return false
+		return equip_item(slot_idx)
 	var eff = def.use
 	if eff.is_empty():
 		msg = "%s tidak bisa dipakai" % def.name
@@ -119,8 +201,9 @@ func use_item(id, player = null, from_slot = -1) -> bool:
 	var has_heal = eff.has("heal")
 	var has_stam = eff.has("stamina")
 	var has_xp = eff.has("xp")
+	var st_max = max_stamina()
 	var hp_full = float(s.hp) >= float(max_hp())
-	var st_full = player == null or float(player.stamina) >= 100.0
+	var st_full = player == null or float(player.stamina) >= st_max
 	if has_heal and not has_stam and not has_xp and hp_full:
 		msg = "HP sudah penuh"
 		return false
@@ -140,7 +223,8 @@ func use_item(id, player = null, from_slot = -1) -> bool:
 		s.hp = min(max_hp(), float(s.hp) + float(eff.heal))
 		notes.append("+%d HP" % int(round(float(s.hp) - before)))
 	if has_stam and player != null:
-		player.stamina = min(100.0, float(player.stamina) + float(eff.stamina))
+		var s_amt = st_max if int(eff.stamina) >= 100 else float(eff.stamina)
+		player.stamina = minf(st_max, float(player.stamina) + s_amt)
 		notes.append("Stamina penuh" if int(eff.stamina) >= 100 else "+%d Stamina" % int(eff.stamina))
 	var old_lvl = int(s.lvl)
 	if has_xp:
@@ -148,7 +232,7 @@ func use_item(id, player = null, from_slot = -1) -> bool:
 		notes.append("+%d XP" % int(eff.xp))
 	msg = "Pakai %s: %s" % [def.name, ", ".join(notes)]
 	if int(s.lvl) > old_lvl:
-		msg += " (Naik level!)"
+		msg += " (Naik level! +%d poin)" % ((int(s.lvl) - old_lvl) * Stats.POINTS_PER_LEVEL)
 	return true
 
 func eat():
@@ -156,11 +240,15 @@ func eat():
 
 func gain(x):
 	s.xp += x
+	var gained_lvl = 0
 	while s.xp >= int(s.lvl) * 50:
 		s.xp -= int(s.lvl) * 50
 		s.lvl += 1
+		s.stat_points = int(s.get("stat_points", 0)) + Stats.POINTS_PER_LEVEL
 		s.hp = max_hp()
-		msg = "Naik level!"
+		gained_lvl += 1
+	if gained_lvl > 0:
+		msg = "Naik level! +%d poin atribut" % (gained_lvl * Stats.POINTS_PER_LEVEL)
 
 func population():
 	return s.things.filter(func(t): return t.k == "house").size()
@@ -185,6 +273,7 @@ func load_game():
 		msg = ("Save slot %d tidak bisa dibaca" if FileAccess.file_exists(Save.path(slot)) else "Slot %d kosong") % slot
 		return false
 	s = d
+	s.hp = minf(float(s.hp), float(max_hp()))
 	active = slot
 	msg = "Slot %d dimuat" % slot
 	return true

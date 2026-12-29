@@ -1,5 +1,5 @@
 extends CanvasLayer
-# Layar inventory grid sentuh (stack, kategori, deskripsi, rarity, sortir, filter, quick slot, pakai).
+# Layar inventory grid sentuh (stack, kategori, deskripsi, rarity, sortir, filter, banding, quick slot, pakai/pasang).
 const Inventory = preload("res://scripts/inventory.gd")
 const ItemDB = preload("res://scripts/item_db.gd")
 const Layout = preload("res://scripts/layout.gd")
@@ -32,40 +32,50 @@ func _ready():
 	shade.add_child(margin)
 
 	var root = VBoxContainer.new()
-	root.add_theme_constant_override("separation", 8)
+	root.add_theme_constant_override("separation", 6)
 	margin.add_child(root)
 
 	var top = HBoxContainer.new()
-	top.add_theme_constant_override("separation", 6)
+	top.add_theme_constant_override("separation", 5)
 	root.add_child(top)
 
-	title_lbl.add_theme_font_size_override("font_size", 20)
-	title_lbl.custom_minimum_size.x = 104
+	title_lbl.add_theme_font_size_override("font_size", 18)
+	title_lbl.custom_minimum_size.x = 88
 	title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top.add_child(title_lbl)
 
 	for cat in ItemDB.CATEGORIES:
 		var fb = Button.new()
-		fb.text = ItemDB.category_name(cat)
-		fb.custom_minimum_size = Vector2(0, 40)
+		fb.text = ItemDB.category_short(cat)
+		fb.custom_minimum_size = Vector2(0, 38)
 		fb.focus_mode = Control.FOCUS_NONE
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fb.add_theme_font_size_override("font_size", 14)
+		fb.add_theme_font_size_override("font_size", 12)
 		fb.pressed.connect(func(): set_filter(cat))
 		top.add_child(fb)
 		filter_btns[cat] = fb
 
-	sort_btn.custom_minimum_size = Vector2(138, 40)
+	sort_btn.custom_minimum_size = Vector2(118, 38)
 	sort_btn.focus_mode = Control.FOCUS_NONE
-	sort_btn.add_theme_font_size_override("font_size", 14)
+	sort_btn.add_theme_font_size_override("font_size", 12)
 	sort_btn.pressed.connect(cycle_sort)
 	top.add_child(sort_btn)
 
+	var char_btn = Button.new()
+	char_btn.text = "Karakter"
+	char_btn.custom_minimum_size = Vector2(74, 38)
+	char_btn.focus_mode = Control.FOCUS_NONE
+	char_btn.add_theme_font_size_override("font_size", 12)
+	char_btn.pressed.connect(func():
+		close(false)
+		main.char_ui.open())
+	top.add_child(char_btn)
+
 	var close_btn = Button.new()
 	close_btn.text = "Tutup"
-	close_btn.custom_minimum_size = Vector2(76, 40)
+	close_btn.custom_minimum_size = Vector2(64, 38)
 	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.add_theme_font_size_override("font_size", 15)
+	close_btn.add_theme_font_size_override("font_size", 12)
 	close_btn.pressed.connect(close)
 	top.add_child(close_btn)
 
@@ -77,7 +87,7 @@ func _ready():
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_stretch_ratio = 1.45
+	scroll.size_flags_stretch_ratio = 1.4
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 
@@ -92,6 +102,8 @@ func _ready():
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.size_flags_stretch_ratio = 1.0
 	detail.use_requested.connect(_on_use)
+	detail.equip_requested.connect(_on_equip)
+	detail.acc_changed.connect(_on_acc_changed)
 	detail.move_requested.connect(_on_move)
 	detail.drop_requested.connect(_on_drop)
 	detail.quick_requested.connect(_on_quick)
@@ -111,6 +123,8 @@ func _apply_insets():
 func open(initial_note: String = ""):
 	if main.menu.visible:
 		return
+	if main.char_ui and main.char_ui.visible:
+		main.char_ui.close(false)
 	_apply_insets()
 	note = initial_note
 	move_from = -1
@@ -175,6 +189,21 @@ func _on_use():
 	note = Game.msg
 	refresh()
 
+func _on_equip(target_slot: String):
+	if selected < 0 or selected >= Game.s.inventory.slots.size():
+		return
+	var e = Game.s.inventory.slots[selected]
+	if not e is Dictionary:
+		return
+	var need = ItemDB.equip_slot(Game.items, str(e.id))
+	var dest = target_slot if need == "accessory" else need
+	Game.equip_item(selected, dest)
+	note = Game.msg
+	refresh()
+
+func _on_acc_changed(_sk: String):
+	refresh()
+
 func _on_move():
 	if move_from >= 0:
 		move_from = -1
@@ -185,7 +214,6 @@ func _on_move():
 		return
 	if not Game.s.inventory.slots[selected] is Dictionary:
 		return
-	# Tampilkan semua slot agar tujuan kosong juga bisa dipilih.
 	cat_filter = "all"
 	move_from = selected
 	note = "Ketuk slot tujuan untuk pindah atau gabung stak"
@@ -241,7 +269,7 @@ func refresh():
 		grid.add_child(tile)
 
 	var sel_entry = inv.slots[selected] if selected >= 0 and selected < inv.slots.size() else null
-	detail.update_view(sel_entry, inv, Game.items, move_from, note)
+	detail.update_view(sel_entry, Game.s, Game.items, move_from, note, selected)
 	main.hud.queue_redraw()
 
 func _unhandled_key_input(e):

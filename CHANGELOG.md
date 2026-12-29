@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0 (versionCode 5) - Tahap 4: perlengkapan 9 slot, 6 atribut, statistik turunan, & perbandingan
+### Baru
+- 19 item perlengkapan baru di `data/items.json` (total 31 item): pedang bertingkat `sword_1`–`sword_5`, perisai (`shield_wood`, `shield_iron`), pelindung kepala (`helm_leather`, `helm_iron`), badan (`armor_leather`, `armor_iron`), kaki (`legs_cloth`, `legs_iron`), sepatu (`boots_leather`, `boots_swift`), serta 4 aksesori (`ring_power`, `ring_vital`, `ring_wind`, `amulet_luck`), lengkap dengan ikon prosedural di `scripts/item_icon.gd` dan kategori `Perlengkapan` (`Alat`).
+- Sistem perlengkapan 9 slot (`scripts/equipment.gd`): `Kepala`, `Badan`, `Kaki`, `Sepatu`, `T. Utama`, `T. Kiri`, `Aks 1`, `Aks 2`, `Aks 3`; mendukung pasang/tukar/lepas ke tas, tolak slot salah, dan validasi kapasitas tas saat menukar item bertumpuk atau melepas perlengkapan.
+- Sistem 6 atribut & statistik turunan (`scripts/stats.gd`): `STR`, `VIT`, `AGI`, `END`, `DEX`, dan `LUK` (nilai awal 5, +3 poin per naik level). Memengaruhi `Max HP`, `ATK`, `DEF`, `Max Stamina`, regen stamina, biaya lari/hindar, kecepatan jalan/lari, cooldown ayunan, jangkauan serang, peluang/multiplier kritis, pengali drop langka, dan peluang loot ganda.
+- Layar Karakter sentuh (`scripts/char/char_ui.gd`, `scripts/char/equip_tile.gd`): tombol `KAR` di HUD (keyboard `U`, dengan lencana kuning jumlah poin tersisa), pratinjau visual hero mengikuti perlengkapan yang terpasang (`Player.draw_hero`), 9 slot equipment, tombol `+` untuk 6 atribut, ringkasan statistik turunan, daftar kandidat cocok dari tas dengan selisih stat, dan pintasan `Buka Tas`.
+- Perbandingan perlengkapan (`scripts/inv/inv_compare.gd`) terintegrasi di panel detail `TAS` (`scripts/inv/inv_detail.gd`) lengkap dengan warna hijau/merah/kuning, dampak stat total, pemilih slot aksesori `A1`/`A2`/`A3` (memperbarui perbandingan sebelum memasang), dan tombol `Pasang`.
+- Tempa pedang bertingkat di `data/recipes.json` (`sword_1`–`sword_5`): pedang pertama otomatis terpasang bila tangan utama kosong, pedang berikutnya masuk tas untuk dibandingkan tanpa duplikat tier yang sudah dimiliki.
+- Pertarungan & drop baru: serangan kritis (`crit_swing` ayunan kuning), pengurangan kerusakan oleh `DEF` (minimal 1 dmg), serta drop perlengkapan berbasis data di `data/monsters.json` (`gear`).
+- Panel debug diperluas menjadi grid 4x5: `+Set Gear`, `+5 Pedang`, `+5 Poin`, dan `Buat Save v4`.
+- Tes headless baru `tests/smoke_char.gd` (`tests/smoke_char.tscn`) ditambahkan ke `tests/run.sh`.
+
+### Diubah
+- Format save dinaikkan ke **v5** (`scripts/save.gd`): menyimpan `equipment` (9 slot), `attrs`, dan `stat_points`. Save lama v1/v2/v3/v4 otomatis dimigrasi saat dimuat (`sword` lama dikonversi ke `sword_1`–`sword_5` di `main_hand`, poin atribut dihitung `3 × (lvl - 1)`).
+- HUD menampilkan nama senjata terpasang, penanda `+P` bila ada poin atribut, lencana pada tombol `KAR`, bar stamina mengikuti `Max Stamina`, serta indikator `ATK` & `DEF`.
+- Perbaikan escaping string newline eksplisit pada `scripts/inv/inv_detail.gd` dan `scripts/menu/menu.gd`.
+- Versi proyek dinaikkan ke `1.4.0` (`versionCode 5`).
+
 ## 1.3.0 (versionCode 4) - Tahap 3: item berbasis data dan inventory grid sentuh
 ### Baru
 - Data item diperkaya di `data/items.json`: 12 item (`wood`, `stone`, `food`, `leather`, `herb`, `iron_ore`, `amber`, `berry`, `tonic`, `potion`, `bundle`, `manual`) lengkap dengan `icon`, `category`, `rarity`, `stack`, `value`, `desc`, dan efek `use`.

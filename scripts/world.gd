@@ -33,12 +33,13 @@ func interact(p, front):
 		return
 	var t = nearest(p, 60)
 	if t == null: return
+	var st = Game.stats()
 	if t.k == "tree" or t.k == "rock":
 		t.hp -= 1
-		Game.add("wood" if t.k == "tree" else "stone", 2)
-		if t.k == "tree" and randf() < 0.2:
+		Game.add("wood" if t.k == "tree" else "stone", 3 if randf() < float(st.extra_loot) else 2)
+		if t.k == "tree" and randf() < minf(1.0, 0.2 * float(st.drop_mult)):
 			Game.add("berry", 1)
-		elif t.k == "rock" and randf() < 0.12:
+		elif t.k == "rock" and randf() < minf(1.0, 0.12 * float(st.drop_mult)):
 			Game.add("iron_ore", 1)
 		if t.hp <= 0: Game.s.things.erase(t)
 	elif t.k == "farm":
@@ -47,7 +48,7 @@ func interact(p, front):
 			Game.msg = "Benih ditanam, siram dengan AKSI"
 		elif t.g >= 1:
 			t.g = -1.0
-			Game.add("food", 3)
+			Game.add("food", 4 if randf() < float(st.extra_loot) else 3)
 			Game.gain(8)
 		else:
 			t.g = min(1.0, t.g + 0.15)

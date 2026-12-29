@@ -33,7 +33,7 @@ func _ready():
 		check(d.name != "" and d.desc != "" and d.stack >= 1, "metadata item " + id)
 		cats[d.category] = true
 		rars[d.rarity] = true
-	check(cats.has("material") and cats.has("consumable") and cats.has("misc"), "semua kategori terisi")
+	check(cats.has("equipment") and cats.has("material") and cats.has("consumable") and cats.has("misc"), "semua kategori terisi")
 	check(rars.has("common") and rars.has("uncommon") and rars.has("rare") and rars.has("epic"), "semua rarity terisi")
 
 	# Stack split & merge
@@ -118,7 +118,7 @@ func _ready():
 	Save.write(1, huge)
 	Game.slot = 1
 	check(Game.load_game(), "muat save v3 jumlah besar")
-	check(int(Game.s.version) == Save.VERSION and not Game.s.has("inv"), "v3 dimigrasi ke v4 tanpa kunci inv")
+	check(int(Game.s.version) == Save.VERSION and not Game.s.has("inv"), "v3 dimigrasi ke v5 tanpa kunci inv")
 	check(Game.count("wood") == 320 and Game.count("stone") == 215 and Game.count("food") == 100 and Game.count("leather") == 45, "jumlah v3 utuh 100%")
 	check(Game.s.inventory.slots.size() > Inventory.BASE_SLOTS and Game.s.inventory.slots.size() % Inventory.COLS == 0, "kapasitas tas otomatis melebar")
 

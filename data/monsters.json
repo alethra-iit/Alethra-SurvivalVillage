@@ -10,6 +10,10 @@
     "bonus": {
       "id": "berry",
       "chance": 0.3
+    },
+    "gear": {
+      "id": "legs_cloth",
+      "chance": 0.08
     }
   },
   "wolf": {
@@ -23,6 +27,10 @@
     "bonus": {
       "id": "herb",
       "chance": 0.25
+    },
+    "gear": {
+      "id": "boots_leather",
+      "chance": 0.12
     }
   },
   "goblin": {
@@ -36,6 +44,10 @@
     "bonus": {
       "id": "potion",
       "chance": 0.15
+    },
+    "gear": {
+      "id": "shield_wood",
+      "chance": 0.12
     }
   }
 }

@@ -111,6 +111,110 @@ static func draw_icon(c: CanvasItem, r: Rect2, icon_id: String):
 			c.draw_line(Vector2(cx - s * 0.24, cy - s * 0.28), Vector2(cx + s * 0.34, cy - s * 0.28), Color("8a6a42"), 2.0)
 			c.draw_line(Vector2(cx - s * 0.24, cy + s * 0.02), Vector2(cx + s * 0.34, cy + s * 0.02), Color("8a6a42"), 2.0)
 			c.draw_line(Vector2(cx - s * 0.24, cy + s * 0.32), Vector2(cx + s * 0.2, cy + s * 0.32), Color("8a6a42"), 2.0)
+		"sword_1", "sword_2", "sword_3", "sword_4", "sword_5":
+			var blade_cols = {
+				"sword_1": Color("9aa0a8"), "sword_2": Color("b8d4e8"),
+				"sword_3": Color("80c4ff"), "sword_4": Color("d8e6f5"),
+				"sword_5": Color("f5c048")
+			}
+			_draw_sword(c, ctr, s, blade_cols[icon_id], Color("7a4e26") if icon_id != "sword_5" else Color("6e3294"))
+		"shield_wood", "shield_iron":
+			_draw_shield(c, ctr, s, Color("946234") if icon_id == "shield_wood" else Color("8b99aa"),
+				Color("d4a464") if icon_id == "shield_wood" else Color("d0e0f0"))
+		"helm_leather", "helm_iron":
+			_draw_helm(c, ctr, s, Color("a66b38") if icon_id == "helm_leather" else Color("8d9aa8"))
+		"armor_leather", "armor_iron":
+			_draw_armor(c, ctr, s, Color("996030") if icon_id == "armor_leather" else Color("8896a8"))
+		"legs_cloth", "legs_iron":
+			_draw_legs(c, ctr, s, Color("4c6f9c") if icon_id == "legs_cloth" else Color("7e8d9e"))
+		"boots_leather", "boots_swift":
+			_draw_boots(c, ctr, s, Color("855028") if icon_id == "boots_leather" else Color("4cb8b8"))
+		"ring_power", "ring_vital", "ring_wind":
+			var gem = {"ring_power": Color("ff7a38"), "ring_vital": Color("e63858"), "ring_wind": Color("4cd9e6")}[icon_id]
+			_draw_ring(c, ctr, s, gem)
+		"amulet_luck":
+			_draw_amulet(c, ctr, s, Color("f5b638"))
 		_:
 			c.draw_circle(ctr, s * 0.55, Color("8a8f99"))
 			c.draw_circle(ctr, s * 0.25, Color("c4c9d4"))
+
+static func _draw_sword(c: CanvasItem, ctr: Vector2, s: float, blade: Color, hilt: Color):
+	c.draw_line(ctr + Vector2(-s * 0.65, s * 0.65), ctr + Vector2(-s * 0.22, s * 0.22), hilt, s * 0.24)
+	c.draw_line(ctr + Vector2(-s * 0.48, s * 0.08), ctr + Vector2(-s * 0.08, s * 0.48), Color("d9b25a"), s * 0.18)
+	var poly = PackedVector2Array([
+		ctr + Vector2(-s * 0.26, s * 0.12),
+		ctr + Vector2(s * 0.58, -s * 0.72),
+		ctr + Vector2(s * 0.76, -s * 0.76),
+		ctr + Vector2(s * 0.72, -s * 0.58),
+		ctr + Vector2(-s * 0.12, s * 0.26)
+	])
+	c.draw_colored_polygon(poly, blade)
+	c.draw_line(ctr + Vector2(-s * 0.14, s * 0.14), ctr + Vector2(s * 0.62, -s * 0.62), Color.WHITE, 1.5)
+
+static func _draw_shield(c: CanvasItem, ctr: Vector2, s: float, body: Color, rim: Color):
+	var poly = PackedVector2Array([
+		ctr + Vector2(-s * 0.66, -s * 0.68),
+		ctr + Vector2(s * 0.66, -s * 0.68),
+		ctr + Vector2(s * 0.6, s * 0.18),
+		ctr + Vector2(0, s * 0.8),
+		ctr + Vector2(-s * 0.6, s * 0.18)
+	])
+	c.draw_colored_polygon(poly, body)
+	c.draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2], poly[3], poly[4], poly[0]]), rim, 2.5)
+	c.draw_circle(ctr + Vector2(0, -s * 0.08), s * 0.2, rim)
+
+static func _draw_helm(c: CanvasItem, ctr: Vector2, s: float, col: Color):
+	c.draw_circle(ctr + Vector2(0, -s * 0.1), s * 0.65, col)
+	c.draw_rect(Rect2(ctr.x - s * 0.68, ctr.y - s * 0.08, s * 1.36, s * 0.55), col.darkened(0.15))
+	c.draw_rect(Rect2(ctr.x - s * 0.44, ctr.y + s * 0.04, s * 0.88, s * 0.24), Color("1a2026"))
+	c.draw_rect(Rect2(ctr.x - s * 0.1, ctr.y - s * 0.72, s * 0.2, s * 0.75), col.lightened(0.25))
+
+static func _draw_armor(c: CanvasItem, ctr: Vector2, s: float, col: Color):
+	var poly = PackedVector2Array([
+		ctr + Vector2(-s * 0.78, -s * 0.55),
+		ctr + Vector2(-s * 0.34, -s * 0.72),
+		ctr + Vector2(0, -s * 0.45),
+		ctr + Vector2(s * 0.34, -s * 0.72),
+		ctr + Vector2(s * 0.78, -s * 0.55),
+		ctr + Vector2(s * 0.68, -s * 0.1),
+		ctr + Vector2(s * 0.46, -s * 0.16),
+		ctr + Vector2(s * 0.5, s * 0.74),
+		ctr + Vector2(-s * 0.5, s * 0.74),
+		ctr + Vector2(-s * 0.46, -s * 0.16),
+		ctr + Vector2(-s * 0.68, -s * 0.1)
+	])
+	c.draw_colored_polygon(poly, col)
+	c.draw_rect(Rect2(ctr.x - s * 0.45, ctr.y + s * 0.22, s * 0.9, s * 0.14), Color("d9b25a"))
+
+static func _draw_legs(c: CanvasItem, ctr: Vector2, s: float, col: Color):
+	c.draw_rect(Rect2(ctr.x - s * 0.55, ctr.y - s * 0.7, s * 1.1, s * 0.36), col.lightened(0.12))
+	c.draw_rect(Rect2(ctr.x - s * 0.55, ctr.y - s * 0.36, s * 0.46, s * 1.08), col)
+	c.draw_rect(Rect2(ctr.x + s * 0.09, ctr.y - s * 0.36, s * 0.46, s * 1.08), col.darkened(0.08))
+
+static func _draw_boots(c: CanvasItem, ctr: Vector2, s: float, col: Color):
+	c.draw_rect(Rect2(ctr.x - s * 0.58, ctr.y - s * 0.6, s * 0.46, s * 0.92), col)
+	c.draw_rect(Rect2(ctr.x - s * 0.58, ctr.y + s * 0.22, s * 0.85, s * 0.38), col.lightened(0.1))
+	c.draw_rect(Rect2(ctr.x - s * 0.6, ctr.y + s * 0.56, s * 0.9, s * 0.16), Color("2c221c"))
+	c.draw_rect(Rect2(ctr.x + s * 0.04, ctr.y - s * 0.52, s * 0.42, s * 0.8), col.darkened(0.14))
+	c.draw_rect(Rect2(ctr.x + s * 0.04, ctr.y + s * 0.22, s * 0.66, s * 0.34), col.darkened(0.04))
+
+static func _draw_ring(c: CanvasItem, ctr: Vector2, s: float, gem: Color):
+	c.draw_arc(ctr + Vector2(0, s * 0.14), s * 0.5, 0, TAU, 20, Color("e6c86e"), s * 0.2)
+	c.draw_colored_polygon(PackedVector2Array([
+		ctr + Vector2(0, -s * 0.72),
+		ctr + Vector2(s * 0.28, -s * 0.4),
+		ctr + Vector2(0, -s * 0.16),
+		ctr + Vector2(-s * 0.28, -s * 0.4)
+	]), gem)
+
+static func _draw_amulet(c: CanvasItem, ctr: Vector2, s: float, gem: Color):
+	c.draw_arc(ctr + Vector2(0, -s * 0.25), s * 0.46, PI * 0.15, PI * 0.85, 14, Color("e0c270"), 2.5)
+	c.draw_line(ctr + Vector2(-s * 0.42, -s * 0.65), ctr + Vector2(-s * 0.2, s * 0.0), Color("e0c270"), 2.0)
+	c.draw_line(ctr + Vector2(s * 0.42, -s * 0.65), ctr + Vector2(s * 0.2, s * 0.0), Color("e0c270"), 2.0)
+	c.draw_colored_polygon(PackedVector2Array([
+		ctr + Vector2(0, -s * 0.18),
+		ctr + Vector2(s * 0.44, s * 0.28),
+		ctr + Vector2(0, s * 0.76),
+		ctr + Vector2(-s * 0.44, s * 0.28)
+	]), gem)
+	c.draw_circle(ctr + Vector2(-s * 0.1, s * 0.18), s * 0.14, Color("fff0a8"))

@@ -1,41 +1,32 @@
-# Langkah tes di HP (1.3.0 - Tahap 3)
-Pasang APK baru DI ATAS 1.2.0 (jangan uninstall, agar save lama ikut teruji).
+# Langkah tes di HP (1.4.0 - Tahap 4)
+Pasang APK baru DI ATAS 1.3.0 (jangan uninstall, agar save lama ikut teruji).
 
 ## Pembaruan dan migrasi save lama
-1. APK terpasang sebagai pembaruan (versionCode 4), terbuka di menu utama, landscape.
-2. Bila punya save 1.2.0 (v3): pilih **Lanjutkan** atau **Muat Game**. Catat jumlah Kayu, Batu, Makanan, Kulit, lalu buka tombol **TAS** — seluruh jumlah harus sama persis tanpa hilang.
-3. Simpan lalu buka lagi aplikasi; save tetap terbaca di daftar slot dan **Lanjutkan**.
-4. Tes migrasi multi-stak: bila ada slot kosong, tekan **DBG > Buat Save v3**, lalu muat slot tersebut. Pastikan Kayu 45 (3 stak: 20/20/5), Batu 30 (20/10), Makanan 25 (15/10), dan Kulit 18 (15/3).
+1. APK terpasang sebagai pembaruan (`versionCode 5`), terbuka di menu utama, landscape.
+2. Bila punya save 1.3.0 (v4): pilih **Lanjutkan** atau **Muat Game**. Pastikan seluruh isi tas utuh, pedang lama berubah menjadi `Pedang Batu`–`Pedang Damar` di slot **T. Utama**, dan poin atribut tersedia sesuai level (`3 × (lvl - 1)`).
+3. Tes migrasi lewat panel debug pada slot kosong:
+   - **DBG > Buat Save v3** lalu muat: Kayu 45, Batu 30, Makanan 25, Kulit 18 utuh, `Pedang Batu` terpasang, dan poin atribut = 3 (lvl 2).
+   - **DBG > Buat Save v4** lalu muat: `Pedang Tempa` (`sword_3`) terpasang di **T. Utama** dan poin atribut = 9 (lvl 4).
+4. Simpan ulang lalu buka lagi aplikasi; pastikan perlengkapan, atribut, dan poin tersimpan utuh.
 
-## Tampilan HUD, quick slot, dan area aman
-5. Periksa tombol **TAS** (kanan, di atas `BANGUN`) dan 4 **quick slot** di bawah tengah tidak terpotong notch dan tidak bertabrakan dengan joystick, `TEMPA`, atau `MAKAN`.
-6. Buka **DBG > FPS**: pastikan teks FPS & Monster muncul di kanan atas (di bawah `MUAT`/`SLOT`) tanpa menimpa quick slot.
-7. Buka **TAS** saat bermain: game otomatis dijeda, monster berhenti, dan joystick tidak nyangkut saat **TAS** ditutup.
+## Tampilan HUD, tombol KAR, & panel debug
+5. Periksa tombol **KAR** (di sebelah kiri **TAS**) tidak bertabrakan dengan **TAS**, **BANGUN**, **AKSI**, `DBG`, atau teks FPS, dan tidak terpotong notch.
+6. Tekan **DBG > +5 Poin**: pastikan lencana angka kuning muncul di pojok kanan atas tombol **KAR** dan teks `+5P` muncul di info level kiri atas.
+7. Buka **DBG**: pastikan seluruh 19 tombol (grid 4x5) terlihat utuh dan mudah diketuk tanpa terpotong tepi layar.
 
-## Grid sentuh, kategori, rarity, deskripsi, stack
-8. Tekan **DBG > +Item Uji** dan **+Stak Besar**, lalu buka **TAS**.
-9. Pastikan semua 12 ikon item tampil jelas dengan warna bingkai sesuai rarity (Umum abu, Jarang hijau, Langka biru, Epik ungu).
-10. Ketuk tiap item: cek nama, rarity, kategori, jumlah stak (`x/max`), nilai, deskripsi, dan efek tampil rapi tanpa terpotong.
-11. Uji pindah/gabung stak: pilih stak Kayu kecil, tekan **Pindah/Gabung**, lalu ketuk stak Kayu lain yang belum penuh — jumlah bergabung. Ketuk slot kosong — item berpindah.
-12. Uji tombol Kembali Android saat mode pindah aktif: pertama membatalkan mode pindah, tekan Kembali lagi menutup tas.
+## Layar Karakter & 6 atribut
+8. Ketuk **KAR** (game otomatis dijeda, joystick tidak nyangkut saat ditutup).
+9. Pastikan 9 slot perlengkapan (`Kepala`, `Badan`, `Kaki`, `Sepatu`, `T. Utama`, `T. Kiri`, `Aks 1`–`3`) tampil rapi mengelilingi pratinjau hero.
+10. Ketuk tombol `+` pada tiap atribut (`STR`, `VIT`, `AGI`, `END`, `DEX`, `LUK`) dan cek statistik turunan langsung berubah (Max HP, ATK, DEF, Max STA, regen, kecepatan lari, biaya hindar, ayun, jangkau, krit, dan drop).
 
-## Filter & sortir
-13. Ketuk tab filter **Semua**, **Bahan**, **Konsumsi**, **Lainnya** bergantian — hanya item di kategori itu yang muncul.
-14. Ketuk tombol **Sortir** berulang (`Urutan` -> `Nama` -> `Kategori` -> `Rarity` -> `Jumlah`) — susunan grid langsung berubah dan stak yang terpisah digabung rapi.
+## Pasang, tukar, lepas, & perbandingan
+11. Tekan **DBG > +Set Gear** dan **+5 Pedang**.
+12. Di **TAS**, pilih filter **Alat**: pastikan ikon semua perlengkapan tampil jelas dengan warna rarity (`Umum` abu, `Jarang` hijau, `Langka` biru, `Epik` ungu).
+13. Ketuk pedang tingkat lebih tinggi/rendah: pastikan panel detail menampilkan perbandingan `ATK`/`KRIT`/atribut (hijau naik, merah turun) dan baris `Dampak`.
+14. Ketuk salah satu cincin (`Cincin Kuat`, `Cincin Darah`, `Cincin Gesit`, atau `Jimat Damar`): uji tombol `A1`, `A2`, `A3` — pastikan teks perbandingan dan label tombol `Pasang (Aks X)` berubah tanpa langsung memasang. Lalu tekan `Pasang`.
+15. Di **KAR**, cek pratinjau hero berubah warna helm/zirah/celana/sepatu/perisai/pedang sesuai yang terpasang, lalu ketuk slot terisi dan tekan **Lepas ke Tas** — pastikan item kembali ke tas.
+16. Tutup **KAR** dan cek perubahan visual hero di dunia game, kecepatan gerak, stamina, ayunan kritis (busur kuning), serta pengurangan damage oleh `DEF`.
 
-## Pakai item & quick slot
-15. Di **TAS**, pilih `Makanan` saat HP penuh -> tombol **Pakai** menampilkan pesan `HP sudah penuh` dan item tidak terbuang.
-16. Biarkan HP berkurang (kena monster), lalu pakai `Makanan`, `Buah Liar`, `Daun Obat`, dan `Ramuan HP` dari **TAS**. Pastikan HP/stamina naik sesuai efek.
-17. Pakai `Tonik Segar` setelah berlari/menghindar -> stamina kembali penuh.
-18. Pakai `Bungkusan Bekal` -> terbuka menjadi +6 Kayu, +4 Batu, +2 Makanan.
-19. Pakai `Catatan Latih` -> XP bertambah (+40 XP; cek level naik bila cukup).
-20. Pilih item lalu tekan **Q1**–**Q4** di panel detail; ikon item muncul di quick slot HUD dengan tanda `Q` di sudut kotak grid. Tutup **TAS**, ketuk quick slot di HUD untuk memakai item.
-21. Ketuk quick slot kosong -> membuka **TAS** dengan pesan panduan.
-22. Coba **Buang 1** pada salah satu stak -> jumlah berkurang 1 (hilang bila sisa 0).
-
-## Kapasitas penuh & fitur lama
-23. Tekan **DBG > Isi Tas**, lalu coba tebang pohon atau **+Bahan** -> muncul pesan `Tas penuh! ... tidak muat` dan game tidak crash.
-24. Coba **Buka Bungkusan** saat tas benar-benar penuh (sisakan 1 ruang saja) -> ditolak dengan pesan ruang tidak cukup, bungkusan tidak hilang.
-25. Tekan **DBG > Kosongkan Tas** -> semua kotak kosong, quick slot HUD meredup dengan angka `0`.
-26. Uji fitur lama: **DBG > Buat Save v2**, muat slot itu; `BANGUN` + `AKSI`, tanam-siram-panen, perbaiki, `TEMPA`, `MAKAN`, `HINDAR`, raid malam, autosave saat Home/recent apps.
-27. Main 10 menit: tidak crash, scroll tas (bila >24 slot) mulus dengan satu jari.
+## Tempa bertingkat
+17. Mulai game baru lalu tekan **TEMPA**: pastikan `Pedang Batu` (`sword_1`) otomatis terpasang di **T. Utama**.
+18. Tekan **DBG > +Bahan** lalu **TEMPA** lagi: pastikan `Pedang Tajam` (`sword_2`) masuk ke tas untuk dibandingkan (tidak langsung menimpa).
