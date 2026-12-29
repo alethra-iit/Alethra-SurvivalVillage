@@ -13,7 +13,8 @@ func _ready() -> void:
 	check(Game.items.has("wooden_axe") and Game.items.has("stone_pickaxe"), "data tool tersedia")
 	check(Game.recipes.has("arrow") and Game.recipes.has("hunter_bow"), "resep panah dan busur tersedia")
 	check(Game.buildings.has("workbench") and Game.buildings.has("blacksmith"), "data bangunan crafting tersedia")
-	Game.add("wood", 200); Game.add("stone", 200); Game.add("fiber", 100); Game.add("iron_ore", 100); Game.add("copper_ore", 100); Game.add("coal", 100); Game.add("leather", 100)
+	# Secukupnya saja, agar tas masih punya slot kosong untuk hasil craft
+	Game.add("wood", 40); Game.add("stone", 20); Game.add("fiber", 20); Game.add("iron_ore", 10); Game.add("coal", 5); Game.add("leather", 5)
 	Game.s.things.append({"k":"workbench","x":30,"y":30,"hp":90,"g":-1.0})
 	check(Game.craft_recipe("wooden_axe"), "craft kapak di workbench")
 	check(Game.craft_recipe("stone_pickaxe"), "craft beliung di workbench")

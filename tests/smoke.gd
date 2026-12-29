@@ -18,9 +18,9 @@ func _ready():
 	tap(panel.toggle_pos()); check(panel.open, "tombol DBG")
 	var wood = Game.count("wood"); tap(panel.rect(0).get_center()); check(Game.count("wood") == wood + 20, "+Bahan")
 	Game.s.hp = 5; panel.run("heal"); check(Game.s.hp == Game.max_hp(), "Isi HP"); panel.run("fps")
-	var sword_items = Game.count("iron_sword"); var wood_before_craft = Game.count("wood"); var stone_before_craft = Game.count("stone")
-	tap(main.hud.at("craft"))
-	check(Game.count("iron_sword") == sword_items + 1 and Game.count("wood") == wood_before_craft - 5 and Game.count("stone") == stone_before_craft - 4, "TEMPA menghasilkan item pedang dan membayar bahan")
+	tap(main.hud.at("craft")); await frames(2)
+	check(main.crafting_ui.visible, "TEMPA membuka layar crafting")
+	main.crafting_ui.close()
 	for id in Layout.BTN:
 		if id not in ["load", "pause", "inv", "character"]: main.act(id)
 		if main.menu.visible: main.menu.close()

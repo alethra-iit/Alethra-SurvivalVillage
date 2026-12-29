@@ -60,7 +60,7 @@ func run(id):
 		"spawn_orc": main.enemies.spawn("orc", main.player.position + Vector2(170, 20), false)
 		"pool_stats": Game.msg = "Pool monster aktif %d / tersimpan %d; panah aktif %d / pool %d" % [main.enemies.alive().size(), main.enemies.pool.size(), main.projectiles.active.size(), main.projectiles.pool.size()]
 		"stage6_pack":
-			for id in ["copper_ore","iron_ore","coal","fiber","herb","wooden_axe","stone_pickaxe","arrow"]: Game.add(id, 20 if id in ["copper_ore","iron_ore","coal","fiber","herb","arrow"] else 1)
+			for res_id in ["copper_ore","iron_ore","coal","fiber","herb","wooden_axe","stone_pickaxe","arrow"]: Game.add(res_id, 20 if res_id in ["copper_ore","iron_ore","coal","fiber","herb","arrow"] else 1)
 			Game.msg = "Resource dan tool Tahap 6 ditambahkan"
 		"craft_screen": main.crafting_ui.open()
 		"stage7_pack":
