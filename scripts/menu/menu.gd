@@ -25,10 +25,6 @@ func _ready():
 
 # Ganti isi layar. opaque: latar penuh (menu utama), selain itu game terlihat samar.
 func show_screen(id, title, back: Callable, opaque = not from_pause):
-	if main.inv_ui and main.inv_ui.visible:
-		main.inv_ui.close(false)
-	if main.char_ui and main.char_ui.visible:
-		main.char_ui.close(false)
 	screen = id
 	back_action = back
 	buttons = {}
@@ -85,14 +81,10 @@ func quit_to_main():
 
 # Tombol Kembali Android atau Esc.
 func go_back():
-	if visible:
-		if back_action.is_valid(): back_action.call()
-	elif main.inv_ui and main.inv_ui.visible:
-		main.inv_ui.go_back()
-	elif main.char_ui and main.char_ui.visible:
-		main.char_ui.go_back()
-	else:
-		open_pause()
+	if not visible:
+		if main.inv_ui.visible: main.inv_ui.close()
+		else: open_pause()
+	elif back_action.is_valid(): back_action.call()
 
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST: go_back()

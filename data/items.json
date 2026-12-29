@@ -1,458 +1,121 @@
 {
   "wood": {
     "name": "Kayu",
-    "icon": "wood",
     "category": "material",
     "rarity": "common",
-    "stack": 20,
-    "value": 2,
-    "desc": "Bahan dasar untuk bangunan, perbaikan, dan tempa pedang."
+    "max_stack": 20,
+    "color": "8a6236",
+    "icon": "wood",
+    "desc": "Kayu dari pohon. Dipakai untuk membangun, memperbaiki, dan menempa."
   },
   "stone": {
     "name": "Batu",
-    "icon": "stone",
     "category": "material",
     "rarity": "common",
-    "stack": 20,
-    "value": 3,
-    "desc": "Bahan kokoh untuk rumah, menara, dan tempa pedang."
-  },
-  "food": {
-    "name": "Makanan",
-    "icon": "food",
-    "category": "consumable",
-    "rarity": "common",
-    "stack": 15,
-    "value": 6,
-    "heal": 30,
-    "use": {
-      "heal": 30
-    },
-    "desc": "Bekal dari panen atau buruan. Memulihkan 30 HP."
+    "max_stack": 20,
+    "color": "8d8d96",
+    "icon": "stone",
+    "desc": "Batu keras untuk bangunan desa dan menempa pedang."
   },
   "leather": {
     "name": "Kulit",
+    "category": "material",
+    "rarity": "uncommon",
+    "max_stack": 20,
+    "color": "a0693e",
     "icon": "leather",
-    "category": "material",
-    "rarity": "uncommon",
-    "stack": 15,
-    "value": 10,
-    "desc": "Kulit liat hasil berburu serigala."
+    "desc": "Kulit dari serigala. Bahan yang cukup jarang ditemukan."
   },
-  "herb": {
-    "name": "Daun Obat",
-    "icon": "herb",
-    "category": "material",
-    "rarity": "uncommon",
-    "stack": 15,
-    "value": 8,
-    "use": {
-      "heal": 12
-    },
-    "desc": "Daun hijau berkhasiat. Bisa dipakai langsung untuk memulihkan 12 HP."
-  },
-  "iron_ore": {
-    "name": "Bijih Besi",
-    "icon": "iron_ore",
-    "category": "material",
-    "rarity": "rare",
-    "stack": 10,
-    "value": 25,
-    "desc": "Bijih logam keras yang jarang ditemukan di bebatuan."
-  },
-  "amber": {
-    "name": "Damar Emas",
-    "icon": "amber",
-    "category": "material",
-    "rarity": "epic",
-    "stack": 5,
-    "value": 60,
-    "desc": "Getah purba mengilap yang sangat langka dan bernilai tinggi."
+  "food": {
+    "name": "Makanan",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 10,
+    "color": "e8a547",
+    "icon": "food",
+    "usable": true,
+    "heal": 30,
+    "desc": "Bekal hangat dari ladang atau monster. Memulihkan 30 HP."
   },
   "berry": {
-    "name": "Buah Liar",
-    "icon": "berry",
-    "category": "consumable",
+    "name": "Beri",
+    "category": "food",
     "rarity": "common",
-    "stack": 20,
-    "value": 4,
-    "use": {
-      "heal": 12,
-      "stamina": 20
-    },
-    "desc": "Buah segar dari pepohonan. Memulihkan 12 HP dan 20 stamina."
+    "max_stack": 15,
+    "color": "c94a6a",
+    "icon": "berry",
+    "usable": true,
+    "heal": 12,
+    "stamina": 20,
+    "desc": "Buah liar segar. Ringan dibawa dan cepat dimakan."
   },
-  "tonic": {
-    "name": "Tonik Segar",
-    "icon": "tonic",
-    "category": "consumable",
+  "golden_apple": {
+    "name": "Apel Emas",
+    "category": "food",
+    "rarity": "rare",
+    "max_stack": 5,
+    "color": "f2c94c",
+    "icon": "apple",
+    "usable": true,
+    "heal": 60,
+    "stamina": 40,
+    "xp": 25,
+    "desc": "Buah langka berkilau. Memulihkan HP, stamina, dan memberi XP."
+  },
+  "herb": {
+    "name": "Herba",
+    "category": "medicine",
     "rarity": "uncommon",
-    "stack": 10,
-    "value": 14,
-    "use": {
-      "stamina": 100
-    },
-    "desc": "Minuman penyegar. Mengisi stamina hingga penuh."
+    "max_stack": 15,
+    "color": "4eb86e",
+    "icon": "herb",
+    "usable": true,
+    "heal": 15,
+    "desc": "Daun obat segar. Bisa langsung dipakai untuk memulihkan luka ringan."
+  },
+  "bandage": {
+    "name": "Perban",
+    "category": "medicine",
+    "rarity": "uncommon",
+    "max_stack": 5,
+    "color": "e6dfd3",
+    "icon": "bandage",
+    "usable": true,
+    "heal": 45,
+    "desc": "Kain pembalut bersih untuk menghentikan luka dengan cepat."
+  },
+  "stamina_tonic": {
+    "name": "Tonik Stamina",
+    "category": "medicine",
+    "rarity": "rare",
+    "max_stack": 5,
+    "color": "3db8d9",
+    "icon": "bottle",
+    "usable": true,
+    "stamina": 60,
+    "desc": "Minuman penyegar biru untuk kembali lari dan menghindar."
   },
   "potion": {
     "name": "Ramuan HP",
-    "icon": "potion",
-    "category": "consumable",
+    "category": "medicine",
     "rarity": "rare",
-    "stack": 5,
-    "value": 30,
-    "use": {
-      "heal": 70
-    },
-    "desc": "Cairan merah pekat. Memulihkan 70 HP sekaligus."
+    "max_stack": 5,
+    "color": "d94660",
+    "icon": "bottle",
+    "usable": true,
+    "heal": 80,
+    "desc": "Ramuan merah langka. Memulihkan banyak HP saat genting."
   },
-  "bundle": {
-    "name": "Bungkusan Bekal",
-    "icon": "bundle",
-    "category": "misc",
-    "rarity": "rare",
-    "stack": 5,
-    "value": 35,
-    "use": {
-      "loot": {
-        "wood": 6,
-        "stone": 4,
-        "food": 2
-      }
-    },
-    "desc": "Buka untuk memperoleh 6 Kayu, 4 Batu, dan 2 Makanan."
-  },
-  "manual": {
-    "name": "Catatan Latih",
-    "icon": "manual",
-    "category": "misc",
+  "elixir": {
+    "name": "Eliksir Penuh",
+    "category": "medicine",
     "rarity": "epic",
-    "stack": 3,
-    "value": 80,
-    "use": {
-      "xp": 40
-    },
-    "desc": "Catatan teknik bertarung. Memberikan 40 XP saat dibaca."
-  },
-  "sword_1": {
-    "name": "Pedang Batu",
-    "icon": "sword_1",
-    "category": "equipment",
-    "rarity": "common",
-    "stack": 1,
-    "value": 15,
-    "equip": {
-      "slot": "main_hand",
-      "atk": 6
-    },
-    "desc": "Pedang sederhana dari kayu dan batu. Hasil tempaan pertama."
-  },
-  "sword_2": {
-    "name": "Pedang Tajam",
-    "icon": "sword_2",
-    "category": "equipment",
-    "rarity": "uncommon",
-    "stack": 1,
-    "value": 32,
-    "equip": {
-      "slot": "main_hand",
-      "atk": 12,
-      "stats": {
-        "str": 1
-      }
-    },
-    "desc": "Bilah batu asah dengan pegangan kuat. Menambah daya serang dan STR."
-  },
-  "sword_3": {
-    "name": "Pedang Tempa",
-    "icon": "sword_3",
-    "category": "equipment",
-    "rarity": "rare",
-    "stack": 1,
-    "value": 60,
-    "equip": {
-      "slot": "main_hand",
-      "atk": 18,
-      "stats": {
-        "str": 2,
-        "dex": 1
-      }
-    },
-    "desc": "Pedang seimbang hasil tempaan berulang. Cepat diayunkan."
-  },
-  "sword_4": {
-    "name": "Pedang Besi",
-    "icon": "sword_4",
-    "category": "equipment",
-    "rarity": "rare",
-    "stack": 1,
-    "value": 110,
-    "equip": {
-      "slot": "main_hand",
-      "atk": 26,
-      "crit": 0.04,
-      "stats": {
-        "str": 3,
-        "dex": 2
-      }
-    },
-    "desc": "Bilah besi keras yang mampu menghasilkan serangan kritis lebih sering."
-  },
-  "sword_5": {
-    "name": "Pedang Damar",
-    "icon": "sword_5",
-    "category": "equipment",
-    "rarity": "epic",
-    "stack": 1,
-    "value": 240,
-    "equip": {
-      "slot": "main_hand",
-      "atk": 36,
-      "crit": 0.08,
-      "stats": {
-        "str": 5,
-        "dex": 3,
-        "luk": 2
-      }
-    },
-    "desc": "Senjata legendaris berlapis damar emas. Kekuatan dan keberuntungan menyatu."
-  },
-  "shield_wood": {
-    "name": "Perisai Kayu",
-    "icon": "shield_wood",
-    "category": "equipment",
-    "rarity": "common",
-    "stack": 1,
-    "value": 16,
-    "equip": {
-      "slot": "off_hand",
-      "def": 2,
-      "hp": 10
-    },
-    "desc": "Perisai ringan dari papan kayu untuk menangkis serangan monster."
-  },
-  "shield_iron": {
-    "name": "Perisai Besi",
-    "icon": "shield_iron",
-    "category": "equipment",
-    "rarity": "rare",
-    "stack": 1,
-    "value": 75,
-    "equip": {
-      "slot": "off_hand",
-      "def": 5,
-      "hp": 30,
-      "stats": {
-        "vit": 2
-      }
-    },
-    "desc": "Perisai besi kokoh yang meningkatkan pertahanan dan Max HP secara besar."
-  },
-  "helm_leather": {
-    "name": "Topi Kulit",
-    "icon": "helm_leather",
-    "category": "equipment",
-    "rarity": "common",
-    "stack": 1,
-    "value": 14,
-    "equip": {
-      "slot": "head",
-      "def": 1,
-      "hp": 8,
-      "stats": {
-        "agi": 1
-      }
-    },
-    "desc": "Pelindung kepala ringan dari kulit buruan."
-  },
-  "helm_iron": {
-    "name": "Helm Besi",
-    "icon": "helm_iron",
-    "category": "equipment",
-    "rarity": "rare",
-    "stack": 1,
-    "value": 68,
-    "equip": {
-      "slot": "head",
-      "def": 4,
-      "hp": 24,
-      "stats": {
-        "vit": 1,
-        "str": 1
-      }
-    },
-    "desc": "Helm besi tebal untuk perlindungan maksimal saat raid malam."
-  },
-  "armor_leather": {
-    "name": "Jaket Kulit",
-    "icon": "armor_leather",
-    "category": "equipment",
-    "rarity": "uncommon",
-    "stack": 1,
-    "value": 28,
-    "equip": {
-      "slot": "body",
-      "def": 3,
-      "hp": 20,
-      "stats": {
-        "end": 1
-      }
-    },
-    "desc": "Jaket kulit lentur yang melindungi tubuh tanpa menghambat gerak."
-  },
-  "armor_iron": {
-    "name": "Zirah Besi",
-    "icon": "armor_iron",
-    "category": "equipment",
-    "rarity": "rare",
-    "stack": 1,
-    "value": 95,
-    "equip": {
-      "slot": "body",
-      "def": 7,
-      "hp": 45,
-      "stats": {
-        "vit": 2,
-        "str": 1
-      }
-    },
-    "desc": "Zirah besi kuat yang mampu menahan serangan serigala dan goblin."
-  },
-  "legs_cloth": {
-    "name": "Celana Kain",
-    "icon": "legs_cloth",
-    "category": "equipment",
-    "rarity": "common",
-    "stack": 1,
-    "value": 12,
-    "equip": {
-      "slot": "legs",
-      "def": 1,
-      "stats": {
-        "agi": 1,
-        "end": 1
-      }
-    },
-    "desc": "Celana kain tahan lama yang memberi kenyamanan saat berlari."
-  },
-  "legs_iron": {
-    "name": "Pelindung Kaki",
-    "icon": "legs_iron",
-    "category": "equipment",
-    "rarity": "uncommon",
-    "stack": 1,
-    "value": 42,
-    "equip": {
-      "slot": "legs",
-      "def": 3,
-      "hp": 18,
-      "stats": {
-        "vit": 1
-      }
-    },
-    "desc": "Pelindung kaki berlapis besi untuk menambah ketahanan."
-  },
-  "boots_leather": {
-    "name": "Sepatu Kulit",
-    "icon": "boots_leather",
-    "category": "equipment",
-    "rarity": "common",
-    "stack": 1,
-    "value": 16,
-    "equip": {
-      "slot": "feet",
-      "def": 1,
-      "spd": 12,
-      "stats": {
-        "agi": 1
-      }
-    },
-    "desc": "Sepatu kulit nyaman yang mempercepat langkah."
-  },
-  "boots_swift": {
-    "name": "Sepatu Angin",
-    "icon": "boots_swift",
-    "category": "equipment",
-    "rarity": "epic",
-    "stack": 1,
-    "value": 180,
-    "equip": {
-      "slot": "feet",
-      "def": 2,
-      "spd": 24,
-      "crit": 0.03,
-      "stats": {
-        "agi": 3,
-        "dex": 2
-      }
-    },
-    "desc": "Sepatu ringan bertuah angin. Langkah cepat dan refleks tajam."
-  },
-  "ring_power": {
-    "name": "Cincin Kuat",
-    "icon": "ring_power",
-    "category": "equipment",
-    "rarity": "uncommon",
-    "stack": 1,
-    "value": 40,
-    "equip": {
-      "slot": "accessory",
-      "atk": 3,
-      "stats": {
-        "str": 2
-      }
-    },
-    "desc": "Cincin bertuah kekuatan yang meningkatkan serangan fisik."
-  },
-  "ring_vital": {
-    "name": "Cincin Darah",
-    "icon": "ring_vital",
-    "category": "equipment",
-    "rarity": "uncommon",
-    "stack": 1,
-    "value": 40,
-    "equip": {
-      "slot": "accessory",
-      "hp": 20,
-      "stats": {
-        "vit": 2
-      }
-    },
-    "desc": "Cincin batu merah yang memperkuat daya tahan tubuh."
-  },
-  "ring_wind": {
-    "name": "Cincin Gesit",
-    "icon": "ring_wind",
-    "category": "equipment",
-    "rarity": "rare",
-    "stack": 1,
-    "value": 72,
-    "equip": {
-      "slot": "accessory",
-      "spd": 10,
-      "stats": {
-        "agi": 2,
-        "dex": 1
-      }
-    },
-    "desc": "Cincin perak ringan untuk kelincahan dan kecepatan serang."
-  },
-  "amulet_luck": {
-    "name": "Jimat Damar",
-    "icon": "amulet_luck",
-    "category": "equipment",
-    "rarity": "epic",
-    "stack": 1,
-    "value": 165,
-    "equip": {
-      "slot": "accessory",
-      "stamina": 15,
-      "crit": 0.05,
-      "stats": {
-        "luk": 4,
-        "end": 2
-      }
-    },
-    "desc": "Jimat damar berkilau yang meningkatkan drop langka dan kerusakan kritis."
+    "max_stack": 3,
+    "color": "b464ff",
+    "icon": "elixir",
+    "usable": true,
+    "heal": 999,
+    "stamina": 100,
+    "desc": "Ramuan epik yang memulihkan seluruh HP dan stamina sekaligus."
   }
 }

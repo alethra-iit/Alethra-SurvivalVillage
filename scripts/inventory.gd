@@ -1,204 +1,193 @@
 extends RefCounted
-# Logika murni inventory grid (stack, sortir, filter, tukar/gabung, quick slot).
 const ItemDB = preload("res://scripts/item_db.gd")
-const InvMigrate = preload("res://scripts/inv/inv_migrate.gd")
-const COLS = InvMigrate.COLS
-const BASE_SLOTS = InvMigrate.BASE_SLOTS
-const QUICK_SLOTS = InvMigrate.QUICK_SLOTS
-const SORTS = ["slot", "name", "category", "rarity", "qty"]
-const SORT_NAMES = {
-	"slot": "Urutan", "name": "Nama", "category": "Kategori",
-	"rarity": "Rarity", "qty": "Jumlah"
-}
-
-static func pad_size(needed: int) -> int: return InvMigrate.pad_size(needed)
-static func empty(sz: int = BASE_SLOTS) -> Dictionary: return InvMigrate.empty(sz)
-static func from_legacy(inv_dict: Dictionary, items: Dictionary) -> Dictionary: return InvMigrate.from_legacy(inv_dict, items)
-static func normalize(raw: Dictionary, items: Dictionary) -> Dictionary: return InvMigrate.normalize(raw, items)
-
-static func count(inv: Dictionary, id: String) -> int:
+const COLS = 6
+const SLOTS = 24
+const QUICK_SLOTS = 4
+const SORT_MODES = [["category","Kategori"],["rarity","Rarity"],["name","Nama"],["qty","Jumlah"]]
+static func empty_bag(size: int = SLOTS) -> Array:
+	var bag = []
+	for i in size: bag.append({})
+	return bag
+static func empty_quick() -> Array:
+	var q = []
+	for i in QUICK_SLOTS: q.append("")
+	return q
+static func slot_empty(s) -> bool: return not (s is Dictionary) or s.is_empty() or int(s.get("qty", 0)) <= 0
+static func slot_id(s) -> String: return "" if slot_empty(s) else str(s.get("id", ""))
+static func slot_qty(s) -> int: return 0 if slot_empty(s) else int(s.get("qty", 0))
+static func count(bag: Array, id: String) -> int:
 	var total = 0
-	for e in inv.get("slots", []):
-		if e is Dictionary and str(e.get("id", "")) == id:
-			total += int(e.get("qty", 0))
+	for s in bag:
+		if slot_id(s) == id: total += slot_qty(s)
 	return total
-
-static func totals(inv: Dictionary) -> Dictionary:
-	var out = {}
-	for e in inv.get("slots", []):
-		if not e is Dictionary: continue
-		var id = str(e.get("id", ""))
-		var q = int(e.get("qty", 0))
-		if id != "" and q > 0: out[id] = int(out.get(id, 0)) + q
-	return out
-
-static func used_slots(inv: Dictionary) -> int:
+static func used_slots(bag: Array) -> int:
 	var n = 0
-	for e in inv.get("slots", []):
-		if e is Dictionary: n += 1
+	for s in bag:
+		if not slot_empty(s): n += 1
 	return n
-
-static func free_slots(inv: Dictionary) -> int:
-	return inv.get("slots", []).size() - used_slots(inv)
-
-# Tambahkan item; kembalikan sisa yang tidak muat di tas.
-static func add(inv: Dictionary, items: Dictionary, id: String, qty: int) -> int:
-	if qty <= 0: return 0
-	var slots = inv.slots
-	var cap = ItemDB.max_stack(items, id)
-	var rem = qty
-	for i in slots.size():
-		var e = slots[i]
-		if e is Dictionary and str(e.id) == id and int(e.qty) < cap:
-			var take = mini(rem, cap - int(e.qty))
-			e.qty = int(e.qty) + take
-			rem -= take
-			if rem == 0: return 0
-	for i in slots.size():
-		if slots[i] == null:
-			var take = mini(rem, cap)
-			slots[i] = {"id": id, "qty": take}
-			rem -= take
-			if rem == 0: return 0
-	return rem
-
-# Ambil qty dari seluruh tas (prioritas stak terkecil agar stak penuh rapi).
-static func remove(inv: Dictionary, id: String, qty: int) -> bool:
-	if qty <= 0: return true
-	if count(inv, id) < qty: return false
-	var slots = inv.slots
-	var idxs = []
-	for i in slots.size():
-		var e = slots[i]
-		if e is Dictionary and str(e.id) == id: idxs.append(i)
-	idxs.sort_custom(func(a, b):
-		var qa = int(slots[a].qty)
-		var qb = int(slots[b].qty)
-		return qa < qb if qa != qb else a > b
-	)
-	var rem = qty
-	for i in idxs:
-		var q = int(slots[i].qty)
-		if q <= rem:
-			rem -= q
-			slots[i] = null
-		else:
-			slots[i].qty = q - rem
-			rem = 0
-		if rem == 0: break
-	return true
-
-static func remove_at(inv: Dictionary, idx: int, qty: int = 1) -> bool:
-	var slots = inv.slots
-	if idx < 0 or idx >= slots.size() or qty <= 0: return false
-	var e = slots[idx]
-	if not e is Dictionary or int(e.qty) < qty: return false
-	var left = int(e.qty) - qty
-	slots[idx] = null if left <= 0 else {"id": str(e.id), "qty": left}
-	return true
-
-static func swap_or_merge(inv: Dictionary, items: Dictionary, a: int, b: int) -> String:
-	var slots = inv.slots
-	if a == b or a < 0 or b < 0 or a >= slots.size() or b >= slots.size(): return ""
-	var ea = slots[a]
-	var eb = slots[b]
-	if not ea is Dictionary: return ""
-	if eb is Dictionary and str(eb.id) == str(ea.id):
-		var space = ItemDB.max_stack(items, str(ea.id)) - int(eb.qty)
-		if space <= 0: return "Stak tujuan sudah penuh"
-		var move = mini(int(ea.qty), space)
-		eb.qty = int(eb.qty) + move
-		var rem = int(ea.qty) - move
-		slots[a] = null if rem <= 0 else {"id": str(ea.id), "qty": rem}
-		return "Stak digabung" if rem <= 0 else "Sebagian stak digabung"
-	slots[a] = eb
-	slots[b] = ea
-	return "Slot ditukar" if eb is Dictionary else "Item dipindahkan"
-
-static func _compare(a: Dictionary, b: Dictionary, items: Dictionary, mode: String) -> bool:
-	var da = ItemDB.def_of(items, a.id)
-	var db = ItemDB.def_of(items, b.id)
-	var na = str(da.name).to_lower()
-	var nb = str(db.name).to_lower()
-	var ca = ItemDB.CATEGORIES.find(str(da.category))
-	var cb = ItemDB.CATEGORIES.find(str(db.category))
-	var ra = int(ItemDB.RARITY_RANK.get(da.rarity, 0))
-	var rb = int(ItemDB.RARITY_RANK.get(db.rarity, 0))
-	match mode:
-		"name":
-			if na != nb: return na < nb
-			if a.qty != b.qty: return a.qty > b.qty
-		"category":
-			if ca != cb: return ca < cb
-			if ra != rb: return ra > rb
-			if na != nb: return na < nb
-			if a.qty != b.qty: return a.qty > b.qty
-		"rarity":
-			if ra != rb: return ra > rb
-			if ca != cb: return ca < cb
-			if na != nb: return na < nb
-			if a.qty != b.qty: return a.qty > b.qty
-		"qty":
-			if a.qty != b.qty: return a.qty > b.qty
-			if na != nb: return na < nb
-	if a.id != b.id: return a.id < b.id
-	return a.seq < b.seq
-
-# Gabungkan stak yang sama lalu urutkan sesuai mode.
-static func sort_inv(inv: Dictionary, items: Dictionary, mode: String):
-	var slots = inv.slots
-	var order = []
-	var sums = {}
-	for e in slots:
-		if not e is Dictionary: continue
-		var id = str(e.id)
-		if not sums.has(id):
-			order.append(id)
-			sums[id] = 0
-		sums[id] = int(sums[id]) + int(e.qty)
-	var packed = []
-	var seq = 0
-	for id in order:
-		var cap = ItemDB.max_stack(items, id)
-		var rem = int(sums[id])
-		while rem > 0:
-			var take = mini(rem, cap)
-			packed.append({"id": id, "qty": take, "seq": seq})
-			seq += 1
-			rem -= take
-	if mode != "slot":
-		packed.sort_custom(func(a, b): return _compare(a, b, items, mode))
-	slots.resize(pad_size(maxi(slots.size(), packed.size())))
-	slots.fill(null)
-	for i in packed.size():
-		slots[i] = {"id": packed[i].id, "qty": packed[i].qty}
-	inv.size = slots.size()
-
-static func view_indices(inv: Dictionary, items: Dictionary, cat_filter: String) -> Array:
-	var out = []
-	var slots = inv.get("slots", [])
-	for i in slots.size():
-		if cat_filter == "all":
-			out.append(i)
-		else:
-			var e = slots[i]
-			if e is Dictionary and str(ItemDB.def_of(items, str(e.id)).category) == cat_filter:
-				out.append(i)
-	return out
-
-static func quick_index_of(inv: Dictionary, id: String) -> int:
-	var quick = inv.get("quick", [])
-	for i in quick.size():
-		if id != "" and str(quick[i]) == id: return i
+static func find_first(bag: Array, id: String) -> int:
+	for i in bag.size():
+		if slot_id(bag[i]) == id: return i
 	return -1
-
-static func toggle_quick(inv: Dictionary, q_idx: int, id: String) -> String:
-	if q_idx < 0 or q_idx >= QUICK_SLOTS or id == "": return ""
-	var quick = inv.quick
-	if str(quick[q_idx]) == id:
-		quick[q_idx] = ""
-		return "Dilepas dari Quick Slot %d" % (q_idx + 1)
+static func add(bag: Array, db: Dictionary, id: String, qty: int, expand_if_full: bool = false) -> int:
+	if qty <= 0 or not db.has(id): return maxi(0, qty)
+	var cap = ItemDB.max_stack(db, id)
+	var left = qty
+	for i in bag.size():
+		if left <= 0: break
+		if slot_id(bag[i]) == id and slot_qty(bag[i]) < cap:
+			var put = mini(left, cap - slot_qty(bag[i]))
+			bag[i] = {"id": id, "qty": slot_qty(bag[i]) + put}
+			left -= put
+	for i in bag.size():
+		if left <= 0: break
+		if slot_empty(bag[i]):
+			var put = mini(left, cap)
+			bag[i] = {"id": id, "qty": put}
+			left -= put
+	while left > 0 and expand_if_full:
+		var start = bag.size()
+		for j in COLS: bag.append({})
+		for j in COLS:
+			if left <= 0: break
+			var put = mini(left, cap)
+			bag[start + j] = {"id": id, "qty": put}
+			left -= put
+	return left
+static func remove(bag: Array, id: String, qty: int) -> int:
+	if qty <= 0: return 0
+	var idxs = []
+	for i in bag.size():
+		if slot_id(bag[i]) == id: idxs.append(i)
+	idxs.sort_custom(func(a, b): return slot_qty(bag[a]) < slot_qty(bag[b]))
+	var left = qty
+	for i in idxs:
+		if left <= 0: break
+		var cur = slot_qty(bag[i])
+		var take = mini(left, cur)
+		left -= take
+		bag[i] = {} if cur - take <= 0 else {"id": id, "qty": cur - take}
+	return qty - left
+static func remove_at(bag: Array, idx: int, qty: int = 1) -> int:
+	if idx < 0 or idx >= bag.size() or qty <= 0 or slot_empty(bag[idx]): return 0
+	var cur = slot_qty(bag[idx])
+	var take = mini(qty, cur)
+	var rem = cur - take
+	bag[idx] = {} if rem <= 0 else {"id": slot_id(bag[idx]), "qty": rem}
+	return take
+static func swap_or_merge(bag: Array, db: Dictionary, from_idx: int, to_idx: int) -> String:
+	if from_idx == to_idx or from_idx < 0 or to_idx < 0 or from_idx >= bag.size() or to_idx >= bag.size(): return "none"
+	if slot_empty(bag[from_idx]): return "none"
+	var a_id = slot_id(bag[from_idx])
+	var a_qty = slot_qty(bag[from_idx])
+	if slot_id(bag[to_idx]) == a_id:
+		var cap = ItemDB.max_stack(db, a_id)
+		var b_qty = slot_qty(bag[to_idx])
+		if b_qty < cap:
+			var put = mini(a_qty, cap - b_qty)
+			bag[to_idx] = {"id": a_id, "qty": b_qty + put}
+			var rem = a_qty - put
+			bag[from_idx] = {} if rem <= 0 else {"id": a_id, "qty": rem}
+			return "merged"
+	var tmp = bag[to_idx]
+	bag[to_idx] = bag[from_idx]
+	bag[from_idx] = {} if slot_empty(tmp) else tmp
+	return "swapped"
+static func split_stack(bag: Array, idx: int) -> int:
+	if idx < 0 or idx >= bag.size() or slot_empty(bag[idx]): return -1
+	var cur = slot_qty(bag[idx])
+	if cur < 2: return -1
+	var dest = -1
+	for i in bag.size():
+		if slot_empty(bag[i]): dest = i; break
+	if dest < 0: return -1
+	var half = cur / 2
+	var id = slot_id(bag[idx])
+	bag[idx] = {"id": id, "qty": cur - half}
+	bag[dest] = {"id": id, "qty": half}
+	return dest
+static func sort_label(mode: String) -> String:
+	for m in SORT_MODES:
+		if m[0] == mode: return m[1]
+	return SORT_MODES[0][1]
+static func next_sort(mode: String) -> String:
+	for i in SORT_MODES.size():
+		if SORT_MODES[i][0] == mode: return SORT_MODES[(i + 1) % SORT_MODES.size()][0]
+	return SORT_MODES[0][0]
+static func _compare_ids(a: String, b: String, totals: Dictionary, db: Dictionary, mode: String) -> bool:
+	match mode:
+		"rarity":
+			var ra = ItemDB.rarity_rank(db, a); var rb = ItemDB.rarity_rank(db, b)
+			if ra != rb: return ra > rb
+		"category":
+			var ca = ItemDB.category_order(ItemDB.category_of(db, a)); var cb = ItemDB.category_order(ItemDB.category_of(db, b))
+			if ca != cb: return ca < cb
+			var ra2 = ItemDB.rarity_rank(db, a); var rb2 = ItemDB.rarity_rank(db, b)
+			if ra2 != rb2: return ra2 > rb2
+		"qty":
+			var qa = int(totals[a]); var qb = int(totals[b])
+			if qa != qb: return qa > qb
+	return ItemDB.name_of(db, a).naturalnocasecmp_to(ItemDB.name_of(db, b)) < 0
+static func compact_and_sort(bag: Array, db: Dictionary, mode: String) -> void:
+	var totals = {}
+	for s in bag:
+		if not slot_empty(s):
+			var id = slot_id(s)
+			totals[id] = int(totals.get(id, 0)) + slot_qty(s)
+	var ids = totals.keys()
+	ids.sort_custom(func(a, b): return _compare_ids(a, b, totals, db, mode))
+	var built = []
+	for id in ids:
+		var left = int(totals[id])
+		var cap = ItemDB.max_stack(db, id)
+		while left > 0:
+			var put = mini(left, cap)
+			built.append({"id": id, "qty": put})
+			left -= put
+	var target = maxi(SLOTS, int(ceili(float(built.size()) / COLS)) * COLS)
+	bag.clear()
+	for e in built: bag.append(e)
+	while bag.size() < target: bag.append({})
+static func filtered_indices(bag: Array, db: Dictionary, cat: String) -> Array:
+	var out = []
+	for i in bag.size():
+		if cat == "all" or (not slot_empty(bag[i]) and ItemDB.category_of(db, slot_id(bag[i])) == cat):
+			out.append(i)
+	return out
+static func quick_index_of(quick: Array, id: String) -> int:
+	if id == "": return -1
+	for i in quick.size():
+		if str(quick[i]) == id: return i
+	return -1
+static func assign_quick(quick: Array, q_idx: int, id: String) -> void:
+	if q_idx < 0 or q_idx >= quick.size(): return
 	for i in quick.size():
 		if str(quick[i]) == id: quick[i] = ""
 	quick[q_idx] = id
-	return "Dipasang ke Quick Slot %d" % (q_idx + 1)
+static func clear_quick(quick: Array, q_idx: int) -> void:
+	if q_idx < 0 or q_idx >= quick.size(): return
+	quick[q_idx] = ""
+static func sanitize_bag(raw, db: Dictionary, min_slots: int = SLOTS) -> Array:
+	var out = []
+	var overflow = []
+	if raw is Array:
+		for s in raw:
+			if slot_empty(s): out.append({}); continue
+			var id = str(s.get("id", "")); var qty = int(s.get("qty", 0))
+			if not db.has(id) or qty <= 0: out.append({}); continue
+			var cap = ItemDB.max_stack(db, id)
+			out.append({"id": id, "qty": mini(qty, cap)})
+			if qty > cap: overflow.append({"id": id, "qty": qty - cap})
+	var target = maxi(min_slots, int(ceili(float(out.size()) / COLS)) * COLS)
+	while out.size() < target: out.append({})
+	for e in overflow: add(out, db, e.id, int(e.qty), true)
+	return out
+static func sanitize_quick(raw, db: Dictionary) -> Array:
+	var q = empty_quick()
+	if raw is Array:
+		var seen = {}
+		for i in mini(QUICK_SLOTS, raw.size()):
+			var id = str(raw[i]) if raw[i] != null else ""
+			if id != "" and db.has(id) and ItemDB.is_usable(db, id) and not seen.has(id):
+				q[i] = id; seen[id] = true
+	return q

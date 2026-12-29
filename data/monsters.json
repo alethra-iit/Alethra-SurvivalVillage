@@ -1,53 +1,5 @@
 {
-  "slime": {
-    "hp": 30,
-    "atk": 6,
-    "spd": 55,
-    "see": 170,
-    "xp": 10,
-    "col": "66cc55",
-    "loot": "food",
-    "bonus": {
-      "id": "berry",
-      "chance": 0.3
-    },
-    "gear": {
-      "id": "legs_cloth",
-      "chance": 0.08
-    }
-  },
-  "wolf": {
-    "hp": 45,
-    "atk": 10,
-    "spd": 115,
-    "see": 230,
-    "xp": 20,
-    "col": "999999",
-    "loot": "leather",
-    "bonus": {
-      "id": "herb",
-      "chance": 0.25
-    },
-    "gear": {
-      "id": "boots_leather",
-      "chance": 0.12
-    }
-  },
-  "goblin": {
-    "hp": 40,
-    "atk": 8,
-    "spd": 70,
-    "see": 200,
-    "xp": 18,
-    "col": "8a9a30",
-    "loot": "stone",
-    "bonus": {
-      "id": "potion",
-      "chance": 0.15
-    },
-    "gear": {
-      "id": "shield_wood",
-      "chance": 0.12
-    }
-  }
+"slime":{"hp":30,"atk":6,"spd":55,"see":170,"xp":10,"col":"66cc55","loot":"food"},
+"wolf":{"hp":45,"atk":10,"spd":115,"see":230,"xp":20,"col":"999999","loot":"leather"},
+"goblin":{"hp":40,"atk":8,"spd":70,"see":200,"xp":18,"col":"8a9a30","loot":"stone"}
 }

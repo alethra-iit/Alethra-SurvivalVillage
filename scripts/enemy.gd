@@ -22,13 +22,8 @@ func hurt(n):
 	hp -= n
 	queue_redraw()
 	if hp <= 0:
-		var st = Game.stats()
 		Game.gain(int(d.xp))
-		Game.add(d.loot, 2 if randf() < float(st.extra_loot) else 1)
-		if d.has("bonus") and d.bonus is Dictionary and randf() < minf(1.0, float(d.bonus.chance) * float(st.drop_mult)):
-			Game.add(str(d.bonus.id), 1)
-		if d.has("gear") and d.gear is Dictionary and randf() < minf(1.0, float(d.gear.chance) * float(st.drop_mult)):
-			Game.add(str(d.gear.id), 1)
+		Game.add(d.loot, 1)
 		queue_free()
 
 func tick(delta, player, world):
@@ -48,7 +43,7 @@ func tick(delta, player, world):
 		position = next
 	if dist < 28 and cd <= 0 and player.dodge <= 0:
 		cd = 1.0
-		Game.s.hp -= maxi(1, int(d.atk) - Game.def())
+		Game.s.hp -= d.atk
 
 func _draw():
 	draw_circle(Vector2.ZERO, 13, Color(d.col))

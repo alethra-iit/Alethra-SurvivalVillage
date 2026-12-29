@@ -1,112 +1,53 @@
 extends RefCounted
-# Metadata dan helper tampilan item berbasis data/items.json.
-const CATEGORIES = ["all", "equipment", "material", "consumable", "misc"]
-const CATEGORY_NAMES = {
-	"all": "Semua",
-	"equipment": "Perlengkapan",
-	"material": "Bahan",
-	"consumable": "Konsumsi",
-	"misc": "Lainnya"
+const CATEGORIES = [["all","Semua",-1],["material","Bahan",0],["food","Makanan",1],["medicine","Obat",2]]
+const RARITIES = {
+	"common":{"label":"Umum","rank":0,"color":Color("b8bec4")},
+	"uncommon":{"label":"Tak Umum","rank":1,"color":Color("4dc96e")},
+	"rare":{"label":"Langka","rank":2,"color":Color("4b96ff")},
+	"epic":{"label":"Epik","rank":3,"color":Color("b464ff")},
 }
-const CATEGORY_SHORT = {
-	"all": "Semua",
-	"equipment": "Alat",
-	"material": "Bahan",
-	"consumable": "Pakai",
-	"misc": "Lain"
-}
-const RARITY_RANK = {"common": 0, "uncommon": 1, "rare": 2, "epic": 3}
-const RARITY_NAMES = {"common": "Umum", "uncommon": "Jarang", "rare": "Langka", "epic": "Epik"}
-
-static func rarity_color(rarity: String) -> Color:
-	match rarity:
-		"uncommon": return Color("5ec76a")
-		"rare": return Color("4da6ff")
-		"epic": return Color("b86bff")
-		_: return Color("b8bcc2")
-
-static func rarity_name(rarity: String) -> String:
-	return str(RARITY_NAMES.get(rarity, "Umum"))
-
-static func category_name(cat: String) -> String:
-	return str(CATEGORY_NAMES.get(cat, "Lainnya"))
-
-static func category_short(cat: String) -> String:
-	return str(CATEGORY_SHORT.get(cat, "Lain"))
-
-static func def_of(items: Dictionary, id: String) -> Dictionary:
-	var raw = items.get(id, {})
-	if not raw is Dictionary:
-		raw = {}
-	var eff = raw.get("use", {})
-	if not eff is Dictionary:
-		eff = {}
-	if eff.is_empty() and raw.has("heal"):
-		eff = {"heal": raw.heal}
-	var eq = raw.get("equip", {})
-	if not eq is Dictionary:
-		eq = {}
-	return {
-		"id": id,
-		"name": str(raw.get("name", id.capitalize())),
-		"icon": str(raw.get("icon", id)),
-		"category": str(raw.get("category", "misc")),
-		"rarity": str(raw.get("rarity", "common")),
-		"stack": maxi(1, int(raw.get("stack", 20))),
-		"value": maxi(0, int(raw.get("value", 0))),
-		"desc": str(raw.get("desc", "Item tanpa deskripsi.")),
-		"use": eff,
-		"equip": eq
-	}
-
-static func max_stack(items: Dictionary, id: String) -> int:
-	return int(def_of(items, id).stack)
-
-static func can_use(items: Dictionary, id: String) -> bool:
-	return not def_of(items, id).use.is_empty()
-
-static func is_equipment(items: Dictionary, id: String) -> bool:
-	var eq = def_of(items, id).equip
-	return eq is Dictionary and eq.has("slot") and str(eq.get("slot", "")) != ""
-
-static func equip_slot(items: Dictionary, id: String) -> String:
-	if not is_equipment(items, id):
-		return ""
-	return str(def_of(items, id).equip.get("slot", ""))
-
-static func equip_summary(items: Dictionary, id: String) -> String:
-	if not is_equipment(items, id):
-		return ""
-	var eq = def_of(items, id).equip
+static func def(db: Dictionary, id: String) -> Dictionary:
+	return db[id] if db.has(id) and db[id] is Dictionary else {}
+static func name_of(db: Dictionary, id: String) -> String: return str(def(db, id).get("name", id))
+static func category_of(db: Dictionary, id: String) -> String: return str(def(db, id).get("category", "material"))
+static func category_label(cat: String) -> String:
+	for c in CATEGORIES:
+		if c[0] == cat: return c[1]
+	return cat
+static func category_order(cat: String) -> int:
+	for c in CATEGORIES:
+		if c[0] == cat and c[2] >= 0: return c[2]
+	return 99
+static func rarity_of(db: Dictionary, id: String) -> String:
+	var r = str(def(db, id).get("rarity", "common"))
+	return r if RARITIES.has(r) else "common"
+static func rarity_label(r: String) -> String: return str(RARITIES.get(r, RARITIES["common"]).label)
+static func rarity_rank(db: Dictionary, id: String) -> int: return int(RARITIES[rarity_of(db, id)].rank)
+static func rarity_color(db: Dictionary, id: String) -> Color: return RARITIES[rarity_of(db, id)].color
+static func max_stack(db: Dictionary, id: String) -> int: return maxi(1, int(def(db, id).get("max_stack", 20)))
+static func color_of(db: Dictionary, id: String) -> Color: return Color(str(def(db, id).get("color", "cccccc")))
+static func icon_of(db: Dictionary, id: String) -> String: return str(def(db, id).get("icon", "default"))
+static func desc_of(db: Dictionary, id: String) -> String: return str(def(db, id).get("desc", ""))
+static func is_usable(db: Dictionary, id: String) -> bool: return bool(def(db, id).get("usable", false))
+static func effect_text(db: Dictionary, id: String) -> String:
+	var d = def(db, id)
 	var parts = []
-	for pair in [["atk", "ATK"], ["def", "DEF"], ["hp", "HP"], ["stamina", "STA"], ["spd", "SPD"]]:
-		var v = int(eq.get(pair[0], 0))
-		if v != 0:
-			parts.append("%s %+d" % [pair[1], v])
-	var cr = float(eq.get("crit", 0.0))
-	if not is_zero_approx(cr):
-		parts.append("KRIT %+d%%" % int(round(cr * 100.0)))
-	var st = eq.get("stats", {})
-	if st is Dictionary:
-		for k in ["str", "vit", "agi", "end", "dex", "luk"]:
-			var sv = int(st.get(k, 0))
-			if sv != 0:
-				parts.append("%s %+d" % [k.to_upper(), sv])
+	var heal = int(d.get("heal", 0))
+	if heal >= 999: parts.append("HP Penuh")
+	elif heal > 0: parts.append("+%d HP" % heal)
+	var sta = int(d.get("stamina", 0))
+	if sta >= 100: parts.append("Stamina Penuh")
+	elif sta > 0: parts.append("+%d Stamina" % sta)
+	var xp = int(d.get("xp", 0))
+	if xp > 0: parts.append("+%d XP" % xp)
 	return ", ".join(parts)
-
-static func effect_text(items: Dictionary, id: String) -> String:
-	var eff = def_of(items, id).use
-	if eff.is_empty():
-		return ""
-	var parts = []
-	if eff.has("heal"):
-		parts.append("+%d HP" % int(eff.heal))
-	if eff.has("stamina"):
-		var st = int(eff.stamina)
-		parts.append("Stamina penuh" if st >= 100 else "+%d Stamina" % st)
-	if eff.has("xp"):
-		parts.append("+%d XP" % int(eff.xp))
-	if eff.has("loot") and eff.loot is Dictionary:
-		for lk in eff.loot:
-			parts.append("+%d %s" % [int(eff.loot[lk]), def_of(items, str(lk)).name])
-	return ", ".join(parts)
+static func validate(db: Dictionary) -> Array:
+	var errs = []
+	for id in db:
+		var d = db[id]
+		if not (d is Dictionary): errs.append("%s bukan Dictionary" % id); continue
+		if str(d.get("name", "")) == "": errs.append("%s tanpa name" % id)
+		if category_order(str(d.get("category", ""))) == 99: errs.append("%s category tidak valid" % id)
+		if not RARITIES.has(str(d.get("rarity", ""))): errs.append("%s rarity tidak valid" % id)
+		if int(d.get("max_stack", 0)) < 1: errs.append("%s max_stack < 1" % id)
+	return errs
