@@ -46,7 +46,7 @@ func run(id):
 			Game.msg = "Diisi %d slot kosong dengan tumpukan kecil" % n
 		"inv_clear": Game.s.bag = Inventory.empty_bag(); Game.msg = "Tas dikosongkan"
 		"gear_pack":
-			for id in ["leather_cap", "hunter_vest", "sturdy_pants", "swift_boots", "iron_sword", "battle_axe", "wood_shield", "iron_shield", "copper_ring", "vitality_amulet", "lucky_charm", "explorer_charm"]: Game.add(id, 1)
+			for gear_id in ["leather_cap", "hunter_vest", "sturdy_pants", "swift_boots", "iron_sword", "battle_axe", "wood_shield", "iron_shield", "copper_ring", "vitality_amulet", "lucky_charm", "explorer_charm"]: Game.add(gear_id, 1)
 			Game.msg = "Item equipment uji ditambahkan"
 		"level": Game.s.xp = int(Game.s.lvl) * 50 - 1; Game.gain(1)
 		"old_v4": make_old_save(4)

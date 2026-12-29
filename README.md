@@ -1,4 +1,4 @@
-# Survival Village (v1.4.0 - Tahap 4)
+# Survival Village (v1.4.1 - Tahap 4 hotfix)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -40,7 +40,8 @@ Skill, NPC, quest, cuaca/musim, wilayah lain, kerajaan, perdagangan, minimap, au
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 
-## Status validasi paket Tahap 4
-- Berkas JSON dan metadata proyek Android diperiksa secara statis.
-- Godot 4.4.1 tidak tersedia di lingkungan penyusunan ini, sehingga `--headless --import`, smoke test Godot, dan ekspor APK belum dapat dijalankan di sini.
-- Workflow GitHub Actions tetap menjalankan seluruh smoke test sebelum mengekspor APK. Jalankan workflow setelah mengunggah proyek ke repository untuk validasi engine dan build Android.
+## Status validasi paket Tahap 4 hotfix 1.4.1
+- Diperbaiki parse error `debug_panel.gd`: nama variabel loop `id` pada aksi `gear_pack` diganti menjadi `gear_id`, sehingga tidak bertabrakan dengan parameter `run(id)`.
+- Versi APK dinaikkan ke 1.4.1 / versionCode 6. Nama paket Android, alias keystore `survival`, serta nama secrets `KEYSTORE_BASE64` dan `KEYSTORE_PASSWORD` tetap sama. Skema save tetap v5; tidak ada migrasi save tambahan untuk hotfix ini.
+- Berkas JSON dan metadata proyek Android diperiksa secara statis. Godot 4.4.1 tidak tersedia di lingkungan penyusunan ini dan unduhan binary gagal karena DNS GitHub tidak dapat diakses; karena itu `--headless --import`, smoke test Godot, dan ekspor APK belum dapat dijalankan ulang di sini.
+- Jalankan GitHub Actions setelah mengunggah proyek ini untuk memastikan import, seluruh smoke test, dan ekspor APK benar-benar berhasil.

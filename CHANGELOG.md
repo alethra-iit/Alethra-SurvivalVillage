@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1 (versionCode 6) - Hotfix Tahap 4
+### Diperbaiki
+- Mengatasi parse error Godot 4.4.1 pada `scripts/debug_panel.gd`: loop item equipment di aksi `gear_pack` kini menggunakan variabel `gear_id`, bukan `id` yang sudah dipakai sebagai parameter fungsi `run(id)`. Ini memperbaiki kegagalan pemuatan `debug_panel.gd` dan error berantai saat smoke test mengakses `main.menu`.
+
+### Build dan kompatibilitas
+- Nomor versi APK dinaikkan dari 1.4.0 / versionCode 5 menjadi 1.4.1 / versionCode 6 agar dapat dipasang sebagai pembaruan.
+- Nama paket Android, alias keystore `survival`, dan nama secrets `KEYSTORE_BASE64` serta `KEYSTORE_PASSWORD` tidak diubah.
+- Format save tetap v5. Hotfix ini tidak mengubah struktur data save, sehingga tidak memerlukan migrasi tambahan.
+- Pemeriksaan headless Godot 4.4.1 dan build APK belum dapat dijalankan ulang di lingkungan penyusunan ini karena binary Godot tidak tersedia dan akses unduhan GitHub gagal. Verifikasi aktual tetap dilakukan oleh workflow GitHub Actions.
+
 ## 1.4.0 (versionCode 5) - Tahap 4: equipment, atribut, dan Character
 ### Baru
 - Sembilan slot perlengkapan: Head, Body, Legs, Feet, Main Hand, Off Hand, dan Accessory 1-3.
