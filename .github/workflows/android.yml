@@ -33,12 +33,16 @@ jobs:
       - name: Export APK release
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RAW_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: survival
         run: |
           test -n "$KEYSTORE_BASE64" || { echo "Secret KEYSTORE_BASE64 belum diisi"; exit 1; }
           echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/release.keystore
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore
+          # buang Enter, spasi, dan label yang ikut tersalin
+          PASS=$(printf '%s\n' "$RAW_PASSWORD" | tr -d '\r' | grep -vE '^(Keystore|Alias):' | sed 's/^Password://' | tr -d '[:space:]')
+          keytool -list -keystore $GODOT_ANDROID_KEYSTORE_RELEASE_PATH -storepass "$PASS" -alias survival >/dev/null || { echo "KEYSTORE_PASSWORD atau KEYSTORE_BASE64 tidak cocok"; exit 1; }
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$PASS"
           G=$HOME/godot/Godot_v$V-stable_linux.x86_64
           mkdir -p build
           $G --headless --path . --import
