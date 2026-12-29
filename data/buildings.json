@@ -1,6 +1,59 @@
 {
-"farm":{"hp":40,"cost":{"wood":3}},
-"house":{"hp":120,"cost":{"wood":12,"stone":4}},
-"tower":{"hp":100,"cost":{"wood":10,"stone":12}},
-"wall":{"hp":200,"cost":{"wood":4}}
+  "farm": {
+    "hp": 40,
+    "cost": {
+      "wood": 3
+    }
+  },
+  "house": {
+    "hp": 120,
+    "cost": {
+      "wood": 12,
+      "stone": 4
+    }
+  },
+  "tower": {
+    "hp": 100,
+    "cost": {
+      "wood": 10,
+      "stone": 12
+    }
+  },
+  "wall": {
+    "hp": 200,
+    "cost": {
+      "wood": 4
+    }
+  },
+  "workbench": {
+    "hp": 90,
+    "cost": {
+      "wood": 10,
+      "stone": 4
+    },
+    "station": "workbench"
+  },
+  "blacksmith": {
+    "hp": 140,
+    "cost": {
+      "wood": 12,
+      "stone": 16,
+      "iron_ore": 4
+    },
+    "station": "blacksmith"
+  },
+  "chicken_coop": {
+    "hp": 90,
+    "cost": {
+      "wood": 12,
+      "fiber": 4
+    }
+  },
+  "cow_barn": {
+    "hp": 120,
+    "cost": {
+      "wood": 18,
+      "stone": 8
+    }
+  }
 }

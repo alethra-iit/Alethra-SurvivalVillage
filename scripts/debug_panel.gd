@@ -9,6 +9,8 @@ const ACTIONS = [
 	["inv_clear","Kosongkan Tas"],["old_v3","Buat Save v3"],["gear_pack","+Equipment"],
 	["level","Level +1"],["old_v4","Buat Save v4"],
 	["combat_pack","+ Senjata Tahap 5"],["spawn_skeleton","Spawn Skeleton"],["spawn_orc","Spawn Orc"],["pool_stats","Stat Pool"],
+	["stage6_pack","+Resource & Tool"],["craft_screen","Crafting UI"],
+	["stage7_pack","+Tahap 7 Farm"],["test_farm","Tes Petak"],["test_animals","Tes Kandang"],
 ]
 var main; var open = false; var fps = false
 func toggle_pos():
@@ -57,6 +59,25 @@ func run(id):
 		"spawn_skeleton": main.enemies.spawn("skeleton", main.player.position + Vector2(130, 0), false)
 		"spawn_orc": main.enemies.spawn("orc", main.player.position + Vector2(170, 20), false)
 		"pool_stats": Game.msg = "Pool monster aktif %d / tersimpan %d; panah aktif %d / pool %d" % [main.enemies.alive().size(), main.enemies.pool.size(), main.projectiles.active.size(), main.projectiles.pool.size()]
+		"stage6_pack":
+			for id in ["copper_ore","iron_ore","coal","fiber","herb","wooden_axe","stone_pickaxe","arrow"]: Game.add(id, 20 if id in ["copper_ore","iron_ore","coal","fiber","herb","arrow"] else 1)
+			Game.msg = "Resource dan tool Tahap 6 ditambahkan"
+		"craft_screen": main.crafting_ui.open()
+		"stage7_pack":
+			for farm_id in ["hoe","fertilizer","wheat_seed","carrot_seed","potato_seed","tomato_seed","corn_seed"]: Game.add(farm_id, 10 if farm_id.ends_with("_seed") or farm_id == "fertilizer" else 1)
+			Game.msg = "Cangkul, pupuk, dan lima jenis benih ditambahkan"
+		"test_farm":
+			var plot = null
+			for thing in Game.s.things:
+				if thing.k == "farm": plot = thing; break
+			if plot == null:
+				plot = {"k":"farm","x":main.player.position.x + 70,"y":main.player.position.y,"hp":40,"g":-1.0}; Game.s.things.append(plot)
+			plot.tilled = true; plot.crop = "wheat"; plot.growth = 2.0; plot.watered = true; plot.fertilized = true; plot.quality = "good"
+			Game.add("fertilizer", 2); Game.msg = "Petak uji siap panen; buka LADANG/Crafting untuk pilih benih"
+		"test_animals":
+			Game.s.things.append({"k":"chicken_coop","x":main.player.position.x + 90,"y":main.player.position.y + 40,"hp":90,"g":-1.0})
+			Game.s.things.append({"k":"cow_barn","x":main.player.position.x + 140,"y":main.player.position.y + 40,"hp":120,"g":-1.0})
+			Game.msg = "Kandang ayam dan sapi ditambahkan"
 func make_old_save(ver: int):
 	for n in range(1, Save.SLOTS + 1):
 		if FileAccess.file_exists(Save.path(n)): continue

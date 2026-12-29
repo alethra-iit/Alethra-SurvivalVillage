@@ -1,5 +1,5 @@
 extends Node2D
-# Reusable arrow nodes; bow ammunition is infinite and has no inventory dependency.
+# Reusable arrow nodes; arrow inventory is consumed by the attack action.
 var active: Array = []
 var pool: Array = []
 

@@ -1,0 +1,14 @@
+{
+  "crops": {
+    "wheat": {"name":"Gandum", "seed":"wheat_seed", "produce":"wheat", "days":2, "base_qty":3},
+    "carrot": {"name":"Wortel", "seed":"carrot_seed", "produce":"carrot", "days":2, "base_qty":3},
+    "potato": {"name":"Kentang", "seed":"potato_seed", "produce":"potato", "days":3, "base_qty":4},
+    "tomato": {"name":"Tomat", "seed":"tomato_seed", "produce":"tomato", "days":3, "base_qty":3},
+    "corn": {"name":"Jagung", "seed":"corn_seed", "produce":"corn", "days":3, "base_qty":4}
+  },
+  "animals": {
+    "chicken_coop": {"name":"Kandang Ayam", "yield":"egg", "daily":2},
+    "cow_barn": {"name":"Kandang Sapi", "yield":"milk", "daily":1}
+  },
+  "quality": {"poor":0.75,"normal":1.0,"good":1.25,"excellent":1.5}
+}

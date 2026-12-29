@@ -83,6 +83,7 @@ func quit_to_main():
 func go_back():
 	if not visible:
 		if main.inv_ui.visible: main.inv_ui.close()
+		elif main.crafting_ui.visible: main.crafting_ui.close()
 		elif main.character_ui.visible: main.character_ui.close()
 		else: open_pause()
 	elif back_action.is_valid(): back_action.call()

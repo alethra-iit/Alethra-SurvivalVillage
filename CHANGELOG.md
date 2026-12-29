@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.7.0 (versionCode 10) — Tahap 7: pertanian, peternakan, memasak
+- Menambahkan data `data/farming.json` untuk lima tanaman, waktu tumbuh, kualitas, serta produksi harian kandang ayam dan sapi.
+- Menambahkan Cangkul, pupuk, lima benih, lima hasil panen, telur, susu, Sup Sayur, dan Telur Dadar di `data/items.json`.
+- Menambahkan resep pembuatan cangkul/benih/pupuk dan resep makanan sederhana di `data/recipes.json`.
+- Petak Farm kini memiliki status dicangkul, tanaman, pertumbuhan harian, siraman, pupuk, dan kualitas panen yang tersimpan.
+- Menambahkan Kandang Ayam dan Kandang Sapi melalui data bangunan; menghasilkan telur dan susu setiap pergantian hari.
+- Memperluas CRAFT untuk memilih benih dan memupuk petak terdekat; tidak menambahkan menu untuk tahap mendatang.
+- Panel DBG: +Tahap 7 Farm, Tes Petak, Tes Kandang.
+- Save dinaikkan ke v8. Migrasi v7 menginisialisasi field pertanian pada petak lama tanpa menghapus inventaris, bangunan, monster, atau progres sebelumnya.
+- Versi aplikasi/APK dinaikkan menjadi 1.7.0 / versionCode 10. Package Android `com.survivalvillage.game`, alias `survival`, dan nama secrets tidak diubah. Tidak ada keystore/password di ZIP.
+- Smoke test Tahap 7 ditambahkan dan seluruh tes sebelumnya dipertahankan. Godot 4.4.1 tidak tersedia di lingkungan ini; import headless, smoke test, dan ekspor APK belum dapat dijalankan.
+
+# CHANGELOG
+
+## 1.6.0 (versionCode 9) — Tahap 6: resource, tools, crafting, dan panah
+### Baru
+- Menambahkan resource node kayu, batu, bijih tembaga, bijih besi, batu bara, serat, dan herba melalui `data/resources.json`. Resource yang habis pulih otomatis dengan timer; status timer ikut disimpan.
+- Menambahkan Kapak Kayu, Beliung Batu, dan Panah pada `data/items.json`. Kayu/batu dapat dikumpulkan tanpa alat dengan hasil lebih kecil; bijih membutuhkan Beliung.
+- Menambahkan Workbench dan Blacksmith sebagai bangunan di `data/buildings.json`.
+- Menambahkan resep Kapak, Beliung, Panah, Busur Pemburu, Pedang Besi, Tombak Besi, dan Cincin Tembaga di `data/recipes.json`.
+- Tombol TEMPA kini membuka layar crafting dengan daftar resep, biaya bahan, status Workbench/Blacksmith, dan tombol craft yang nonaktif jika syarat belum terpenuhi.
+- Busur mengonsumsi satu Panah per tembakan. Membuat Busur Pemburu memberi 12 panah awal.
+- Panel debug memiliki `+Resource & Tool` dan `Crafting UI` untuk pengujian cepat.
+
+### Migrasi save v6 → v7
+- Seluruh field save v1–v6 tetap dipertahankan melalui migrasi berurutan.
+- Pemain yang sudah memiliki Busur Pemburu di equipment atau inventory menerima 12 Panah awal satu kali saat migrasi.
+- Saat save dunia lama dimuat, node bijih tembaga, bijih besi, batu bara, serat, dan herba ditambahkan bila belum ada. Node lama dan data bangunan/inventory/monster tidak dihapus.
+- Versi save dinaikkan ke v7.
+
+### Android
+- Versi aplikasi/APK dinaikkan menjadi 1.6.0 / versionCode 9.
+- Nama paket `com.survivalvillage.game`, alias keystore `survival`, dan nama secrets tidak diubah.
+- Tidak ada keystore atau password dalam ZIP.
+
+### Validasi
+- JSON data diperiksa secara lokal.
+- Godot 4.4.1 tidak tersedia pada lingkungan pengerjaan ini. Karena itu `--headless --import`, smoke test Godot, dan export APK belum dapat dijalankan di sini. Workflow GitHub Actions tetap menjalankan tes menggunakan Godot 4.4.1.
+
+---
+
+# Changelog
+
 ## 1.4.2 (versionCode 7) - Hotfix smoke test Character
 ### Diperbaiki
 - Memperbaiki pemeriksaan bonus kecepatan pada `tests/smoke_character.gd`. Sebelumnya pengujian mengharapkan multiplier kecepatan di atas 1,0 saat Kapak Perang (-5%) dan Sepatu Gesit (+4%) dipakai bersamaan. Bonus dan penalti tersebut memang menghasilkan multiplier 0,99; kalkulasi permainan sudah benar, ekspektasi tes yang keliru.

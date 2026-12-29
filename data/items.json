@@ -64,14 +64,12 @@
   },
   "herb": {
     "name": "Herba",
-    "category": "medicine",
-    "rarity": "uncommon",
-    "max_stack": 15,
-    "color": "4eb86e",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "6fae55",
     "icon": "herb",
-    "usable": true,
-    "heal": 15,
-    "desc": "Daun obat segar. Bisa langsung dipakai untuk memulihkan luka ringan."
+    "desc": "Tanaman obat yang dapat dikumpulkan."
   },
   "bandage": {
     "name": "Perban",
@@ -321,6 +319,237 @@
     "stats": {
       "attack": 2
     },
-    "desc": "Busur jarak jauh. Panah tidak terbatas dan tidak memakai item amunisi."
+    "desc": "Busur jarak jauh yang membutuhkan panah."
+  },
+  "copper_ore": {
+    "name": "Bijih Tembaga",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "c87945",
+    "icon": "ore",
+    "desc": "Bijih tembaga mentah."
+  },
+  "iron_ore": {
+    "name": "Bijih Besi",
+    "category": "material",
+    "rarity": "uncommon",
+    "max_stack": 99,
+    "color": "aeb8c2",
+    "icon": "ore",
+    "desc": "Bijih besi mentah."
+  },
+  "coal": {
+    "name": "Batu Bara",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "30343a",
+    "icon": "coal",
+    "desc": "Bahan bakar untuk proses penempaan."
+  },
+  "fiber": {
+    "name": "Serat",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "a5b76b",
+    "icon": "fiber",
+    "desc": "Serat tanaman untuk tali dan perlengkapan."
+  },
+  "wooden_axe": {
+    "name": "Kapak Kayu",
+    "category": "equipment",
+    "rarity": "common",
+    "max_stack": 1,
+    "color": "9b7048",
+    "icon": "axe",
+    "equip_slot": "main_hand",
+    "tool_type": "axe",
+    "desc": "Alat untuk menebang pohon."
+  },
+  "stone_pickaxe": {
+    "name": "Beliung Batu",
+    "category": "equipment",
+    "rarity": "common",
+    "max_stack": 1,
+    "color": "9aa1a8",
+    "icon": "pickaxe",
+    "equip_slot": "main_hand",
+    "tool_type": "pickaxe",
+    "desc": "Alat untuk menambang batu dan bijih."
+  },
+  "arrow": {
+    "name": "Panah",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "d7c18c",
+    "icon": "arrow",
+    "desc": "Amunisi untuk Busur Pemburu."
+  },
+  "hoe": {
+    "name": "Cangkul",
+    "category": "equipment",
+    "rarity": "common",
+    "max_stack": 1,
+    "color": "9b7048",
+    "icon": "hoe",
+    "equip_slot": "main_hand",
+    "tool_type": "hoe",
+    "desc": "Mengolah petak tanah sebelum ditanami."
+  },
+  "fertilizer": {
+    "name": "Pupuk",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "8a6b45",
+    "icon": "fertilizer",
+    "desc": "Meningkatkan kualitas hasil panen."
+  },
+  "wheat_seed": {
+    "name": "Benih Gandum",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "d9bd62",
+    "icon": "seed",
+    "desc": "Benih gandum."
+  },
+  "carrot_seed": {
+    "name": "Benih Wortel",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "e88b3c",
+    "icon": "seed",
+    "desc": "Benih wortel."
+  },
+  "potato_seed": {
+    "name": "Benih Kentang",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "c9a46a",
+    "icon": "seed",
+    "desc": "Benih kentang."
+  },
+  "tomato_seed": {
+    "name": "Benih Tomat",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "d94b42",
+    "icon": "seed",
+    "desc": "Benih tomat."
+  },
+  "corn_seed": {
+    "name": "Benih Jagung",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "e6c34a",
+    "icon": "seed",
+    "desc": "Benih jagung."
+  },
+  "wheat": {
+    "name": "Gandum",
+    "category": "material",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "d9bd62",
+    "icon": "wheat",
+    "desc": "Hasil panen gandum."
+  },
+  "carrot": {
+    "name": "Wortel",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "e88b3c",
+    "icon": "carrot",
+    "usable": true,
+    "heal": 8,
+    "desc": "Wortel segar."
+  },
+  "potato": {
+    "name": "Kentang",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "c9a46a",
+    "icon": "potato",
+    "usable": true,
+    "heal": 8,
+    "desc": "Kentang segar."
+  },
+  "tomato": {
+    "name": "Tomat",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "d94b42",
+    "icon": "tomato",
+    "usable": true,
+    "heal": 6,
+    "desc": "Tomat segar."
+  },
+  "corn": {
+    "name": "Jagung",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "e6c34a",
+    "icon": "corn",
+    "usable": true,
+    "heal": 8,
+    "desc": "Jagung segar."
+  },
+  "egg": {
+    "name": "Telur",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "eee2b7",
+    "icon": "egg",
+    "usable": true,
+    "heal": 12,
+    "desc": "Telur segar dari kandang ayam."
+  },
+  "milk": {
+    "name": "Susu",
+    "category": "food",
+    "rarity": "common",
+    "max_stack": 99,
+    "color": "f3f0dc",
+    "icon": "milk",
+    "usable": true,
+    "heal": 15,
+    "desc": "Susu segar dari kandang sapi."
+  },
+  "vegetable_stew": {
+    "name": "Sup Sayur",
+    "category": "food",
+    "rarity": "uncommon",
+    "max_stack": 20,
+    "color": "c47c42",
+    "icon": "stew",
+    "usable": true,
+    "heal": 45,
+    "stamina": 25,
+    "desc": "Sup sayur sederhana yang menghangatkan."
+  },
+  "omelette": {
+    "name": "Telur Dadar",
+    "category": "food",
+    "rarity": "uncommon",
+    "max_stack": 20,
+    "color": "e7c45e",
+    "icon": "omelette",
+    "usable": true,
+    "heal": 35,
+    "stamina": 15,
+    "desc": "Telur dadar sederhana."
   }
 }

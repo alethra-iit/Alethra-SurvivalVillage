@@ -8,23 +8,26 @@ const Menu = preload("res://scripts/menu/menu.gd")
 const InventoryUI = preload("res://scripts/inv/inventory_ui.gd")
 const CharacterUI = preload("res://scripts/character_ui.gd")
 const Save = preload("res://scripts/save.gd")
+const CraftingUI = preload("res://scripts/crafting_ui.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Projectiles = preload("res://scripts/projectiles.gd")
+const Farming = preload("res://scripts/farming.gd")
 var world = World.new(); var player = Player.new(); var hud = Hud.new(); var enemies = Enemies.new()
 var night = CanvasModulate.new(); var projectiles = Projectiles.new(); var menu = Menu.new(); var inv_ui = InventoryUI.new(); var character_ui = CharacterUI.new()
-var auto_t = 0.0; var test_interval = 0.0; var flash = 0.0
+var crafting_ui = CraftingUI.new(); var auto_t = 0.0; var test_interval = 0.0; var flash = 0.0
 func _ready():
 	for n in [world, player, enemies, night, projectiles]: add_child(n)
 	var layer = CanvasLayer.new(); add_child(layer); layer.add_child(hud); hud.pressed.connect(act)
 	if ProjectSettings.get_setting("survival/debug/enabled", false):
 		var panel = DebugPanel.new(); panel.main = self; layer.add_child(panel)
-	Settings.load_file(); inv_ui.main = self; add_child(inv_ui); menu.main = self; add_child(menu); character_ui.main = self; add_child(character_ui)
+	Settings.load_file(); crafting_ui.main = self; add_child(crafting_ui); inv_ui.main = self; add_child(inv_ui); menu.main = self; add_child(menu); character_ui.main = self; add_child(character_ui)
 	Game.active = 0; reset(); menu.open_main()
 func reset():
 	auto_t = 0.0; flash = 0.0; world.build = 0; player.stamina = Game.max_stamina(); player.swing = 0.0; player.dodge = 0.0; player.face = Vector2.DOWN
 	hud.release()
 	if inv_ui.visible: inv_ui.close()
 	if character_ui.visible: character_ui.close()
+	if crafting_ui.visible: crafting_ui.close()
 	enemies.restore(Game.s.enemies); projectiles.clear_active(); world.shots = []; player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 func pack(): Game.s.pos = [player.position.x, player.position.y]; Game.s.enemies = enemies.serialize()
 func save_game():
@@ -55,6 +58,7 @@ func to_background():
 	autosave()
 	if inv_ui.visible: inv_ui.close()
 	if character_ui.visible: character_ui.close()
+	if crafting_ui.visible: crafting_ui.close()
 	if not menu.visible: menu.open_pause()
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT: to_background()
@@ -78,8 +82,11 @@ func act(id):
 			var duration = float(weapon.get("cooldown", 0.5))
 			player.begin_attack(str(weapon.get("animation", "slash")), duration)
 			if weapon_type == "bow":
+				if Game.count("arrow") <= 0:
+					player.swing = 0.0; Game.msg = "Panah habis. Buat panah di Workbench."; return
+				Game.add("arrow", -1)
 				projectiles.fire(player.position + player.face * 18.0, player.face, float(weapon.get("projectile_speed", 430)), damage, float(weapon.get("range", 285)))
-				Game.msg = "Panah dilepaskan (amunisi tidak terbatas)" if not critical else Game.msg
+				Game.msg = "Panah dilepaskan" if not critical else Game.msg
 			else:
 				var reach = float(weapon.get("range", 55))
 				for e in enemies.alive():
@@ -88,7 +95,7 @@ func act(id):
 		"dodge": player.roll()
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()
-		"craft": Game.craft_sword()
+		"craft": crafting_ui.open()
 		"eat": Game.eat(player)
 		"inv": inv_ui.toggle()
 		"character": character_ui.open()
@@ -108,6 +115,7 @@ func _process(delta):
 	Game.s.t += delta / 180.0; enemies.tick(delta, player, world)
 	if Game.s.t >= 1:
 		Game.s.t = 0.0; Game.s.day += 1; Game.add("wood", 3 * Game.population()); Game.add("food", Game.population())
+		Farming.new_day()
 	night.color = Color(0.45,0.45,0.7) if Game.night() else Color.WHITE
 	world.tick(delta, enemies.alive())
 	if Game.s.hp <= 0:

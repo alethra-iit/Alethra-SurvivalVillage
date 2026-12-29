@@ -1,6 +1,7 @@
 extends Node
 const Save = preload("res://scripts/save.gd")
 const WeaponSystem = preload("res://scripts/weapon_system.gd")
+const Inventory = preload("res://scripts/inventory.gd")
 var fails = 0
 func check(ok: bool, what: String) -> void:
 	if not ok:
@@ -29,10 +30,17 @@ func _ready() -> void:
 	check(bow.weapon_type == "bow" and float(bow.range) > float(spear.range), "busur punya jangkauan terjauh")
 	var target = main.enemies.spawn("slime", main.player.position + Vector2(65, 0), false)
 	main.player.face = Vector2.RIGHT
+	Game.add("arrow", 2)
+	var arrows_before = Game.count("arrow")
 	main.act("attack")
 	main.projectiles._process(0.12)
-	check(main.projectiles.active.size() == 0 and target.hp < float(Game.monsters.slime.hp), "busur melepas panah dan damage saat mengenai target")
-	check(main.projectiles.active[0].get_meta("remaining") < float(bow.range), "panah menempuh jarak; amunisi tidak dikonsumsi")
+	check(Game.count("arrow") == arrows_before - 1, "tembakan busur mengonsumsi satu panah")
+	check(main.projectiles.active.size() == 0 and main.projectiles.pool.size() > 0 and target.hp < float(Game.monsters.slime.hp), "busur melepas panah, mengenai target, lalu memakai pool")
+	main.player.swing = 0.0
+	Game.s.bag = Inventory.empty_bag()
+	var arrows_pool_before = main.projectiles.pool.size()
+	main.act("attack")
+	check(main.projectiles.pool.size() == arrows_pool_before and Game.msg.find("Panah habis") >= 0, "busur tidak menembak tanpa panah")
 	var old = main.enemies.spawn("skeleton", Vector2(260, 0), false)
 	old.position = Vector2(260, 0)
 	old.tick(0.1, main.player, main.world)
@@ -58,14 +66,14 @@ func _ready() -> void:
 	main.pack()
 	check(main.save_game(), "save Tahap 5 tersimpan")
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(Save.path(Game.slot)))
-	check(int(raw.version) == 6, "versi save naik ke v6")
+	check(int(raw.version) == 8, "versi save naik ke v8")
 	# Save v5 lama tanpa field AI baru tetap dimigrasikan.
 	var old_save = Game.base_state()
 	old_save.version = 5
 	old_save.enemies = [{"k":"skeleton","x":40,"y":50,"hp":20,"raid":false,"cd":0,"hx":40,"hy":50}]
 	check(Save.write(2, old_save), "fixture save v5 dibuat")
 	var migrated = Save.read(2, Game.base_state(), Game.items)
-	check(int(migrated.version) == 6 and migrated.enemies[0].has("state"), "migrasi save v5 ke v6")
+	check(int(migrated.version) == 8 and migrated.enemies[0].has("state"), "migrasi save v5 ke v8")
 	main.enemies.restore(migrated.enemies)
 	check(main.enemies.alive().size() == 1 and main.enemies.alive()[0].kind == "skeleton", "monster save lama dipulihkan")
 	print("SMOKE COMBAT OK" if fails == 0 else "SMOKE COMBAT GAGAL: %d" % fails)

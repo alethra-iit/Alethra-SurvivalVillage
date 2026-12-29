@@ -2,7 +2,7 @@ extends RefCounted
 const Inventory = preload("res://scripts/inventory.gd")
 const Equipment = preload("res://scripts/equipment.gd")
 const Attributes = preload("res://scripts/attributes.gd")
-const VERSION = 6
+const VERSION = 8
 const SLOTS = 3
 static var dir = "user://"
 static var items_db = {}
@@ -77,7 +77,28 @@ static func migrate(raw_data, defaults, db = null) -> Dictionary:
 				enemy["pt"] = float(enemy.get("pt", 1.0))
 				enemy["fx"] = float(enemy.get("fx", 0.0))
 				enemy["fy"] = float(enemy.get("fy", 1.0))
-	d.version = VERSION
+	if version < 7:
+		# Tahap 6: panah awal diberikan satu kali kepada pemilik busur lama.
+		var owns_bow = false
+		var hand = d.get("equipment", {}).get("main_hand", {})
+		if hand is Dictionary and str(hand.get("id", "")) == "hunter_bow": owns_bow = true
+		for entry in d.get("bag", []):
+			if Inventory.slot_id(entry) == "hunter_bow": owns_bow = true
+		if owns_bow and Inventory.count(d.get("bag", []), "arrow") <= 0:
+			Inventory.add(d.bag, use_db, "arrow", 12, true)
+		d.crafting_intro = true
+	if version < 8:
+		# Tahap 7: state petak tanam tersimpan pada thing; bangunan kandang memakai
+		# daftar things yang sudah ada sehingga save lama tetap kompatibel.
+		for thing in d.get("things", []):
+			if thing is Dictionary and str(thing.get("k", "")) == "farm":
+				thing["tilled"] = bool(thing.get("tilled", false))
+				thing["crop"] = str(thing.get("crop", ""))
+				thing["growth"] = float(thing.get("growth", 0.0))
+				thing["watered"] = bool(thing.get("watered", false))
+				thing["fertilized"] = bool(thing.get("fertilized", false))
+				thing["quality"] = str(thing.get("quality", "normal"))
+		d.version = VERSION
 	d.merge(defaults)
 	d.bag = Inventory.sanitize_bag(d.get("bag", []), use_db)
 	d.quick = Inventory.sanitize_quick(d.get("quick", []), use_db)

@@ -5,12 +5,15 @@ const ItemDB = preload("res://scripts/item_db.gd")
 const Equipment = preload("res://scripts/equipment.gd")
 const Attributes = preload("res://scripts/attributes.gd")
 const WeaponSystem = preload("res://scripts/weapon_system.gd")
+const Farming = preload("res://scripts/farming.gd")
+var farming_defs = _json("farming")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
 var items = _json("items")
 var recipes = _json("recipes")
 var loot_tables = _json("loot_tables")
+var resources = _json("resources")
 var s = {}
 var slot = 1
 var active = 0
@@ -27,9 +30,9 @@ func base_state():
 	return {
 		"version":Save.VERSION, "pos":[0,60], "hp":100, "lvl":1, "xp":0,
 		"attributes":Attributes.defaults(), "attribute_points":0,
-		"equipment":Equipment.empty_slots(),
+		"equipment":Equipment.empty_slots(), "crafting_intro":false,
 		"day":1, "t":0.1, "bag":Inventory.empty_bag(), "quick":Inventory.empty_quick(),
-		"things":[], "enemies":[], "raid_day":0, "spawn_timer":0.0, "saved_at":0
+		"things":[], "enemies":[], "raid_day":0, "spawn_timer":0.0, "saved_at":0, "selected_seed":"wheat"
 	}
 
 func fresh():
@@ -40,7 +43,11 @@ func fresh():
 	for i in 90:
 		var p = Vector2(r.randf_range(-1150,1150), r.randf_range(-750,750))
 		if p.length() > 300:
-			s.things.append({"k":"tree" if p.x < 200 else "rock", "x":p.x, "y":p.y, "hp":3, "g":-1.0})
+			var roll = r.randf()
+			var kind = "tree" if roll < 0.28 else ("rock" if roll < 0.52 else ("copper_vein" if roll < 0.65 else ("iron_vein" if roll < 0.76 else ("coal_vein" if roll < 0.87 else ("fiber_plant" if roll < 0.95 else "herb_plant")))))
+			s.things.append({"k":kind, "x":p.x, "y":p.y, "hp":3, "g":-1.0, "respawn":0.0})
+	for spec in [["copper_vein",340,70],["iron_vein",-360,120],["coal_vein",110,-390],["fiber_plant",-120,350],["herb_plant",210,330]]:
+		s.things.append({"k":spec[0],"x":spec[1],"y":spec[2],"hp":3,"g":-1.0,"respawn":0.0})
 
 func night():
 	return s.t > NIGHT
@@ -111,28 +118,46 @@ func pay(cost: Dictionary) -> bool:
 		add(str(k), -int(cost[k]))
 	return true
 
-func craft_sword() -> bool:
-	var recipe: Dictionary = recipes.get("sword", {})
-	var result = str(recipe.get("result", "iron_sword"))
-	var qty = maxi(1, int(recipe.get("qty", 1)))
+func has_station(station: String) -> bool:
+	if station == "": return true
+	for thing in s.things:
+		if str(thing.get("k", "")) == station and float(thing.get("hp", 0.0)) > 0.0:
+			return true
+	return false
+
+func craft_recipe(recipe_id: String) -> bool:
+	var recipe: Dictionary = recipes.get(recipe_id, {})
+	if recipe.is_empty(): msg = "Resep tidak ditemukan"; return false
+	var station = str(recipe.get("station", ""))
+	if not has_station(station):
+		msg = "Bangun %s terlebih dahulu" % ("Workbench" if station == "workbench" else "Blacksmith")
+		return false
 	var trial_bag = s.bag.duplicate(true)
 	var cost: Dictionary = recipe.get("cost", {})
-	# Kerjakan pembayaran dan penambahan pada salinan agar transaksi atomik:
-	# tidak ada bahan yang hilang bila tas penuh atau resep tidak terpenuhi.
 	for key in cost:
-		var id = str(key)
-		if Inventory.count(trial_bag, id) < int(cost[key]):
-			msg = "Bahan kurang: " + ItemDB.name_of(items, id)
+		if Inventory.count(trial_bag, str(key)) < int(cost[key]):
+			msg = "Bahan kurang: %s (%d/%d)" % [ItemDB.name_of(items, str(key)), Inventory.count(trial_bag, str(key)), int(cost[key])]
 			return false
-	for key in cost:
-		Inventory.remove(trial_bag, str(key), int(cost[key]))
-	var left = Inventory.add(trial_bag, items, result, qty, false)
-	if left > 0:
-		msg = "Tas penuh! Kosongkan slot untuk pedang."
-		return false
+	for key in cost: Inventory.remove(trial_bag, str(key), int(cost[key]))
+	var result = str(recipe.get("result", recipe_id))
+	var qty = maxi(1, int(recipe.get("qty", 1)))
+	if Inventory.add(trial_bag, items, result, qty, false) > 0:
+		msg = "Tas penuh! Kosongkan slot untuk hasil crafting."; return false
+	var bonus_arrows = maxi(0, int(recipe.get("bonus_arrows", 0)))
+	if bonus_arrows > 0 and Inventory.add(trial_bag, items, "arrow", bonus_arrows, false) > 0:
+		msg = "Tas penuh! Sediakan slot untuk panah."; return false
 	s.bag = trial_bag
-	msg = "%s dibuat dan masuk ke TAS" % ItemDB.name_of(items, result)
+	msg = "%s berhasil dibuat%s" % [ItemDB.name_of(items, result), " (+%d panah)" % bonus_arrows if bonus_arrows > 0 else ""]
 	return true
+
+func craft_sword() -> bool:
+	# Kompatibilitas tombol TEMPA lama; resep pedang sekarang melalui Blacksmith.
+	return craft_recipe("iron_sword")
+
+func tool_type() -> String:
+	var hand = s.get("equipment", {}).get("main_hand", {})
+	var id = str(hand.get("id", "")) if hand is Dictionary else ""
+	return str(items.get(id, {}).get("tool_type", ""))
 
 func use_item(id: String, slot_idx: int = -1, player = null) -> bool:
 	if not items.has(id) or not ItemDB.is_usable(items, id):
@@ -187,6 +212,24 @@ func spend_attribute(id: String, player = null) -> bool:
 	msg = "%s meningkat menjadi %d" % [Attributes.definition(id).name, attribute_value(id)]
 	return true
 
+func farming_data() -> Dictionary:
+	return farming_defs
+
+func plant_seed(crop_id: String) -> bool:
+	if not Farming.crops().has(crop_id): return false
+	s.selected_seed = crop_id
+	msg = "Benih aktif: %s" % Farming.crops()[crop_id].name
+	return true
+
+func fertilize_nearest(position: Vector2) -> bool:
+	var best = null; var dist = 75.0
+	for thing in s.things:
+		if str(thing.get("k", "")) == "farm":
+			var d = position.distance_to(Vector2(float(thing.x), float(thing.y)))
+			if d < dist: best = thing; dist = d
+	if best == null: msg = "Tidak ada petak di dekatmu"; return false
+	return Farming.fertilize(best)
+
 func population():
 	return s.things.filter(func(t): return t.k == "house").size()
 
@@ -209,6 +252,13 @@ func load_game():
 		msg = ("Save slot %d tidak bisa dibaca" if FileAccess.file_exists(Save.path(slot)) else "Slot %d kosong") % slot
 		return false
 	s = d
+	_ensure_resource_nodes()
 	active = slot
 	msg = "Slot %d dimuat" % slot
 	return true
+
+func _ensure_resource_nodes() -> void:
+	var present = {}
+	for thing in s.get("things", []): present[str(thing.get("k", ""))] = true
+	for spec in [["copper_vein",340,70],["iron_vein",-360,120],["coal_vein",110,-390],["fiber_plant",-120,350],["herb_plant",210,330]]:
+		if not present.has(spec[0]): s.things.append({"k":spec[0],"x":spec[1],"y":spec[2],"hp":3,"g":-1.0,"respawn":0.0})
