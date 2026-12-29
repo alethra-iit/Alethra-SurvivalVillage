@@ -1,6 +1,6 @@
 extends PanelContainer
 signal use_requested(slot_idx: int); signal split_requested(slot_idx: int); signal move_toggled(slot_idx: int); signal quick_toggled(q_idx: int, item_id: String)
-const ItemDB = preload("res://scripts/item_db.gd"); const Inventory = preload("res://scripts/inventory.gd"); const ItemIcon = preload("res://scripts/inv/item_icon.gd")
+const ItemDB = preload("res://scripts/item_db.gd"); const Inventory = preload("res://scripts/inventory.gd"); const ItemIcon = preload("res://scripts/inv/item_icon.gd"); const Equipment = preload("res://scripts/equipment.gd")
 var current_slot: int = -1; var current_id: String = ""
 var icon_box = Control.new(); var name_lbl = Label.new(); var meta_lbl = Label.new(); var stack_lbl = Label.new()
 var desc_lbl = Label.new(); var effect_lbl = Label.new(); var use_btn = Button.new(); var split_btn = Button.new(); var move_btn = Button.new()
@@ -47,11 +47,16 @@ func show_item(slot_idx: int, bag: Array, quick: Array, db: Dictionary, is_movin
 	var qty = Inventory.slot_qty(bag[slot_idx]); var cap = ItemDB.max_stack(db, current_id); var total = Inventory.count(bag, current_id)
 	var rar = ItemDB.rarity_of(db, current_id); var cat = ItemDB.category_of(db, current_id); var rcol = ItemDB.rarity_color(db, current_id)
 	_icon_name = ItemDB.icon_of(db, current_id); _icon_col = ItemDB.color_of(db, current_id); _icon_border = rcol; icon_box.queue_redraw()
-	name_lbl.text = ItemDB.name_of(db, current_id)
+	name_lbl.text = Equipment.item_name(bag[slot_idx], db)
 	meta_lbl.text = "%s  •  %s" % [ItemDB.rarity_label(rar), ItemDB.category_label(cat)]; meta_lbl.add_theme_color_override("font_color", rcol)
 	stack_lbl.text = "Tumpukan: %d/%d  (Total: %d)" % [qty, cap, total]; desc_lbl.text = ItemDB.desc_of(db, current_id)
 	var eff = ItemDB.effect_text(db, current_id)
-	effect_lbl.text = ("Efek: " + eff) if eff != "" else "Tidak dipakai langsung"
+	if eff != "":
+		effect_lbl.text = "Efek: " + eff
+	elif ItemDB.category_of(db, current_id) == "equipment":
+		effect_lbl.text = "Pasang melalui layar Character."
+	else:
+		effect_lbl.text = "Tidak dipakai langsung"
 	var usable = ItemDB.is_usable(db, current_id)
 	use_btn.disabled = not usable; split_btn.disabled = qty < 2 or Inventory.used_slots(bag) >= bag.size()
 	move_btn.disabled = false; move_btn.text = "Batal" if is_moving else "Pindah"

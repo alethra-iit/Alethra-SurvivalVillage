@@ -117,5 +117,167 @@
     "heal": 999,
     "stamina": 100,
     "desc": "Ramuan epik yang memulihkan seluruh HP dan stamina sekaligus."
+  },
+  "leather_cap": {
+    "name": "Topi Kulit",
+    "category": "equipment",
+    "rarity": "uncommon",
+    "max_stack": 1,
+    "color": "a0693e",
+    "icon": "leather_cap",
+    "equip_slot": "head",
+    "stats": {
+      "defense": 1
+    },
+    "desc": "Pelindung kepala sederhana dari kulit tebal."
+  },
+  "hunter_vest": {
+    "name": "Rompi Pemburu",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "597c4f",
+    "icon": "hunter_vest",
+    "equip_slot": "body",
+    "stats": {
+      "defense": 2,
+      "max_hp": 10
+    },
+    "desc": "Rompi ringan yang memberi perlindungan dan sedikit HP maksimum."
+  },
+  "sturdy_pants": {
+    "name": "Celana Kokoh",
+    "category": "equipment",
+    "rarity": "uncommon",
+    "max_stack": 1,
+    "color": "806044",
+    "icon": "sturdy_pants",
+    "equip_slot": "legs",
+    "stats": {
+      "defense": 1
+    },
+    "desc": "Celana lapangan yang mengurangi sebagian serangan."
+  },
+  "swift_boots": {
+    "name": "Sepatu Gesit",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "b78b48",
+    "icon": "swift_boots",
+    "equip_slot": "feet",
+    "stats": {
+      "defense": 1,
+      "move_speed_pct": 0.04
+    },
+    "desc": "Sepatu ringan untuk bergerak 4% lebih cepat."
+  },
+  "iron_sword": {
+    "name": "Pedang Besi",
+    "category": "equipment",
+    "rarity": "uncommon",
+    "max_stack": 1,
+    "color": "c8cbd0",
+    "icon": "sword",
+    "equip_slot": "main_hand",
+    "stats": {
+      "attack": 6
+    },
+    "desc": "Pedang besi satu tangan. Menambah 6 serangan."
+  },
+  "battle_axe": {
+    "name": "Kapak Perang",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "9da5ad",
+    "icon": "axe",
+    "equip_slot": "main_hand",
+    "stats": {
+      "attack": 10,
+      "move_speed_pct": -0.05
+    },
+    "desc": "Kapak berat dengan serangan tinggi, tetapi memperlambat gerak 5%."
+  },
+  "wood_shield": {
+    "name": "Perisai Kayu",
+    "category": "equipment",
+    "rarity": "uncommon",
+    "max_stack": 1,
+    "color": "9b7048",
+    "icon": "shield",
+    "equip_slot": "off_hand",
+    "stats": {
+      "defense": 3
+    },
+    "desc": "Perisai kayu yang mengurangi kerusakan masuk."
+  },
+  "iron_shield": {
+    "name": "Perisai Besi",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "8c9aa8",
+    "icon": "shield",
+    "equip_slot": "off_hand",
+    "stats": {
+      "defense": 5
+    },
+    "desc": "Perisai besi yang memberi pertahanan kuat."
+  },
+  "copper_ring": {
+    "name": "Cincin Tembaga",
+    "category": "equipment",
+    "rarity": "uncommon",
+    "max_stack": 1,
+    "color": "c98c55",
+    "icon": "ring",
+    "equip_slot": "accessory",
+    "stats": {
+      "attack": 2
+    },
+    "desc": "Cincin sederhana yang menambah 2 serangan."
+  },
+  "vitality_amulet": {
+    "name": "Liontin Vitalitas",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "5bb9a8",
+    "icon": "amulet",
+    "equip_slot": "accessory",
+    "stats": {
+      "max_hp": 20,
+      "vitality": 1
+    },
+    "desc": "Liontin yang menambah HP maksimum dan 1 Vitalitas."
+  },
+  "lucky_charm": {
+    "name": "Jimat Keberuntungan",
+    "category": "equipment",
+    "rarity": "epic",
+    "max_stack": 1,
+    "color": "b464ff",
+    "icon": "charm",
+    "equip_slot": "accessory",
+    "stats": {
+      "crit_chance": 0.05,
+      "luck": 1
+    },
+    "desc": "Jimat langka dengan tambahan 5% peluang kritis dan 1 Keberuntungan."
+  },
+  "explorer_charm": {
+    "name": "Jimat Penjelajah",
+    "category": "equipment",
+    "rarity": "rare",
+    "max_stack": 1,
+    "color": "54a8c4",
+    "icon": "charm",
+    "equip_slot": "accessory",
+    "stats": {
+      "xp_gain_pct": 0.1,
+      "intelligence": 1
+    },
+    "desc": "Meningkatkan perolehan XP sebesar 10% dan 1 Kecerdasan."
   }
 }

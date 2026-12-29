@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.4.0 (versionCode 5) - Tahap 4: equipment, atribut, dan Character
+### Baru
+- Sembilan slot perlengkapan: Head, Body, Legs, Feet, Main Hand, Off Hand, dan Accessory 1-3.
+- Item equipment didefinisikan di `data/items.json`, termasuk slot yang cocok, rarity, statistik, dan deskripsi. Item dapat dipasang/dilepas tanpa menghilangkan instance dari tas.
+- Layar `Character` melalui tombol `CHAR` di HUD atau tombol `V`: menampilkan equipment, daftar item yang sesuai untuk slot terpilih, statistik item, serta perbandingan perubahan terhadap item terpasang.
+- Enam atribut dasar (nilai awal 5): Strength, Vitality, Agility, Endurance, Intelligence, dan Luck. Setiap naik level memberi 3 poin atribut yang bisa dialokasikan di layar Character.
+- Efek nyata atribut: STR +2 serangan/poin; VIT +8 HP maksimum/poin; AGI +2,5% kecepatan/poin; END +5 stamina maksimum dan +0,5 regenerasi stamina/detik/poin; INT +3% XP/poin; LCK +1% peluang kritis/poin.
+- Efek equipment: bonus serangan, pertahanan (mengurangi damage), HP/stamina, kecepatan gerak, regenerasi stamina, XP, peluang kritis, dan bonus atribut.
+- `TEMPA` kini membuat item Pedang Besi ke inventory; item tersebut perlu dipasang pada Main Hand agar bonus serangnya aktif.
+- Panel debug: `+Equipment`, `Level +1`, dan `Buat Save v4` untuk pengujian cepat.
+- Smoke test headless `tests/smoke_character.gd` untuk slot, perbandingan, efek atribut/equipment, save v5, dan migrasi pedang lama.
+
+### Migrasi save v1-v4 -> v5
+- Semua migrasi lama v1-v4 tetap dipertahankan: inventory lama (`inv`) tetap dipindahkan ke grid `bag`, data monster, raid, dan `saved_at` tetap dipulihkan sesuai versi asal.
+- Field `sword` lama dikonversi ke item `iron_sword` yang otomatis dipasang di Main Hand. Nilai upgrade lama dipertahankan sebagai bonus serangan (+6 per level lama), sehingga save tidak kehilangan kekuatan pedang.
+- Save ditambah `equipment`, enam nilai `attributes` (masing-masing 5), dan `attribute_points` (0 untuk save lama). Save versi lebih baru dari 5 tetap ditolak.
+
+### Build Android
+- Versi aplikasi dinaikkan ke 1.4.0 / versionCode 5. Nama paket Android dan nama secrets/alias keystore tidak diubah. Tidak ada keystore atau password dalam paket proyek.
+
 ## 1.3.0 (versionCode 4) - Tahap 3: item berbasis data dan inventory grid
 ### Baru
 - Definisi item lengkap di `data/items.json`: kategori (`material`, `food`, `medicine`), rarity (`common`, `uncommon`, `rare`, `epic`), `max_stack`, warna/ikon prosedural, deskripsi, dan efek (`heal`, `stamina`, `xp`).
@@ -23,37 +43,22 @@ Otomatis saat dimuat: seluruh jumlah bahan di `inv` dipindahkan ke `bag` sesuai 
 - Konfirmasi sebelum menimpa save (SIMPAN, menu jeda, Game Baru).
 - Pengaturan: interval autosave, ketebalan latar tombol, layar tetap menyala.
 - Panel debug: Autosave Kini, Autosave 5 dtk, Tes Minimize, Buat Save v2 (hanya di slot kosong).
-- Tes headless `tests/smoke_menu.gd`.
 
 ### Perubahan perilaku
 - Game kini mulai di menu utama.
-- Autosave menulis ke slot permainan yang berjalan (slot terakhir dipakai Game Baru, Muat, atau Simpan).
-  Simpanan manual di slot itu akan diperbarui oleh autosave.
+- Autosave menulis ke slot permainan yang berjalan (slot terakhir dipakai Game Baru, Muat, atau Simpan). Simpanan manual di slot itu akan diperbarui oleh autosave.
 - Tombol SLOT hanya memilih slot untuk SIMPAN/MUAT, tidak memindahkan autosave.
 - MUAT slot lain menyimpan permainan berjalan lebih dulu.
-- Tombol Kembali Android tidak lagi langsung menutup aplikasi.
-
-### Migrasi save v1/v2 -> v3
-Otomatis saat dimuat; menambah `saved_at`. File berubah setelah disimpan (termasuk autosave),
-dan sejak itu tidak bisa dibaca APK 1.1.0 atau lebih lama.
+- Migrasi save v1/v2 -> v3 otomatis saat dimuat.
 
 ## 1.1.0 (versionCode 2) - Tahap 1: stabil dan mudah diuji
 ### Baru
-- Panel debug: +Bahan (20 tiap jenis), Isi HP, Ke Malam, Ke Pagi, Hapus Monster, FPS + jumlah monster.
-- Smoke test headless; job `smoke` di GitHub Actions wajib lolos sebelum APK dibuat.
+- Panel debug dan smoke test headless.
 - Save versi 2: menyimpan semua monster (posisi, HP), status raid harian, dan timer spawn.
-
-### Diubah
-- Tombol diperbesar, ditata ulang, label di tengah, mengikuti area aman (notch/kamera).
-- Data dipecah ke `data/monsters|buildings|items|recipes.json`.
-- Logika monster pindah ke `enemies.gd`, save ke `save.gd`.
+- Data monster, bangunan, item, dan resep berada di folder `data/`.
 
 ### Diperbaiki
 - Muat ulang tidak lagi menghapus monster atau raid.
 - Jari kedua di sisi kiri tidak merebut joystick; joystick dilepas saat app diminimalkan.
-- Save rusak atau dari versi lebih baru ditolak dengan pesan.
+- Save rusak atau dari versi lebih baru ditolak.
 - Save ditulis lewat file sementara agar tidak rusak bila app ditutup saat menyimpan.
-
-### Migrasi save v1 -> v2
-Otomatis saat MUAT; file baru berubah setelah SIMPAN. Save v1 tidak pernah menyimpan monster,
-jadi save yang dibuat saat malam akan memunculkan raid malam itu lagi (penuh).

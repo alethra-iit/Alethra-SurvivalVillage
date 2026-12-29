@@ -1,7 +1,7 @@
 extends RefCounted
 const BTN = {"attack":["SERANG",-90,-95,60],"dodge":["HINDAR",-220,-62,44],"use":["AKSI",-205,-172,48],
 	"build":["BANGUN",-85,-218,46],"craft":["TEMPA",-322,-55,40],"eat":["MAKAN",-322,-145,40],
-	"inv":["TAS",-80,-328,42],"save":["SIMPAN",-240,40,34],"load":["MUAT",-160,40,34],
+	"inv":["TAS",-80,-328,42],"character":["CHAR",-400,-280,34],"save":["SIMPAN",-240,40,34],"load":["MUAT",-160,40,34],
 	"slot":["SLOT",-80,40,34],"pause":["JEDA",-400,40,34]}
 const QUICK_COUNT = 4; const QUICK_SIZE = 48.0; const QUICK_GAP = 6.0
 static func pos(id, view: Vector2, ins: Vector4) -> Vector2:

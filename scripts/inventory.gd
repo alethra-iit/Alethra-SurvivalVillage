@@ -25,12 +25,40 @@ static func used_slots(bag: Array) -> int:
 	for s in bag:
 		if not slot_empty(s): n += 1
 	return n
+static func free_slots(bag: Array) -> int:
+	return bag.size() - used_slots(bag)
+static func add_instance(bag: Array, db: Dictionary, instance: Dictionary, expand_if_full: bool = false) -> int:
+	var id = str(instance.get("id", ""))
+	if not db.has(id): return 0
+	var qty = maxi(1, int(instance.get("qty", 1)))
+	var upgrade = maxi(0, int(instance.get("upgrade", 0)))
+	var is_unique = ItemDB.category_of(db, id) == "equipment" or upgrade > 0
+	if not is_unique:
+		return qty - add(bag, db, id, qty, expand_if_full)
+	var added = 0
+	for n in qty:
+		var dest = -1
+		for i in bag.size():
+			if slot_empty(bag[i]): dest = i; break
+		if dest < 0 and expand_if_full:
+			dest = bag.size()
+			for j in COLS: bag.append({})
+		if dest < 0: break
+		var copy = {"id":id, "qty":1}
+		if upgrade > 0: copy.upgrade = upgrade
+		bag[dest] = copy
+		added += 1
+	return added
 static func find_first(bag: Array, id: String) -> int:
 	for i in bag.size():
 		if slot_id(bag[i]) == id: return i
 	return -1
 static func add(bag: Array, db: Dictionary, id: String, qty: int, expand_if_full: bool = false) -> int:
 	if qty <= 0 or not db.has(id): return maxi(0, qty)
+	# Equipment selalu menjadi instance tersendiri, tidak pernah menumpuk
+	# seperti bahan. Ini menjaga upgrade dan identitas tiap perlengkapan.
+	if ItemDB.category_of(db, id) == "equipment":
+		return qty - add_instance(bag, db, {"id": id, "qty": qty}, expand_if_full)
 	var cap = ItemDB.max_stack(db, id)
 	var left = qty
 	for i in bag.size():
@@ -80,7 +108,7 @@ static func swap_or_merge(bag: Array, db: Dictionary, from_idx: int, to_idx: int
 	if slot_empty(bag[from_idx]): return "none"
 	var a_id = slot_id(bag[from_idx])
 	var a_qty = slot_qty(bag[from_idx])
-	if slot_id(bag[to_idx]) == a_id:
+	if slot_id(bag[to_idx]) == a_id and ItemDB.category_of(db, a_id) != "equipment" and int(bag[from_idx].get("upgrade", 0)) <= 0 and int(bag[to_idx].get("upgrade", 0)) <= 0:
 		var cap = ItemDB.max_stack(db, a_id)
 		var b_qty = slot_qty(bag[to_idx])
 		if b_qty < cap:
@@ -130,12 +158,24 @@ static func _compare_ids(a: String, b: String, totals: Dictionary, db: Dictionar
 	return ItemDB.name_of(db, a).naturalnocasecmp_to(ItemDB.name_of(db, b)) < 0
 static func compact_and_sort(bag: Array, db: Dictionary, mode: String) -> void:
 	var totals = {}
+	var unique_entries = []
 	for s in bag:
-		if not slot_empty(s):
-			var id = slot_id(s)
+		if slot_empty(s): continue
+		var id = slot_id(s)
+		if ItemDB.category_of(db, id) == "equipment" or int(s.get("upgrade", 0)) > 0:
+			for n in slot_qty(s):
+				var copy = {"id":id, "qty":1}
+				var upgrade = maxi(0, int(s.get("upgrade", 0)))
+				if upgrade > 0: copy.upgrade = upgrade
+				unique_entries.append(copy)
+		else:
 			totals[id] = int(totals.get(id, 0)) + slot_qty(s)
 	var ids = totals.keys()
 	ids.sort_custom(func(a, b): return _compare_ids(a, b, totals, db, mode))
+	unique_entries.sort_custom(func(a, b):
+		var na = ItemDB.name_of(db, str(a.id)); var nb = ItemDB.name_of(db, str(b.id))
+		if na == nb: return int(a.get("upgrade", 0)) > int(b.get("upgrade", 0))
+		return na.naturalnocasecmp_to(nb) < 0)
 	var built = []
 	for id in ids:
 		var left = int(totals[id])
@@ -144,6 +184,7 @@ static func compact_and_sort(bag: Array, db: Dictionary, mode: String) -> void:
 			var put = mini(left, cap)
 			built.append({"id": id, "qty": put})
 			left -= put
+	built.append_array(unique_entries)
 	var target = maxi(SLOTS, int(ceili(float(built.size()) / COLS)) * COLS)
 	bag.clear()
 	for e in built: bag.append(e)
@@ -176,8 +217,16 @@ static func sanitize_bag(raw, db: Dictionary, min_slots: int = SLOTS) -> Array:
 			var id = str(s.get("id", "")); var qty = int(s.get("qty", 0))
 			if not db.has(id) or qty <= 0: out.append({}); continue
 			var cap = ItemDB.max_stack(db, id)
-			out.append({"id": id, "qty": mini(qty, cap)})
-			if qty > cap: overflow.append({"id": id, "qty": qty - cap})
+			var upgrade = maxi(0, int(s.get("upgrade", 0)))
+			var unique = ItemDB.category_of(db, id) == "equipment" or upgrade > 0
+			if unique:
+				for n in qty:
+					var copy = {"id":id, "qty":1}
+					if upgrade > 0: copy.upgrade = upgrade
+					out.append(copy)
+			else:
+				out.append({"id": id, "qty": mini(qty, cap)})
+				if qty > cap: overflow.append({"id": id, "qty": qty - cap})
 	var target = maxi(min_slots, int(ceili(float(out.size()) / COLS)) * COLS)
 	while out.size() < target: out.append({})
 	for e in overflow: add(out, db, e.id, int(e.qty), true)

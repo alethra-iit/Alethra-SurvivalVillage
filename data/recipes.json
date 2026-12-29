@@ -1,4 +1,16 @@
 {
-"sword":{"cost":{"wood":5,"stone":4},"per_level":{"stone":4}},
-"repair":{"cost":{"wood":2},"hp":40}
+  "sword": {
+    "cost": {
+      "wood": 5,
+      "stone": 4
+    },
+    "result": "iron_sword",
+    "qty": 1
+  },
+  "repair": {
+    "cost": {
+      "wood": 2
+    },
+    "hp": 40
+  }
 }

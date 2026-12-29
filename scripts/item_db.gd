@@ -1,5 +1,5 @@
 extends RefCounted
-const CATEGORIES = [["all","Semua",-1],["material","Bahan",0],["food","Makanan",1],["medicine","Obat",2]]
+const CATEGORIES = [["all","Semua",-1],["material","Bahan",0],["food","Makanan",1],["medicine","Obat",2],["equipment","Perlengkapan",3]]
 const RARITIES = {
 	"common":{"label":"Umum","rank":0,"color":Color("b8bec4")},
 	"uncommon":{"label":"Tak Umum","rank":1,"color":Color("4dc96e")},
@@ -50,4 +50,6 @@ static func validate(db: Dictionary) -> Array:
 		if category_order(str(d.get("category", ""))) == 99: errs.append("%s category tidak valid" % id)
 		if not RARITIES.has(str(d.get("rarity", ""))): errs.append("%s rarity tidak valid" % id)
 		if int(d.get("max_stack", 0)) < 1: errs.append("%s max_stack < 1" % id)
+		if str(d.get("equip_slot", "")) != "" and str(d.get("category", "")) != "equipment": errs.append("%s equip_slot harus category equipment" % id)
+		if str(d.get("category", "")) == "equipment" and str(d.get("equip_slot", "")) == "": errs.append("%s equipment tanpa equip_slot" % id)
 	return errs

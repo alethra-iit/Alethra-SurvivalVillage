@@ -48,8 +48,8 @@ func _draw():
 	_draw_quick_slots(v)
 	var m = get_parent().get_parent(); var o = Vector2(ins.x + 10, ins.y)
 	draw_rect(Rect2(o + Vector2(0,10), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
-	draw_rect(Rect2(o + Vector2(0,28), Vector2(2.0 * m.player.stamina, 10)), Color.GREEN)
-	text(o + Vector2(0,58), "Lv %d  XP %d  Pedang +%d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.s.sword, Game.slot,
+	draw_rect(Rect2(o + Vector2(0,28), Vector2(2.0 * 100.0 * m.player.stamina / Game.max_stamina(), 10)), Color.GREEN)
+	text(o + Vector2(0,58), "Lv %d  XP %d  ATK %d  DEF %.0f  Poin %d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.atk(), Game.defense(), Game.s.attribute_points, Game.slot,
 		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active], 15)
 	text(o + Vector2(0,80), "Kayu %d  Batu %d  Makanan %d  Kulit %d  Tas %d/%d" % [
 		Game.count("wood"), Game.count("stone"), Game.count("food"), Game.count("leather"),

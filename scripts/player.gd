@@ -16,18 +16,18 @@ func _ready():
 func move(delta, input, run, world):
 	swing -= delta
 	dodge -= delta
-	var speed = 130.0
+	var speed = 130.0 * Game.move_speed_multiplier()
 	if input.length() > 0.2:
 		face = Vector2.from_angle(snappedf(input.angle(), PI / 4))
 		if run and stamina > 1:
-			speed = 210.0
+			speed = 210.0 * Game.move_speed_multiplier()
 			stamina -= 25 * delta
 		step += delta * speed / 12
 	else:
 		input = Vector2.ZERO
-	stamina = min(100.0, stamina + 10 * delta)
+	stamina = minf(Game.max_stamina(), stamina + Game.stamina_regen() * delta)
 	var v = input.limit_length(1) * speed
-	if dodge > 0: v = face * 420
+	if dodge > 0: v = face * 420 * Game.move_speed_multiplier()
 	for axis in [Vector2(v.x,0), Vector2(0,v.y)]:
 		var n = position + axis * delta
 		if not world.blocked(n) or world.blocked(position): position = n

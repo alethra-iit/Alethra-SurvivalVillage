@@ -6,7 +6,8 @@ const ACTIONS = [
 	["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],["auto","Autosave Kini"],["fast","Autosave 5 dtk"],
 	["minimize","Tes Minimize"],["old","Buat Save v2"],["inv_pack","+Item Uji"],["inv_fill","Penuhi Tas"],
-	["inv_clear","Kosongkan Tas"],["old_v3","Buat Save v3"],
+	["inv_clear","Kosongkan Tas"],["old_v3","Buat Save v3"],["gear_pack","+Equipment"],
+	["level","Level +1"],["old_v4","Buat Save v4"],
 ]
 var main; var open = false; var fps = false
 func toggle_pos():
@@ -14,7 +15,7 @@ func toggle_pos():
 	return Vector2(v.x - Layout.current_insets(v).z - 320, Layout.current_insets(v).y + 40)
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 175 + (i % 2) * 180, 102 + (i / 2) * 52, 170, 46)
+	return Rect2(v.x / 2 - 175 + (i % 2) * 180, 78 + (i / 2) * 47, 170, 42)
 func run(id):
 	match id:
 		"items":
@@ -44,14 +45,25 @@ func run(id):
 				if Inventory.slot_empty(Game.s.bag[i]): Game.s.bag[i] = {"id": pool[i % pool.size()], "qty": 3 + (i % 4)}; n += 1
 			Game.msg = "Diisi %d slot kosong dengan tumpukan kecil" % n
 		"inv_clear": Game.s.bag = Inventory.empty_bag(); Game.msg = "Tas dikosongkan"
+		"gear_pack":
+			for id in ["leather_cap", "hunter_vest", "sturdy_pants", "swift_boots", "iron_sword", "battle_axe", "wood_shield", "iron_shield", "copper_ring", "vitality_amulet", "lucky_charm", "explorer_charm"]: Game.add(id, 1)
+			Game.msg = "Item equipment uji ditambahkan"
+		"level": Game.s.xp = int(Game.s.lvl) * 50 - 1; Game.gain(1)
+		"old_v4": make_old_save(4)
 func make_old_save(ver: int):
 	for n in range(1, Save.SLOTS + 1):
 		if FileAccess.file_exists(Save.path(n)): continue
 		main.pack()
-		var old = Game.s.duplicate(true); old.version = ver; old.erase("bag"); old.erase("quick")
-		var inv = {}
-		for k in ["wood", "stone", "food", "leather"]: inv[k] = Game.count(k)
-		old.inv = inv
+		var old = Game.s.duplicate(true)
+		old.version = ver
+		if ver < 4:
+			old.erase("bag"); old.erase("quick"); old.erase("equipment"); old.erase("attributes"); old.erase("attribute_points")
+			var inv = {}
+			for k in ["wood", "stone", "food", "leather"]: inv[k] = Game.count(k)
+			old.inv = inv
+		else:
+			old.erase("equipment"); old.erase("attributes"); old.erase("attribute_points")
+			old.sword = 2
 		if ver < 3: old.erase("saved_at")
 		Game.msg = ("Save v%d dibuat di slot %d" % [ver, n]) if Save.write(n, old) else ("Gagal menulis slot %d" % n)
 		return
@@ -75,4 +87,4 @@ func _draw():
 	for i in ACTIONS.size():
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
-		draw_string(font, r.position + Vector2(0,29), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16)
+		draw_string(font, r.position + Vector2(0,27), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14)

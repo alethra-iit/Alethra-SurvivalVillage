@@ -1,4 +1,4 @@
-# Survival Village (v1.2.0 - Tahap 2)
+# Survival Village (v1.4.0 - Tahap 4)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,7 +13,7 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, C tempa, F makan, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, C tempa pedang, V atau tombol CHAR membuka Character, F makan, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
@@ -23,17 +23,24 @@ seperti saat terakhir disimpan.
 - BANGUN memilih jenis, AKSI meletakkan. Ladang: AKSI tanam, siram, panen.
 - Rumah menambah penduduk (produksi harian). Menara menembak monster.
 - Malam hari desa diserang.
+- TEMPA membuat item Pedang Besi ke TAS; pilih senjata itu di Character untuk memasangnya.
+- Character menampilkan 9 slot equipment (Head, Body, Legs, Feet, Main Hand, Off Hand, 3 Accessory), statistik item, perbandingan dengan item terpasang, serta enam atribut.
+- Setiap level memberi 3 poin atribut. STR menambah serangan; VIT menambah HP maksimum; AGI menambah kecepatan; END menambah stamina maksimum/regenerasi; INT menambah XP; LCK menambah peluang kritis.
+- Equipment dapat menambah serangan, pertahanan, HP/stamina, kecepatan, XP, peluang kritis, atau atribut.
 ## Panel debug
 Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.
 ## Tes
-`tests/run.sh /path/ke/godot` (juga dijalankan GitHub Actions sebelum build APK).
+`bash tests/run.sh /path/ke/Godot_v4.4.1-stable_linux.x86_64` (juga dijalankan GitHub Actions sebelum build APK). Tahap 4 menambah smoke test equipment, atribut, perbandingan item, save v5, dan migrasi save v4.
 ## Struktur
-`data/` monsters, buildings, items, recipes (.json).
-`scripts/` game (state), save (versi & migrasi), enemies (spawn & raid), enemy, world, player,
-hud, layout (posisi tombol), settings, debug_panel, main.
+`data/` monsters, buildings, items (termasuk equipment dan statistik), recipes (.json).
+`scripts/` game (state dan kalkulasi atribut), save (versi & migrasi), equipment, attributes, character_ui, enemies (spawn & raid), enemy, world, player, hud, layout (posisi tombol), settings, debug_panel, main.
 `scripts/menu/` menu (kontrol layar), pages (isi menu), slots (pilih slot), widgets.
 ## Belum ada
-Inventory grid, slot equipment, atribut, skill, NPC, quest, cuaca/musim, wilayah lain,
-kerajaan, perdagangan, minimap, audio, sprite pixel art.
+Skill, NPC, quest, cuaca/musim, wilayah lain, kerajaan, perdagangan, minimap, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
+
+## Status validasi paket Tahap 4
+- Berkas JSON dan metadata proyek Android diperiksa secara statis.
+- Godot 4.4.1 tidak tersedia di lingkungan penyusunan ini, sehingga `--headless --import`, smoke test Godot, dan ekspor APK belum dapat dijalankan di sini.
+- Workflow GitHub Actions tetap menjalankan seluruh smoke test sebelum mengekspor APK. Jalankan workflow setelah mengunggah proyek ke repository untuk validasi engine dan build Android.

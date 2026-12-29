@@ -43,7 +43,7 @@ func tick(delta, player, world):
 		position = next
 	if dist < 28 and cd <= 0 and player.dodge <= 0:
 		cd = 1.0
-		Game.s.hp -= d.atk
+		Game.take_damage(float(d.atk))
 
 func _draw():
 	draw_circle(Vector2.ZERO, 13, Color(d.col))

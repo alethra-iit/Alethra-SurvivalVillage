@@ -18,9 +18,11 @@ func _ready():
 	tap(panel.toggle_pos()); check(panel.open, "tombol DBG")
 	var wood = Game.count("wood"); tap(panel.rect(0).get_center()); check(Game.count("wood") == wood + 20, "+Bahan")
 	Game.s.hp = 5; panel.run("heal"); check(Game.s.hp == Game.max_hp(), "Isi HP"); panel.run("fps")
-	var sword = int(Game.s.sword); tap(main.hud.at("craft")); check(int(Game.s.sword) == sword + 1, "TEMPA")
+	var sword_items = Game.count("iron_sword"); var wood_before_craft = Game.count("wood"); var stone_before_craft = Game.count("stone")
+	tap(main.hud.at("craft"))
+	check(Game.count("iron_sword") == sword_items + 1 and Game.count("wood") == wood_before_craft - 5 and Game.count("stone") == stone_before_craft - 4, "TEMPA menghasilkan item pedang dan membayar bahan")
 	for id in Layout.BTN:
-		if id not in ["load", "pause", "inv"]: main.act(id)
+		if id not in ["load", "pause", "inv", "character"]: main.act(id)
 		if main.menu.visible: main.menu.close()
 	main.world.build = 0; Game.slot = 99
 	panel.run("night"); await frames(3)
@@ -33,7 +35,7 @@ func _ready():
 	var day = int(Game.s.day); panel.run("morning"); await frames(2); check(int(Game.s.day) == day + 1 and not Game.night(), "Ke Pagi")
 	put('{"pos":[10,20],"hp":50,"lvl":2,"xp":5,"sword":1,"day":3,"t":0.2,"inv":{"wood":4,"stone":5,"food":6,"leather":7},"things":[{"k":"house","x":100,"y":0,"hp":120,"g":-1}]}')
 	main.act("load"); await frames(2)
-	check(int(Game.s.version) == Save.VERSION and Game.count("leather") == 7 and Game.population() == 1, "migrasi v1")
+	check(int(Game.s.version) == Save.VERSION and Game.count("leather") == 7 and Game.population() == 1 and str(Game.s.equipment.main_hand.get("id", "")) == "iron_sword", "migrasi v1 + pedang lama menjadi item")
 	for bad in ["rusak{", "[1]", '{"version":99,"inv":{},"things":[]}', '{"version":4,"things":[]}']:
 		put(bad); check(not Game.load_game() and int(Game.s.day) == 3, "tolak save: " + bad)
 	DirAccess.remove_absolute(Save.path(99))

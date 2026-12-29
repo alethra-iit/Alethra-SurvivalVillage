@@ -2,6 +2,8 @@ extends Node
 const Save = preload("res://scripts/save.gd")
 const Inventory = preload("res://scripts/inventory.gd")
 const ItemDB = preload("res://scripts/item_db.gd")
+const Equipment = preload("res://scripts/equipment.gd")
+const Attributes = preload("res://scripts/attributes.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
@@ -11,47 +13,135 @@ var s = {}
 var slot = 1
 var active = 0
 var msg = ""
-func _json(n): return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
-func _ready(): Save.items_db = items; fresh()
+
+func _json(n):
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
+
+func _ready():
+	Save.items_db = items
+	fresh()
+
 func base_state():
-	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"sword":0,"day":1,"t":0.1,
-		"bag":Inventory.empty_bag(),"quick":Inventory.empty_quick(),"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0}
+	return {
+		"version":Save.VERSION, "pos":[0,60], "hp":100, "lvl":1, "xp":0,
+		"attributes":Attributes.defaults(), "attribute_points":0,
+		"equipment":Equipment.empty_slots(),
+		"day":1, "t":0.1, "bag":Inventory.empty_bag(), "quick":Inventory.empty_quick(),
+		"things":[], "enemies":[], "raid_day":0, "spawn_timer":0.0, "saved_at":0
+	}
+
 func fresh():
-	s = base_state(); msg = ""
+	s = base_state()
+	msg = ""
 	add("wood", 15); add("stone", 8); add("food", 3); s.quick[0] = "food"
 	var r = RandomNumberGenerator.new(); r.seed = 7
 	for i in 90:
 		var p = Vector2(r.randf_range(-1150,1150), r.randf_range(-750,750))
-		if p.length() > 300: s.things.append({"k":"tree" if p.x < 200 else "rock","x":p.x,"y":p.y,"hp":3,"g":-1.0})
-func night(): return s.t > NIGHT
-func max_hp(): return 100 + 12 * (int(s.lvl) - 1)
-func atk(): return 10 + 2 * int(s.lvl) + 6 * int(s.sword)
-func count(k: String) -> int: return Inventory.count(s.bag, k)
+		if p.length() > 300:
+			s.things.append({"k":"tree" if p.x < 200 else "rock", "x":p.x, "y":p.y, "hp":3, "g":-1.0})
+
+func night():
+	return s.t > NIGHT
+
+func equipment_stats() -> Dictionary:
+	return Equipment.total_stats(s.get("equipment", Equipment.empty_slots()), items)
+
+func attribute_value(id: String) -> int:
+	var attributes = s.get("attributes", Attributes.defaults())
+	var base = int(attributes.get(id, Attributes.BASE_VALUE))
+	return base + int(round(float(equipment_stats().get(id, 0.0))))
+
+func max_hp() -> int:
+	var gear = equipment_stats()
+	return maxi(1, 100 + 12 * (int(s.lvl) - 1) + 8 * (attribute_value("vitality") - Attributes.BASE_VALUE) + roundi(float(gear.get("max_hp", 0.0))))
+
+func max_stamina() -> float:
+	return maxf(1.0, 100.0 + 5.0 * (attribute_value("endurance") - Attributes.BASE_VALUE) + float(equipment_stats().get("max_stamina", 0.0)))
+
+func stamina_regen() -> float:
+	return maxf(0.0, 10.0 + 0.5 * (attribute_value("endurance") - Attributes.BASE_VALUE) + float(equipment_stats().get("stamina_regen", 0.0)))
+
+func move_speed_multiplier() -> float:
+	return maxf(0.25, 1.0 + 0.025 * (attribute_value("agility") - Attributes.BASE_VALUE) + float(equipment_stats().get("move_speed_pct", 0.0)))
+
+func xp_multiplier() -> float:
+	return maxf(0.1, 1.0 + 0.03 * (attribute_value("intelligence") - Attributes.BASE_VALUE) + float(equipment_stats().get("xp_gain_pct", 0.0)))
+
+func crit_chance() -> float:
+	return clampf(0.05 + 0.01 * (attribute_value("luck") - Attributes.BASE_VALUE) + float(equipment_stats().get("crit_chance", 0.0)), 0.05, 0.5)
+
+func defense() -> float:
+	return maxf(0.0, float(equipment_stats().get("defense", 0.0)))
+
+func incoming_damage(raw: float) -> float:
+	return maxf(1.0, raw * maxf(0.2, 1.0 - minf(0.8, defense() * 0.04)))
+
+func take_damage(raw: float) -> float:
+	var dealt = incoming_damage(raw)
+	s.hp = maxf(0.0, float(s.hp) - dealt)
+	return dealt
+
+func atk() -> int:
+	var gear = equipment_stats()
+	return maxi(1, 10 + 2 * int(s.lvl) + 2 * (attribute_value("strength") - Attributes.BASE_VALUE) + roundi(float(gear.get("attack", 0.0))))
+
+func count(k: String) -> int:
+	return Inventory.count(s.bag, k)
+
 func add(k: String, n: int) -> int:
 	if n > 0:
 		var left = Inventory.add(s.bag, items, k, n, false)
 		if left > 0: msg = "Tas penuh! %d %s tidak masuk" % [left, ItemDB.name_of(items, k)]
 		return n - left
-	elif n < 0: return -Inventory.remove(s.bag, k, -n)
+	elif n < 0:
+		return -Inventory.remove(s.bag, k, -n)
 	return 0
+
 func pay(cost: Dictionary) -> bool:
 	for k in cost:
-		if count(str(k)) < int(cost[k]): msg = "Bahan kurang: " + ItemDB.name_of(items, str(k)); return false
-	for k in cost: add(str(k), -int(cost[k]))
+		if count(str(k)) < int(cost[k]):
+			msg = "Bahan kurang: " + ItemDB.name_of(items, str(k))
+			return false
+	for k in cost:
+		add(str(k), -int(cost[k]))
 	return true
-func craft_sword():
-	var r = recipes.sword; var cost = r.cost.duplicate()
-	for k in r.per_level: cost[k] += r.per_level[k] * int(s.sword)
-	if pay(cost): s.sword += 1
+
+func craft_sword() -> bool:
+	var recipe: Dictionary = recipes.get("sword", {})
+	var result = str(recipe.get("result", "iron_sword"))
+	var qty = maxi(1, int(recipe.get("qty", 1)))
+	var trial_bag = s.bag.duplicate(true)
+	var cost: Dictionary = recipe.get("cost", {})
+	# Kerjakan pembayaran dan penambahan pada salinan agar transaksi atomik:
+	# tidak ada bahan yang hilang bila tas penuh atau resep tidak terpenuhi.
+	for key in cost:
+		var id = str(key)
+		if Inventory.count(trial_bag, id) < int(cost[key]):
+			msg = "Bahan kurang: " + ItemDB.name_of(items, id)
+			return false
+	for key in cost:
+		Inventory.remove(trial_bag, str(key), int(cost[key]))
+	var left = Inventory.add(trial_bag, items, result, qty, false)
+	if left > 0:
+		msg = "Tas penuh! Kosongkan slot untuk pedang."
+		return false
+	s.bag = trial_bag
+	msg = "%s dibuat dan masuk ke TAS" % ItemDB.name_of(items, result)
+	return true
+
 func use_item(id: String, slot_idx: int = -1, player = null) -> bool:
-	if not items.has(id) or not ItemDB.is_usable(items, id): msg = "Item tidak bisa dipakai"; return false
+	if not items.has(id) or not ItemDB.is_usable(items, id):
+		msg = "Item tidak bisa dipakai"
+		return false
 	if slot_idx >= 0:
 		if Inventory.slot_id(s.bag[slot_idx]) != id: msg = "Item tidak ada di slot itu"; return false
-	elif count(id) <= 0: msg = "Stok habis: " + ItemDB.name_of(items, id); return false
+	elif count(id) <= 0:
+		msg = "Stok habis: " + ItemDB.name_of(items, id)
+		return false
 	var d = items[id]
 	var heal = int(d.get("heal", 0)); var sta = int(d.get("stamina", 0)); var xp = int(d.get("xp", 0))
 	var need_hp = heal > 0 and float(s.hp) < float(max_hp())
-	var need_sta = sta > 0 and player != null and float(player.stamina) < 100.0
+	var need_sta = sta > 0 and player != null and float(player.stamina) < max_stamina()
 	if xp <= 0 and not need_hp and not need_sta:
 		if heal > 0 and sta == 0: msg = "HP sudah penuh"
 		elif sta > 0 and heal == 0: msg = "Stamina sudah penuh"
@@ -60,25 +150,60 @@ func use_item(id: String, slot_idx: int = -1, player = null) -> bool:
 	if slot_idx >= 0: Inventory.remove_at(s.bag, slot_idx, 1)
 	else: Inventory.remove(s.bag, id, 1)
 	if heal > 0: s.hp = minf(float(max_hp()), float(s.hp) + float(heal))
-	if sta > 0 and player != null: player.stamina = minf(100.0, float(player.stamina) + float(sta))
+	if sta > 0 and player != null: player.stamina = minf(max_stamina(), float(player.stamina) + float(sta))
 	if xp > 0: gain(xp)
 	msg = "Pakai %s (%s)" % [ItemDB.name_of(items, id), ItemDB.effect_text(items, id)]
 	return true
-func eat(player = null) -> bool: return use_item("food", -1, player)
+
+func eat(player = null) -> bool:
+	return use_item("food", -1, player)
+
 func gain(x):
-	s.xp += x
-	while s.xp >= int(s.lvl) * 50: s.xp -= int(s.lvl) * 50; s.lvl += 1; s.hp = max_hp(); msg = "Naik level!"
-func population(): return s.things.filter(func(t): return t.k == "house").size()
-func _write(n): s.saved_at = Time.get_unix_time_from_system(); return Save.write(n, s)
+	if float(x) <= 0: return
+	var awarded = maxi(1, roundi(float(x) * xp_multiplier()))
+	s.xp += awarded
+	while s.xp >= int(s.lvl) * 50:
+		s.xp -= int(s.lvl) * 50
+		s.lvl += 1
+		s.attribute_points = int(s.get("attribute_points", 0)) + Attributes.POINTS_PER_LEVEL
+		s.hp = max_hp()
+		msg = "Naik level! +%d poin atribut" % Attributes.POINTS_PER_LEVEL
+
+func spend_attribute(id: String, player = null) -> bool:
+	if Attributes.definition(id).is_empty() or int(s.get("attribute_points", 0)) <= 0:
+		msg = "Poin atribut tidak tersedia"
+		return false
+	var old_hp = max_hp()
+	var old_stamina = max_stamina()
+	s.attributes[id] = int(s.attributes.get(id, Attributes.BASE_VALUE)) + 1
+	s.attribute_points -= 1
+	if id == "vitality": s.hp = minf(float(max_hp()), float(s.hp) + float(max_hp() - old_hp))
+	if id == "endurance" and player != null: player.stamina = minf(max_stamina(), float(player.stamina) + max_stamina() - old_stamina)
+	msg = "%s meningkat menjadi %d" % [Attributes.definition(id).name, attribute_value(id)]
+	return true
+
+func population():
+	return s.things.filter(func(t): return t.k == "house").size()
+
+func _write(n):
+	s.saved_at = Time.get_unix_time_from_system()
+	return Save.write(n, s)
+
 func save_game():
 	var ok = _write(slot)
 	if ok: active = slot
 	msg = ("Tersimpan di slot %d" if ok else "Gagal menyimpan slot %d") % slot
 	return ok
-func autosave(): return active > 0 and _write(active)
+
+func autosave():
+	return active > 0 and _write(active)
+
 func load_game():
 	var d = Save.read(slot, base_state(), items)
 	if d.is_empty():
 		msg = ("Save slot %d tidak bisa dibaca" if FileAccess.file_exists(Save.path(slot)) else "Slot %d kosong") % slot
 		return false
-	s = d; active = slot; msg = "Slot %d dimuat" % slot; return true
+	s = d
+	active = slot
+	msg = "Slot %d dimuat" % slot
+	return true

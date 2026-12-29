@@ -6,22 +6,24 @@ const Hud = preload("res://scripts/hud.gd")
 const DebugPanel = preload("res://scripts/debug_panel.gd")
 const Menu = preload("res://scripts/menu/menu.gd")
 const InventoryUI = preload("res://scripts/inv/inventory_ui.gd")
+const CharacterUI = preload("res://scripts/character_ui.gd")
 const Save = preload("res://scripts/save.gd")
 const Settings = preload("res://scripts/settings.gd")
 var world = World.new(); var player = Player.new(); var hud = Hud.new(); var enemies = Enemies.new()
-var night = CanvasModulate.new(); var menu = Menu.new(); var inv_ui = InventoryUI.new()
+var night = CanvasModulate.new(); var menu = Menu.new(); var inv_ui = InventoryUI.new(); var character_ui = CharacterUI.new()
 var auto_t = 0.0; var test_interval = 0.0; var flash = 0.0
 func _ready():
 	for n in [world, player, enemies, night]: add_child(n)
 	var layer = CanvasLayer.new(); add_child(layer); layer.add_child(hud); hud.pressed.connect(act)
 	if ProjectSettings.get_setting("survival/debug/enabled", false):
 		var panel = DebugPanel.new(); panel.main = self; layer.add_child(panel)
-	Settings.load_file(); inv_ui.main = self; add_child(inv_ui); menu.main = self; add_child(menu)
+	Settings.load_file(); inv_ui.main = self; add_child(inv_ui); menu.main = self; add_child(menu); character_ui.main = self; add_child(character_ui)
 	Game.active = 0; reset(); menu.open_main()
 func reset():
-	auto_t = 0.0; flash = 0.0; world.build = 0; player.stamina = 100.0; player.swing = 0.0; player.dodge = 0.0; player.face = Vector2.DOWN
+	auto_t = 0.0; flash = 0.0; world.build = 0; player.stamina = Game.max_stamina(); player.swing = 0.0; player.dodge = 0.0; player.face = Vector2.DOWN
 	hud.release()
 	if inv_ui.visible: inv_ui.close()
+	if character_ui.visible: character_ui.close()
 	enemies.restore(Game.s.enemies); world.shots = []; player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 func pack(): Game.s.pos = [player.position.x, player.position.y]; Game.s.enemies = enemies.serialize()
 func save_game():
@@ -51,6 +53,7 @@ func to_background():
 	if Game.active == 0: return
 	autosave()
 	if inv_ui.visible: inv_ui.close()
+	if character_ui.visible: character_ui.close()
 	if not menu.visible: menu.open_pause()
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT: to_background()
@@ -67,22 +70,26 @@ func act(id):
 		"attack":
 			if player.swing > 0: return
 			player.swing = 0.25
+			var damage = Game.atk()
+			var critical = randf() < Game.crit_chance()
+			if critical: damage *= 2; Game.msg = "Serangan kritis! %d damage" % damage
 			for e in enemies.alive():
 				var to = e.position - player.position
-				if to.length() < 55 and player.face.dot(to.normalized()) > 0.3: e.hurt(Game.atk())
+				if to.length() < 55 and player.face.dot(to.normalized()) > 0.3: e.hurt(damage)
 		"dodge": player.roll()
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()
 		"craft": Game.craft_sword()
 		"eat": Game.eat(player)
 		"inv": inv_ui.toggle()
+		"character": character_ui.open()
 		"save": request_save(Game.slot)
 		"load": load_slot(Game.slot)
 		"pause": menu.open_pause()
 		"slot": Game.slot = Game.slot % 3 + 1
 func _unhandled_key_input(e):
 	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",
-		KEY_I:"inv",KEY_1:"quick_0",KEY_2:"quick_1",KEY_3:"quick_2",KEY_4:"quick_3",
+		KEY_I:"inv",KEY_V:"character",KEY_1:"quick_0",KEY_2:"quick_1",KEY_3:"quick_2",KEY_4:"quick_3",
 		KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 func _process(delta):
