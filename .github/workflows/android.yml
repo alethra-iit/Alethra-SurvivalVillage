@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -50,3 +52,10 @@ jobs:
           test -s build/Survival-Village.apk
       - uses: actions/upload-artifact@v4
         with: {name: survival-village-apk, path: build/Survival-Village.apk}
+      - name: Terbitkan ke Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=v${{ github.run_number }}
+          gh release create $TAG build/Survival-Village.apk --target $GITHUB_SHA --title "Survival Village $TAG" --notes "APK release" \
+            || gh release upload $TAG build/Survival-Village.apk --clobber
