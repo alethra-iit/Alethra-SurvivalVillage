@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.2 (versionCode 7) - Hotfix smoke test Character
+### Diperbaiki
+- Memperbaiki pemeriksaan bonus kecepatan pada `tests/smoke_character.gd`. Sebelumnya pengujian mengharapkan multiplier kecepatan di atas 1,0 saat Kapak Perang (-5%) dan Sepatu Gesit (+4%) dipakai bersamaan. Bonus dan penalti tersebut memang menghasilkan multiplier 0,99; kalkulasi permainan sudah benar, ekspektasi tes yang keliru.
+- Smoke test kini sementara mengganti Kapak Perang dengan Pedang Besi untuk menguji bonus sepatu (+4%) secara terpisah, menguji bonus XP/kritis dari aksesori, lalu memasang kembali Kapak Perang dan memverifikasi multiplier gabungan 0,99.
+
+### Build dan kompatibilitas
+- Versi APK dinaikkan dari 1.4.1 / versionCode 6 menjadi 1.4.2 / versionCode 7.
+- Nama paket Android, alias keystore `survival`, dan nama secrets `KEYSTORE_BASE64` serta `KEYSTORE_PASSWORD` tidak diubah.
+- Save tetap versi 5; tidak ada perubahan struktur data atau migrasi tambahan.
+- Godot 4.4.1 belum dapat dijalankan di lingkungan penyusunan ini. Kegagalan sebelumnya pada smoke test Character telah ditangani di tes; hasil run ulang pada Godot harus dikonfirmasi melalui GitHub Actions.
+
 ## 1.4.1 (versionCode 6) - Hotfix Tahap 4
 ### Diperbaiki
 - Mengatasi parse error Godot 4.4.1 pada `scripts/debug_panel.gd`: loop item equipment di aksi `gear_pack` kini menggunakan variabel `gear_id`, bukan `id` yang sudah dipakai sebagai parameter fungsi `run(id)`. Ini memperbaiki kegagalan pemuatan `debug_panel.gd` dan error berantai saat smoke test mengakses `main.menu`.

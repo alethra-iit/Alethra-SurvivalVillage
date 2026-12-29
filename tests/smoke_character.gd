@@ -76,7 +76,16 @@ func _ready() -> void:
 	equip_item("accessory_2", "lucky_charm")
 	equip_item("accessory_3", "explorer_charm")
 	check(Game.defense() >= 8.0 and Game.incoming_damage(10.0) < 10.0, "pertahanan equipment mengurangi damage masuk")
-	check(Game.move_speed_multiplier() > 1.0 and Game.xp_multiplier() > 1.0 and Game.crit_chance() > 0.05, "bonus sepatu dan aksesori memengaruhi statistik")
+	# Kapak Perang yang sedang dipakai memberi penalti kecepatan -5%,
+	# sedangkan Sepatu Gesit memberi +4%. Lepas penalti senjata sementara
+	# agar uji bonus sepatu mengukur efek +4% secara terpisah.
+	equip_item("main_hand", "iron_sword")
+	var boot_speed_ok = Game.move_speed_multiplier() > 1.0
+	var accessory_xp_ok = Game.xp_multiplier() > 1.0
+	var accessory_crit_ok = Game.crit_chance() > 0.05
+	equip_item("main_hand", "battle_axe")
+	check(boot_speed_ok and accessory_xp_ok and accessory_crit_ok, "bonus sepatu dan aksesori memengaruhi statistik")
+	check(is_equal_approx(Game.move_speed_multiplier(), 0.99), "penalti Kapak Perang dan bonus Sepatu Gesit terakumulasi dengan benar")
 
 	# Setiap kenaikan level memberikan tiga poin atribut.
 	Game.s.xp = 0

@@ -1,8 +1,8 @@
-# Langkah tes di HP (1.4.1 - Tahap 4 hotfix)
+# Langkah tes di HP (1.4.2 - Tahap 4 hotfix)
 
 Pasang APK baru DI ATAS versi 1.3.0 atau 1.4.0 (jangan uninstall, agar save Tahap 3 tetap teruji).
 
-1. Pastikan APK terpasang sebagai pembaruan (versionCode 6 / 1.4.1), terbuka di menu utama landscape.
+1. Pastikan APK terpasang sebagai pembaruan (versionCode 7 / 1.4.2), terbuka di menu utama landscape.
 2. Muat save 1.3.0 yang memiliki upgrade pedang: pastikan item Pedang Besi otomatis terpasang di Main Hand dan bonus serangan setara dengan jumlah upgrade lama. Pastikan bahan, inventory, monster, dan hari tetap terbaca.
 3. Buka `CHAR` di HUD. Pastikan sembilan slot tampil: Head, Body, Legs, Feet, Main Hand, Off Hand, Accessory 1, Accessory 2, Accessory 3.
 4. Ketuk slot Main Hand, pilih Pedang Besi atau Kapak Perang dari daftar, periksa perubahan serangan, lalu ketuk `Pasang`. Pastikan senjata sebelumnya kembali ke TAS. Uji `Lepas` dan pasang lagi.
