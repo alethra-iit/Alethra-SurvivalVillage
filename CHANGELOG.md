@@ -1,3 +1,14 @@
+## 1.8.0 (versionCode 11) — Tahap 8: konstruksi dan kapasitas gudang
+- Tombol BANGUN kini membuka menu bangunan berbasis data `data/buildings.json`; tidak ada menu placeholder tahap mendatang.
+- Ghost preview menunjukkan lokasi valid/tidak valid. Menu menyediakan rotasi 90°, pemilihan bangunan, dan pembatalan mode; AKSI memulai konstruksi.
+- Konstruksi memakai durasi per bangunan, hitung mundur dan progress bar; bangunan belum dapat dipakai sebelum selesai.
+- Bangunan dapat di-upgrade sesuai biaya dan level maksimum. Bongkar mengembalikan 50% biaya awal.
+- Gudang menambah 12 slot tas per level; kapasitas dihitung dari gudang yang telah selesai dibangun.
+- Save dinaikkan ke v9. Migrasi v8 menambahkan level 1, rotasi, dan status konstruksi selesai untuk bangunan lama.
+- Sanitasi tas tetap memperluas array untuk menampung seluruh tumpukan lama; item yang melebihi kapasitas tidak dibuang.
+- Panel debug menambahkan bahan konstruksi dan gudang uji. Smoke test Tahap 8 menguji kapasitas, upgrade, refund, migrasi, dan item overflow.
+- APK 1.8.0 / versionCode 11. Package Android `com.survivalvillage.game`, alias `survival`, dan secrets `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` tidak diubah. Tidak ada keystore atau password dalam ZIP.
+
 ## Hotfix Tahap 7.1 — Godot 4.4.1
 
 - Memperbaiki deklarasi variabel `plot` pada `scripts/debug_panel.gd` dengan tipe `Variant` eksplisit. Nilai awal `null` tidak dapat diinferensikan tipenya oleh parser GDScript pada konfigurasi strict/warnings-as-errors tertentu.

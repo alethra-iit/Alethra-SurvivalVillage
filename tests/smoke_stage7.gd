@@ -37,9 +37,9 @@ func _ready() -> void:
 	Game.add("egg", 2); check(Game.craft_recipe("omelette"), "masak telur dadar")
 	Game.slot = 1; main.pack(); check(main.save_game(), "save tahap 7 tersimpan")
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(Save.path(1)))
-	check(int(raw.version) == 8, "save memakai versi 8")
+	check(int(raw.version) == 9, "save memakai versi 9")
 	var old = Game.base_state(); old.version = 7; old.things = [{"k":"farm","x":0,"y":0,"hp":40,"g":0.3}]
 	var migrated = Save.migrate(old, Game.base_state(), Game.items)
-	check(int(migrated.version) == 8 and migrated.things[0].has("tilled") and migrated.things[0].has("crop"), "migrasi save v7 menambah field ladang")
+	check(int(migrated.version) == 9 and migrated.things[0].has("tilled") and migrated.things[0].has("crop"), "migrasi save v7 menambah field ladang")
 	print("SMOKE STAGE7 OK" if fails == 0 else "SMOKE STAGE7 GAGAL: %d" % fails)
 	get_tree().quit(0 if fails == 0 else 1)

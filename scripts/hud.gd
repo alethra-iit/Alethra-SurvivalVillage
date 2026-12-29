@@ -53,7 +53,7 @@ func _draw():
 		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active], 15)
 	text(o + Vector2(0,80), "Kayu %d  Batu %d  Makanan %d  Kulit %d  Tas %d/%d" % [
 		Game.count("wood"), Game.count("stone"), Game.count("food"), Game.count("leather"),
-		Inventory.used_slots(Game.s.bag), Game.s.bag.size()], 15)
+		Inventory.used_slots(Game.s.bag), Game.inventory_capacity()], 15)
 	text(o + Vector2(0,102), "Tembaga %d  Besi %d  Bara %d  Serat %d  Herba %d  Panah %d" % [Game.count("copper_ore"), Game.count("iron_ore"), Game.count("coal"), Game.count("fiber"), Game.count("herb"), Game.count("arrow")], 14)
 	text(o + Vector2(0,124), "Hari %d %s  Penduduk %d" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population()], 15)
 	var k = m.world.KINDS[m.world.build]

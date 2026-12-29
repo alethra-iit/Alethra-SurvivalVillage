@@ -11,6 +11,7 @@ const ACTIONS = [
 	["combat_pack","+ Senjata Tahap 5"],["spawn_skeleton","Spawn Skeleton"],["spawn_orc","Spawn Orc"],["pool_stats","Stat Pool"],
 	["stage6_pack","+Resource & Tool"],["craft_screen","Crafting UI"],
 	["stage7_pack","+Tahap 7 Farm"],["test_farm","Tes Petak"],["test_animals","Tes Kandang"],
+	["stage8_pack","+Tahap 8 Bangunan"],["test_warehouse","Tes Gudang"],
 ]
 var main; var open = false; var fps = false
 func toggle_pos():
@@ -18,7 +19,7 @@ func toggle_pos():
 	return Vector2(v.x - Layout.current_insets(v).z - 320, Layout.current_insets(v).y + 40)
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 175 + (i % 2) * 180, 70 + (i / 2) * 38, 170, 34)
+	return Rect2(v.x / 2 - 175 + (i % 2) * 180, 70 + (i / 2) * 31, 170, 28)
 func run(id):
 	match id:
 		"items":
@@ -74,6 +75,12 @@ func run(id):
 				plot = {"k":"farm","x":main.player.position.x + 70,"y":main.player.position.y,"hp":40,"g":-1.0}; Game.s.things.append(plot)
 			plot.tilled = true; plot.crop = "wheat"; plot.growth = 2.0; plot.watered = true; plot.fertilized = true; plot.quality = "good"
 			Game.add("fertilizer", 2); Game.msg = "Petak uji siap panen; buka LADANG/Crafting untuk pilih benih"
+		"stage8_pack":
+			Game.add("wood", 120); Game.add("stone", 90); Game.add("iron_ore", 20); Game.add("fiber", 20)
+			Game.msg = "Bahan konstruksi Tahap 8 ditambahkan"
+		"test_warehouse":
+			Game.s.things.append({"k":"warehouse","x":main.player.position.x + 80,"y":main.player.position.y,"hp":160,"level":1,"constructing":false,"build_left":0.0})
+			Game.ensure_inventory_capacity(); Game.msg = "Gudang uji aktif: kapasitas bertambah 12 slot"
 		"test_animals":
 			Game.s.things.append({"k":"chicken_coop","x":main.player.position.x + 90,"y":main.player.position.y + 40,"hp":90,"g":-1.0})
 			Game.s.things.append({"k":"cow_barn","x":main.player.position.x + 140,"y":main.player.position.y + 40,"hp":120,"g":-1.0})
@@ -115,4 +122,4 @@ func _draw():
 	for i in range(ACTIONS.size()):
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
-		draw_string(font, r.position + Vector2(0,27), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14)
+		draw_string(font, r.position + Vector2(0,22), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14)

@@ -58,7 +58,7 @@ func show_item(slot_idx: int, bag: Array, quick: Array, db: Dictionary, is_movin
 	else:
 		effect_lbl.text = "Tidak dipakai langsung"
 	var usable = ItemDB.is_usable(db, current_id)
-	use_btn.disabled = not usable; split_btn.disabled = qty < 2 or Inventory.used_slots(bag) >= bag.size()
+	use_btn.disabled = not usable; split_btn.disabled = qty < 2 or Inventory.used_slots(bag) >= Game.inventory_capacity()
 	move_btn.disabled = false; move_btn.text = "Batal" if is_moving else "Pindah"
 	quick_lbl.text = "Quick Slot (ketuk ulang untuk lepas):" if usable else "Quick Slot (khusus item konsumsi):"
 	for i in quick_btns.size():

@@ -66,14 +66,14 @@ func _ready() -> void:
 	main.pack()
 	check(main.save_game(), "save Tahap 5 tersimpan")
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(Save.path(Game.slot)))
-	check(int(raw.version) == 8, "versi save naik ke v8")
+	check(int(raw.version) == 9, "versi save naik ke v9")
 	# Save v5 lama tanpa field AI baru tetap dimigrasikan.
 	var old_save = Game.base_state()
 	old_save.version = 5
 	old_save.enemies = [{"k":"skeleton","x":40,"y":50,"hp":20,"raid":false,"cd":0,"hx":40,"hy":50}]
 	check(Save.write(2, old_save), "fixture save v5 dibuat")
 	var migrated = Save.read(2, Game.base_state(), Game.items)
-	check(int(migrated.version) == 8 and migrated.enemies[0].has("state"), "migrasi save v5 ke v8")
+	check(int(migrated.version) == 9 and migrated.enemies[0].has("state"), "migrasi save v5 ke v9")
 	main.enemies.restore(migrated.enemies)
 	check(main.enemies.alive().size() == 1 and main.enemies.alive()[0].kind == "skeleton", "monster save lama dipulihkan")
 	print("SMOKE COMBAT OK" if fails == 0 else "SMOKE COMBAT GAGAL: %d" % fails)

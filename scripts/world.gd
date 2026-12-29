@@ -1,6 +1,9 @@
 extends Node2D
-const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_barn"]
+const BuildingSystem = preload("res://scripts/building_system.gd")
+const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_barn", "warehouse"]
 var build = 0
+var selected_kind := ""
+var build_rotation := 0.0
 var shots = []
 
 func pos(t): return Vector2(t.x, t.y)
@@ -28,12 +31,18 @@ func interact(p, front):
 		if not can_place(front):
 			Game.msg = "Lokasi tidak valid (bangun di dalam desa)"
 		elif Game.pay(Game.buildings[k].cost):
-			Game.s.things.append({"k":k,"x":front.x,"y":front.y,"hp":Game.buildings[k].hp,"g":-1.0})
-			Game.msg = "%s dibangun" % k.capitalize()
+			var def: Dictionary = Game.buildings[k]
+			var duration := float(def.get("build_time", 0.0))
+			Game.s.things.append({"k":k,"x":front.x,"y":front.y,"hp":0.0,"g":-1.0,"level":1,"constructing":duration > 0.0,"build_left":duration,"rotation":build_rotation})
+			Game.msg = "%s mulai dibangun (%d detik)" % [k.capitalize(), roundi(duration)]
 			build = 0
+			selected_kind = ""
 		return
 	var t = nearest(p, 60)
 	if t == null: return
+	if bool(t.get("constructing", false)):
+		Game.msg = "Bangunan masih dalam konstruksi"
+		return
 	if t.k in Game.resources:
 		if float(t.get("hp", 0.0)) <= 0.0:
 			Game.msg = "Sumber daya pulih dalam %.0f dtk" % float(t.get("respawn", 0.0)); return
@@ -67,6 +76,12 @@ func interact(p, front):
 
 func tick(delta, enemies):
 	for t in Game.s.things:
+		if bool(t.get("constructing", false)):
+			t.build_left = maxf(0.0, float(t.get("build_left", 0.0)) - delta)
+			if t.build_left <= 0.0:
+				BuildingSystem.complete(t)
+				Game.ensure_inventory_capacity()
+			continue
 		if t.k in Game.resources and float(t.get("hp", 0.0)) <= 0.0:
 			t.respawn = maxf(0.0, float(t.get("respawn", 0.0)) - delta)
 			if t.respawn <= 0.0:
@@ -131,8 +146,24 @@ func _draw():
 				box(p, 42, 26, Color("80552f")); box(p + Vector2(0,-12), 48, 7, Color("c08b50"))
 			"blacksmith":
 				box(p, 44, 34, Color("55565b")); draw_circle(p + Vector2(0,-15), 8, Color("ed8b36"))
+			"warehouse":
+				box(p, 58, 42, Color("8c7047")); box(p + Vector2(0,-22), 64, 9, Color("59452f")); draw_rect(Rect2(p + Vector2(-10,-3), Vector2(20,25)), Color("4b3929"))
+	for thing in Game.s.things:
+		if bool(thing.get("constructing", false)):
+			var bp := pos(thing)
+			draw_rect(Rect2(bp + Vector2(-24,-34), Vector2(48,5)), Color("242424"))
+			draw_rect(Rect2(bp + Vector2(-24,-34), Vector2(48 * clampf(1.0 - float(thing.build_left) / maxf(1.0, float(Game.buildings.get(str(thing.k), {}).get("build_time", 1))), 0.0, 1.0),5)), Color("e8c547"))
+			draw_string(ThemeDB.fallback_font, bp + Vector2(-24,-40), "%ds" % ceili(float(thing.build_left)), HORIZONTAL_ALIGNMENT_LEFT, 48, 10, Color.WHITE)
 	if build > 0:
 		var pl = get_parent().player
 		var f = pl.position + pl.face * 56
-		box(f, 40, 40, Color(0,1,0,0.4) if can_place(f) else Color(1,0,0,0.4))
+		var ghost_color := Color(0,1,0,0.38) if can_place(f) else Color(1,0,0,0.38)
+		draw_set_transform(f, build_rotation, Vector2.ONE)
+		draw_rect(Rect2(-24,-20,48,40), ghost_color)
+		draw_rect(Rect2(-24,-20,48,40), Color.WHITE, false, 2.0)
+		draw_line(Vector2.ZERO, Vector2.RIGHT * 24, Color.WHITE, 3.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var font = ThemeDB.fallback_font
+		draw_string(font, f + Vector2(-35,-28), selected_kind.capitalize(), HORIZONTAL_ALIGNMENT_LEFT, 110, 12, Color.WHITE)
+
 	for sh in shots: draw_line(sh[0], sh[1], Color.YELLOW, 2)

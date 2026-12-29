@@ -52,6 +52,7 @@ static func fertilize(plot: Dictionary) -> bool:
 
 static func new_day() -> void:
 	for thing in Game.s.get("things", []):
+		if bool(thing.get("constructing", false)): continue
 		var crop_id = str(thing.get("crop", ""))
 		if str(thing.get("k", "")) == "farm" and crops().has(crop_id):
 			if bool(thing.get("watered", false)):
@@ -60,5 +61,6 @@ static func new_day() -> void:
 				if float(thing.growth) >= float(crops()[crop_id].days) and bool(thing.get("fertilized", false)):
 					thing.quality = "excellent"
 	for thing in Game.s.get("things", []):
+		if bool(thing.get("constructing", false)): continue
 		var animal = data().animals.get(str(thing.get("k", "")), {})
 		if not animal.is_empty() and float(thing.get("hp", 1.0)) > 0.0: Game.add(str(animal.yield), int(animal.daily))

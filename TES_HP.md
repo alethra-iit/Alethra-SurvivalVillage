@@ -1,4 +1,4 @@
-# Langkah tes di HP (1.7.0 — Tahap 7)
+# Langkah tes di HP (1.8.0 — Tahap 8)
 
 Pasang APK sebagai pembaruan di atas versi sebelumnya; jangan uninstall agar save lama tetap ada.
 
@@ -18,3 +18,15 @@ Pasang APK sebagai pembaruan di atas versi sebelumnya; jangan uninstall agar sav
 
 ## Verifikasi otomatis
 Jalankan `bash tests/run.sh /path/ke/Godot_v4.4.1-stable_linux.x86_64`. Rangkaian mencakup import headless dan smoke test tahap 1–7. Di lingkungan penyusunan ZIP ini Godot 4.4.1 tidak tersedia, sehingga hasil aktual import, smoke test, export APK, dan tes perangkat Android belum diverifikasi.
+
+
+## Tahap 8 — bangunan dan gudang
+1. Buka DBG > +Tahap 8 Bangunan untuk menambah bahan uji.
+2. Tekan BANGUN, pilih Gudang. Pastikan ghost preview muncul di depan karakter dan berwarna hijau pada lokasi valid.
+3. Buka menu BANGUN lagi, tekan Putar 90° beberapa kali, lalu tutup. Tekan AKSI untuk mulai membangun.
+4. Tunggu waktu konstruksi selesai; periksa bar dan hitung mundur di atas bangunan.
+5. Periksa TAS: gudang level 1 menambah 12 slot.
+6. Dekati gudang, buka BANGUN > Upgrade terdekat. Kapasitas bertambah 12 slot lagi.
+7. Uji Bongkar terdekat. Pastikan sebagian bahan kembali dan item di tas tidak hilang.
+8. Simpan, keluar, lalu muat save; bangunan, level, dan state konstruksi harus tetap ada.
+9. Uji migrasi save v8 melalui tes headless; item lama di atas kapasitas tetap dipertahankan.

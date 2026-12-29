@@ -29,7 +29,7 @@ func _ready() -> void:
 	main.crafting_ui.open(); check(main.crafting_ui.visible, "layar crafting dapat dibuka"); main.crafting_ui.close()
 	var legacy = Game.base_state(); legacy.version = 6; legacy.bag = [{"id":"hunter_bow","qty":1}]
 	var migrated = Save.migrate(legacy, Game.base_state(), Game.items)
-	check(int(migrated.version) == 8, "migrasi save v6 ke v8")
+	check(int(migrated.version) == 9, "migrasi save v6 ke v9")
 	var ammo_count = 0
 	for entry in migrated.bag:
 		if str(entry.get("id", "")) == "arrow": ammo_count += int(entry.qty)

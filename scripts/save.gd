@@ -2,7 +2,7 @@ extends RefCounted
 const Inventory = preload("res://scripts/inventory.gd")
 const Equipment = preload("res://scripts/equipment.gd")
 const Attributes = preload("res://scripts/attributes.gd")
-const VERSION = 8
+const VERSION = 9
 const SLOTS = 3
 static var dir = "user://"
 static var items_db = {}
@@ -98,6 +98,15 @@ static func migrate(raw_data, defaults, db = null) -> Dictionary:
 				thing["watered"] = bool(thing.get("watered", false))
 				thing["fertilized"] = bool(thing.get("fertilized", false))
 				thing["quality"] = str(thing.get("quality", "normal"))
+		d.version = VERSION
+	if version < 9:
+		# Tahap 8: metadata bangunan lama dimulai pada level 1 dan dianggap selesai.
+		for thing in d.get("things", []):
+			if thing is Dictionary and str(thing.get("k", "")) in ["farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_barn", "warehouse"]:
+				thing["level"] = maxi(1, int(thing.get("level", 1)))
+				thing["constructing"] = false
+				thing["build_left"] = 0.0
+				thing["rotation"] = float(thing.get("rotation", 0.0))
 		d.version = VERSION
 	d.merge(defaults)
 	d.bag = Inventory.sanitize_bag(d.get("bag", []), use_db)

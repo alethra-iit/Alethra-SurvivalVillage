@@ -100,9 +100,27 @@ func atk() -> int:
 func count(k: String) -> int:
 	return Inventory.count(s.bag, k)
 
+func warehouse_slots() -> int:
+	var extra := 0
+	for thing in s.get("things", []):
+		if str(thing.get("k", "")) == "warehouse" and not bool(thing.get("constructing", false)):
+			extra += int(buildings.get("warehouse", {}).get("capacity_slots", 12)) * maxi(1, int(thing.get("level", 1)))
+	return extra
+
+func inventory_capacity() -> int:
+	return Inventory.SLOTS + warehouse_slots()
+
+func ensure_inventory_capacity() -> void:
+	while s.bag.size() < inventory_capacity(): s.bag.append({})
+
 func add(k: String, n: int) -> int:
 	if n > 0:
-		var left = Inventory.add(s.bag, items, k, n, false)
+		ensure_inventory_capacity()
+		var cap := inventory_capacity()
+		var active_bag: Array = []
+		for i in range(mini(cap, s.bag.size())): active_bag.append(s.bag[i])
+		var left = Inventory.add(active_bag, items, k, n, false)
+		for i in active_bag.size(): s.bag[i] = active_bag[i]
 		if left > 0: msg = "Tas penuh! %d %s tidak masuk" % [left, ItemDB.name_of(items, k)]
 		return n - left
 	elif n < 0:
@@ -231,7 +249,7 @@ func fertilize_nearest(position: Vector2) -> bool:
 	return Farming.fertilize(best)
 
 func population():
-	return s.things.filter(func(t): return t.k == "house").size()
+	return s.things.filter(func(t): return t.k == "house" and not bool(t.get("constructing", false))).size()
 
 func _write(n):
 	s.saved_at = Time.get_unix_time_from_system()
@@ -252,6 +270,7 @@ func load_game():
 		msg = ("Save slot %d tidak bisa dibaca" if FileAccess.file_exists(Save.path(slot)) else "Slot %d kosong") % slot
 		return false
 	s = d
+	ensure_inventory_capacity()
 	_ensure_resource_nodes()
 	active = slot
 	msg = "Slot %d dimuat" % slot

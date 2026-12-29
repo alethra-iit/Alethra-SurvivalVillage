@@ -85,7 +85,7 @@ func refresh() -> void:
 	if selected_slot >= bag.size() or (selected_slot >= 0 and Inventory.slot_empty(bag[selected_slot])): selected_slot = -1
 	if selected_slot >= 0 and current_filter != "all" and ItemDB.category_of(Game.items, Inventory.slot_id(bag[selected_slot])) != current_filter: selected_slot = -1
 	if move_from >= bag.size() or (move_from >= 0 and Inventory.slot_empty(bag[move_from])): move_from = -1
-	title_lbl.text = "TAS (%d/%d)" % [Inventory.used_slots(bag), bag.size()]; sort_btn.text = "Sortir: " + Inventory.sort_label(sort_mode)
+	title_lbl.text = "TAS (%d/%d)" % [Inventory.used_slots(bag), Game.inventory_capacity()]; sort_btn.text = "Sortir: " + Inventory.sort_label(sort_mode)
 	for cid in filter_btns: filter_btns[cid].modulate = Color("ffe066") if cid == current_filter else Color.WHITE
 	move_hint_lbl.text = "Mode Pindah: ketuk slot tujuan" if move_from >= 0 else status_text
 	for c in grid.get_children(): grid.remove_child(c); c.queue_free()

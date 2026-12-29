@@ -1,4 +1,4 @@
-# Survival Village (v1.7.0 - Tahap 7)
+# Survival Village (v1.8.0 - Tahap 8)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -20,7 +20,7 @@ Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot 
 seperti saat terakhir disimpan.
 ## Cara main
 - AKSI di dekat pohon/batu: kumpulkan. Di bangunan rusak: perbaiki.
-- BANGUN memilih jenis, AKSI meletakkan. Ladang: pasang Cangkul, AKSI mengolah tanah; pilih benih di CRAFT, AKSI menanam/menyiram, siram tiap hari hingga matang lalu AKSI panen.
+- BANGUN membuka menu konstruksi. Pilih bangunan untuk ghost preview, gunakan Putar 90° untuk rotasi, lalu AKSI untuk memulai konstruksi (waktu berjalan real-time). Menu menyediakan upgrade dan bongkar bangunan terdekat; pembongkaran mengembalikan 50% biaya awal. Gudang menambah 12 slot kapasitas per level. Item save lama di atas kapasitas tetap dipertahankan dan tidak dihapus. Ladang: pasang Cangkul, AKSI mengolah tanah; pilih benih di CRAFT, AKSI menanam/menyiram, siram tiap hari hingga matang lalu AKSI panen.
 - Rumah menambah penduduk (produksi harian). Menara menembak monster.
 - Malam hari desa diserang. Monster berpatroli, mengejar, menyerang, lalu kembali ke area asal ketika target hilang. Skeleton dan Orc memiliki statistik serta loot tersendiri.
 - TEMPA membuat item Pedang Besi ke TAS; pilih senjata itu di Character untuk memasangnya. Tahap 5 menambahkan Tombak Besi dan Busur Pemburu. Pedang cepat dan dekat, tombak lebih jauh tetapi lebih lambat, busur menggunakan Panah sebagai amunisi (ditambahkan pada Tahap 6).
@@ -30,7 +30,7 @@ seperti saat terakhir disimpan.
 ## Panel debug
 Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.
 ## Tes
-`bash tests/run.sh /path/ke/Godot_v4.4.1-stable_linux.x86_64` (juga dijalankan GitHub Actions sebelum build APK). Tahap 5 menambah smoke test senjata, AI monster, loot/pooling; Tahap 6 menambah tes resource, crafting, dan amunisi. Tahap 7 menambah tes pertanian, kualitas panen, produksi kandang, memasak, dan migrasi save v7 ke v8.
+`bash tests/run.sh /path/ke/Godot_v4.4.1-stable_linux.x86_64` (juga dijalankan GitHub Actions sebelum build APK). Tahap 5 menambah smoke test senjata, AI monster, loot/pooling; Tahap 6 menambah tes resource, crafting, dan amunisi. Tahap 7 menambah tes pertanian, kualitas panen, produksi kandang, memasak, dan migrasi save v7 ke v8. Tahap 8 menambah konstruksi, gudang, upgrade, refund bongkar, serta migrasi v8 ke v9.
 ## Struktur
 `data/` menyimpan monsters, buildings, items (termasuk equipment/senjata/benih/hasil panen), recipes, loot_tables, resources, dan farming (.json).
 `scripts/` game (state dan kalkulasi atribut), save (versi & migrasi), equipment, attributes, character_ui, enemies (spawn & raid), enemy, world, player, hud, layout (posisi tombol), settings, debug_panel, main.
@@ -40,9 +40,9 @@ Skill, NPC, quest, cuaca/musim, wilayah lain, kerajaan, perdagangan, minimap, au
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 
-## Status validasi paket Tahap 7
+## Status validasi paket Tahap 8
 - Data JSON dan sintaks shell `tests/run.sh` diperiksa secara lokal.
-- Godot 4.4.1 tidak tersedia sebagai executable di lingkungan penyusunan ini. Import headless, smoke test Godot, dan ekspor APK belum dijalankan di sini.
+- Godot 4.4.1 tidak tersedia sebagai executable di lingkungan penyusunan ini; percobaan mengambil binary rilis juga gagal. Import headless, seluruh smoke test Godot, dan ekspor APK belum dijalankan di sini.
 - GitHub Actions menjalankan import, seluruh smoke test termasuk `smoke_combat`, lalu ekspor APK bila smoke test lulus.
 - Paket Android tetap `com.survivalvillage.game`; alias keystore `survival` dan secrets `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` tidak diubah. Folder signing, keystore, dan password tidak ada di ZIP.
 
@@ -54,7 +54,7 @@ Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 - Tombol TEMPA membuka layar crafting berisi resep, bahan yang dimiliki/dibutuhkan, dan status stasiun.
 - Busur kini mengonsumsi item Panah. Panah dapat dibuat di Workbench; crafting Busur Pemburu memberi 12 panah awal. Pemilik busur pada save v6 atau lebih lama menerima 12 panah saat migrasi v7.
 - Save v7 mempertahankan data Tahap 1–5; node resource baru ditambahkan saat memuat dunia lama bila belum tersedia.
-- APK 1.7.0 / versionCode 10; package Android dan alias keystore tetap.
+- APK 1.8.0 / versionCode 11; package Android dan alias keystore tetap.
 
 
 ## Tahap 7 — pertanian, peternakan, dan memasak
