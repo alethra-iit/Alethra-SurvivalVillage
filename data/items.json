@@ -1,6 +1,137 @@
 {
-"wood":{"name":"Kayu"},
-"stone":{"name":"Batu"},
-"food":{"name":"Makanan","heal":30},
-"leather":{"name":"Kulit"}
+  "wood": {
+    "name": "Kayu",
+    "icon": "wood",
+    "category": "material",
+    "rarity": "common",
+    "stack": 20,
+    "value": 2,
+    "desc": "Bahan dasar untuk bangunan, perbaikan, dan tempa pedang."
+  },
+  "stone": {
+    "name": "Batu",
+    "icon": "stone",
+    "category": "material",
+    "rarity": "common",
+    "stack": 20,
+    "value": 3,
+    "desc": "Bahan kokoh untuk rumah, menara, dan tempa pedang."
+  },
+  "food": {
+    "name": "Makanan",
+    "icon": "food",
+    "category": "consumable",
+    "rarity": "common",
+    "stack": 15,
+    "value": 6,
+    "heal": 30,
+    "use": {
+      "heal": 30
+    },
+    "desc": "Bekal dari panen atau buruan. Memulihkan 30 HP."
+  },
+  "leather": {
+    "name": "Kulit",
+    "icon": "leather",
+    "category": "material",
+    "rarity": "uncommon",
+    "stack": 15,
+    "value": 10,
+    "desc": "Kulit liat hasil berburu serigala."
+  },
+  "herb": {
+    "name": "Daun Obat",
+    "icon": "herb",
+    "category": "material",
+    "rarity": "uncommon",
+    "stack": 15,
+    "value": 8,
+    "use": {
+      "heal": 12
+    },
+    "desc": "Daun hijau berkhasiat. Bisa dipakai langsung untuk memulihkan 12 HP."
+  },
+  "iron_ore": {
+    "name": "Bijih Besi",
+    "icon": "iron_ore",
+    "category": "material",
+    "rarity": "rare",
+    "stack": 10,
+    "value": 25,
+    "desc": "Bijih logam keras yang jarang ditemukan di bebatuan."
+  },
+  "amber": {
+    "name": "Damar Emas",
+    "icon": "amber",
+    "category": "material",
+    "rarity": "epic",
+    "stack": 5,
+    "value": 60,
+    "desc": "Getah purba mengilap yang sangat langka dan bernilai tinggi."
+  },
+  "berry": {
+    "name": "Buah Liar",
+    "icon": "berry",
+    "category": "consumable",
+    "rarity": "common",
+    "stack": 20,
+    "value": 4,
+    "use": {
+      "heal": 12,
+      "stamina": 20
+    },
+    "desc": "Buah segar dari pepohonan. Memulihkan 12 HP dan 20 stamina."
+  },
+  "tonic": {
+    "name": "Tonik Segar",
+    "icon": "tonic",
+    "category": "consumable",
+    "rarity": "uncommon",
+    "stack": 10,
+    "value": 14,
+    "use": {
+      "stamina": 100
+    },
+    "desc": "Minuman penyegar. Mengisi stamina hingga penuh."
+  },
+  "potion": {
+    "name": "Ramuan HP",
+    "icon": "potion",
+    "category": "consumable",
+    "rarity": "rare",
+    "stack": 5,
+    "value": 30,
+    "use": {
+      "heal": 70
+    },
+    "desc": "Cairan merah pekat. Memulihkan 70 HP sekaligus."
+  },
+  "bundle": {
+    "name": "Bungkusan Bekal",
+    "icon": "bundle",
+    "category": "misc",
+    "rarity": "rare",
+    "stack": 5,
+    "value": 35,
+    "use": {
+      "loot": {
+        "wood": 6,
+        "stone": 4,
+        "food": 2
+      }
+    },
+    "desc": "Buka untuk memperoleh 6 Kayu, 4 Batu, dan 2 Makanan."
+  },
+  "manual": {
+    "name": "Catatan Latih",
+    "icon": "manual",
+    "category": "misc",
+    "rarity": "epic",
+    "stack": 3,
+    "value": 80,
+    "use": {
+      "xp": 40
+    },
+    "desc": "Catatan teknik bertarung. Memberikan 40 XP saat dibaca."
+  }
 }

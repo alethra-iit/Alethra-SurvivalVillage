@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.0 (versionCode 4) - Tahap 3: item berbasis data dan inventory grid sentuh
+### Baru
+- Data item diperkaya di `data/items.json`: 12 item (`wood`, `stone`, `food`, `leather`, `herb`, `iron_ore`, `amber`, `berry`, `tonic`, `potion`, `bundle`, `manual`) lengkap dengan `icon`, `category`, `rarity`, `stack`, `value`, `desc`, dan efek `use`.
+- Ikon item digambar lewat kode di `scripts/item_icon.gd` (tanpa aset eksternal).
+- Sistem metadata & inventory grid (`scripts/item_db.gd`, `scripts/inventory.gd`): stack per item, kapasitas dasar 24 slot (6x4), gabung/tukar slot, hapus 1 item, dan ekspansi baris otomatis saat migrasi save besar agar tidak ada jumlah yang hilang.
+- Layar inventory sentuh (`scripts/inv/inv_ui.gd`, `slot_tile.gd`, `inv_detail.gd`): tombol `TAS` di HUD (keyboard `I`), tab filter (`Semua`, `Bahan`, `Konsumsi`, `Lainnya`), sortir (`Urutan`, `Nama`, `Kategori`, `Rarity`, `Jumlah`), bingkai warna rarity, jumlah stak, panel detail dengan deskripsi/efek, mode pindah/gabung stak, tombol pakai & buang 1, serta pengaturan quick slot `Q1`–`Q4`.
+- 4 quick slot di bagian bawah HUD (keyboard `1`–`4`) dengan ikon, warna rarity, jumlah total, dan indikasi redup saat stok 0.
+- Efek pakai item aktif: pulih HP (`food`, `herb`, `potion`), HP+stamina (`berry`), stamina penuh (`tonic`), buka bungkusan berhadiah (`bundle`, ditolak bila tas tidak muat), dan tambah XP (`manual`).
+- Drop bonus berbasis data di `data/monsters.json` (`bonus`) serta drop sampingan kecil dari pohon (`berry`) dan batu (`iron_ore`).
+- Panel debug ditata ulang 3 kolom (3x5) dengan alat baru: `Buat Save v3`, `+Item Uji`, `+Stak Besar`, `Isi Tas`, `Kosongkan Tas`.
+- Tes headless `tests/smoke_inv.gd` dan pembaruan `tests/run.sh`.
+
+### Perubahan perilaku
+- HUD atas kini menampilkan 4 bahan inti (`Kayu`, `Batu`, `Makanan`, `Kulit`) ditambah ringkasan slot tas (`Tas x/24`) agar tetap rapi di layar landscape.
+- Tombol Kembali Android/Esc saat tas terbuka akan membatalkan mode pindah lebih dulu, lalu menutup tas sebelum membuka menu jeda.
+- Pembatas posisi `FPS` di panel debug dipindahkan ke kanan atas (di bawah `MUAT`/`SLOT`) agar tidak menimpa quick slot.
+- Tombol `DBG` disembunyikan dan mengabaikan sentuhan saat menu atau tas sedang terbuka.
+
+### Migrasi save v1/v2/v3 -> v4
+- Otomatis saat dimuat; seluruh isi `inv` lama dipindahkan ke `inventory.slots` (dipecah sesuai batas stack masing-masing item) lalu kunci `inv` dihapus.
+- Bila jumlah item pada save lama melebihi 24 slot, kapasitas tas diperlebar per kelipatan 6 slot sehingga **0 item hilang**.
+- Save v4 tidak dapat dibaca oleh APK 1.2.0 atau lebih lama setelah disimpan/di-autosave.
+
 ## 1.2.0 (versionCode 3) - Tahap 2: menu dan save
 ### Baru
 - Menu utama: Lanjutkan (save terbaru, muncul bila ada save), Game Baru, Muat Game, Pengaturan, Kredit, Keluar.

@@ -36,6 +36,10 @@ func interact(p, front):
 	if t.k == "tree" or t.k == "rock":
 		t.hp -= 1
 		Game.add("wood" if t.k == "tree" else "stone", 2)
+		if t.k == "tree" and randf() < 0.2:
+			Game.add("berry", 1)
+		elif t.k == "rock" and randf() < 0.12:
+			Game.add("iron_ore", 1)
 		if t.hp <= 0: Game.s.things.erase(t)
 	elif t.k == "farm":
 		if t.g < 0:

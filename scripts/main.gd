@@ -5,6 +5,9 @@ const Enemies = preload("res://scripts/enemies.gd")
 const Hud = preload("res://scripts/hud.gd")
 const DebugPanel = preload("res://scripts/debug_panel.gd")
 const Menu = preload("res://scripts/menu/menu.gd")
+const InvUI = preload("res://scripts/inv/inv_ui.gd")
+const Inventory = preload("res://scripts/inventory.gd")
+const ItemDB = preload("res://scripts/item_db.gd")
 const Save = preload("res://scripts/save.gd")
 const Settings = preload("res://scripts/settings.gd")
 var world = World.new()
@@ -13,6 +16,7 @@ var hud = Hud.new()
 var enemies = Enemies.new()
 var night = CanvasModulate.new()
 var menu = Menu.new()
+var inv_ui = InvUI.new()
 var auto_t = 0.0
 var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
 var flash = 0.0  # lama tulisan "Tersimpan otomatis"
@@ -23,6 +27,7 @@ func _ready():
 	add_child(layer)
 	layer.add_child(hud)
 	hud.pressed.connect(act)
+	hud.quick_pressed.connect(use_quick)
 	# Matikan lewat survival/debug/enabled di project.godot.
 	if ProjectSettings.get_setting("survival/debug/enabled", false):
 		var panel = DebugPanel.new()
@@ -30,6 +35,8 @@ func _ready():
 		layer.add_child(panel)
 	Settings.load_file()
 	menu.main = self
+	inv_ui.main = self
+	add_child(inv_ui)
 	add_child(menu)
 	Game.active = 0
 	reset()
@@ -47,6 +54,8 @@ func reset():
 	enemies.restore(Game.s.enemies)
 	world.shots = []
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
+	if inv_ui.visible:
+		inv_ui.close(false)
 
 func pack():
 	Game.s.pos = [player.position.x, player.position.y]
@@ -88,18 +97,38 @@ func new_game(n):
 
 func load_slot(n) -> bool:
 	# Pindah ke slot lain: simpan dulu permainan yang sedang berjalan.
-	if n != Game.active and Save.info(n, Game.base_state()).status == "ok":
+	if n != Game.active and Save.info(n, Game.base_state(), Game.items).status == "ok":
 		autosave()
 	Game.slot = n
 	if not Game.load_game(): return false
 	reset()
 	return true
 
+func use_item(id, from_slot = -1) -> bool:
+	var ok = Game.use_item(id, player, from_slot)
+	hud.queue_redraw()
+	return ok
+
+func use_quick(q_idx: int):
+	if q_idx < 0 or q_idx >= Inventory.QUICK_SLOTS:
+		return
+	var id = str(Game.s.inventory.quick[q_idx])
+	if id == "":
+		inv_ui.open("Pilih item lalu tekan Q%d" % (q_idx + 1))
+		return
+	if Game.count(id) <= 0:
+		Game.msg = "%s habis" % ItemDB.def_of(Game.items, id).name
+		hud.queue_redraw()
+		return
+	use_item(id)
+
 # Aplikasi diminimalkan atau kehilangan fokus.
 func to_background():
 	if Game.active == 0: return
 	autosave()
-	if not menu.visible: menu.open_pause()
+	if not menu.visible:
+		inv_ui.close(false)
+		menu.open_pause()
 
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -120,15 +149,23 @@ func act(id):
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()
 		"craft": Game.craft_sword()
-		"eat": Game.eat()
+		"eat": use_item("food")
+		"bag":
+			if inv_ui.visible: inv_ui.close()
+			else: inv_ui.open()
 		"save": request_save(Game.slot)
 		"load": load_slot(Game.slot)
 		"pause": menu.open_pause()
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause"}
-	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
+	if menu.visible or inv_ui.visible: return
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_I:"bag",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause"}
+	if e.pressed and not e.echo:
+		if keys.has(e.keycode):
+			act(keys[e.keycode])
+		elif e.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
+			use_quick(e.keycode - KEY_1)
 
 func _process(delta):
 	var input = hud.stick
@@ -146,7 +183,7 @@ func _process(delta):
 	world.tick(delta, enemies.alive())
 	if Game.s.hp <= 0:
 		Game.s.hp = Game.max_hp()
-		Game.add("wood", -int(Game.s.inv.wood / 4))
+		Game.add("wood", -int(Game.count("wood") / 4))
 		player.position = Vector2(0, 60)
 		Game.msg = "Kamu pingsan. Sebagian kayu hilang."
 	flash -= delta

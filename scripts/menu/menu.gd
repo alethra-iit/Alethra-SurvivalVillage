@@ -25,6 +25,8 @@ func _ready():
 
 # Ganti isi layar. opaque: latar penuh (menu utama), selain itu game terlihat samar.
 func show_screen(id, title, back: Callable, opaque = not from_pause):
+	if main.inv_ui and main.inv_ui.visible:
+		main.inv_ui.close(false)
 	screen = id
 	back_action = back
 	buttons = {}
@@ -70,7 +72,8 @@ func ask(title, text, yes_label, yes: Callable, no: Callable, opaque):
 func ask_overwrite(n, yes: Callable, no: Callable, extra = "Isi lama akan hilang."):
 	# Dari tombol SIMPAN di HUD, menu belum terbuka.
 	if not visible: from_pause = true
-	ask("Timpa slot %d?" % n, "%s\n%s" % [Slots.describe(n), extra], "Ya, timpa", yes, no, not from_pause)
+	ask("Timpa slot %d?" % n, "%s
+%s" % [Slots.describe(n), extra], "Ya, timpa", yes, no, not from_pause)
 
 func quit_to_main():
 	var leave = func():
@@ -81,8 +84,12 @@ func quit_to_main():
 
 # Tombol Kembali Android atau Esc.
 func go_back():
-	if not visible: open_pause()
-	elif back_action.is_valid(): back_action.call()
+	if visible:
+		if back_action.is_valid(): back_action.call()
+	elif main.inv_ui and main.inv_ui.visible:
+		main.inv_ui.go_back()
+	else:
+		open_pause()
 
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST: go_back()

@@ -24,6 +24,8 @@ func hurt(n):
 	if hp <= 0:
 		Game.gain(int(d.xp))
 		Game.add(d.loot, 1)
+		if d.has("bonus") and d.bonus is Dictionary and randf() < float(d.bonus.chance):
+			Game.add(str(d.bonus.id), 1)
 		queue_free()
 
 func tick(delta, player, world):
