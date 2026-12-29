@@ -1,14 +1,29 @@
 extends Node
-var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/data.json"))
+const Save = preload("res://scripts/save.gd")
+const NIGHT = 0.65
+var monsters = _json("monsters")
+var buildings = _json("buildings")
+var items = _json("items")
+var recipes = _json("recipes")
 var s = {}
-var slot = 1
+var slot = 1  # slot pilihan untuk SIMPAN/MUAT
+var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
 var msg = ""
+
+func _json(n): return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
 
 func _ready(): fresh()
 
+func base_state():
+	var inv = {}
+	for k in items: inv[k] = 0
+	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"sword":0,"day":1,"t":0.1,
+		"inv":inv,"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0}
+
 func fresh():
-	s = {"pos":[0,60],"hp":100,"lvl":1,"xp":0,"sword":0,"day":1,"t":0.1,
-		"inv":{"wood":15,"stone":8,"food":3,"leather":0},"things":[]}
+	s = base_state()
+	msg = ""
+	s.inv.merge({"wood":15,"stone":8,"food":3}, true)
 	var r = RandomNumberGenerator.new()
 	r.seed = 7
 	for i in 90:
@@ -16,6 +31,7 @@ func fresh():
 		if p.length() > 300:
 			s.things.append({"k":"tree" if p.x < 200 else "rock","x":p.x,"y":p.y,"hp":3,"g":-1.0})
 
+func night(): return s.t > NIGHT
 func max_hp(): return 100 + 12 * (int(s.lvl) - 1)
 func atk(): return 10 + 2 * int(s.lvl) + 6 * int(s.sword)
 func add(k, n): s.inv[k] = int(s.inv.get(k, 0)) + n
@@ -23,10 +39,20 @@ func add(k, n): s.inv[k] = int(s.inv.get(k, 0)) + n
 func pay(cost):
 	for k in cost:
 		if s.inv.get(k, 0) < cost[k]:
-			msg = "Bahan kurang: " + k
+			msg = "Bahan kurang: " + items[k].name
 			return false
 	for k in cost: add(k, -int(cost[k]))
 	return true
+
+func craft_sword():
+	var r = recipes.sword
+	var cost = r.cost.duplicate()
+	for k in r.per_level: cost[k] += r.per_level[k] * int(s.sword)
+	if pay(cost): s.sword += 1
+
+func eat():
+	if s.hp < max_hp() and pay({"food":1}):
+		s.hp = min(max_hp(), s.hp + items.food.heal)
 
 func gain(x):
 	s.xp += x
@@ -39,18 +65,26 @@ func gain(x):
 func population():
 	return s.things.filter(func(t): return t.k == "house").size()
 
+func _write(n):
+	s.saved_at = Time.get_unix_time_from_system()
+	return Save.write(n, s)
+
 func save_game():
-	var f = FileAccess.open("user://slot%d.json" % slot, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(s))
-		msg = "Tersimpan di slot %d" % slot
+	var ok = _write(slot)
+	if ok: active = slot
+	msg = ("Tersimpan di slot %d" if ok else "Gagal menyimpan slot %d") % slot
+	return ok
+
+# Hanya menulis ke slot milik permainan berjalan, tidak ke slot pilihan.
+func autosave():
+	return active > 0 and _write(active)
 
 func load_game():
-	var path = "user://slot%d.json" % slot
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if d is Dictionary:
-		s = d
-		msg = "Slot %d dimuat" % slot
-		return true
-	msg = "Slot %d kosong" % slot
-	return false
+	var d = Save.read(slot, base_state())
+	if d.is_empty():
+		msg = ("Save slot %d tidak bisa dibaca" if FileAccess.file_exists(Save.path(slot)) else "Slot %d kosong") % slot
+		return false
+	s = d
+	active = slot
+	msg = "Slot %d dimuat" % slot
+	return true

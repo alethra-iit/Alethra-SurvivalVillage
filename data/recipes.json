@@ -1,0 +1,4 @@
+{
+"sword":{"cost":{"wood":5,"stone":4},"per_level":{"stone":4}},
+"repair":{"cost":{"wood":2},"hp":40}
+}

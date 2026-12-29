@@ -1,0 +1,6 @@
+{
+"wood":{"name":"Kayu"},
+"stone":{"name":"Batu"},
+"food":{"name":"Makanan","heal":30},
+"leather":{"name":"Kulit"}
+}

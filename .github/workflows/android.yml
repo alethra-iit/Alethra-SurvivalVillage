@@ -2,11 +2,25 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      V: 4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test headless
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip
+          unzip -q Godot_v$V-stable_linux.x86_64.zip -d $HOME/godot
+          bash tests/run.sh $HOME/godot/Godot_v$V-stable_linux.x86_64
   apk:
+    needs: smoke
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       V: 4.4.1

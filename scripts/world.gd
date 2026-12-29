@@ -27,8 +27,8 @@ func interact(p, front):
 		var k = KINDS[build]
 		if not can_place(front):
 			Game.msg = "Lokasi tidak valid (bangun di dalam desa)"
-		elif Game.pay(Game.data.buildings[k].cost):
-			Game.s.things.append({"k":k,"x":front.x,"y":front.y,"hp":Game.data.buildings[k].hp,"g":-1.0})
+		elif Game.pay(Game.buildings[k].cost):
+			Game.s.things.append({"k":k,"x":front.x,"y":front.y,"hp":Game.buildings[k].hp,"g":-1.0})
 			build = 0
 		return
 	var t = nearest(p, 60)
@@ -48,8 +48,8 @@ func interact(p, front):
 		else:
 			t.g = min(1.0, t.g + 0.15)
 			Game.msg = "Disiram"
-	elif t.hp < Game.data.buildings[t.k].hp and Game.pay({"wood":2}):
-		t.hp = min(Game.data.buildings[t.k].hp, t.hp + 40)
+	elif t.hp < Game.buildings[t.k].hp and Game.pay(Game.recipes.repair.cost):
+		t.hp = min(Game.buildings[t.k].hp, t.hp + Game.recipes.repair.hp)
 
 func tick(delta, enemies):
 	for t in Game.s.things:

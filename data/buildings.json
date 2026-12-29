@@ -1,0 +1,6 @@
+{
+"farm":{"hp":40,"cost":{"wood":3}},
+"house":{"hp":120,"cost":{"wood":12,"stone":4}},
+"tower":{"hp":100,"cost":{"wood":10,"stone":12}},
+"wall":{"hp":200,"cost":{"wood":4}}
+}

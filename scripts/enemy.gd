@@ -1,16 +1,21 @@
 extends Node2D
 var d
+var kind = ""
 var hp = 0.0
 var home = Vector2.ZERO
 var raid = false
 var cd = 0.0
 
-func setup(kind, at, is_raid):
-	d = Game.data.enemies[kind]
+func setup(k, at, is_raid):
+	kind = k
+	d = Game.monsters[k]
 	hp = d.hp
 	position = at
 	home = at
 	raid = is_raid
+
+func serialize():
+	return {"k":kind,"x":position.x,"y":position.y,"hp":hp,"raid":raid,"cd":cd,"hx":home.x,"hy":home.y}
 
 func hurt(n):
 	if hp <= 0: return

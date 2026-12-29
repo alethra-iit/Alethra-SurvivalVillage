@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Pakai: tests/run.sh /path/ke/godot
+set -uo pipefail
+G="${1:-godot}"
+LOG=$(mktemp)
+fail=0
+"$G" --headless --path . --import 2>&1 | tee "$LOG"
+for t in smoke smoke_menu; do
+	timeout 120 "$G" --headless --path . res://tests/$t.tscn 2>&1 | tee -a "$LOG" || fail=1
+done
+[ $fail -eq 0 ] && grep -q "SMOKE OK" "$LOG" && grep -q "SMOKE MENU OK" "$LOG" && ! grep -qE "SCRIPT ERROR|Parse Error|^ERROR:" "$LOG"
