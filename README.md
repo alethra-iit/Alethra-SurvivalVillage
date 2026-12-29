@@ -6,8 +6,9 @@ Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 2. Tab Actions > Build Android APK (otomatis saat push, atau Run workflow).
 3. Unduh artifact `survival-village-apk`, pasang di ponsel.
 
-APK ini bertanda tangan debug. Untuk rilis: buat keystore sendiri, simpan sebagai GitHub Secret,
-set env `GODOT_ANDROID_KEYSTORE_RELEASE_PATH/USER/PASSWORD`, lalu pakai `--export-release`.
+APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secrets and variables > Actions:
+- `KEYSTORE_BASE64`: isi `signing_RAHASIA/keystore_base64.txt`
+- `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
 B bangun, C tempa, F makan, F5 simpan, F9 muat, Tab ganti slot.

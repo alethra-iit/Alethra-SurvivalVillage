@@ -30,12 +30,19 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
-      - name: Export APK
+      - name: Export APK release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: survival
         run: |
+          test -n "$KEYSTORE_BASE64" || { echo "Secret KEYSTORE_BASE64 belum diisi"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/release.keystore
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore
           G=$HOME/godot/Godot_v$V-stable_linux.x86_64
           mkdir -p build
           $G --headless --path . --import
-          $G --headless --path . --export-debug Android build/game.apk
-          test -s build/game.apk
+          $G --headless --path . --export-release Android build/Survival-Village.apk
+          test -s build/Survival-Village.apk
       - uses: actions/upload-artifact@v4
-        with: {name: survival-village-apk, path: build/game.apk}
+        with: {name: survival-village-apk, path: build/Survival-Village.apk}
