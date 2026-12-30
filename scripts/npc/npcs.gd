@@ -7,6 +7,14 @@ const Calendar = preload("res://scripts/time/calendar.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 var spots := {}  # id -> Vector2
+# Memeriksa semua misi untuk tiap warga mahal; cukup beberapa kali per detik.
+const MARK_MS = 250
+var marks := {}  # id -> [waktu, tanda]
+
+func mark(id: String) -> String:
+	var now := Time.get_ticks_msec()
+	if not marks.has(id) or now - marks[id][0] >= MARK_MS: marks[id] = [now, Quests.marker(id)]
+	return marks[id][1]
 
 # Bagian hari (Pagi/Siang/Sore/Malam), dipakai panel debug.
 static func phase() -> int:
@@ -65,6 +73,7 @@ static func target(id: String) -> Vector2:
 
 func reset() -> void:
 	spots = {}
+	marks = {}
 	for id in Game.npcs.people: spots[id] = target(id)
 
 func tick(delta: float) -> void:
@@ -87,10 +96,11 @@ func nearest(p: Vector2) -> String:
 			best = id
 	return best
 
-func draw(w: Node2D) -> void:
-	for id in Game.npcs.people:
-		if not here(id): continue
-		var p := at(id)
-		Art.paint(w, Game.npcs.people[id], p, Quests.marker(id))
-		if asleep(id) and p.distance_to(target(id)) < 4.0:
-			w.draw_string(ThemeDB.fallback_font, p + Vector2(10, -20), "Zzz", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("cfe0ff"))
+func draw_one(w: Node2D, id: String) -> void:
+	Art.paint(w, Game.npcs.people[id], at(id))
+
+func draw_label(w: Node2D, id: String) -> void:
+	var p := at(id)
+	Art.label(w, Game.npcs.people[id], p, mark(id))
+	if asleep(id) and p.distance_to(target(id)) < 4.0:
+		w.draw_string(ThemeDB.fallback_font, p + Vector2(10, -20), "Zzz", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("cfe0ff"))

@@ -6,6 +6,13 @@ const HH = preload("res://assets/sprites/human_hat.png")
 const PROPS = preload("res://assets/sprites/props.png")
 const CELLS = ["trunk","leaf","rock","bush","herb","ore","speck","crystal","moonflower","ancient_tree","house","workbench","blacksmith","tower","kitchen","warehouse","chicken_coop","cow_shed"]
 static var last := {}  # kunci -> [posisi, arah, waktu gerak]
+# Tekstur harus dipegang: perintah gambar tidak menahan resource, dan tekstur
+# yang terlepas tampil sebagai kotak putih serta dimuat ulang tiap frame.
+static var monsters := {}
+
+static func monster_texture(kind: String) -> Texture2D:
+	if not monsters.has(kind): monsters[kind] = load("res://assets/sprites/mon_%s.png" % kind)
+	return monsters[kind]
 
 static func dir_of(v: Vector2) -> int: return wrapi(roundi(v.angle() / (PI / 4)), 0, 8)
 
@@ -33,5 +40,4 @@ static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
 	c.draw_texture_rect_region(PROPS, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2((i % 6) * 32, (i / 6) * 40, 32, 40), tint)
 
 static func monster(c: CanvasItem, kind: String, size: float, dir: int, f: int, tint := Color.WHITE):
-	var tex: Texture2D = load("res://assets/sprites/mon_%s.png" % kind)
-	frame(c, tex, Vector2.ZERO, dir, f, Vector2(24, 24), maxf(1.75, size * 2.8 / 20.0), tint)
+	frame(c, monster_texture(kind), Vector2.ZERO, dir, f, Vector2(24, 24), maxf(1.75, size * 2.8 / 20.0), tint)

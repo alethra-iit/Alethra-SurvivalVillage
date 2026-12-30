@@ -14,11 +14,12 @@ const DebugWorld = preload("res://scripts/areas/debug_world.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const DebugArc = preload("res://scripts/story/debug_arc.gd")
 const Travel = preload("res://scripts/areas/travel.gd")
+const DebugChecks = preload("res://scripts/debug_checks.gd")
 # Alat yang bekerja pada desa: pulang dulu agar tidak menaruh apa pun di wilayah lain.
 const HOME_ONLY = ["night", "morning", "old", "old3", "old4", "old5", "old6", "old7", "animals", "warehouse",
 	"house", "readycrop", "stations", "finishbuild", "q_goto", "q_fill", "q_finish", "q_next", "q_old11",
 	"s_ch3", "s_ch4", "s_ch5", "s_ch6", "s_ready", "s_rift", "s_old16",
-	"k_old12", "t_old13", "t_camp", "t_sleep", "w_old14", "a_old15"]
+	"k_old12", "t_old13", "t_camp", "t_sleep", "w_old14", "a_old15", "c_buildings", "c_farm"]
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -28,15 +29,15 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
 	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
-	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"],["diplopage","Antardesa >"],["arcpage","Cerita >"],["mediapage","Media >"]]
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"],["diplopage","Antardesa >"],["arcpage","Cerita >"],["mediapage","Media >"],["checkpage","Cek >"]]
 var main
 const DebugMedia = preload("res://scripts/audio/debug_media.gd")
 var open = false
 var fps = false
-var page = 0  # 7 = cerita; 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia, 6 = antardesa
+var page = 0  # 9 = cek perbaikan; 8 = media; 7 = cerita; 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia, 6 = antardesa
 
 func actions() -> Array:
-	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS, DebugDiplo.ACTIONS, DebugArc.ACTIONS, DebugMedia.ACTIONS][page]
+	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS, DebugDiplo.ACTIONS, DebugArc.ACTIONS, DebugMedia.ACTIONS, DebugChecks.ACTIONS][page]
 
 func toggle_pos():
 	var v = get_viewport_rect().size
@@ -51,6 +52,9 @@ func run(id):
 		Travel.go(main, Areas.HOME)
 	if id.begins_with("s_") and id.length() > 2 and DebugArc.has(id):
 		DebugArc.run(self, id)
+		return
+	if id.begins_with("c_"):
+		DebugChecks.run(self, id)
 		return
 	if id.begins_with("m_"):
 		DebugMedia.run(self, id)
@@ -76,6 +80,7 @@ func run(id):
 	match id:
 		"arcpage": page = 7
 		"mediapage": page = 8
+		"checkpage": page = 9
 		"worldpage": page = 5
 		"diplopage": page = 6
 		"timepage": page = 4
@@ -328,6 +333,8 @@ func _draw():
 		var v = get_viewport_rect().size
 		draw_string(font, Vector2(v.x - Layout.current_insets(v).z - 340, Layout.current_insets(v).y + 112),
 			"FPS %d  Monster %d  Node %d  Panah %d" % [Engine.get_frames_per_second(), main.enemies.list.size(), main.enemies.pool.created, main.combat.arrows.size()], HORIZONTAL_ALIGNMENT_CENTER, 200, 16)
+		draw_string(font, Vector2(v.x - Layout.current_insets(v).z - 340, Layout.current_insets(v).y + 132),
+			DebugChecks.stats(), HORIZONTAL_ALIGNMENT_CENTER, 200, 14)
 	if not open: return
 	for i in actions().size():
 		var r = rect(i)

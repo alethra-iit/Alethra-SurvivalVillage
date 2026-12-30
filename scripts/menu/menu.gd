@@ -1,6 +1,7 @@
 extends CanvasLayer
 # Menu utama, jeda, dan konfirmasi. Tetap berjalan saat game dijeda.
 const W = preload("res://scripts/menu/widgets.gd")
+const Settings = preload("res://scripts/settings.gd")
 const Slots = preload("res://scripts/menu/slots.gd")
 const Pages = preload("res://scripts/menu/pages.gd")
 const Bag = preload("res://scripts/inventory/screen.gd")
@@ -67,6 +68,7 @@ func show_screen(id, title, back: Callable, opaque = not from_pause):
 	visible = true
 	main.hud.release()
 	get_tree().paused = true
+	Settings.set_in_menu(true)
 
 func add(text, action: Callable) -> Button:
 	var b = W.button(text, action)
@@ -78,6 +80,7 @@ func close():
 	screen = ""
 	visible = false
 	get_tree().paused = false
+	Settings.set_in_menu(false)
 
 func open_main():
 	from_pause = false

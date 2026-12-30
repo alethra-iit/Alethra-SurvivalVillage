@@ -4,6 +4,7 @@ const Crafting = preload("res://scripts/crafting/crafting.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
 const W = preload("res://scripts/menu/widgets.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 
 static var tab = "workbench"
 
@@ -55,7 +56,7 @@ func refresh():
 	var list = VBoxContainer.new()
 	scroll.add_child(list)
 	for id in Crafting.ids(tab): list.add_child(row(id, near))
-	var nearby_buildings = Game.s.things.filter(func(t): return t.k == tab and main.player.position.distance_to(main.world.pos(t)) < 90)
+	var nearby_buildings = [] if Areas.away() else Game.s.things.filter(func(t): return t.k == tab and main.player.position.distance_to(main.world.pos(t)) < 90)
 	var manage_action = func():
 		if not nearby_buildings.is_empty(): main.menu.open_building(nearby_buildings[0])
 	var manage = btn("manage", "Kelola Bangunan", manage_action, 200)

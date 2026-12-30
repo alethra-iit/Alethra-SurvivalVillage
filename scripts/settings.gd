@@ -9,13 +9,27 @@ static var alpha = 1
 static var keep_on = true
 static var music = 75  # persen
 static var sfx = 75
+static var fps = 60  # batas saat bermain
+static var in_menu := false  # diisi menu: hemat daya saat permainan dijeda
+const FPS_CHOICES = [60, 30]
+const MENU_FPS = 30
 
 static func file(): return Save.dir + "settings.cfg"
 
 static func button_alpha(): return ALPHAS[alpha][1]
 
+static func target_fps() -> int:
+	return MENU_FPS if in_menu else fps
+
+# Layar hanya dipaksa menyala selama bermain; di menu mengikuti waktu tidur ponsel.
 static func apply():
-	DisplayServer.screen_set_keep_on(keep_on)
+	DisplayServer.screen_set_keep_on(keep_on and not in_menu)
+	# Tes headless tidak dibatasi agar tetap cepat.
+	if DisplayServer.get_name() != "headless": Engine.max_fps = target_fps()
+
+static func set_in_menu(value: bool):
+	in_menu = value
+	apply()
 
 static func load_file():
 	var c = ConfigFile.new()
@@ -26,6 +40,8 @@ static func load_file():
 		keep_on = bool(c.get_value("game", "keep_on", true))
 		music = clampi(int(c.get_value("audio", "music", 75)), 0, 100)
 		sfx = clampi(int(c.get_value("audio", "sfx", 75)), 0, 100)
+		var f = int(c.get_value("power", "fps", 60))
+		fps = f if f in FPS_CHOICES else 60
 	apply()
 
 static func save_file():
@@ -35,6 +51,7 @@ static func save_file():
 	c.set_value("game", "keep_on", keep_on)
 	c.set_value("audio", "music", music)
 	c.set_value("audio", "sfx", sfx)
+	c.set_value("power", "fps", fps)
 	c.save(file())
 	apply()
 
@@ -56,4 +73,8 @@ static func next_music():
 
 static func next_sfx():
 	sfx = (sfx / 25 + 1) % 5 * 25
+	save_file()
+
+static func next_fps():
+	fps = FPS_CHOICES[(FPS_CHOICES.find(fps) + 1) % FPS_CHOICES.size()]
 	save_file()

@@ -13,6 +13,7 @@ var prev := {}
 var foes := {}
 # Headless (tes) tanpa perangkat suara: jangan memutar agar tidak ada sisa saat keluar.
 var silent := DisplayServer.get_name() == "headless"
+var background := false  # aplikasi diminimalkan atau kehilangan fokus
 
 func _ready():
 	process_mode = PROCESS_MODE_ALWAYS
@@ -44,6 +45,7 @@ func _process(_delta):
 		music.stream = streams[want]
 		if not silent: music.play()
 	music.volume_db = linear_to_db(maxf(0.0001, Settings.music / 100.0))
+	_pause_music()
 	var p = main.player
 	var now := {"hp": float(Game.s.hp), "lvl": int(Game.s.lvl), "inv": Game.inventory_used(), "swing": p.swing,
 		"mp": float(Game.s.mp), "area": str(Game.s.area)}
@@ -67,11 +69,29 @@ func _process(_delta):
 	var alive := {}
 	for e in main.enemies.list:
 		if e.active: alive[e] = [e.hp, e.position]
-		if foes.has(e) and e.hp < foes[e][0]:
-			play("hit")
-			main.fx.add("hit", foes[e][1], 0.2, 12)
-			if e.hp <= 0: main.fx.add("spark", foes[e][1], 0.6, 30, Color(e.d.col))
+		if foes.has(e) and e.hp < foes[e][0]: _struck(e, foes[e][1])
+	# Korban serangan jarak dekat sudah keluar dari daftar sebelum frame ini.
+	for e in foes:
+		if is_instance_valid(e) and e.hp <= 0 and e not in main.enemies.list: _struck(e, foes[e][1])
 	foes = alive
+
+func _struck(e, at: Vector2) -> void:
+	play("hit")
+	main.fx.add("hit", at, 0.2, 12)
+	if e.hp <= 0: main.fx.add("spark", at, 0.6, 30, Color(e.d.col))
+
+# Musik berhenti saat di latar belakang atau volumenya nol (hemat baterai).
+func _pause_music() -> void:
+	var want: bool = background or Settings.music <= 0
+	if music.stream_paused != want: music.stream_paused = want
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		background = true
+		_pause_music()
+	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		background = false
+		_pause_music()
 
 # Lepas semua pemutaran saat keluar agar tidak ada resource tertinggal.
 func _exit_tree():

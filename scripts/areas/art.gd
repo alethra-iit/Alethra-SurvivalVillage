@@ -17,12 +17,12 @@ static func paint_exits(w: Node2D) -> void:
 		w.draw_string(ThemeDB.fallback_font, c + inward + Vector2(-70, 5), "Ke %s" % Game.areas[e.to].name,
 			HORIZONTAL_ALIGNMENT_CENTER, 140, 16, Color("fff1c0"))
 
-static func paint(w: Node2D, node_painter: Callable) -> void:
+static func paint_ground(w: Node2D, view: Rect2) -> void:
 	var d := Areas.data()
 	var half := Areas.half()
 	w.draw_rect(Rect2(-half - Vector2(400, 300), half * 2 + Vector2(800, 600)), Color("101418"))
 	w.draw_rect(Rect2(-half, half * 2), Color(str(d.ground)))
-	_speckles(w, half, Color(str(d.ground)).darkened(0.18))
+	_speckles(w, half, Color(str(d.ground)).darkened(0.18), view)
 	if d.has("water"):
 		var a: Array = d.water
 		_ellipse(w, Vector2(a[0], a[1]), Vector2(a[2] + 24, a[3] + 24), Color("c8b47a"))
@@ -41,10 +41,8 @@ static func paint(w: Node2D, node_painter: Callable) -> void:
 		for i in 8:
 			var p := at + Vector2.from_angle(i * TAU / 8) * float(d.boss.arena)
 			w.draw_colored_polygon([p + Vector2(-9, 8), p + Vector2(0, -20), p + Vector2(9, 8)], Color("7fd8ff"))
-	if d.has("settlement"): TownArt.paint(w, d.settlement)
+	if d.has("settlement"): TownArt.ground(w)
 	paint_exits(w)
-	for t in Areas.things():
-		node_painter.call(w, t.k, Vector2(t.x, t.y))
 
 static func _ellipse(w: Node2D, c: Vector2, r: Vector2, col: Color) -> void:
 	var points := PackedVector2Array()
@@ -52,13 +50,12 @@ static func _ellipse(w: Node2D, c: Vector2, r: Vector2, col: Color) -> void:
 	w.draw_colored_polygon(points, col)
 
 # Bintik tanah agar gerakan terlihat.
-static func _speckles(w: Node2D, half: Vector2, col: Color) -> void:
+static func _speckles(w: Node2D, half: Vector2, col: Color, view: Rect2) -> void:
 	for i in 220:
 		var p := Vector2(fposmod(i * 367.0, half.x * 2), fposmod(i * 211.0 + i * i * 7.0, half.y * 2)) - half
-		w.draw_circle(p, 3.0 + i % 3, col)
+		if view.has_point(p): w.draw_circle(p, 3.0 + i % 3, col)
 
-static func fishing_line(w: Node2D) -> void:
-	var main = w.get_parent()
+static func fishing_line(w: Node2D, main: Node) -> void:
 	var f = main.fishing
 	if f.state == "": return
 	var from: Vector2 = main.player.position + Vector2(0, -12)

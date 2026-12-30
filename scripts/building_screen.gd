@@ -74,8 +74,7 @@ func refresh():
         if not building.get("under_construction", false):
             if float(building.get("hp", d.get("hp", 0))) < float(d.get("hp", 0)) * int(building.get("level", 1)):
                 var repair = button_line("Perbaiki bangunan", func():
-                    if Game.pay(Game.recipes.repair.cost):
-                        building["hp"] = minf(float(d.hp) * int(building.get("level", 1)), float(building.hp) + float(Game.recipes.repair.hp))
+                    BuildingSystem.repair(building)
                     refresh.call_deferred()
                 )
                 add_child(repair)

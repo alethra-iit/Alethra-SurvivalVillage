@@ -2,6 +2,7 @@ extends RefCounted
 # Perpindahan antar wilayah. "main" adalah node utama.
 const Areas = preload("res://scripts/areas/areas.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
+const Sprites = preload("res://scripts/art/sprites.gd")
 
 # at = Vector2.INF memakai titik datang dari pintu yang menghubungkan.
 static func go(main, to: String, at := Vector2.INF) -> bool:
@@ -19,6 +20,7 @@ static func go(main, to: String, at := Vector2.INF) -> bool:
 	main.enemies.clear()
 	main.combat.clear()
 	main.fx.clear()
+	Sprites.last.clear()
 	main.fishing.cancel()
 	main.world.shots = []
 	main.world.build = ""

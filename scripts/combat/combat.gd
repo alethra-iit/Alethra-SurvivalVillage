@@ -51,6 +51,7 @@ func clear():
 	arrows = []
 
 func tick(delta, enemies):
+	if arrows.is_empty(): return
 	var targets = enemies.alive()
 	for i in range(arrows.size() - 1, -1, -1):
 		var a = arrows[i]

@@ -20,6 +20,7 @@ const Areas = preload("res://scripts/areas/areas.gd")
 const Travel = preload("res://scripts/areas/travel.gd")
 const Fishing = preload("res://scripts/fishing/fishing.gd")
 const Audio = preload("res://scripts/audio/audio.gd")
+const Sprites = preload("res://scripts/art/sprites.gd")
 var audio = Audio.new()
 var world = World.new()
 var player = Player.new()
@@ -38,6 +39,10 @@ var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
 var flash = 0.0  # lama tulisan "Tersimpan otomatis"
 
 func _ready():
+	y_sort_enabled = true
+	enemies.y_sort_enabled = true
+	combat.z_index = 1
+	fx.z_index = 1
 	for n in [world, player, enemies, combat, fx, night]: add_child(n)
 	# Efek cuaca di atas dunia, di bawah HUD (lapisan terpisah, ditambahkan lebih dulu).
 	var sky_layer = CanvasLayer.new()
@@ -83,6 +88,7 @@ func reset():
 	world.npcs.reset()
 	combat.clear()
 	fx.clear()
+	Sprites.last.clear()
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 
 func pack():

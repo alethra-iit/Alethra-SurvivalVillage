@@ -46,10 +46,12 @@ static func post_of(order: int, list: Array) -> Vector2:
 	return at - at.normalized() * (34.0 + 18.0 * (order / list.size()))
 
 func tick(delta: float, enemies: Array) -> void:
+	var on_duty := indices()
+	if on_duty.is_empty(): return
 	var cfg: Dictionary = Game.guards
 	var list := posts()
 	var order := 0
-	for i in indices():
+	for i in on_duty:
 		var resident: Dictionary = Game.s.residents[i]
 		var post := post_of(order, list)
 		var fights := order < int(cfg.max_active)
@@ -89,22 +91,26 @@ func tick(delta: float, enemies: Array) -> void:
 		if hp >= max_hp(): resident.erase("hp")
 		else: resident["hp"] = maxf(0.0, hp)
 
-func draw(w: Node2D) -> void:
-	for i in indices():
-		if not spots.has(i): continue
-		var resident: Dictionary = Game.s.residents[i]
-		var at: Vector2 = spots[i]
-		var font := ThemeDB.fallback_font
-		if resident.get("down", false):
-			w.draw_rect(Rect2(at + Vector2(-11, -4), Vector2(22, 9)), Color("8a4a4a"))
-			w.draw_circle(at + Vector2(14, 0), 5, Color("e9bd8c"))
-			w.draw_string(font, at + Vector2(-20, -10), "%s (terluka)" % resident.name, HORIZONTAL_ALIGNMENT_LEFT, 120, 10, Color("ffb0a0"))
-			continue
-		var m := Sprites.motion("guard%d" % i, at)
-		Sprites.human(w, at, m[0], m[1], Color("e65a5a"), Color("aab4c0"), 1.6)
-		w.draw_line(at + Vector2(9, 12), at + Vector2(9, -20), Color("a9713f"), 2)
-		w.draw_colored_polygon([at + Vector2(9, -27), at + Vector2(5, -19), at + Vector2(13, -19)], Color("dfe3ea"))
-		var hp := float(resident.get("hp", max_hp()))
-		if hp < max_hp():
-			w.draw_rect(Rect2(at + Vector2(-12, -24), Vector2(24.0 * hp / max_hp(), 3)), Color("5fd17a"))
-		w.draw_string(font, at + Vector2(14, 4), str(resident.name), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)
+func draw_one(w: Node2D, i: int) -> void:
+	var resident: Dictionary = Game.s.residents[i]
+	var at: Vector2 = spots[i]
+	if resident.get("down", false):
+		w.draw_rect(Rect2(at + Vector2(-11, -4), Vector2(22, 9)), Color("8a4a4a"))
+		w.draw_circle(at + Vector2(14, 0), 5, Color("e9bd8c"))
+		return
+	var m := Sprites.motion("guard%d" % i, at)
+	Sprites.human(w, at, m[0], m[1], Color("e65a5a"), Color("aab4c0"), 1.6)
+	w.draw_line(at + Vector2(9, 12), at + Vector2(9, -20), Color("a9713f"), 2)
+	w.draw_colored_polygon([at + Vector2(9, -27), at + Vector2(5, -19), at + Vector2(13, -19)], Color("dfe3ea"))
+
+func draw_label(w: Node2D, i: int) -> void:
+	var resident: Dictionary = Game.s.residents[i]
+	var at: Vector2 = spots[i]
+	var font := ThemeDB.fallback_font
+	if resident.get("down", false):
+		w.draw_string(font, at + Vector2(-20, -10), "%s (terluka)" % resident.name, HORIZONTAL_ALIGNMENT_LEFT, 120, 10, Color("ffb0a0"))
+		return
+	var hp := float(resident.get("hp", max_hp()))
+	if hp < max_hp():
+		w.draw_rect(Rect2(at + Vector2(-12, -24), Vector2(24.0 * hp / max_hp(), 3)), Color("5fd17a"))
+	w.draw_string(font, at + Vector2(14, 4), str(resident.name), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)

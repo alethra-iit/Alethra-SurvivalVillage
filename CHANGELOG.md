@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.18.1 (versionCode 20) - urutan gambar, collision, dan tembok
+
+### Bug diperbaiki
+- Pemain tampak berjalan di atas rumah/pohon saat berada di belakangnya. Benda, pemain, NPC, penduduk, dan monster kini diurutkan menurut posisi kaki (y-sort). Bangunan/pohon yang menutupi pemain dibuat tembus pandang.
+- Collision lingkaran seragam diganti kotak sesuai bentuk tiap benda (`scripts/world/solid.gd`). Tembok tidak bisa ditembus di sambungan.
+- Tembok bolong di sudut: kini tersambung otomatis (lurus, L, T, silang).
+- Tembok, gerbang, menara pemanah, puing, ladang, rumah dan lapak desa lain memakai sprite, bukan kotak polos (`tools/make_buildings.py`).
+- Garis krem penanda arah yang menempel pada semua bangunan jadi dihapus (tetap tampil di pratinjau bangun).
+
+### Catatan
+- Format save tetap v17.
+- Menara istana Kota Raja kini padat.
+- Tes baru `tests/smoke_depth.gd`.
+
+## 1.18.0 (versionCode 19) - Tahap 18: perbaikan bug, hemat memori dan baterai, dokumentasi
+
+### Bug diperbaiki
+- **Semua monster tampil sebagai kotak putih** (sejak 1.17.0). Teksturnya dilepas begitu selesai dipakai, dan dimuat ulang dari penyimpanan setiap frame untuk setiap monster. Sekarang dimuat sekali dan disimpan.
+- **Menara tidak terlihat** (sejak 1.17.0), walau tetap menembak.
+- Monster yang mati oleh serangan jarak dekat tidak memunculkan efek dan suara kena.
+- Dari wilayah lain, layar Resep bisa membuka "Kelola Bangunan" untuk stasiun desa bila posisinya kebetulan sama.
+- Petak ladang yang rusak tidak bisa diperbaiki (AKSI selalu membuka layar Ladang). Sekarang ada tombol "Perbaiki Petak".
+- Perbaikan dari layar Kelola Bangunan mengabaikan skill Tukang Andal.
+
+### Hemat baterai dan memori
+- Batas 60 FPS saat bermain (ponsel 90/120 Hz tidak lagi menggambar berlebihan); 30 FPS saat menu terbuka.
+- Pengaturan baru "Batas FPS": 60 atau 30.
+- "Layar tetap menyala" hanya berlaku saat bermain; di menu layar mengikuti waktu tidur ponsel.
+- Musik dijeda saat aplikasi di latar belakang atau volume musik 0%.
+- Hanya benda yang terlihat di layar yang digambar.
+- Tanda misi warga dihitung 4x per detik, bukan tiap frame.
+- Lapisan cuaca tidak digambar ulang saat tidak ada partikel; perhitungan panah dan penjaga dilewati bila tidak ada.
+
+### Dokumentasi dan lisensi
+- README ditulis ulang sesuai isi game saat ini.
+- `assets/LICENSES.md` dan teks CC0 1.0.
+- Kredit > Lisensi pihak ketiga: lisensi Godot Engine dan pustaka di dalamnya.
+
+### Alat uji
+- Panel debug: halaman "Cek". Baris tambahan di tampilan FPS (batas FPS, draw call, VRAM).
+- `tests/smoke_stage18.gd`.
+
+### Save
+Format tidak berubah (tetap v17), jadi tidak ada migrasi baru. Save v1-v16 tetap dimigrasi otomatis.
+Pengaturan baru disimpan di `settings.cfg`; berkas lama tanpa nilai itu memakai 60.
+
 ## 1.17.0 (versionCode 18) - Tahap 17: pixel art, animasi 8 arah, efek, audio
 - Sprite 8 arah (4 frame jalan) untuk pemain, NPC, penduduk, penjaga, dan monster.
 - Sprite pohon, batu, semak, tanaman, bijih, kristal, rumah, menara, dan stasiun.

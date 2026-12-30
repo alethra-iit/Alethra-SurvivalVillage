@@ -40,9 +40,12 @@ func move(delta, input, run, world):
 	stamina = min(Game.max_stamina(), stamina + (10 + Game.Gear.bonus("regen")) * delta)
 	var v = input.limit_length(1) * speed
 	if dodge > 0: v = face * 420
-	for axis in [Vector2(v.x,0), Vector2(0,v.y)]:
-		var n = position + axis * delta
-		if not world.blocked(n) or world.blocked(position): position = n
+	# Langkah kecil agar tidak menembus tembok saat menghindar atau frame lambat.
+	var steps = maxi(1, ceili(v.length() * delta / 4.0))
+	for i in steps:
+		for axis in [Vector2(v.x,0), Vector2(0,v.y)]:
+			var n = position + axis * delta / steps
+			if world.can_move(position, n): position = n
 	position = position.clamp(-limit, limit)
 	queue_redraw()
 

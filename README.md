@@ -1,142 +1,93 @@
-# Survival Village (v1.16.0 - Tahap 16)
-## Menjalankan
+# Survival Village (v1.18.1)
+Game bertahan hidup dan membangun desa untuk Android (landscape), Godot 4.4.1, GDScript.
+Berbahasa Indonesia. Tanpa internet, iklan, atau pembelian.
+
+Isi: desa dengan bangunan dan penduduk, pertanian dan ternak, crafting, perlengkapan, skill,
+pertempuran dan raid malam, 5 wilayah jelajah, 2 desa lain dan 1 kota (perdagangan, diplomasi),
+memancing, waktu/musim/cuaca, cerita 6 bab dengan pilihan dan 2 boss.
+
+## Menjalankan di komputer
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
-## Build APK
+
+## Build APK (GitHub Actions)
 1. Unggah isi folder ini (termasuk `.github`) ke repository GitHub, branch `main`.
-2. Tab Actions > Build Android APK (otomatis saat push, atau Run workflow).
-3. Unduh artifact `survival-village-apk`, pasang di ponsel.
+2. Isi Settings > Secrets and variables > Actions:
+   - `KEYSTORE_BASE64`: isi `signing_RAHASIA/keystore_base64.txt`
+   - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
+3. Tab Actions > Build Android APK (otomatis saat push, atau Run workflow). Smoke test dijalankan dulu.
+4. Unduh artifact `survival-village-apk` (atau dari Releases), pasang di ponsel.
 
-Folder `signing_RAHASIA/` TIDAK disertakan di ZIP ini. Pakai salinan milik Anda, simpan cadangannya, jangan unggah ke repository.
+Folder `signing_RAHASIA/` TIDAK disertakan di ZIP. Pakai salinan milik Anda, simpan cadangannya,
+jangan unggah ke repository. Tanpa kunci yang sama, APK baru tidak bisa dipasang di atas yang lama.
 
-APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secrets and variables > Actions:
-- `KEYSTORE_BASE64`: isi `signing_RAHASIA/keystore_base64.txt`
-- `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
+Nama paket `com.survivalvillage.game`, alias kunci `survival`. Arsitektur armeabi-v7a dan arm64-v8a.
+Saat merilis, naikkan `version/code` dan `version/name` di `export_presets.cfg` serta `config/version`
+di `project.godot`.
+
 ## Kontrol
-Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, V putar bangunan, T bicara, Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, L skill, 5-8 ability, N kalender, Z tidur, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
-## Save dan autosave
-3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
-Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
-seperti saat terakhir disimpan.
+Joystick kiri (dorong penuh = lari), tombol di kanan dan atas. Minimap membuka peta dunia.
+
+Keyboard: panah gerak, Shift lari, Spasi serang, K hindar, E aksi, B bangun, V putar, T bicara,
+Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, M Desa, 1-4 quick slot, L skill,
+5-8 ability, N kalender, Z tidur, G peta, F5 simpan, F9 muat, Tab ganti slot, P/Esc jeda, F1 debug.
+
 ## Cara main
-- AKSI di dekat pohon/batu: kumpulkan. Di bangunan rusak: perbaiki.
-- BANGUN membuka menu bangunan; pilih bangunan untuk ghost preview. PUTAR/V mengubah arah, AKSI meletakkan. Konstruksi dan upgrade memakai waktu game. Dekati bangunan untuk upgrade atau bongkar (refund 50%).
-- Rumah menambah penduduk (produksi harian). Menara menembak monster.
-- Malam hari desa diserang.
-## Tas dan item
-- TAS (kanan atas) membuka inventory; game dijeda selama terbuka.
-- Filter: Semua / Bahan / Konsumsi, dan rarity. Urut: Jenis, Nama, Rarity, Jumlah.
-- Ketuk kotak untuk melihat rincian, memakai, atau memasang ke quick slot 1-4.
-- Quick slot di bawah layar: ketuk untuk memakai; slot kosong membuka Tas.
-- Kapasitas dasar inventaris 500; Gudang menambah 200 per level. Item save lama yang melebihi kapasitas tidak dihapus; item baru tidak dapat ditambahkan sampai ruang tersedia. "Stack" adalah jumlah maksimum per kotak; kelebihannya jadi kotak baru.
-- Item baru: tambah di `data/items.json` (kategori dan rarity di `data/item_meta.json`).
-  `use` mendukung `heal` dan `stamina`. Bentuk `icon`: log, stone, hide, apple, meat, bottle.
-## Karakter, peralatan, atribut
-- KARAKTER (kanan atas) membuka layar; game dijeda. Titik kuning = ada poin belum dibagikan.
-- Perlengkapan: 9 slot. Pilih slot, pilih item di tas, lihat perbandingan, Pasang atau Lepas.
-- Atribut: 3 poin per naik level. Poin yang dibagikan tidak bisa ditarik kembali.
-- Tempa: buat peralatan (masing-masing satu) atau tingkatkan pedang. Tombol TEMPA di HUD tetap untuk pedang.
-- Pertahanan: kerusakan x 20 / (20 + pertahanan).
-- Data: `data/equipment.json` (alat), `data/attributes.json` (efek per poin), `data/recipes.json` (biaya).
-## Pertempuran
-- Ganti senjata: tempa di KARAKTER > Tempa, lalu pasang di slot Tangan Utama.
-- Pedang: cepat, ayunan lebar. Tombak: panjang, sempit, menembus. Busur: jarak jauh, memakai item Panah,
-  membidik bantu ke monster di arah hadap.
-- Monster: patroli, kejar, serang (lingkaran merah = ancang-ancang, hindari), lalu kembali bila kehilangan
-  jejak atau terlalu jauh dari rumah, sambil pulih.
-- Data: `data/weapons.json`, `monsters.json`, `loot.json` (jatuhan), `spawns.json` (kemunculan per hari).
-## Sumber daya dan crafting
-- Semak (Serat) dan Tanaman Herbal bisa dipetik tangan. Batu Bara, Tembaga, Besi butuh Beliung.
-- Kapak: Kayu +2 per tebangan. Beliung: Batu +2 per pukulan. Cukup ada di Tas.
-- Sumber daya yang habis muncul kembali (waktu di `data/resources.json`), bila tempatnya kosong.
-- BANGUN: Workbench (alat, benih, pupuk, panah, ramuan), Pandai Besi (perlengkapan tembaga/besi), dan Dapur.
-- AKSI di stasiun atau tombol RESEP membuka layar resep. Membuat hanya bisa di dekat stasiunnya.
-- Stasiun rusak: AKSI memperbaiki dulu (bila Kayu cukup).
-## Bangunan dan gudang
-- Menu BANGUN menampilkan seluruh bangunan; ghost hijau berarti lokasi valid, merah berarti terhalang/di luar area.
-- Tombol PUTAR atau V memutar orientasi 90 derajat.
-- Konstruksi dan upgrade berproses selama game berjalan; progres tersimpan.
-- Dekati bangunan biasa untuk upgrade atau bongkar. Bongkar mengembalikan 50% bahan pembangunan dan upgrade.
-- Gudang memberi +200 kapasitas per level (maksimal Lv 3). Kapasitas tidak menghapus item lama yang sudah overflow.
-- Data biaya, waktu, level, dan kapasitas ada di `data/buildings.json`.
+- **Kumpulkan**: AKSI dekat pohon/batu/semak. Kapak dan Beliung menambah hasil; bijih butuh Beliung.
+- **Bangun**: BANGUN, pilih, PUTAR bila perlu, AKSI untuk meletakkan. Dekati bangunan untuk upgrade,
+  bongkar (refund 50%), atau AKSI untuk memperbaiki. Puing bisa dibangun ulang.
+- **Gudang**: kapasitas dasar 500, Gudang +200 per level. Item lama yang melebihi tidak dihapus.
+- **Ladang dan ternak**: Cangkul, tanam, siram; pupuk untuk kualitas Unggul. Kandang panen harian.
+- **Crafting**: Workbench, Pandai Besi, Dapur (tombol RESEP). Perlengkapan lain di KARAKTER > Tempa.
+- **Karakter**: 9 slot, 3 poin atribut per level. Skill: 1 poin per level, tombol ability di atas quick slot.
+- **Senjata**: pedang (cepat, lebar), tombak (panjang, menembus), busur (butuh Panah).
+- **Desa** (DESA): rekrut penduduk (butuh Rumah), tugaskan profesi. Makanan habis harian.
+- **Raid**: malam hari, didahului peringatan arah. Tembok, gerbang, menara, dan penjaga membantu.
+  Bila kamu di wilayah lain sampai pagi, desa bertahan sendiri dan bisa rusak.
+- **Tidur**: sejak sore di dekat Rumah (pulih penuh) atau api unggun (setengah).
+- **Wilayah**: Hutan (barat), Danau (selatan), Gunung (utara), Gua (dari Gunung), Retakan (cerita).
+  Memancing di Danau butuh Joran.
+- **Desa lain**: Tirta (timur Danau), Karang (barat Gunung), Kota Raja (selatan Hutan).
+  Pedagang membuka Pasar, kepala/utusan membuka Diplomasi (pagi sampai sore).
+- **Cerita**: warga bertanda `!` memberi misi, `?` siap dilaporkan. MISI > Jurnal Cerita.
 
-## Pertanian, ternak, dan memasak
-- Bangun Ladang, buat Cangkul di Workbench, lalu AKSI di petak untuk membuka layar Ladang.
-- Pilih salah satu dari 5 benih, cangkul, tanam, dan siram. Tanaman hanya tumbuh selama air tersedia; siram lagi bila air habis.
-- Pupuk meningkatkan kualitas panen menjadi Unggul dan menambah hasil. Panen saat pertumbuhan 100%.
-- Kandang Ayam menghasilkan Telur dan Kandang Sapi menghasilkan Susu setiap pergantian hari.
-- Bangun Dapur; dekat Dapur tekan AKSI atau RESEP untuk membuat Sup Sayur dan Roti.
-- Data tanaman dan ternak ada di `data/crops.json` dan `data/animals.json`; resep tetap di `data/recipes.json`.
+## Save
+3 slot di penyimpanan aplikasi (`user://slotN.json`), ditulis lewat file sementara. Autosave selalu
+menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu. Cadangan:
+JEDA > Simpan ke slot lain. MUAT di HUD langsung memuat tanpa konfirmasi.
+Menghapus aplikasi menghapus save.
 
-## Desa lain, kota, dan diplomasi
-- Tirta: timur Danau. Karang: barat Gunung. Kota Raja: selatan Hutan.
-- BICARA dengan pedagang untuk Pasar, dengan kepala/utusan untuk Diplomasi (pagi sampai sore).
-- Harga, stok, syarat pakta/aliansi: `data/settlements.json`. Kode: `scripts/diplomacy/`.
+Versi format saat ini: **17**. Save v1-v16 dimigrasi otomatis (`scripts/save.gd`); save dari versi
+lebih baru ditolak. Riwayat tiap versi ada di komentar `save.gd` dan `CHANGELOG.md`.
+
+## Pengaturan
+Selang autosave, latar tombol, layar tetap menyala (saat bermain), volume musik dan efek,
+batas FPS (60 atau 30 untuk hemat baterai). Disimpan di `user://settings.cfg`.
 
 ## Panel debug
-Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.
+Tombol DBG (F1). Halaman: umum, Pertahanan, Misi & NPC, Skill, Waktu, Dunia, Antardesa, Cerita,
+Media, Cek. **Panel ini aktif juga di APK.** Sebelum dibagikan ke pemain, set `debug/enabled=false`
+pada bagian `[survival]` di `project.godot`, lalu build ulang (tes memakai panel ini, jadi
+kembalikan ke `true` untuk menjalankan tes).
+
 ## Tes
-`tests/run.sh /path/ke/godot` (juga dijalankan GitHub Actions sebelum build APK).
+`tests/run.sh /path/ke/godot`. Semua harus menulis `SMOKE ... OK`. Tes berjalan headless, jadi
+TIDAK memeriksa tampilan; cek gambar di perangkat (lihat `TES_HP.md`).
+
 ## Struktur
-`data/` resources, weapons, loot, spawns, monsters, buildings, items, item_meta, equipment, attributes, recipes, crops, animals (.json).
-`scripts/` game (state), save (versi & migrasi), enemies (spawn & raid), enemy, world, player,
-hud, layout (posisi tombol), settings, debug_panel, main.
-`scripts/combat/` combat (serangan), arrow, weapon_art. `scripts/enemies/` art, loot. `scripts/pool.gd`.
-`scripts/crafting/` crafting (aturan), screen (layar Resep). `scripts/farming.gd` aturan tanaman/ternak; `scripts/farm_screen.gd` layar Ladang. `scripts/world/` gen (peta), art.
-`scripts/defense/` raid (aturan), banner, towers, guards, art, debug_defense.
-`scripts/character/` gear (aturan peralatan dan atribut), screen (layar Karakter).
-`scripts/inventory/` items (aturan), screen (layar Tas), icon (gambar item).
-`scripts/menu/` menu (kontrol layar), pages (isi menu), slots (pilih slot), widgets.
-## Tahap 10 — Pertahanan dan raid
-- Susun Tembok Batu dan Gerbang (menempel kisi; PUTAR untuk arah). Gerbang bisa dilewati pemain.
-- Sebelum malam muncul peringatan arah serangan. Kesulitan mengikuti Village Level (lihat layar DESA).
-- Menara Pemanah menembak otomatis; tugaskan penduduk sebagai Penjaga di layar DESA.
-- Bangunan hancur menjadi puing: dekati, AKSI, lalu Bangun ulang.
-- Data: `data/raids.json` (gelombang dan hadiah), `data/guards.json`, `data/buildings.json` (`attack`, `segment`, `passable`).
+| Folder | Isi |
+|---|---|
+| `data/` | Item, monster, resep, bangunan, misi, cerita, dan angka lain (JSON) |
+| `scripts/` | `game` (state), `save`, `main`, `world`, `player`, `enemy`, `enemies`, `hud`, `layout`, `settings` |
+| `scripts/<fitur>/` | `areas`, `art`, `audio`, `character`, `combat`, `crafting`, `defense`, `diplomacy`, `enemies`, `fishing`, `inventory`, `map`, `menu`, `npc`, `quest`, `shop`, `skills`, `story`, `time`, `world` |
+| `assets/` | Sprite, audio, dan lisensinya |
+| `tools/` | `make_assets.py`, `make_buildings.py` (tidak ikut ke APK) |
+| `tests/` | Smoke test (tidak ikut ke APK) |
 
-## Tahap 11 — Warga, misi, dan toko
-- Dekati warga lalu tekan BICARA (atau AKSI). Tanda `!` = ada misi, `?` = siap dilaporkan.
-- MISI: daftar dan pilihan misi yang dilacak. Toko ada di dialog Bu Ratna.
-- Menambah NPC/misi/barang: `data/npcs.json`, `data/quests.json`, `data/shop.json`. Jenis target misi:
-  `talk`, `give`, `have`, `build` (`segment` = tembok/gerbang), `recruit`, `guard`, `kill`, `crop`, `sell`, `raid`.
-- Kode: `scripts/npc/`, `scripts/quest/`, `scripts/shop/`.
+Menambah isi: item `data/items.json` (+ `item_meta.json`), resep `recipes.json`, bangunan
+`buildings.json` (+ sprite di `props.png` atau gambar di `world/art.gd`), monster `monsters.json`,
+`loot.json`, `spawns.json` (+ `mon_<id>.png`), misi `quests.json`, warga `npcs.json` dan
+`schedules.json`.
 
-## Tahap 12 — Skill dan ability
-- SKILL: pilih cabang, tekan Pelajari (1 poin). Sebagian skill punya syarat. Tidak bisa dibatalkan (kecuali lewat panel debug).
-- Ability: ketuk tombol di atas quick slot. Angka di tombol = sisa cooldown; redup = tenaga/MP kurang.
-- Data: `data/skills.json` (cabang, peringkat, syarat, bonus, biaya, cooldown). Kode: `scripts/skills/`.
-- Menambah skill pasif cukup lewat data bila memakai kunci bonus yang sudah ada.
-
-## Tahap 13 — Waktu, musim, cuaca, tidur
-- JAM: kalender, cuaca hari ini dan besok. 7 hari per musim, 4 musim.
-- TIDUR: sejak sore di dekat Rumah atau api unggun. Raid tidak bisa dilompati.
-- Data: `data/calendar.json` (jam, musim, bobot cuaca, aturan tidur), `data/weather.json` (efek), `data/schedules.json` (jadwal NPC), `data/crops.json` (`season`).
-- Kode: `scripts/time/`. Tes: `tests/smoke_time.gd`.
-
-## Tahap 14 — Wilayah dan peta
-- Hutan, Danau, Gunung, Gua: jalan ke jalur di tepi peta. Ketuk minimap (G) untuk peta dunia.
-- Memancing di Danau dengan Joran. Boss di Gua. Aturan raid saat pergi ada di CHANGELOG.
-- Data: `data/areas.json`, `data/fishing.json`; boss di `data/monsters.json` (`boss`).
-- Kode: `scripts/areas/`, `scripts/map/`, `scripts/fishing/`, `scripts/enemies/boss.gd`, `scripts/defense/away.gd`.
-
-## Tahap 16 — Cerita dan boss terakhir
-- 6 bab, misi utama m1-m12. MISI > Jurnal Cerita menampilkan bab, pilihan, dampak, dan akhir cerita.
-- Data: `data/story.json` (bab, level saran, bonus XP, pilihan, efek, epilog), `data/quests.json`, `data/monsters.json` (`rift_lord`).
-- Kode: `scripts/story/`, `scripts/enemies/rift_lord.gd`. Panel debug: halaman "Cerita". Tes `tests/smoke_story.gd`.
-
-## Belum ada
-Kerajaan, perdagangan antarwilayah, audio, sprite pixel art.
-## Lisensi aset
-Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
-
-
-## Tahap 8 — Bangunan dan gudang
-- Menu bangunan dengan ghost preview, penempatan, dan rotasi 90 derajat.
-- Konstruksi dan upgrade memakai waktu game.
-- Bangunan dapat dibongkar dengan refund 50% bahan yang tercatat.
-- Gudang menambah kapasitas inventaris; kapasitas dasar 120 dan gudang menambah 200 per level.
-- Item dari save lama yang melebihi kapasitas tidak dihapus. Penambahan item baru dibatasi sampai ruang tersedia.
-
-
-## Tahap 9 — Village Management
-Buka layar **DESA** di HUD atau tekan **M**. Rumah yang sudah selesai menyediakan dua tempat penduduk per level. Rekrutmen memakai 5 makanan dan 3 kayu. Tetapkan penduduk sebagai petani, penebang, penambang, atau penjaga. Hasil kerja dan konsumsi makanan diproses setiap hari game. Penduduk dan level desa disimpan di save v10.
+## Lisensi
+Grafis dan audio buatan sendiri, CC0 1.0. Godot Engine dan pustakanya berlisensi masing-masing.
+Lihat `assets/LICENSES.md`.

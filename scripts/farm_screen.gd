@@ -1,11 +1,13 @@
 extends VBoxContainer
 const Farming = preload("res://scripts/farming.gd")
 const W = preload("res://scripts/menu/widgets.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Calendar = preload("res://scripts/time/calendar.gd")
 var main
 var plot: Dictionary
 var selected = "carrot"
+var buttons = {}
 
 func _ready():
 	add_theme_constant_override("separation", 7)
@@ -25,6 +27,7 @@ func refresh():
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	buttons = {}
 	add_child(label("LADANG — CANGKUL, TANAM, SIRAM, PUPUK, PANEN", 800, 20))
 	var crop = str(plot.get("crop", ""))
 	var status = "Tanah belum dicangkul"
@@ -76,6 +79,15 @@ func refresh():
 	actions.add_child(harvest)
 	add_child(actions)
 	add_child(label("Pupuk meningkatkan hasil menjadi kualitas Unggul. Tanaman hanya tumbuh saat air tersedia.", 800, 13))
+	if BuildingSystem.damaged(plot):
+		var cost: Dictionary = Game.recipes.repair.cost
+		var cost_text = ", ".join(cost.keys().map(func(k): return "%s %d" % [Game.items[k].name, cost[k]]))
+		var repair = button("Perbaiki Petak (HP %d/%d · %s)" % [float(plot.hp), BuildingSystem.max_hp(plot), cost_text], func():
+			BuildingSystem.repair(plot)
+			refresh.call_deferred(), 420)
+		repair.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		buttons["repair"] = repair
+		add_child(repair)
 	var close = button("Tutup", main.menu.close, 200)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(close)

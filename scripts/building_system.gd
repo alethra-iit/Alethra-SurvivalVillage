@@ -60,6 +60,18 @@ static func damage(building: Dictionary, amount: float) -> bool:
     Game.msg = "%s hancur!" % Game.buildings[building.k].name
     return true
 
+static func damaged(building: Dictionary) -> bool:
+    return not building.get("ruined", false) and float(building.hp) < max_hp(building)
+
+# Satu aturan perbaikan untuk AKSI, layar Kelola, dan layar Ladang.
+static func repair(building: Dictionary) -> bool:
+    if not damaged(building) or building.get("under_construction", false): return false
+    if not Game.pay(Game.recipes.repair.cost): return false
+    var amount = float(Game.recipes.repair.hp) * (1.0 + Game.Gear.bonus("repair"))
+    building["hp"] = minf(max_hp(building), float(building.hp) + amount)
+    Game.msg = "%s diperbaiki" % Game.buildings[building.k].name
+    return true
+
 # Membangun ulang puing: setengah biaya awal, dibulatkan ke atas.
 static func rebuild_cost(building: Dictionary) -> Dictionary:
     var cost: Dictionary = Game.buildings[building.k].cost

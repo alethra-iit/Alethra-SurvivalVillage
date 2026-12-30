@@ -1,10 +1,30 @@
-# Tes HP - v1.17.0
-1. Pasang di atas versi lama (jangan hapus). Muat save lama: posisi, tas, bangunan harus utuh.
-2. Jalan ke 8 arah: badan dan mata mengikuti arah, kaki bergerak.
-3. Serang monster: ada ayunan, suara, percikan. Saat terluka ada suara dan percikan merah.
-4. Panen sumber daya: suara pungut dan kilau.
-5. Lihat desa: NPC, penduduk, penjaga, rumah, stasiun tampil sebagai sprite dan tidak buram.
-6. Pengaturan: ketuk Volume musik/efek (0-100%), tutup aplikasi, buka lagi, nilai harus tetap.
-7. DBG > Media >: Tes Suara, Musik Siang/Malam, Tes Efek, +Semua Monster.
-8. Minimalkan lalu kembali: suara normal. Cek FPS dengan 30 monster.
-9. Lawan kedua boss: tanda area serangan tetap terlihat.
+# Tes HP - v1.18.0
+Pasang di atas versi lama (jangan hapus aplikasi). Cadangkan dulu bila save penting.
+
+## Save dan versi
+1. Buka game: tombol "Lanjutkan" ada. Posisi, tas, koin, misi, dan bangunan utuh.
+2. Menu Utama > Kredit menulis v1.18.0.
+
+## Perbaikan bug
+3. DBG > Cek > > Pajang Monster: semua berbentuk monster, tidak ada kotak putih.
+4. Ke area kosong dekat desa, DBG > Cek > > Pajang Bangunan: semua terlihat, termasuk Menara.
+5. Pukul monster sampai mati dengan pedang/tangan: ada suara kena dan percikan sewarna monster.
+6. DBG > Cek > > Ladang Rusak, tutup panel, AKSI di petak: tekan "Perbaiki Petak", HP naik, Kayu berkurang.
+7. Pergi ke Hutan, buka RESEP: "Kelola Bangunan" redup.
+
+## Baterai dan memori
+8. DBG > Cek > > Info Kinerja: saat bermain tertulis "Batas 60". Catat FPS, Draw, VRAM.
+9. Pengaturan > Batas FPS: 30. Gerak tetap sama cepat. Tutup aplikasi, buka lagi: tetap 30.
+10. Buka JEDA, diamkan: layar mati sesuai waktu tidur ponsel. Saat bermain layar tetap menyala.
+11. Minimalkan saat musik berbunyi: musik berhenti. Kembali: musik lanjut.
+12. Volume musik 0% lalu 25%: musik hilang lalu kembali.
+13. DBG > +30 Monster: catat FPS. Jalan ke tepi peta: benda tidak muncul tiba-tiba di layar.
+14. Main 30 menit dari 100% atau catat baterai awal-akhir (Pengaturan Android > Baterai).
+    Bandingkan dengan 1.17.0 bila bisa. Perhatikan panas ponsel.
+
+## Lisensi
+15. Kredit > Lisensi pihak ketiga: Berikutnya/Sebelumnya/Kembali berfungsi, teks terbaca.
+
+## Cek cepat fitur lama
+16. Kumpulkan kayu, bangun, rekrut, tanam, memancing, bicara NPC, berdagang, lawan boss, tidur.
+17. Tombol Kembali Android: jeda, lalu lanjut. Simpan dan muat di slot lain.

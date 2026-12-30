@@ -4,6 +4,7 @@ const W = preload("res://scripts/menu/widgets.gd")
 const Slots = preload("res://scripts/menu/slots.gd")
 const Save = preload("res://scripts/save.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Licenses = preload("res://scripts/menu/licenses.gd")
 
 static func main_menu(m):
 	# Tombol Kembali di menu utama = keluar, sesuai kebiasaan Android.
@@ -37,11 +38,13 @@ static func settings(m):
 	m.add("Layar tetap menyala: %s" % ("Ya" if Settings.keep_on else "Tidak"), func(): change.call(Settings.toggle_keep_on))
 	m.add("Volume musik: %d%%" % Settings.music, func(): change.call(Settings.next_music))
 	m.add("Volume efek: %d%%" % Settings.sfx, func(): change.call(Settings.next_sfx))
+	m.add("Batas FPS: %d%s" % [Settings.fps, " (hemat baterai)" if Settings.fps == 30 else ""], func(): change.call(Settings.next_fps))
 	m.add("Kembali", m.home)
 
 static func credits(m):
 	m.show_screen("credits", "Kredit", m.home)
-	var text = "Survival Village v%s\nSprite, musik, dan efek suara dibuat sendiri untuk proyek ini (CC0 1.0).\n\nDibuat dengan Godot Engine.\n\n%s" % [
+	var text = "Survival Village v%s\nSprite, musik, dan efek suara dibuat sendiri untuk proyek ini (CC0 1.0).\nIkon aplikasi dan logo pembuka: logo Godot Engine (CC BY 4.0).\n\nDibuat dengan Godot Engine.\n\n%s" % [
 		ProjectSettings.get_setting("application/config/version"), Engine.get_license_text()]
 	m.box.add_child(W.scroll_text(text))
+	m.add("Lisensi pihak ketiga", func(): Licenses.open(m))
 	m.add("Kembali", m.home)

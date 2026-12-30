@@ -5,10 +5,12 @@ const Sprites = preload("res://scripts/art/sprites.gd")
 static func body(c: CanvasItem, d: Dictionary, p: Vector2, k := 1.0, dir := 2, f := 0) -> void:
 	Sprites.human(c, p, dir, f, Color(d.color), Color(d.hat), 1.8 * k)
 
-# mark: "?" siap dilaporkan, "!" ada misi baru, "" tidak ada.
-static func paint(w: Node2D, d: Dictionary, p: Vector2, mark: String) -> void:
+static func paint(w: Node2D, d: Dictionary, p: Vector2) -> void:
 	var m := Sprites.motion("npc" + str(d.name), p)
 	body(w, d, p, 1.0, m[0], m[1])
+
+# mark: "?" siap dilaporkan, "!" ada misi baru, "" tidak ada.
+static func label(w: Node2D, d: Dictionary, p: Vector2, mark: String) -> void:
 	var font := ThemeDB.fallback_font
 	w.draw_string(font, p + Vector2(-60, 28), str(d.name), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color("fff1c0"))
 	if mark != "":

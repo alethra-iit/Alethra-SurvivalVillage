@@ -8,12 +8,42 @@ const Village = preload("res://scripts/village_system.gd")
 const Towers = preload("res://scripts/defense/towers.gd")
 const Guards = preload("res://scripts/defense/guards.gd")
 const Npcs = preload("res://scripts/npc/npcs.gd")
+const Solid = preload("res://scripts/world/solid.gd")
+const DepthItem = preload("res://scripts/world/depth_item.gd")
 const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower"]
 var build = ""
 var build_rotation = 0
 var shots = []
 var guards = Guards.new()
 var npcs = Npcs.new()
+var ground = DepthItem.new()  # tanah dan benda rata, selalu di bawah
+var overlay = DepthItem.new()  # nama, bar HP, pratinjau: selalu di atas
+var items: Array = []  # pool lapisan benda berdiri
+var used := 0
+
+func _ready():
+	y_sort_enabled = true
+	ground.z_index = -1
+	overlay.z_index = 2
+	ground.painter = Art.paint_ground
+	overlay.painter = Art.paint_overlay
+	add_child(ground)
+	add_child(overlay)
+
+# Dipakai Art: daftarkan benda berdiri dengan garis dasarnya (koordinat dunia).
+func place_item(x: float, sort_y: float, painter: Callable) -> Node2D:
+	if used == items.size():
+		var made = DepthItem.new()
+		items.append(made)
+		add_child(made)
+	var item = items[used]
+	used += 1
+	item.position = Vector2(x, sort_y)
+	item.painter = painter
+	item.modulate = Color.WHITE
+	item.visible = true
+	item.queue_redraw()
+	return item
 
 func pos(t): return Vector2(t.x, t.y)
 
@@ -29,12 +59,31 @@ func nearest(p, reach):
 func is_solid(k) -> bool:
 	return Game.resources[k].solid if Game.resources.has(k) else k != "farm"
 
+func _solid(t) -> bool:
+	return is_solid(t.k) and not t.get("ruined", false) \
+			and not Game.buildings.get(t.k, {}).get("passable", false)
+
+func _palace(area: Rect2) -> bool:
+	if Areas.data().get("settlement", "") != "kota": return false
+	return Solid.PALACE.any(func(r): return r.intersects(area))
+
 func blocked(p):
 	if Areas.terrain(p): return true
-	for t in Areas.things():
-		if p.distance_to(pos(t)) < 24 and is_solid(t.k) and not t.get("ruined", false) \
-				and not Game.buildings.get(t.k, {}).get("passable", false): return true
-	return false
+	var body := Solid.body(p)
+	var things: Array = Areas.things()
+	return _palace(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
+
+# Boleh pindah bila tidak menabrak sesuatu yang belum ditempati. Pemain yang
+# telanjur di dalam benda (save lama) bisa keluar tanpa menembus benda lain.
+func can_move(from: Vector2, to: Vector2) -> bool:
+	if Areas.terrain(to) and not Areas.terrain(from): return false
+	var here := Solid.body(from)
+	var there := Solid.body(to)
+	if _palace(there) and not _palace(here): return false
+	var things: Array = Areas.things()
+	for t in things:
+		if _solid(t) and Solid.hits(t, there, things) and not Solid.hits(t, here, things): return false
+	return true
 
 func can_place(p, id := ""):
 	if Areas.away() or p.length() >= 420: return false
@@ -73,9 +122,8 @@ func interact(p, front) -> String:
 		var data = Game.buildings[t.k]
 		if t.get("under_construction", false):
 			Game.msg = "%s masih dibangun (%.0f detik)" % [data.name, float(t.get("construction_left", 0.0))]
-		elif float(t.hp) < float(data.hp) * int(t.get("level", 1)) and Game.pay(Game.recipes.repair.cost):
-			t.hp = minf(float(data.hp) * int(t.get("level", 1)), float(t.hp) + float(Game.recipes.repair.hp) * (1.0 + Game.Gear.bonus("repair")))
-			Game.msg = "%s diperbaiki" % data.name
+		elif BuildingSystem.repair(t):
+			pass
 		elif data.get("station", false):
 			return t.k
 		else:
@@ -129,23 +177,4 @@ func tick(delta, enemies):
 	npcs.tick(delta)
 	for sh in shots: sh[2] -= delta
 	shots = shots.filter(func(sh): return sh[2] > 0)
-	queue_redraw()
-
-func _draw():
-	Art.paint(self)
-	if not Areas.away():
-		_draw_residents()
-		guards.draw(self)
-	npcs.draw(self)
-
-# Penjaga digambar oleh defense/guards.gd.
-func _draw_residents():
-	var player_pos: Vector2 = get_parent().player.position
-	var colors = {"farmer":Color("64c96b"),"woodcutter":Color("b9854c"),"miner":Color("aab4c0")}
-	for i in Game.s.residents.size():
-		var resident: Dictionary = Game.s.residents[i]
-		if str(resident.get("profession", "farmer")) == "guard": continue
-		var at: Vector2 = Village.activity_target(resident, i, player_pos)
-		var m := Sprites.motion("res%d" % i, at)
-		Sprites.human(self, at, m[0], m[1], colors.get(str(resident.get("profession", "farmer")), Color.WHITE), null, 1.5)
-		draw_string(ThemeDB.fallback_font, at + Vector2(9, 2), str(resident.get("name", "Penduduk")), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)
+	Art.build(self)

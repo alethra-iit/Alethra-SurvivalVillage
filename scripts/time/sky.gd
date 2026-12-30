@@ -7,6 +7,7 @@ const DAWN = Color(0.82, 0.76, 0.86)
 const DUSK = Color(1.0, 0.82, 0.66)
 const NIGHT = Color(0.45, 0.45, 0.7)
 var clock := 0.0
+var shown := ""  # efek yang terakhir digambar
 
 static func time_tint(t: float) -> Color:
 	if t > Game.NIGHT: return DUSK.lerp(NIGHT, clampf((t - Game.NIGHT) / 0.02, 0.0, 1.0))
@@ -22,7 +23,10 @@ static func tint() -> Color:
 
 func _process(delta: float) -> void:
 	clock += delta
-	queue_redraw()
+	var fx := "" if Areas.indoor() else str(Weather.data().fx)
+	# Cuaca tanpa partikel tidak perlu digambar ulang tiap frame.
+	if fx in ["rain", "storm", "snow", "fog"] or fx != shown: queue_redraw()
+	shown = fx
 
 func _draw() -> void:
 	if Areas.indoor(): return
