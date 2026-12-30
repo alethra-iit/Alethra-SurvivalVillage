@@ -1,0 +1,18 @@
+{
+"sword":{"name":"Pedang","slot":"main_hand","rarity":"biasa","desc":"Bisa terus ditingkatkan.","per_level":{"atk":6}},
+"club":{"name":"Gada Batu","slot":"main_hand","rarity":"tidak_biasa","desc":"Berat. Menambah kekuatan.","stats":{"atk":8,"str":2}},
+"wood_shield":{"name":"Perisai Kayu","slot":"off_hand","rarity":"biasa","desc":"Perisai ringan.","stats":{"def":2}},
+"stone_shield":{"name":"Perisai Batu","slot":"off_hand","rarity":"tidak_biasa","desc":"Perisai kokoh.","stats":{"def":4}},
+"leather_cap":{"name":"Topi Kulit","slot":"head","rarity":"biasa","desc":"Membantu berpikir jernih.","stats":{"def":1,"int":1}},
+"stone_helm":{"name":"Helm Batu","slot":"head","rarity":"tidak_biasa","desc":"Melindungi kepala.","stats":{"def":3}},
+"leather_armor":{"name":"Baju Kulit","slot":"body","rarity":"biasa","desc":"Lentur, mudah bergerak.","stats":{"def":3,"dex":2}},
+"stone_armor":{"name":"Zirah Batu","slot":"body","rarity":"langka","desc":"Pertahanan tertinggi.","stats":{"def":6,"vit":1}},
+"leather_pants":{"name":"Celana Kulit","slot":"legs","rarity":"biasa","desc":"Celana tebal.","stats":{"def":2,"end":1}},
+"stone_greaves":{"name":"Pelindung Kaki","slot":"legs","rarity":"tidak_biasa","desc":"Lempeng batu.","stats":{"def":3}},
+"leather_boots":{"name":"Sepatu Kulit","slot":"feet","rarity":"biasa","desc":"Langkah lebih ringan.","stats":{"def":1,"dex":2}},
+"wood_clogs":{"name":"Bakiak Kayu","slot":"feet","rarity":"biasa","desc":"Kuat dipakai lama.","stats":{"def":1,"end":2}},
+"wood_charm":{"name":"Jimat Kayu","slot":"accessory","rarity":"tidak_biasa","desc":"Konon membawa untung.","stats":{"luk":3}},
+"stone_ring":{"name":"Cincin Batu","slot":"accessory","rarity":"tidak_biasa","desc":"Terasa berat di jari.","stats":{"str":2}},
+"leather_belt":{"name":"Sabuk Kulit","slot":"accessory","rarity":"tidak_biasa","desc":"Menopang badan.","stats":{"vit":2}},
+"bead":{"name":"Manik Bijak","slot":"accessory","rarity":"langka","desc":"Menenangkan pikiran.","stats":{"int":3}}
+}

@@ -4,7 +4,8 @@ extends RefCounted
 const BTN = {"attack":["SERANG",-90,-95,60],"dodge":["HINDAR",-220,-62,44],"use":["AKSI",-205,-172,48],
 	"build":["BANGUN",-85,-218,46],"craft":["TEMPA",-322,-55,40],"eat":["MAKAN",-322,-145,40],
 	"save":["SIMPAN",-240,40,34],"load":["MUAT",-160,40,34],"slot":["SLOT",-80,40,34],
-	"pause":["JEDA",-400,40,34],"bag":["TAS",-80,118,36]}
+	"pause":["JEDA",-400,40,34],"bag":["TAS",-80,118,36],
+	"char":["KARAKTER",-170,118,40]}
 const QUICK_N = 4
 const QUICK_R = 27
 

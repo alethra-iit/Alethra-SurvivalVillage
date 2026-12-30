@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0 (versionCode 5) - Tahap 4: peralatan dan atribut
+### Baru
+- 9 slot: Kepala, Badan, Kaki, Telapak, Tangan Utama, Tangan Kedua, 3 Aksesori.
+- 16 peralatan (termasuk Pedang) yang ditempa dari Kayu, Batu, dan Kulit, dengan perbandingan sebelum dipasang.
+- 6 atribut: Kekuatan, Kelincahan, Vitalitas, Daya Tahan, Kecerdasan, Keberuntungan. 3 poin per level.
+- Pertahanan dari peralatan mengurangi kerusakan monster ke pemain.
+- Serangan kritis (1,5x) dari Keberuntungan.
+- Layar Karakter (Perlengkapan, Atribut, Tempa).
+- Panel debug: +1 Level, +Semua Alat, Reset Atribut, Buat Save v4. Kini 4 kolom.
+- Tes headless `tests/smoke_character.gd`.
+
+### Diubah
+- Upgrade pedang menjadi item "Pedang +N". Serangan (+6 per tingkat) dan biaya tempa tidak berubah.
+- HUD menampilkan angka Serang, bukan "Pedang +N".
+- Bar tenaga kini proporsional terhadap tenaga maksimum.
+
+### Migrasi save v1-v4 -> v5
+Otomatis saat dimuat. Pedang +N menjadi item di Tangan Utama. Level yang sudah dicapai memberi
+(level - 1) x 3 poin atribut. Bahan, item, dan quick slot tidak berubah. Setelah tersimpan ulang,
+save tidak bisa dibaca APK 1.3.0 atau lebih lama.
+
 ## 1.3.0 (versionCode 4) - Tahap 3: item dan inventory
 ### Baru
 - Layar Tas berupa grid sentuh: stack, filter kategori dan rarity, 4 cara urut, rincian item, Pakai.

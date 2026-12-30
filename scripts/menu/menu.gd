@@ -4,6 +4,7 @@ const W = preload("res://scripts/menu/widgets.gd")
 const Slots = preload("res://scripts/menu/slots.gd")
 const Pages = preload("res://scripts/menu/pages.gd")
 const Bag = preload("res://scripts/inventory/screen.gd")
+const Character = preload("res://scripts/character/screen.gd")
 
 var main
 var screen = ""
@@ -13,6 +14,7 @@ var shade = ColorRect.new()
 var box = VBoxContainer.new()
 var buttons = {}  # label -> Button pada layar saat ini
 var bag  # isi layar Tas, hanya valid saat screen == "bag"
+var character  # isi layar Karakter, hanya valid saat screen == "char"
 
 func _ready():
 	layer = 10
@@ -68,6 +70,16 @@ func open_bag():
 	bag.main = main
 	box.add_child(bag)
 
+# Game dijeda selama layar Karakter terbuka.
+func open_character():
+	from_pause = false
+	show_screen("char", "KARAKTER", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	Game.msg = ""
+	character = Character.new()
+	character.main = main
+	box.add_child(character)
+
 # Halaman pemanggil (utama atau jeda).
 func home():
 	if from_pause: open_pause()
@@ -103,6 +115,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and e.keycode == KEY_I and screen == "bag":
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char"):
 		get_viewport().set_input_as_handled()
 		close()

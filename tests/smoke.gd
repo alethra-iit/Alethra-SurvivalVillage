@@ -47,9 +47,9 @@ func _ready():
 	panel.run("fps")
 
 	# Tombol game
-	var sword = int(Game.s.sword)
+	var sword = Game.Gear.sword_level()
 	tap(main.hud.at("craft"))
-	check(int(Game.s.sword) == sword + 1, "TEMPA")
+	check(Game.Gear.sword_level() == sword + 1, "TEMPA")
 	for id in Layout.BTN:
 		if id not in ["load", "pause"]: main.act(id)
 		if main.menu.visible: main.menu.close()

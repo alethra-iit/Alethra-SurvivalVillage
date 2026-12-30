@@ -3,7 +3,8 @@ extends RefCounted
 # v1 = save lama tanpa "version". v2 = tambah monster, status raid, timer spawn.
 # v3 = tambah "saved_at" (waktu simpan, untuk Lanjutkan dan daftar slot).
 # v4 = tambah "quick" (4 quick slot). Jumlah di "inv" tidak diubah; item baru mulai dari 0.
-const VERSION = 4
+# v5 = "sword" (level) menjadi item pedang di "equip"; tambah "gear", "stats", "points".
+const VERSION = 5
 const SLOTS = 3
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -42,6 +43,16 @@ static func migrate(d, defaults) -> Dictionary:
 		d.saved_at = 0  # tidak diketahui; info() memakai waktu file
 	if version < 4 or not d.get("quick") is Array or d.quick.size() != defaults.quick.size():
 		d.quick = defaults.quick.duplicate()
+	for key in ["equip", "stats"]:
+		if not d.get(key) is Dictionary: d[key] = defaults[key].duplicate()
+		d[key].merge(defaults[key])
+	if not d.get("gear") is Array: d.gear = []
+	if version < 5:
+		var sword = int(d.get("sword", 0))
+		if sword > 0: d.equip.main_hand = {"id":"sword", "lv":sword}
+		# Level yang sudah dicapai tetap mendapat poin atribut (3 per level).
+		d.points = maxi(0, int(d.get("lvl", 1)) - 1) * 3
+	d.erase("sword")
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)

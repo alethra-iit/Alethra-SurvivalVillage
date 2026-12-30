@@ -1,4 +1,4 @@
-# Survival Village (v1.3.0 - Tahap 3)
+# Survival Village (v1.4.0 - Tahap 4)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,7 +13,7 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, C tempa, F makan, I Tas, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, C tempa, F makan, I Tas, H Karakter, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
@@ -31,18 +31,26 @@ seperti saat terakhir disimpan.
 - Tidak ada batas kapasitas. "Stack" adalah jumlah maksimum per kotak; kelebihannya jadi kotak baru.
 - Item baru: tambah di `data/items.json` (kategori dan rarity di `data/item_meta.json`).
   `use` mendukung `heal` dan `stamina`. Bentuk `icon`: log, stone, hide, apple, meat, bottle.
+## Karakter, peralatan, atribut
+- KARAKTER (kanan atas) membuka layar; game dijeda. Titik kuning = ada poin belum dibagikan.
+- Perlengkapan: 9 slot. Pilih slot, pilih item di tas, lihat perbandingan, Pasang atau Lepas.
+- Atribut: 3 poin per naik level. Poin yang dibagikan tidak bisa ditarik kembali.
+- Tempa: buat peralatan (masing-masing satu) atau tingkatkan pedang. Tombol TEMPA di HUD tetap untuk pedang.
+- Pertahanan: kerusakan x 20 / (20 + pertahanan).
+- Data: `data/equipment.json` (alat), `data/attributes.json` (efek per poin), `data/recipes.json` (biaya).
 ## Panel debug
 Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.
 ## Tes
 `tests/run.sh /path/ke/godot` (juga dijalankan GitHub Actions sebelum build APK).
 ## Struktur
-`data/` monsters, buildings, items, item_meta, recipes (.json).
+`data/` monsters, buildings, items, item_meta, equipment, attributes, recipes (.json).
 `scripts/` game (state), save (versi & migrasi), enemies (spawn & raid), enemy, world, player,
 hud, layout (posisi tombol), settings, debug_panel, main.
+`scripts/character/` gear (aturan peralatan dan atribut), screen (layar Karakter).
 `scripts/inventory/` items (aturan), screen (layar Tas), icon (gambar item).
 `scripts/menu/` menu (kontrol layar), pages (isi menu), slots (pilih slot), widgets.
 ## Belum ada
-Slot equipment, atribut, skill, NPC, quest, cuaca/musim, wilayah lain,
+Skill, NPC, quest, cuaca/musim, wilayah lain,
 kerajaan, perdagangan, minimap, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.

@@ -16,16 +16,17 @@ func _ready():
 func move(delta, input, run, world):
 	swing -= delta
 	dodge -= delta
-	var speed = 130.0
+	var boost = 1.0 + Game.Gear.bonus("speed")
+	var speed = 130.0 * boost
 	if input.length() > 0.2:
 		face = Vector2.from_angle(snappedf(input.angle(), PI / 4))
 		if run and stamina > 1:
-			speed = 210.0
+			speed = 210.0 * boost
 			stamina -= 25 * delta
 		step += delta * speed / 12
 	else:
 		input = Vector2.ZERO
-	stamina = min(100.0, stamina + 10 * delta)
+	stamina = min(Game.max_stamina(), stamina + (10 + Game.Gear.bonus("regen")) * delta)
 	var v = input.limit_length(1) * speed
 	if dodge > 0: v = face * 420
 	for axis in [Vector2(v.x,0), Vector2(0,v.y)]:

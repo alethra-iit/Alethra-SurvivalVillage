@@ -1,11 +1,14 @@
 extends Node
 const Save = preload("res://scripts/save.gd")
+const Gear = preload("res://scripts/character/gear.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
 var items = _json("items")
 var recipes = _json("recipes")
 var meta = _json("item_meta")  # kategori dan rarity item
+var gear = _json("equipment")
+var attributes = _json("attributes")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -18,7 +21,11 @@ func _ready(): fresh()
 func base_state():
 	var inv = {}
 	for k in items: inv[k] = 0
-	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"sword":0,"day":1,"t":0.1,
+	var equip = {}
+	for k in Gear.SLOTS: equip[k] = null
+	var stats = {}
+	for k in attributes: stats[k] = 0
+	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"stats":stats,"points":0,"day":1,"t":0.1,
 		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0}
 
 func fresh():
@@ -33,8 +40,10 @@ func fresh():
 			s.things.append({"k":"tree" if p.x < 200 else "rock","x":p.x,"y":p.y,"hp":3,"g":-1.0})
 
 func night(): return s.t > NIGHT
-func max_hp(): return 100 + 12 * (int(s.lvl) - 1)
-func atk(): return 10 + 2 * int(s.lvl) + 6 * int(s.sword)
+func max_hp(): return 100 + 12 * (int(s.lvl) - 1) + int(Gear.bonus("max_hp"))
+func max_stamina(): return 100.0 + Gear.bonus("max_stamina")
+func atk(): return 10 + 2 * int(s.lvl) + int(Gear.bonus("atk"))
+func damage_taken(raw): return raw * 20.0 / (20.0 + Gear.bonus("def"))
 func add(k, n): s.inv[k] = int(s.inv.get(k, 0)) + n
 
 func pay(cost):
@@ -45,17 +54,14 @@ func pay(cost):
 	for k in cost: add(k, -int(cost[k]))
 	return true
 
-func craft_sword():
-	var r = recipes.sword
-	var cost = r.cost.duplicate()
-	for k in r.per_level: cost[k] += r.per_level[k] * int(s.sword)
-	if pay(cost): s.sword += 1
+func craft_sword(): Gear.forge("sword")
 
 func gain(x):
-	s.xp += x
+	s.xp += roundi(x * (1.0 + Gear.bonus("xp")))
 	while s.xp >= int(s.lvl) * 50:
 		s.xp -= int(s.lvl) * 50
 		s.lvl += 1
+		s.points = int(s.points) + Gear.POINTS_PER_LEVEL
 		s.hp = max_hp()
 		msg = "Naik level!"
 

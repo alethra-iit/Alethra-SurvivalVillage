@@ -169,13 +169,13 @@ func _ready():
 	panel.run("old3")
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(Save.path(1)))
 	check(int(raw.version) == 3 and not raw.has("quick"), "bentuk save v3")
-	check(main.load_slot(1) and int(Game.s.version) == 4, "muat v3")
+	check(main.load_slot(1) and int(Game.s.version) == Save.VERSION, "muat v3")
 	for pair in [["wood", 137], ["stone", 64], ["food", 23], ["leather", 11], ["meat", 0], ["potion", 0], ["tonic", 0]]:
 		check(Items.count(pair[0]) == pair[1] and total(Items.stacks(), pair[0]) == pair[1], "jumlah " + pair[0])
 	check(Game.s.quick == ["food", "", "", ""], "quick bawaan")
 	main.save_game()
 	main.load_slot(1)
-	check(Items.count("wood") == 137, "simpan ulang v4")
+	check(Items.count("wood") == 137, "simpan ulang")
 
 	# Migrasi v1 dengan jumlah besar, dan quick rusak
 	var d = Save.migrate({"inv":{"wood":100000.0}, "things":[]}, Game.base_state())

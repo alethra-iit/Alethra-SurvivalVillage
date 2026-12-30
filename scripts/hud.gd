@@ -57,11 +57,13 @@ func _draw():
 		draw_circle(at(id), b[3], Color(0,0,0,Settings.button_alpha()))
 		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
 	for i in Layout.QUICK_N: _draw_quick(i)
+	# Titik kuning: ada poin atribut belum dibagikan.
+	if int(Game.s.points) > 0: draw_circle(at("char") + Vector2(30, -28), 9, Color("ffd94a"))
 	var m = get_parent().get_parent()
 	var o = Vector2(ins.x + 10, ins.y)
 	draw_rect(Rect2(o + Vector2(0,10), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
-	draw_rect(Rect2(o + Vector2(0,28), Vector2(2.0 * m.player.stamina, 10)), Color.GREEN)
-	text(o + Vector2(0,58), "Lv %d  XP %d  Pedang +%d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.s.sword, Game.slot,
+	draw_rect(Rect2(o + Vector2(0,28), Vector2(200.0 * m.player.stamina / Game.max_stamina(), 10)), Color.GREEN)
+	text(o + Vector2(0,58), "Lv %d  XP %d  Serang %d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.atk(), Game.slot,
 		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active])
 	var inv = []
 	for k in Game.items:

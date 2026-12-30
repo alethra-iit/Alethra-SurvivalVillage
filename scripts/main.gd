@@ -40,7 +40,7 @@ func reset():
 	auto_t = 0.0
 	flash = 0.0
 	world.build = 0
-	player.stamina = 100.0
+	player.stamina = Game.max_stamina()
 	player.swing = 0.0
 	player.dodge = 0.0
 	player.face = Vector2.DOWN
@@ -116,14 +116,17 @@ func use_quick(i):
 func act(id):
 	match id:
 		"bag": menu.open_bag()
+		"char": menu.open_character()
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
 		"attack":
 			if player.swing > 0: return
-			player.swing = 0.25
+			player.swing = 0.25 / (1.0 + Game.Gear.bonus("attack_speed"))
 			for e in enemies.alive():
 				var to = e.position - player.position
 				if to.length() < 55 and player.face.dot(to.normalized()) > 0.3:
-					e.hurt(Game.atk())
+					var crit = randf() < Game.Gear.bonus("crit")
+					e.hurt(Game.atk() * (1.5 if crit else 1.0))
+					if crit: Game.msg = "Kritis!"
 		"dodge": player.roll()
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()
@@ -135,7 +138,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):

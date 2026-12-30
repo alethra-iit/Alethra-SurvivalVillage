@@ -25,7 +25,7 @@ func hurt(n):
 		Game.gain(int(d.xp))
 		Game.add(d.loot, 1)
 		# Jatuhan tambahan (peluang dari data/monsters.json).
-		if d.has("extra") and randf() < d.extra.chance:
+		if d.has("extra") and randf() < d.extra.chance * (1.0 + Game.Gear.bonus("drop")):
 			Game.add(d.extra.id, 1)
 			Game.msg = "Dapat " + Game.items[d.extra.id].name
 		queue_free()
@@ -47,7 +47,7 @@ func tick(delta, player, world):
 		position = next
 	if dist < 28 and cd <= 0 and player.dodge <= 0:
 		cd = 1.0
-		Game.s.hp -= d.atk
+		Game.s.hp -= Game.damage_taken(d.atk)
 
 func _draw():
 	draw_circle(Vector2.ZERO, 13, Color(d.col))

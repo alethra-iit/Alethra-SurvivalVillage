@@ -14,11 +14,14 @@ static func count(id) -> int:
 static func rarity(id) -> Dictionary:
 	return Game.meta.rarities[Game.items[id].rarity]
 
+static func heal_amount(u) -> int:
+	return roundi(u.heal * (1.0 + Game.Gear.bonus("heal")))
+
 static func effect_text(id) -> String:
 	if not usable(id): return ""
 	var u = Game.items[id].use
 	var out = []
-	if u.has("heal"): out.append("HP +%d" % u.heal)
+	if u.has("heal"): out.append("HP +%d" % heal_amount(u))
 	if u.has("stamina"): out.append("Tenaga +%d" % u.stamina)
 	return ", ".join(out)
 
@@ -68,12 +71,12 @@ static func use(id, player) -> bool:
 		return false
 	var u = d.use
 	var heals = u.has("heal") and Game.s.hp < Game.max_hp()
-	var rests = u.has("stamina") and player.stamina < 99.0
+	var rests = u.has("stamina") and player.stamina < Game.max_stamina() - 1.0
 	if not heals and not rests:
 		Game.msg = "HP sudah penuh" if u.has("heal") else "Tenaga sudah penuh"
 		return false
 	Game.add(id, -1)
-	if heals: Game.s.hp = min(Game.max_hp(), Game.s.hp + u.heal)
-	if rests: player.stamina = min(100.0, player.stamina + u.stamina)
+	if heals: Game.s.hp = min(Game.max_hp(), Game.s.hp + heal_amount(u))
+	if rests: player.stamina = min(Game.max_stamina(), player.stamina + u.stamina)
 	Game.msg = "%s dipakai (%s)" % [d.name, effect_text(id)]
 	return true

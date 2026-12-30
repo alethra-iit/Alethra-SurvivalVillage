@@ -1,37 +1,31 @@
-# Langkah tes di HP (1.3.0)
-Pasang APK baru DI ATAS 1.2.0 (jangan uninstall). Sebelum memasang, catat jumlah Kayu, Batu,
-Makanan, dan Kulit di satu save lama.
+# Langkah tes di HP (1.4.0)
+Pasang APK baru DI ATAS versi lama (jangan uninstall). Sebelum memasang, catat dari satu save:
+level, tingkat Pedang, serta jumlah Kayu, Batu, Makanan, Kulit.
 
-## Pembaruan dan save lama
-1. APK terpasang sebagai pembaruan. Muat save lama: keempat jumlah SAMA dengan catatan.
-2. Buka TAS: total tiap item cocok dengan angka di HUD (kotak Kayu dipecah per 99).
-3. Posisi, bangunan, level, dan pedang sama seperti sebelumnya.
+## Save lama
+1. Muat save lama: angka bahan, posisi, dan bangunan sama.
+2. KARAKTER > Perlengkapan: "Pedang +N" ada di Tangan Utama sesuai catatan.
+3. Angka Serang = 10 + 2 x level + 6 x N.
+4. Atribut: poin tersedia = (level - 1) x 3.
 
-## Tombol dan tata letak
-4. TAS dan 4 quick slot tidak tertutup notch atau bilah gestur, dan tidak menimpa tombol lain.
-5. Tahan joystick, lalu ketuk quick slot dan SERANG dengan jari lain: semua merespons.
-6. Gerakkan joystick dari beberapa titik kiri bawah: tidak sering salah mengenai quick slot.
+## Tombol dan layar
+5. KARAKTER dan TAS tidak tertutup notch dan tidak salah tekan dengan SLOT atau MUAT.
+6. Tiga tab: tidak ada teks terpotong; daftar Tempa bisa digeser dengan jari tanpa tak sengaja menempa.
+7. Kembali Android menutup layar Karakter; monster diam selama terbuka.
 
-## Tas
-7. Buka TAS saat ada monster: monster dan waktu berhenti. Tutup: berjalan lagi.
-8. Tombol/gestur Kembali Android menutup Tas (bukan keluar game).
-9. Teks dan tombol Tas utuh, tidak terpotong di atas atau bawah.
-10. DBG > +250 Kayu beberapa kali, lalu geser grid dengan jari: bergeser lancar.
-11. Coba semua filter kategori, semua rarity, dan 4 urutan. Kombinasi kosong menampilkan keterangan.
+## Peralatan
+8. DBG > +Semua Alat. Pasang satu item di tiap dari 9 slot.
+9. Pilih item lain: angka perbandingan hijau/merah masuk akal. Pasang, lalu Lepas.
+10. Tempa satu item tanpa bahan cukup: muncul "Bahan kurang", bahan tidak berkurang.
+11. TEMPA di HUD meningkatkan pedang (termasuk saat pedang dilepas).
 
-## Pakai dan quick slot
-12. DBG > +Semua Item, lalu HP & Tenaga Turun.
-13. Pakai Makanan, Daging, Ramuan dari Tas: HP naik, jumlah berkurang 1. Pakai Tonik: bar hijau penuh.
-14. HP penuh lalu pakai makanan: jumlah tidak berkurang, ada keterangan.
-15. Pasang item ke slot 2-4, pindahkan, lepas. Ketuk quick slot di HUD: item terpakai.
-16. Item habis: ikon redup, ketuk menampilkan "... habis". Ketuk slot kosong: Tas terbuka.
-17. Simpan, tutup app total, buka, Lanjutkan: isi quick slot dan jumlah tetap.
-18. Minimize saat Tas terbuka, kembali: masih di Tas, tidak ada yang hilang.
+## Atribut
+12. DBG > +1 Level: titik kuning muncul di KARAKTER, 3 poin bertambah.
+13. Vitalitas menaikkan HP maks; Daya Tahan memperpanjang lari; Kelincahan terasa di gerak dan serangan.
+14. Kecerdasan: angka "Pakai (HP +...)" di Tas naik.
+15. Pakai zirah: HP turun lebih lambat saat diserang.
 
-## Migrasi lewat debug
-19. DBG > Buat Save v3 (perlu slot kosong), muat: Kayu 137, Batu 64, Makanan 23, Kulit 11.
-
-## Fitur lama
-20. Kumpulkan, BANGUN + AKSI, tanam-siram-panen, perbaiki, TEMPA, MAKAN, HINDAR, raid, pingsan.
-21. Bunuh serigala/goblin/slime beberapa kali: sesekali muncul "Dapat ..." (jatuhan tambahan).
-22. SIMPAN/MUAT/SLOT, menu jeda, menu utama, dan pengaturan masih normal.
+## Simpan dan fitur lama
+16. Simpan, tutup app total, Lanjutkan: peralatan, poin, atribut tetap.
+17. DBG > Buat Save v4 (perlu slot kosong), muat: Pedang +3, level 5, 12 poin, Kayu 137.
+18. Kumpulkan, BANGUN, ladang, Tas, quick slot, raid, pingsan, menu jeda masih normal.
