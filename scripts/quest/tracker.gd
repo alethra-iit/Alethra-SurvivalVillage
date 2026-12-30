@@ -30,7 +30,7 @@ static func paint(hud: Node2D, origin: Vector2, main) -> void:
 	var data := info()
 	if data.is_empty(): return
 	var font := ThemeDB.fallback_font
-	var rect := Rect2(origin + Vector2(0, 198), Vector2(246, 26.0 + 18.0 * data.lines.size()))
+	var rect := Rect2(origin + Vector2(0, 156), Vector2(246, 26.0 + 18.0 * data.lines.size()))
 	hud.draw_rect(rect, Color(0, 0, 0, 0.5))
 	hud.draw_string(font, rect.position + Vector2(8, 18), data.title, HORIZONTAL_ALIGNMENT_LEFT, 210, 14, Color("ffd94a"))
 	for i in data.lines.size():

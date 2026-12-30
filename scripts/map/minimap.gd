@@ -4,10 +4,9 @@ const Areas = preload("res://scripts/areas/areas.gd")
 const Layout = preload("res://scripts/layout.gd")
 const RARE = ["ancient_tree", "moonflower", "crystal", "mithril"]
 
-# Di desa, spanduk raid memakai ruang yang sama.
+# Di pojok kiri atas, jadi tetap tampil saat spanduk raid muncul.
 static func visible() -> bool:
-	if Areas.away(): return true
-	return Game.s.raid.get("phase", "none") == "none" and not Game.s.raid.has("result")
+	return true
 
 static func paint(hud: Node2D, view: Vector2, ins: Vector4, main) -> void:
 	if not visible(): return

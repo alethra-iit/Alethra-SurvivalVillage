@@ -241,8 +241,7 @@ func ui() -> void:
 		for ins in [Vector4.ZERO, Vector4(80,20,80,30)]:
 			var box := Layout.map_rect(size, ins)
 			for id in Layout.BTN:
-				var c := Layout.pos(id, size, ins)
-				check(c.distance_to(c.clamp(box.position, box.end)) >= Layout.BTN[id][3], "minimap menimpa %s %s" % [id, size])
+				check(not box.intersects(Layout.rect(id, size, ins)), "minimap menimpa %s %s" % [id, size])
 	# Debug: tiap tombol halaman Dunia jalan.
 	var panel = main.hud.get_parent().get_child(1)
 	Game.slot = 99

@@ -41,7 +41,7 @@ func actions() -> Array:
 
 func toggle_pos():
 	var v = get_viewport_rect().size
-	return Vector2(v.x - Layout.current_insets(v).z - 320, Layout.current_insets(v).y + 40)
+	return Vector2(v.x - Layout.current_insets(v).z + Layout.DEBUG_BTN[0], Layout.current_insets(v).y + Layout.DEBUG_BTN[1])
 
 func rect(i):
 	var v = get_viewport_rect().size
@@ -327,7 +327,7 @@ func _process(_delta): queue_redraw()
 func _draw():
 	var font = ThemeDB.fallback_font
 	var p = toggle_pos()
-	draw_circle(p, 30, Color(0.4,0.1,0.5,0.7))
+	draw_rect(Layout.square(p, 20).grow_individual(18, 0, 18, 0), Color(0.4,0.1,0.5,0.7))
 	draw_string(font, p + Vector2(-30,5), "DBG", HORIZONTAL_ALIGNMENT_CENTER, 60, 14)
 	if fps:
 		var v = get_viewport_rect().size

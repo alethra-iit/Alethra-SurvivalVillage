@@ -1,20 +1,23 @@
 extends RefCounted
-# Posisi dan ukuran tombol. "ins" = Vector4(kiri, atas, kanan, bawah) area aman.
-# id: [label, x dari tepi kanan, y (positif: dari atas, negatif: dari bawah), radius]
-const BTN = {"attack":["SERANG",-90,-95,60],"dodge":["HINDAR",-220,-62,44],"use":["AKSI",-205,-172,48],
-	"build":["BANGUN",-85,-218,46],"rotate":["PUTAR",-180,-290,36],"craft":["TEMPA",-322,-55,40],"eat":["MAKAN",-322,-145,40],
-	"save":["SIMPAN",-240,40,34],"load":["MUAT",-160,40,34],"slot":["SLOT",-80,40,34],
-	"pause":["JEDA",-400,40,34],"bag":["TAS",-80,118,36],
-	"char":["KARAKTER",-170,118,40],"recipes":["RESEP",-262,118,36],"village":["DESA",-400,118,36],
-	"quests":["MISI",-331,118,28],"talk":["BICARA",-300,-240,38],
-	"skills":["SKILL",-480,40,34],
-	"calendar":["JAM",-70,190,26],"sleep":["TIDUR",-420,-214,38]}
+# Posisi dan ukuran tombol kotak. "ins" = Vector4(kiri, atas, kanan, bawah) area aman.
+# id: [label, x tengah dari tepi kanan, y tengah (positif: dari atas, negatif: dari bawah), lebar, tinggi]
+# Kanan atas: menu 6 kolom x 2 baris. Kanan bawah: aksi 3 kolom.
+const BTN = {
+	"pause":["JEDA",-46,30,76,40], "calendar":["JAM",-128,30,76,40],
+	"bag":["TAS",-46,76,76,40], "char":["KARAKTER",-128,76,76,40], "skills":["SKILL",-210,76,76,40],
+	"village":["DESA",-292,76,76,40], "quests":["MISI",-374,76,76,40], "recipes":["RESEP",-456,76,76,40],
+	"attack":["SERANG",-56,-76,96,136], "dodge":["HINDAR",-160,-40,96,64], "use":["AKSI",-160,-112,96,64],
+	"craft":["TEMPA",-264,-40,96,64], "eat":["MAKAN",-264,-112,96,64],
+	"build":["BANGUN",-56,-184,96,64], "rotate":["PUTAR",-160,-184,96,64],
+	"talk":["BICARA",-264,-184,96,64], "sleep":["TIDUR",-368,-184,96,64]}
+# Tombol panel debug, di kolom kosong baris atas.
+const DEBUG_BTN = [-210,30,76,40]
 const QUICK_N = 4
 const QUICK_R = 27
 
 # Minimap (juga tombol peta dunia).
 static func map_rect(view: Vector2, ins: Vector4) -> Rect2:
-	return Rect2(view.x - ins.z - 456, ins.y + 156, 120, 76)
+	return Rect2(ins.x + 8, ins.y + 8, 132, 106)
 
 # Quick slot: baris bawah di antara joystick dan tombol TEMPA.
 static func quick_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:
@@ -28,6 +31,13 @@ static func ability_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:
 static func pos(id, view: Vector2, ins: Vector4) -> Vector2:
 	var b = BTN[id]
 	return Vector2(view.x - ins.z + b[1], ins.y + b[2] if b[2] > 0 else view.y - ins.w + b[2])
+
+static func rect(id, view: Vector2, ins: Vector4) -> Rect2:
+	var size := Vector2(BTN[id][3], BTN[id][4])
+	return Rect2(pos(id, view, ins) - size / 2, size)
+
+static func square(center: Vector2, half: float) -> Rect2:
+	return Rect2(center - Vector2(half, half), Vector2(half, half) * 2)
 
 static func stick_base(view: Vector2, ins: Vector4) -> Vector2:
 	return Vector2(ins.x + 130, view.y - ins.w - 120)

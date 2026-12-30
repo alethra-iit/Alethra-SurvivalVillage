@@ -48,7 +48,7 @@ func check_layout() -> void:
 			for i in 4:
 				var p = Layout.ability_pos(i, view, ins)
 				for id in Layout.BTN:
-					check(p.distance_to(Layout.pos(id, view, ins)) >= Layout.QUICK_R + Layout.BTN[id][3], "ability %d menimpa %s %s" % [i, id, view])
+					check(not Layout.square(p, Layout.QUICK_R).intersects(Layout.rect(id, view, ins)), "ability %d menimpa %s %s" % [i, id, view])
 				for q in Layout.QUICK_N:
 					check(p.distance_to(Layout.quick_pos(q, view, ins)) >= Layout.QUICK_R * 2, "ability menimpa quick %s" % view)
 				check(p.distance_to(Layout.stick_base(view, ins)) >= Layout.QUICK_R + 70, "ability menimpa joystick %s %s" % [view, ins])

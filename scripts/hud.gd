@@ -1,6 +1,7 @@
 extends Node2D
 signal pressed(id)
 const Layout = preload("res://scripts/layout.gd")
+const UI = preload("res://scripts/ui_style.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
@@ -49,11 +50,11 @@ func _input(e):
 			for id in Layout.BTN:
 				if not shown(id): continue
 				# JEDA ditangani lalu berhenti, agar jari ini tidak jadi joystick.
-				if e.position.distance_to(at(id)) <= Layout.BTN[id][3] + 4:
+				if Layout.rect(id, get_viewport_rect().size, ins).grow(3).has_point(e.position):
 					pressed.emit(id)
 					return
 			for i in Layout.QUICK_N:
-				if e.position.distance_to(quick_at(i)) <= Layout.QUICK_R + 2:
+				if Layout.square(quick_at(i), Layout.QUICK_R + 2).has_point(e.position):
 					pressed.emit("quick%d" % i)
 					return
 			var ability := Abilities.hit(e.position, get_viewport_rect().size, ins)
@@ -69,6 +70,8 @@ func _input(e):
 		stick = (e.position - origin).limit_length(70) / 70
 
 func text(p, t, size = 16):
+	# Garis tepi gelap agar terbaca tanpa latar.
+	draw_string_outline(ThemeDB.fallback_font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.85))
 	draw_string(ThemeDB.fallback_font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 
 func _draw():
@@ -83,51 +86,65 @@ func _draw():
 	for id in Layout.BTN:
 		if not shown(id): continue
 		var b = Layout.BTN[id]
-		draw_circle(at(id), b[3], Color(0,0,0,Settings.button_alpha()))
+		var r := Layout.rect(id, v, ins)
+		UI.button(self, r, Settings.button_alpha(), Color("e0705a") if id == "attack" else Color(UI.BORDER, 0.8))
 		var label: String = "TARIK!" if id == "use" and m.fishing.state == "bite" else b[0]
-		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), label, HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
+		var size := 17 if r.size.y > 50 else 13
+		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.get_center().y + size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size)
 	for i in Layout.QUICK_N: _draw_quick(i)
-	# Titik kuning: ada poin atribut belum dibagikan.
-	# Titik kuning pada SKILL: ada poin skill belum dipakai.
-	if int(Game.s.skill_points) > 0: draw_circle(at("skills") + Vector2(26, -22), 9, Color("ffd94a"))
-	if int(Game.s.points) > 0: draw_circle(at("char") + Vector2(30, -28), 9, Color("ffd94a"))
+	# Tanda kuning di sudut: ada poin skill atau atribut yang belum dipakai.
+	for mark in [["skills", Game.s.skill_points], ["char", Game.s.points]]:
+		if int(mark[1]) > 0:
+			var corner := Layout.rect(mark[0], v, ins)
+			UI.panel(self, Layout.square(Vector2(corner.end.x - 3, corner.position.y + 3), 6), Color("ffd94a"))
 	var o = Vector2(ins.x + 10, ins.y)
-	draw_rect(Rect2(o + Vector2(0,6), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
-	draw_rect(Rect2(o + Vector2(0,23), Vector2(200.0 * m.player.stamina / Game.max_stamina(), 9)), Color.GREEN)
-	draw_rect(Rect2(o + Vector2(0,35), Vector2(200.0 * clampf(float(Game.s.mp) / Game.max_mp(), 0, 1), 8)), Color("3f8cff"))
-	text(o + Vector2(206,45), "MP %d" % int(Game.s.mp), 11)
-	text(o + Vector2(0,58), "Lv %d  XP %d  Serang %d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.atk(), Game.slot,
-		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active])
+	# Status di kanan peta: tepi atas dan bawahnya sejajar dengan peta, tanpa latar.
+	var map := Layout.map_rect(v, ins)
+	var st := Vector2(map.end.x + 6, map.position.y)
+	_bar(st, 16, Game.s.hp / float(Game.max_hp()), Color("c93c3c"), "HP %d/%d" % [int(Game.s.hp), Game.max_hp()])
+	_bar(st + Vector2(0, 18), 13, m.player.stamina / Game.max_stamina(), Color("3f9e4a"), "Tenaga %d" % int(m.player.stamina))
+	_bar(st + Vector2(0, 33), 13, Game.s.mp / float(Game.max_mp()), Color("3f7fd6"), "MP %d/%d" % [int(Game.s.mp), int(Game.max_mp())])
+	text(st + Vector2(0, 60), "Lv %d  XP %d  Serang %d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.atk(), Game.slot,
+		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active], 13)
 	var inv = []
 	for k in Game.items:
 		if Game.items[k].get("hud", false): inv.append("%s %d" % [Game.items[k].name, Game.s.inv[k]])
-	text(o + Vector2(0,80), "  ".join(inv))
 	var ammo = "  Panah %d" % Game.count("arrow") if Game.Gear.weapon_type() == "bow" else ""
+	text(st + Vector2(0, 75), "  ".join(inv) + ammo, 13)
 	var part = "MALAM - RAID!" if Game.s.raid.get("phase", "") == "active" else Calendar.part()
-	text(o + Vector2(0,102), "Hari %d  %s %s  %s %d · %s  Penduduk %d%s" % [Game.s.day, Calendar.clock(), part,
-		Calendar.season().name, Calendar.day_of_season(), Weather.data().name, Game.s.residents.size(), ammo])
+	text(st + Vector2(0, 90), "Hari %d  %s %s  %s %d · %s" % [Game.s.day, Calendar.clock(), part,
+		Calendar.season().name, Calendar.day_of_season(), Weather.data().name], 13)
+	text(st + Vector2(0, 105), "Gudang %d/%d  Koin %d  Penduduk %d" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins, Game.s.residents.size()], 13)
 	var k = m.world.selected_build_id()
 	if k != "":
-		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])
-	text(o + Vector2(0,146), "Gudang %d/%d  Koin %d  · %s" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins, Areas.data().name])
-	text(o + Vector2(0,168), Game.msg)
-	if m.flash > 0: text(o + Vector2(0,190), "Tersimpan otomatis", 14)
+		text(o + Vector2(0, 148), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90], 14)
+	text(o + Vector2(0, 132), Game.msg, 14)
+	if m.flash > 0 and k == "": text(o + Vector2(0, 148), "Tersimpan otomatis", 13)
 	Abilities.paint(self, v, ins, m.player)
 	Tracker.paint(self, o, m)
 	if not Areas.away(): Banner.paint(self, v, ins)
 	Minimap.paint(self, v, ins, m)
 	Minimap.boss_bar(self, v, ins, m)
 
+func _bar(p: Vector2, height: float, ratio: float, color: Color, label: String):
+	const WIDTH := 250.0
+	UI.panel(self, Rect2(p, Vector2(WIDTH, height)), Color(0, 0, 0, 0.45))
+	var fill := WIDTH * clampf(ratio, 0, 1)
+	if fill >= 1: UI.panel(self, Rect2(p, Vector2(fill, height)), color)
+	var base := p + Vector2(0, height - 3)
+	draw_string_outline(ThemeDB.fallback_font, base, label, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, 11, 3, Color(0, 0, 0, 0.7))
+	draw_string(ThemeDB.fallback_font, base, label, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, 11)
+
 # Kotak kosong menampilkan nomor dan membuka Tas saat ditekan.
 func _draw_quick(i):
 	var p = quick_at(i)
 	var r = Layout.QUICK_R
-	draw_circle(p, r, Color(0,0,0,Settings.button_alpha()))
+	var box := Layout.square(p, r)
 	var id = Game.s.quick[i]
+	UI.button(self, box, Settings.button_alpha(), Color(Items.rarity(id).col) if Items.usable(id) else Color(UI.BORDER, 0.8))
 	if not Items.usable(id):
 		draw_string(ThemeDB.fallback_font, p + Vector2(-r, 6), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, r * 2, 16)
 		return
 	var n = Items.count(id)
 	Icon.paint(self, id, p - Vector2(0, 3), 12, 1.0 if n > 0 else 0.3)
-	draw_arc(p, r, 0, TAU, 32, Color(Items.rarity(id).col), 2)
 	draw_string(ThemeDB.fallback_font, p + Vector2(-r, r - 4), str(n), HORIZONTAL_ALIGNMENT_CENTER, r * 2, 13)

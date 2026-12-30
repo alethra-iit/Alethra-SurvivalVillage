@@ -63,8 +63,7 @@ func check_layout() -> void:
 		for i in ids.size():
 			for j in range(i + 1, ids.size()):
 				if not (ids[i] in ["quests", "talk"] or ids[j] in ["quests", "talk"]): continue
-				var gap = Layout.pos(ids[i], view, Vector4.ZERO).distance_to(Layout.pos(ids[j], view, Vector4.ZERO))
-				check(gap >= Layout.BTN[ids[i]][3] + Layout.BTN[ids[j]][3], "tombol bertumpuk %s/%s" % [ids[i], ids[j]])
+				check(not Layout.rect(ids[i], view, Vector4.ZERO).intersects(Layout.rect(ids[j], view, Vector4.ZERO)), "tombol bertumpuk %s/%s" % [ids[i], ids[j]])
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS

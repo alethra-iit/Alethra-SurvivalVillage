@@ -105,17 +105,18 @@ func _ready():
 		for ins in [Vector4.ZERO, Vector4(80,20,80,30)]:
 			var all = []
 			for id in Layout.BTN:
-				all.append([Layout.pos(id, view, ins), Layout.BTN[id][3] + 4, id])
+				all.append([Layout.rect(id, view, ins), id])
 			for i in Layout.QUICK_N:
-				all.append([Layout.quick_pos(i, view, ins), Layout.QUICK_R + 4, "quick%d" % i])
-			all.append([Vector2(view.x - ins.z - 320, ins.y + 40), 34, "dbg"])
-			all.append([Layout.stick_base(view, ins), 70, "stick"])
+				all.append([Layout.square(Layout.quick_pos(i, view, ins), Layout.QUICK_R), "quick%d" % i])
+			var d: Array = Layout.DEBUG_BTN
+			all.append([Rect2(view.x - ins.z + d[0] - d[2] / 2.0, ins.y + d[1] - d[3] / 2.0, d[2], d[3]), "dbg"])
+			all.append([Layout.square(Layout.stick_base(view, ins), 70), "stick"])
+			var screen := Rect2(Vector2(ins.x, ins.y), view - Vector2(ins.x + ins.z, ins.y + ins.w)).grow(0.5)
 			for i in all.size():
-				var a = all[i]
-				var r = a[1] - 4
-				check(Rect2(Vector2(ins.x, ins.y), view - Vector2(ins.x + ins.z, ins.y + ins.w)).grow(0.5).encloses(Rect2(a[0] - Vector2(r, r), Vector2(r, r) * 2)), "%s keluar layar %s" % [a[2], view])
+				var a: Rect2 = all[i][0]
+				check(screen.encloses(a), "%s keluar layar %s" % [all[i][1], view])
 				for j in range(i + 1, all.size()):
-					check(a[0].distance_to(all[j][0]) >= a[1] + all[j][1] - 4, "%s menimpa %s %s" % [a[2], all[j][2], view])
+					check(not a.intersects(all[j][0]), "%s menimpa %s %s" % [all[i][1], all[j][1], view])
 	check(Layout.insets(Rect2(100,0,2140,1080), Vector2(2340,1080), Vector2(1170,540)) == Vector4(50,0,50,0), "insets")
 
 	print("SMOKE OK" if fails == 0 else "SMOKE GAGAL: %d" % fails)
