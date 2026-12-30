@@ -1,7 +1,10 @@
 extends Node2D
+const WeaponArt = preload("res://scripts/combat/weapon_art.gd")
 var face = Vector2.DOWN
 var stamina = 100.0
-var swing = 0.0
+var swing = 0.0  # sisa jeda serangan
+var swing_max = 0.25
+var weapon_anim = "fist"
 var dodge = 0.0
 var step = 0.0
 
@@ -47,5 +50,6 @@ func _draw():
 	draw_rect(Rect2(-10, -8, 20, 18), Color("2f66c4", 0.5 if dodge > 0 else 1.0))
 	draw_circle(Vector2(0,-14), 9, Color("f0c090"))
 	draw_circle(Vector2(0,-14) + face * 6, 2.5, Color.BLACK)
-	if swing > 0:
-		draw_arc(Vector2.ZERO, 34, face.angle() - 1, face.angle() + 1, 12, Color.WHITE, 5)
+	var busy = swing > 0
+	var type = weapon_anim if busy else Game.Gear.weapon_type()
+	WeaponArt.paint(self, type, clampf(1.0 - swing / swing_max, 0, 1) if busy else 1.0)

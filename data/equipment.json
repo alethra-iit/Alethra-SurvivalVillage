@@ -1,6 +1,8 @@
 {
-"sword":{"name":"Pedang","slot":"main_hand","rarity":"biasa","desc":"Bisa terus ditingkatkan.","per_level":{"atk":6}},
-"club":{"name":"Gada Batu","slot":"main_hand","rarity":"tidak_biasa","desc":"Berat. Menambah kekuatan.","stats":{"atk":8,"str":2}},
+"sword":{"name":"Pedang","slot":"main_hand","rarity":"biasa","weapon":"sword","desc":"Cepat, jangkauan pendek.","per_level":{"atk":6}},
+"club":{"name":"Gada Batu","slot":"main_hand","rarity":"tidak_biasa","weapon":"sword","desc":"Diayun seperti pedang. Menambah kekuatan.","stats":{"atk":8,"str":2}},
+"spear":{"name":"Tombak","slot":"main_hand","rarity":"tidak_biasa","weapon":"spear","desc":"Tusukan panjang, menembus barisan.","per_level":{"atk":6}},
+"bow":{"name":"Busur","slot":"main_hand","rarity":"tidak_biasa","weapon":"bow","desc":"Serang dari jauh. Panah tak terbatas.","per_level":{"atk":5}},
 "wood_shield":{"name":"Perisai Kayu","slot":"off_hand","rarity":"biasa","desc":"Perisai ringan.","stats":{"def":2}},
 "stone_shield":{"name":"Perisai Batu","slot":"off_hand","rarity":"tidak_biasa","desc":"Perisai kokoh.","stats":{"def":4}},
 "leather_cap":{"name":"Topi Kulit","slot":"head","rarity":"biasa","desc":"Membantu berpikir jernih.","stats":{"def":1,"int":1}},

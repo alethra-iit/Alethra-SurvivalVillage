@@ -51,8 +51,8 @@ func _ready():
 		for key in ["name", "cat", "rarity", "stack", "icon", "col", "desc"]:
 			check(d.has(key), "%s tanpa %s" % [id, key])
 		check(Game.meta.categories.has(d.cat) and Game.meta.rarities.has(d.rarity) and d.stack > 0, "meta " + id)
-	for m in Game.monsters.values():
-		check(Game.items.has(m.loot) and Game.items.has(m.extra.id), "loot monster")
+	for m in Game.monsters:
+		check(Game.loot.has(m) and Game.loot[m].all(func(r): return Game.items.has(r.id)), "loot " + m)
 	for b in Game.buildings.values():
 		for k in b.cost: check(Game.items.has(k), "biaya bangunan " + k)
 
@@ -155,13 +155,13 @@ func _ready():
 	check(main.load_slot(1) and Game.s.quick == ["", "", "", "meat"], "muat quick slot")
 
 	# Jatuhan monster
-	var chance = Game.monsters.wolf.extra.chance
-	Game.monsters.wolf.extra.chance = 1.0
+	var chance = Game.loot.wolf[1].chance
+	Game.loot.wolf[1].chance = 1.0
 	var meat = Items.count("meat")
 	var leather = Items.count("leather")
 	main.enemies.spawn("wolf", Vector2(900, 0), false).hurt(999)
 	check(Items.count("meat") == meat + 1 and Items.count("leather") == leather + 1, "jatuhan")
-	Game.monsters.wolf.extra.chance = chance
+	Game.loot.wolf[1].chance = chance
 
 	# Migrasi v3 (dibuat alat debug): jumlah sama persis
 	wipe()

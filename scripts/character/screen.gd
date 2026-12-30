@@ -124,6 +124,10 @@ func compare_panel(v):
 			var d = c[2] - c[1]
 			var col = Color("5fd17a") if d > 0 else (Color("ff6b5a") if d < 0 else Color.WHITE)
 			v.add_child(line("%s: %d > %d  (%+d)" % [c[0], c[1], c[2], d], 240, 14, col))
+		if slot == "main_hand":
+			var a = Game.weapons[Gear.weapon_of(now)]
+			var b = Game.weapons[Gear.weapon_of(picked)]
+			v.add_child(line("Jangkauan: %d > %d\nJeda serang: %.2f > %.2f dtk" % [a.range, b.range, a.cooldown, b.cooldown], 240, 13))
 		v.add_child(btn("equip", "Pasang", func():
 			Gear.equip(picked, slot)
 			picked = null

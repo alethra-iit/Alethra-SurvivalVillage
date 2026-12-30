@@ -1,0 +1,7 @@
+{
+"slime":[{"id":"food","chance":1.0},{"id":"potion","chance":0.08}],
+"wolf":[{"id":"leather","chance":1.0},{"id":"meat","chance":0.25}],
+"goblin":[{"id":"stone","chance":1.0},{"id":"tonic","chance":0.12}],
+"skeleton":[{"id":"bone","chance":1.0,"min":1,"max":2},{"id":"stone","chance":0.4},{"id":"tonic","chance":0.08}],
+"orc":[{"id":"leather","chance":1.0,"min":2,"max":3},{"id":"meat","chance":0.35},{"id":"bone","chance":0.3},{"id":"potion","chance":0.1}]
+}

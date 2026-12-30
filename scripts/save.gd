@@ -4,7 +4,8 @@ extends RefCounted
 # v3 = tambah "saved_at" (waktu simpan, untuk Lanjutkan dan daftar slot).
 # v4 = tambah "quick" (4 quick slot). Jumlah di "inv" tidak diubah; item baru mulai dari 0.
 # v5 = "sword" (level) menjadi item pedang di "equip"; tambah "gear", "stats", "points".
-const VERSION = 5
+# v6 = monster menyimpan keadaan AI ("st", "ag"); item baru "bone" mulai dari 0.
+const VERSION = 6
 const SLOTS = 3
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -53,6 +54,11 @@ static func migrate(d, defaults) -> Dictionary:
 		# Level yang sudah dicapai tetap mendapat poin atribut (3 per level).
 		d.points = maxi(0, int(d.get("lvl", 1)) - 1) * 3
 	d.erase("sword")
+	if version < 6 and d.get("enemies") is Array:
+		for e in d.enemies:
+			if e is Dictionary:
+				e.st = "patrol"
+				e.ag = 0.0
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)

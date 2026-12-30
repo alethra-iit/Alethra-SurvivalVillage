@@ -60,9 +60,17 @@ static func find(id):
 		if item.id == id and (best == null or item.lv > best.lv): best = item
 	return best
 
-static func sword_level() -> int:
-	var sword = find("sword")
-	return 0 if sword == null else int(sword.lv)
+static func level_of(id) -> int:
+	var item = find(id)
+	return 0 if item == null else int(item.lv)
+
+static func sword_level() -> int: return level_of("sword")
+
+static func weapon_of(item) -> String:
+	return Game.gear[item.id].get("weapon", "fist") if valid(item) else "fist"
+
+static func weapon_type() -> String:
+	return weapon_of(Game.s.equip.get("main_hand"))
 
 static func for_slot(slot) -> Array:
 	return Game.s.gear.filter(func(i): return valid(i) and Game.gear[i.id].slot == kind(slot))
@@ -92,7 +100,7 @@ static func compare(item, slot) -> Array:
 static func cost(id) -> Dictionary:
 	var r = Game.recipes[id]
 	var out = r.cost.duplicate()
-	for k in r.get("per_level", {}): out[k] = out.get(k, 0) + r.per_level[k] * sword_level()
+	for k in r.get("per_level", {}): out[k] = out.get(k, 0) + r.per_level[k] * level_of(id)
 	return out
 
 static func cost_text(id) -> String:
@@ -102,7 +110,7 @@ static func cost_text(id) -> String:
 static func can_forge(id) -> bool:
 	return Game.gear[id].has("per_level") or find(id) == null
 
-# Buat peralatan baru, atau tingkatkan pedang. Langsung dipasang bila slotnya kosong.
+# Buat peralatan baru, atau tingkatkan senjata bertingkat. Langsung dipasang bila slotnya kosong.
 static func forge(id) -> bool:
 	if not can_forge(id):
 		Game.msg = "Sudah punya " + Game.gear[id].name

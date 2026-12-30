@@ -1,31 +1,31 @@
-# Langkah tes di HP (1.4.0)
-Pasang APK baru DI ATAS versi lama (jangan uninstall). Sebelum memasang, catat dari satu save:
-level, tingkat Pedang, serta jumlah Kayu, Batu, Makanan, Kulit.
+# Langkah tes di HP (1.5.0)
+Pasang APK baru DI ATAS versi lama (jangan uninstall).
 
 ## Save lama
-1. Muat save lama: angka bahan, posisi, dan bangunan sama.
-2. KARAKTER > Perlengkapan: "Pedang +N" ada di Tangan Utama sesuai catatan.
-3. Angka Serang = 10 + 2 x level + 6 x N.
-4. Atribut: poin tersedia = (level - 1) x 3.
+1. Muat save lama: bahan, level, peralatan, atribut, dan bangunan sama. Monster tersimpan masih ada.
 
-## Tombol dan layar
-5. KARAKTER dan TAS tidak tertutup notch dan tidak salah tekan dengan SLOT atau MUAT.
-6. Tiga tab: tidak ada teks terpotong; daftar Tempa bisa digeser dengan jari tanpa tak sengaja menempa.
-7. Kembali Android menutup layar Karakter; monster diam selama terbuka.
+## Senjata
+2. DBG > Ganti Senjata: bergantian Pedang, Tombak, Busur. Gambar di tangan ikut berubah.
+3. Pedang mengenai beberapa monster di depan; Tombak lebih jauh dan lurus; Busur dari jauh.
+4. Arah diagonal: animasi dan panah searah karakter.
+5. Tahan joystick sambil menekan SERANG berkali-kali: responsif.
+6. Tempa Tombak/Busur di KARAKTER (butuh Tulang dari Skeleton), lalu tingkatkan.
 
-## Peralatan
-8. DBG > +Semua Alat. Pasang satu item di tiap dari 9 slot.
-9. Pilih item lain: angka perbandingan hijau/merah masuk akal. Pasang, lalu Lepas.
-10. Tempa satu item tanpa bahan cukup: muncul "Bahan kurang", bahan tidak berkurang.
-11. TEMPA di HUD meningkatkan pedang (termasuk saat pedang dilepas).
+## Monster
+7. DBG > Lihat AI, amati: patrol, chase, attack, return.
+8. Lingkaran merah muncul sebelum pukulan; HINDAR atau mundur tepat waktu tidak kena.
+9. Lari jauh: monster kembali ke tempat asal dan HP-nya pulih.
+10. Panah dari jauh: monster mengejar.
+11. DBG > +Skeleton, +Orc: bunuh, cek Tulang/Kulit bertambah dan kadang muncul "Dapat ...".
+12. Ke Malam: raid menuju desa, bangunan diserang.
 
-## Atribut
-12. DBG > +1 Level: titik kuning muncul di KARAKTER, 3 poin bertambah.
-13. Vitalitas menaikkan HP maks; Daya Tahan memperpanjang lari; Kelincahan terasa di gerak dan serangan.
-14. Kecerdasan: angka "Pakai (HP +...)" di Tas naik.
-15. Pakai zirah: HP turun lebih lambat saat diserang.
+## Performa (penting, belum diuji di HP)
+13. DBG > FPS, lalu +30 Monster beberapa kali: catat FPS dan cek apakah tersendat.
+14. Hapus Monster lalu +30 lagi: angka "Node" tidak terus naik melebihi jumlah monster terbanyak.
+15. Busur berulang-ulang: tidak tersendat.
 
-## Simpan dan fitur lama
-16. Simpan, tutup app total, Lanjutkan: peralatan, poin, atribut tetap.
-17. DBG > Buat Save v4 (perlu slot kosong), muat: Pedang +3, level 5, 12 poin, Kayu 137.
-18. Kumpulkan, BANGUN, ladang, Tas, quick slot, raid, pingsan, menu jeda masih normal.
+## Keseimbangan
+16. Main 3 hari tanpa debug: apakah Orc/Skeleton terlalu kuat atau terlalu lemah?
+
+## Fitur lama
+17. Kumpulkan, BANGUN, ladang, Menara menembak, Tas, quick slot, simpan/muat, minimize, menu jeda.

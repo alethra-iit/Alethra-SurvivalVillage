@@ -1,5 +1,7 @@
 {
-"slime":{"hp":30,"atk":6,"spd":55,"see":170,"xp":10,"col":"66cc55","loot":"food","extra":{"id":"potion","chance":0.08}},
-"wolf":{"hp":45,"atk":10,"spd":115,"see":230,"xp":20,"col":"999999","loot":"leather","extra":{"id":"meat","chance":0.25}},
-"goblin":{"hp":40,"atk":8,"spd":70,"see":200,"xp":18,"col":"8a9a30","loot":"stone","extra":{"id":"tonic","chance":0.12}}
+"slime":{"name":"Slime","hp":30,"atk":6,"spd":55,"see":170,"leash":260,"patrol":60,"range":28,"windup":0.35,"size":13,"xp":10,"col":"66cc55"},
+"wolf":{"name":"Serigala","hp":45,"atk":10,"spd":115,"see":230,"leash":420,"patrol":120,"range":28,"windup":0.25,"size":13,"xp":20,"col":"999999"},
+"goblin":{"name":"Goblin","hp":40,"atk":8,"spd":70,"see":200,"leash":340,"patrol":80,"range":28,"windup":0.3,"size":13,"xp":18,"col":"8a9a30"},
+"skeleton":{"name":"Skeleton","hp":55,"atk":11,"spd":60,"see":210,"leash":300,"patrol":70,"range":36,"windup":0.45,"size":13,"xp":28,"col":"e6e2d3"},
+"orc":{"name":"Orc","hp":120,"atk":18,"spd":50,"see":190,"leash":300,"patrol":60,"range":40,"windup":0.6,"size":19,"xp":55,"col":"4f7a46"}
 }

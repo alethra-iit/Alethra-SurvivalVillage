@@ -2,6 +2,8 @@
 "sword":{"cost":{"wood":5,"stone":4},"per_level":{"stone":4}},
 "repair":{"cost":{"wood":2},"hp":40},
 "club":{"cost":{"wood":8,"stone":14}},
+"spear":{"cost":{"wood":8,"bone":3},"per_level":{"bone":2}},
+"bow":{"cost":{"wood":12,"leather":2},"per_level":{"wood":6,"bone":1}},
 "wood_shield":{"cost":{"wood":10}},
 "stone_shield":{"cost":{"wood":6,"stone":16}},
 "leather_cap":{"cost":{"leather":3}},

@@ -1,4 +1,4 @@
-# Survival Village (v1.4.0 - Tahap 4)
+# Survival Village (v1.5.0 - Tahap 5)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -38,14 +38,22 @@ seperti saat terakhir disimpan.
 - Tempa: buat peralatan (masing-masing satu) atau tingkatkan pedang. Tombol TEMPA di HUD tetap untuk pedang.
 - Pertahanan: kerusakan x 20 / (20 + pertahanan).
 - Data: `data/equipment.json` (alat), `data/attributes.json` (efek per poin), `data/recipes.json` (biaya).
+## Pertempuran
+- Ganti senjata: tempa di KARAKTER > Tempa, lalu pasang di slot Tangan Utama.
+- Pedang: cepat, ayunan lebar. Tombak: panjang, sempit, menembus. Busur: jarak jauh, panah tak terbatas,
+  membidik bantu ke monster di arah hadap.
+- Monster: patroli, kejar, serang (lingkaran merah = ancang-ancang, hindari), lalu kembali bila kehilangan
+  jejak atau terlalu jauh dari rumah, sambil pulih.
+- Data: `data/weapons.json`, `monsters.json`, `loot.json` (jatuhan), `spawns.json` (kemunculan per hari).
 ## Panel debug
 Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.
 ## Tes
 `tests/run.sh /path/ke/godot` (juga dijalankan GitHub Actions sebelum build APK).
 ## Struktur
-`data/` monsters, buildings, items, item_meta, equipment, attributes, recipes (.json).
+`data/` weapons, loot, spawns, monsters, buildings, items, item_meta, equipment, attributes, recipes (.json).
 `scripts/` game (state), save (versi & migrasi), enemies (spawn & raid), enemy, world, player,
 hud, layout (posisi tombol), settings, debug_panel, main.
+`scripts/combat/` combat (serangan), arrow, weapon_art. `scripts/enemies/` art, loot. `scripts/pool.gd`.
 `scripts/character/` gear (aturan peralatan dan atribut), screen (layar Karakter).
 `scripts/inventory/` items (aturan), screen (layar Tas), icon (gambar item).
 `scripts/menu/` menu (kontrol layar), pages (isi menu), slots (pilih slot), widgets.

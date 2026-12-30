@@ -127,7 +127,7 @@ func _ready():
 	p.position = Vector2.ZERO
 	Game.s.hp = 100
 	var e = main.enemies.spawn("goblin", Vector2(10, 0), false)
-	e.tick(0.1, p, main.world)
+	for i in 5: e.tick(0.1, p, main.world)
 	check(is_equal_approx(Game.s.hp, 100 - 8 * 20.0 / 26.0), "pertahanan")
 	main.enemies.clear()
 

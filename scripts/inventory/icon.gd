@@ -23,6 +23,11 @@ static func paint(ci: CanvasItem, item_id, c: Vector2, s: float, a := 1.0):
 		"hide":
 			ci.draw_colored_polygon([c + Vector2(-s, -s * 0.8), c + Vector2(0, -s * 0.4), c + Vector2(s, -s * 0.8),
 				c + Vector2(s * 0.6, 0), c + Vector2(s, s * 0.8), c + Vector2(0, s * 0.5), c + Vector2(-s, s * 0.8), c + Vector2(-s * 0.6, 0)], col)
+		"bone":
+			ci.draw_line(c + Vector2(-s * 0.6, s * 0.6), c + Vector2(s * 0.6, -s * 0.6), col, s * 0.35)
+			for end in [Vector2(-0.6, 0.6), Vector2(0.6, -0.6)]:
+				ci.draw_circle(c + (end + Vector2(-0.18, -0.18)) * s, s * 0.25, col)
+				ci.draw_circle(c + (end + Vector2(0.18, 0.18)) * s, s * 0.25, col)
 		"apple":
 			ci.draw_circle(c + Vector2(0, s * 0.15), s * 0.75, col)
 			ci.draw_line(c + Vector2(0, -s * 0.4), c + Vector2(s * 0.35, -s), Color("4a8a2a", a), s * 0.25)

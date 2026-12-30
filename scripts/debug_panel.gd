@@ -7,7 +7,8 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
 	["all","+Semua Item"],["stack","+250 Kayu"],["weak","HP & Tenaga Turun"],["old3","Buat Save v3"],
-	["level","+1 Level"],["gear","+Semua Alat"],["respec","Reset Atribut"],["old4","Buat Save v4"]]
+	["level","+1 Level"],["gear","+Semua Alat"],["respec","Reset Atribut"],["old4","Buat Save v4"],
+	["weapon","Ganti Senjata"],["skeleton","+Skeleton"],["orc","+Orc"],["swarm","+30 Monster"],["ai","Lihat AI"],["old5","Buat Save v5"]]
 var main
 var open = false
 var fps = false
@@ -18,7 +19,7 @@ func toggle_pos():
 
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 355 + (i % 4) * 180, 165 + (i / 4) * 62, 170, 54)
+	return Rect2(v.x / 2 - 355 + (i % 4) * 180, 150 + (i / 4) * 62, 170, 54)
 
 func run(id):
 	match id:
@@ -50,6 +51,15 @@ func run(id):
 		"old": make_old_save(2)
 		"old3": make_old_save(3)
 		"old4": make_old_save(4)
+		"old5": make_old_save(5)
+		"weapon": next_weapon()
+		"skeleton", "orc":
+			main.enemies.spawn(id, main.player.position + main.player.face * 120, false)
+		"swarm":
+			for i in 30:
+				var kind = Game.monsters.keys()[i % Game.monsters.size()]
+				main.enemies.spawn(kind, main.player.position + Vector2.from_angle(i * TAU / 30) * 320, false)
+		"ai": main.enemies.show_ai = not main.enemies.show_ai
 		"level": Game.gain(int(Game.s.lvl) * 50)
 		"gear":
 			for k in Game.gear:
@@ -60,24 +70,43 @@ func run(id):
 			Game.s.points = (int(Game.s.lvl) - 1) * Gear.POINTS_PER_LEVEL
 			Game.s.hp = min(Game.s.hp, Game.max_hp())
 
-# Save format lama (v2 Tahap 1, v3 Tahap 2, v4 Tahap 3) di slot kosong pertama. Tidak menimpa apa pun.
-# v3 dan v4 memakai nilai tetap agar hasil migrasi mudah dicek.
+# Pedang -> tombak -> busur; yang belum ada dibuat gratis.
+func next_weapon():
+	var order = ["sword", "spear", "bow"]
+	var id = order[(order.find(Gear.weapon_type()) + 1) % order.size()]
+	var item = Gear.find(id)
+	if item == null:
+		item = {"id":id, "lv":1}
+		Game.s.gear.append(item)
+	Gear.equip(item, "main_hand")
+	Game.msg = "Senjata: " + Gear.title(item)
+
+# Save format lama (v2 Tahap 1, v3 Tahap 2, v4 Tahap 3, v5 Tahap 4) di slot kosong pertama. Tidak menimpa apa pun.
+# v3 ke atas memakai nilai tetap agar hasil migrasi mudah dicek.
 func make_old_save(version):
 	for n in range(1, Save.SLOTS + 1):
 		if FileAccess.file_exists(Save.path(n)): continue
 		main.pack()
 		var old = Game.s.duplicate(true)
 		old.version = version
-		old.sword = Gear.sword_level()
-		for key in ["equip", "gear", "stats", "points"]: old.erase(key)
+		for e in old.enemies:
+			e.erase("st")
+			e.erase("ag")
+		old.inv.erase("bone")
+		if version < 5:
+			old.sword = Gear.sword_level()
+			for key in ["equip", "gear", "stats", "points"]: old.erase(key)
 		if version < 4: old.erase("quick")
 		if version < 3: old.erase("saved_at")
 		else:
 			old.inv = {"wood":137,"stone":64,"food":23,"leather":11}
 			old.saved_at = Time.get_unix_time_from_system()
-		if version == 4:
-			old.sword = 3
+		if version >= 4:
 			old.lvl = 5
+			if version == 4: old.sword = 3
+			else:
+				old.points = 12
+				old.equip.main_hand = {"id":"sword", "lv":3}
 		Game.msg = ("Save v%d dibuat di slot %d" if Save.write(n, old) else "Gagal menulis v%d di slot %d") % [version, n]
 		return
 	Game.msg = "Semua slot terisi, tidak ada yang ditimpa"
@@ -106,7 +135,7 @@ func _draw():
 	if fps:
 		var v = get_viewport_rect().size
 		draw_string(font, Vector2(v.x - Layout.current_insets(v).z - 340, Layout.current_insets(v).y + 112),
-			"FPS %d  Monster %d" % [Engine.get_frames_per_second(), main.enemies.alive().size()], HORIZONTAL_ALIGNMENT_CENTER, 200, 16)
+			"FPS %d  Monster %d  Node %d  Panah %d" % [Engine.get_frames_per_second(), main.enemies.list.size(), main.enemies.pool.created, main.combat.arrows.size()], HORIZONTAL_ALIGNMENT_CENTER, 200, 16)
 	if not open: return
 	for i in ACTIONS.size():
 		var r = rect(i)

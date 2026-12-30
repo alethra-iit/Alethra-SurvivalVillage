@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.0 (versionCode 6) - Tahap 5: senjata dan monster
+### Baru
+- Tombak dan Busur (bisa ditingkatkan) di samping Pedang, dengan jangkauan, jeda, dan animasi berbeda.
+- Panah tak terbatas.
+- Monster Skeleton dan Orc; bahan baru Tulang.
+- AI: patroli, kejar, serang dengan ancang-ancang, kembali dan pulih. Dipukul dari jauh = mengejar.
+- Tabel jatuhan `data/loot.json` dan tabel kemunculan `data/spawns.json`.
+- Object pooling untuk monster dan panah.
+- Panel debug: Ganti Senjata, +Skeleton, +Orc, +30 Monster, Lihat AI, Buat Save v5; FPS menampilkan isi pool.
+- Tes headless `tests/smoke_combat.gd`.
+
+### Perubahan perilaku
+- Serangan monster tidak lagi langsung: ada ancang-ancang 0,25-0,6 detik yang bisa dihindari.
+- Monster liar diam-diam berpatroli dan menyerah bila dikejar terlalu jauh.
+- Raid kini bisa berisi Skeleton (hari 2+) dan Orc (hari 4+); Orc liar muncul di timur mulai hari 3.
+- Statistik Pedang, Gada, dan tangan kosong tidak berubah.
+
+### Migrasi save v1-v5 -> v6
+Otomatis saat dimuat. Monster lama mulai berpatroli; Tulang mulai dari 0; data lain tidak berubah.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.4.0 atau lebih lama.
+
 ## 1.4.0 (versionCode 5) - Tahap 4: peralatan dan atribut
 ### Baru
 - 9 slot: Kepala, Badan, Kaki, Telapak, Tangan Utama, Tangan Kedua, 3 Aksesori.

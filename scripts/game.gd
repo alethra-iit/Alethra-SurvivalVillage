@@ -9,6 +9,9 @@ var recipes = _json("recipes")
 var meta = _json("item_meta")  # kategori dan rarity item
 var gear = _json("equipment")
 var attributes = _json("attributes")
+var weapons = _json("weapons")
+var loot = _json("loot")
+var spawns = _json("spawns")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada

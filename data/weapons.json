@@ -1,0 +1,6 @@
+{
+"fist":{"name":"Tangan kosong","range":55,"cooldown":0.25,"arc":0.3,"mult":1.0},
+"sword":{"name":"Pedang","range":55,"cooldown":0.25,"arc":0.3,"mult":1.0},
+"spear":{"name":"Tombak","range":95,"cooldown":0.45,"arc":0.85,"mult":1.2},
+"bow":{"name":"Busur","range":320,"cooldown":0.7,"arc":0.7,"mult":0.9,"arrow_speed":520}
+}

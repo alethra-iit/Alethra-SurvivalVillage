@@ -8,10 +8,12 @@ const Menu = preload("res://scripts/menu/menu.gd")
 const Save = preload("res://scripts/save.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
+const Combat = preload("res://scripts/combat/combat.gd")
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
 var enemies = Enemies.new()
+var combat = Combat.new()
 var night = CanvasModulate.new()
 var menu = Menu.new()
 var auto_t = 0.0
@@ -19,7 +21,7 @@ var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
 var flash = 0.0  # lama tulisan "Tersimpan otomatis"
 
 func _ready():
-	for n in [world, player, enemies, night]: add_child(n)
+	for n in [world, player, enemies, combat, night]: add_child(n)
 	var layer = CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(hud)
@@ -47,6 +49,7 @@ func reset():
 	hud.release()
 	enemies.restore(Game.s.enemies)
 	world.shots = []
+	combat.clear()
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 
 func pack():
@@ -118,15 +121,7 @@ func act(id):
 		"bag": menu.open_bag()
 		"char": menu.open_character()
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
-		"attack":
-			if player.swing > 0: return
-			player.swing = 0.25 / (1.0 + Game.Gear.bonus("attack_speed"))
-			for e in enemies.alive():
-				var to = e.position - player.position
-				if to.length() < 55 and player.face.dot(to.normalized()) > 0.3:
-					var crit = randf() < Game.Gear.bonus("crit")
-					e.hurt(Game.atk() * (1.5 if crit else 1.0))
-					if crit: Game.msg = "Kritis!"
+		"attack": combat.attack(player, enemies)
 		"dodge": player.roll()
 		"use": world.interact(player.position, player.position + player.face * 56)
 		"build": world.build = (world.build + 1) % world.KINDS.size()
@@ -148,6 +143,7 @@ func _process(delta):
 	player.move(delta, input, hud.stick.length() > 0.95 or Input.is_key_pressed(KEY_SHIFT), world)
 	Game.s.t += delta / 180.0
 	enemies.tick(delta, player, world)
+	combat.tick(delta, enemies)
 	if Game.s.t >= 1:
 		Game.s.t = 0.0
 		Game.s.day += 1
