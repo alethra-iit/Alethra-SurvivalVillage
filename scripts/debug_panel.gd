@@ -8,7 +8,9 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
 	["all","+Semua Item"],["stack","+250 Kayu"],["weak","HP & Tenaga Turun"],["old3","Buat Save v3"],
 	["level","+1 Level"],["gear","+Semua Alat"],["respec","Reset Atribut"],["old4","Buat Save v4"],
-	["weapon","Ganti Senjata"],["skeleton","+Skeleton"],["orc","+Orc"],["swarm","+30 Monster"],["ai","Lihat AI"],["old5","Buat Save v5"]]
+	["weapon","Ganti Senjata"],["skeleton","+Skeleton"],["orc","+Orc"],["swarm","+30 Monster"],["ai","Lihat AI"],["old5","Buat Save v5"],
+	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
+	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"]]
 var main
 var open = false
 var fps = false
@@ -19,7 +21,7 @@ func toggle_pos():
 
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 355 + (i % 4) * 180, 150 + (i / 4) * 62, 170, 54)
+	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 125 + (i / 5) * 55, 150, 50)
 
 func run(id):
 	match id:
@@ -27,7 +29,9 @@ func run(id):
 			for k in Game.items:
 				if Game.items[k].get("hud", false): Game.add(k, 20)
 		"all":
-			for k in Game.items: Game.add(k, 3)
+			for k in Game.items:
+				if Game.items[k].cat != "alat": Game.add(k, 3)
+				elif Game.count(k) == 0: Game.add(k, 1)
 			Game.msg = "+3 semua item"
 		"stack": Game.add("wood", 250)
 		"weak":
@@ -52,6 +56,35 @@ func run(id):
 		"old3": make_old_save(3)
 		"old4": make_old_save(4)
 		"old5": make_old_save(5)
+		"old6": make_old_save(6)
+		"old7": make_old_save(7)
+		"farmkit":
+			for k in ["hoe","fertilizer","carrot_seed","potato_seed","wheat_seed","tomato_seed","corn_seed"]: Game.add(k, 20)
+			Game.msg = "Paket pertanian ditambahkan"
+		"animals":
+			for k in ["chicken_coop","cow_shed"]:
+				var at = main.player.position + Vector2(-70 if k == "chicken_coop" else 70, -60)
+				Game.s.things.append(main.world.Gen.node(k, at, Game.buildings[k].hp))
+			Game.msg = "Kandang ayam dan sapi dibuat"
+		"readycrop":
+			var plots = Game.s.things.filter(func(t): return t.k == "farm")
+			if plots.is_empty():
+				var at = main.player.position + Vector2(0, -60)
+				var plot = main.world.Gen.node("farm", at, Game.buildings.farm.hp)
+				Game.s.things.append(plot)
+				plots.append(plot)
+			plots[0].merge({"soil":true,"crop":"carrot","growth":1.0,"water":90.0,"fertilized":true}, true)
+			Game.msg = "Petak siap panen"
+		"mats":
+			for k in ["iron", "copper", "coal", "fiber", "herb", "arrow"]: Game.add(k, 50)
+		"regrow":
+			for d in Game.s.depleted: d.left = 0.0
+		"stations":
+			var x = -60
+			for k in ["workbench", "blacksmith"]:
+				var at = main.player.position + Vector2(x, -55)
+				Game.s.things.append(main.world.Gen.node(k, at, Game.buildings[k].hp))
+				x += 120
 		"weapon": next_weapon()
 		"skeleton", "orc":
 			main.enemies.spawn(id, main.player.position + main.player.face * 120, false)
@@ -70,6 +103,18 @@ func run(id):
 			Game.s.points = (int(Game.s.lvl) - 1) * Gear.POINTS_PER_LEVEL
 			Game.s.hp = min(Game.s.hp, Game.max_hp())
 
+# Buang isi Tahap 6 agar menyerupai save lama.
+func _strip_new(old):
+	old.erase("depleted")
+	old.things = old.things.filter(func(t): return t.k in ["tree", "rock", "farm", "house", "tower", "wall"])
+	for thing in old.things:
+		if thing.k == "farm":
+			for key in ["soil", "crop", "growth", "water", "fertilized"]: thing.erase(key)
+	for key in ["hoe","fertilizer","carrot_seed","potato_seed","wheat_seed","tomato_seed","corn_seed",
+		"carrot","potato","wheat","tomato","corn","egg","milk","stew","bread"]:
+		old.inv.erase(key)
+	for k in ["fiber", "herb", "coal", "copper", "iron", "axe", "pickaxe", "arrow"]: old.inv.erase(k)
+
 # Pedang -> tombak -> busur; yang belum ada dibuat gratis.
 func next_weapon():
 	var order = ["sword", "spear", "bow"]
@@ -79,9 +124,10 @@ func next_weapon():
 		item = {"id":id, "lv":1}
 		Game.s.gear.append(item)
 	Gear.equip(item, "main_hand")
+	if id == "bow" and Game.count("arrow") == 0: Game.add("arrow", 50)
 	Game.msg = "Senjata: " + Gear.title(item)
 
-# Save format lama (v2 Tahap 1, v3 Tahap 2, v4 Tahap 3, v5 Tahap 4) di slot kosong pertama. Tidak menimpa apa pun.
+# Save format lama (v2 Tahap 1, v3 Tahap 2, v4 Tahap 3, v5 Tahap 4, v6 Tahap 5) di slot kosong pertama. Tidak menimpa apa pun.
 # v3 ke atas memakai nilai tetap agar hasil migrasi mudah dicek.
 func make_old_save(version):
 	for n in range(1, Save.SLOTS + 1):
@@ -89,10 +135,12 @@ func make_old_save(version):
 		main.pack()
 		var old = Game.s.duplicate(true)
 		old.version = version
-		for e in old.enemies:
-			e.erase("st")
-			e.erase("ag")
-		old.inv.erase("bone")
+		_strip_new(old)
+		if version < 6:
+			for e in old.enemies:
+				e.erase("st")
+				e.erase("ag")
+			old.inv.erase("bone")
 		if version < 5:
 			old.sword = Gear.sword_level()
 			for key in ["equip", "gear", "stats", "points"]: old.erase(key)
@@ -106,7 +154,7 @@ func make_old_save(version):
 			if version == 4: old.sword = 3
 			else:
 				old.points = 12
-				old.equip.main_hand = {"id":"sword", "lv":3}
+				old.equip.main_hand = {"id":"bow" if version == 6 else "sword", "lv":1 if version == 6 else 3}
 		Game.msg = ("Save v%d dibuat di slot %d" if Save.write(n, old) else "Gagal menulis v%d di slot %d") % [version, n]
 		return
 	Game.msg = "Semua slot terisi, tidak ada yang ditimpa"
@@ -140,4 +188,4 @@ func _draw():
 	for i in ACTIONS.size():
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
-		draw_string(font, r.position + Vector2(0,33), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 17)
+		draw_string(font, r.position + Vector2(0,33), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)

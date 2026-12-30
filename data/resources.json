@@ -1,0 +1,9 @@
+{
+"tree":{"name":"Pohon","item":"wood","per_hit":2,"hp":3,"respawn":90,"tool":"axe","bonus":2,"solid":true},
+"rock":{"name":"Batu","item":"stone","per_hit":2,"hp":3,"respawn":120,"tool":"pickaxe","bonus":2,"solid":true},
+"bush":{"name":"Semak Serat","item":"fiber","per_hit":2,"hp":2,"respawn":60,"solid":false,"count":18},
+"herb":{"name":"Tanaman Herbal","item":"herb","per_hit":1,"hp":2,"respawn":75,"solid":false,"count":14},
+"coal":{"name":"Batu Bara","item":"coal","per_hit":2,"hp":3,"respawn":150,"need":"pickaxe","solid":true,"count":12},
+"copper":{"name":"Tembaga","item":"copper","per_hit":1,"hp":3,"respawn":180,"need":"pickaxe","solid":true,"count":10},
+"iron":{"name":"Besi","item":"iron","per_hit":1,"hp":4,"respawn":240,"need":"pickaxe","solid":true,"count":8}
+}

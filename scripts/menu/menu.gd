@@ -5,6 +5,8 @@ const Slots = preload("res://scripts/menu/slots.gd")
 const Pages = preload("res://scripts/menu/pages.gd")
 const Bag = preload("res://scripts/inventory/screen.gd")
 const Character = preload("res://scripts/character/screen.gd")
+const CraftScreen = preload("res://scripts/crafting/screen.gd")
+const FarmScreen = preload("res://scripts/farm_screen.gd")
 
 var main
 var screen = ""
@@ -15,6 +17,8 @@ var box = VBoxContainer.new()
 var buttons = {}  # label -> Button pada layar saat ini
 var bag  # isi layar Tas, hanya valid saat screen == "bag"
 var character  # isi layar Karakter, hanya valid saat screen == "char"
+var crafting  # isi layar Resep, hanya valid saat screen == "craft"
+var farm_screen
 
 func _ready():
 	layer = 10
@@ -80,6 +84,28 @@ func open_character():
 	character.main = main
 	box.add_child(character)
 
+# Layar resep; "station" memilih tab awal.
+func open_crafting(station = ""):
+	from_pause = false
+	if station != "": CraftScreen.tab = station
+	show_screen("craft", "RESEP", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	Game.msg = ""
+	crafting = CraftScreen.new()
+	crafting.main = main
+	box.add_child(crafting)
+
+# Layar pengelolaan satu petak ladang.
+func open_farm(plot: Dictionary):
+	from_pause = false
+	show_screen("farm", "LADANG", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	Game.msg = ""
+	farm_screen = FarmScreen.new()
+	farm_screen.main = main
+	farm_screen.plot = plot
+	box.add_child(farm_screen)
+
 # Halaman pemanggil (utama atau jeda).
 func home():
 	if from_pause: open_pause()
@@ -115,6 +141,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char"):
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft"):
 		get_viewport().set_input_as_handled()
 		close()

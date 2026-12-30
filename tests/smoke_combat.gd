@@ -75,12 +75,13 @@ func _ready():
 	# Busur: panah terbang, tak terbatas, dan dipakai ulang
 	main.enemies.clear()
 	arm("bow")
+	Game.s.inv.arrow = 100
 	var target = foe("orc", Vector2(250, 40))
 	var inv = Game.s.inv.duplicate()
 	swing()
 	check(target.hp == 120 and main.combat.arrows.size() == 1 and is_equal_approx(p.swing, 0.7), "panah belum kena")
 	for i in 20: main.combat.tick(0.05, main.enemies)
-	check(target.hp < 120 and main.combat.arrows.is_empty() and Game.s.inv == inv, "panah kena")
+	check(target.hp < 120 and main.combat.arrows.is_empty() and Game.count("arrow") == int(inv.arrow) - 1, "panah kena")
 	for i in 40:
 		swing()
 		main.combat.tick(1.0, main.enemies)

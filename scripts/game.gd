@@ -1,6 +1,7 @@
 extends Node
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
+const Gen = preload("res://scripts/world/gen.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
@@ -12,6 +13,9 @@ var attributes = _json("attributes")
 var weapons = _json("weapons")
 var loot = _json("loot")
 var spawns = _json("spawns")
+var resources = _json("resources")
+var crops = _json("crops")
+var animals = _json("animals")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -28,25 +32,22 @@ func base_state():
 	for k in Gear.SLOTS: equip[k] = null
 	var stats = {}
 	for k in attributes: stats[k] = 0
-	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"stats":stats,"points":0,"day":1,"t":0.1,
+	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"depleted":[],"stats":stats,"points":0,"day":1,"t":0.1,
 		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0}
 
 func fresh():
 	s = base_state()
 	msg = ""
 	s.inv.merge({"wood":15,"stone":8,"food":3}, true)
-	var r = RandomNumberGenerator.new()
-	r.seed = 7
-	for i in 90:
-		var p = Vector2(r.randf_range(-1150,1150), r.randf_range(-750,750))
-		if p.length() > 300:
-			s.things.append({"k":"tree" if p.x < 200 else "rock","x":p.x,"y":p.y,"hp":3,"g":-1.0})
+	s.things = Gen.trees_and_rocks()
+	s.things.append_array(Gen.extra(resources, s.things))
 
 func night(): return s.t > NIGHT
 func max_hp(): return 100 + 12 * (int(s.lvl) - 1) + int(Gear.bonus("max_hp"))
 func max_stamina(): return 100.0 + Gear.bonus("max_stamina")
 func atk(): return 10 + 2 * int(s.lvl) + int(Gear.bonus("atk"))
 func damage_taken(raw): return raw * 20.0 / (20.0 + Gear.bonus("def"))
+func count(k) -> int: return int(s.inv.get(k, 0))
 func add(k, n): s.inv[k] = int(s.inv.get(k, 0)) + n
 
 func pay(cost):

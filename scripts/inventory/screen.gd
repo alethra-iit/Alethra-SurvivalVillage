@@ -47,7 +47,7 @@ func refresh():
 	add_child(top)
 	var cats = {"":"Semua"}.merged(Game.meta.categories)
 	for k in cats:
-		top.add_child(keep("cat_" + k, small(cats[k], func(): set_cat(k), 100, cat == k)))
+		top.add_child(keep("cat_" + k, small(cats[k], func(): set_cat(k), 90, cat == k)))
 	var rname = "Semua" if rare == "" else Game.meta.rarities[rare].name
 	top.add_child(keep("rare", small("Rarity: " + rname, next_rare, 190, rare != "")))
 	top.add_child(keep("sort", small("Urut: " + Items.SORTS[sort], next_sort, 150)))

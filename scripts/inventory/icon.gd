@@ -28,6 +28,26 @@ static func paint(ci: CanvasItem, item_id, c: Vector2, s: float, a := 1.0):
 			for end in [Vector2(-0.6, 0.6), Vector2(0.6, -0.6)]:
 				ci.draw_circle(c + (end + Vector2(-0.18, -0.18)) * s, s * 0.25, col)
 				ci.draw_circle(c + (end + Vector2(0.18, 0.18)) * s, s * 0.25, col)
+		"ore":
+			ci.draw_circle(c, s * 0.85, Color("6a6a74", a))
+			for o in [Vector2(-0.35, -0.2), Vector2(0.3, -0.35), Vector2(0.1, 0.4)]: ci.draw_circle(c + o * s, s * 0.25, col)
+		"fiber":
+			for x in [-0.6, -0.2, 0.2, 0.6]: ci.draw_line(c + Vector2(x * s * 0.4, s), c + Vector2(x * s * 1.4, -s), col, s * 0.18)
+		"herb":
+			ci.draw_line(c + Vector2(0, s), c + Vector2(0, -s * 0.3), Color("2f7a3a", a), s * 0.2)
+			ci.draw_circle(c + Vector2(0, -s * 0.45), s * 0.5, col)
+		"hoe":
+			ci.draw_line(c + Vector2(-s * 0.55, s * 0.8), c + Vector2(s * 0.45, -s * 0.7), Color("a9713f", a), s * 0.22)
+			ci.draw_line(c + Vector2(s * 0.05, -s * 0.45), c + Vector2(s * 0.85, -s * 0.65), col, s * 0.32)
+		"axe", "pickaxe", "arrow":
+			ci.draw_line(c + Vector2(-s * 0.7, s * 0.8), c + Vector2(s * 0.6, -s * 0.7), Color("a9713f", a), s * 0.22)
+			var tip = c + Vector2(s * 0.45, -s * 0.5)
+			if d.icon == "axe":
+				ci.draw_colored_polygon([tip, tip + Vector2(-s * 0.7, -s * 0.4), tip + Vector2(-s * 0.1, -s * 0.7), tip + Vector2(s * 0.4, -s * 0.2)], col)
+			elif d.icon == "pickaxe":
+				ci.draw_polyline([tip + Vector2(-s * 0.8, -s * 0.3), tip + Vector2(0.1, -0.1) * s, tip + Vector2(s * 0.4, s * 0.8)], col, s * 0.28)
+			else:
+				ci.draw_colored_polygon([tip + Vector2(s * 0.45, -s * 0.45), tip + Vector2(-s * 0.15, -s * 0.2), tip + Vector2(s * 0.2, s * 0.15)], Color("dfe3ea", a))
 		"apple":
 			ci.draw_circle(c + Vector2(0, s * 0.15), s * 0.75, col)
 			ci.draw_line(c + Vector2(0, -s * 0.4), c + Vector2(s * 0.35, -s), Color("4a8a2a", a), s * 0.25)

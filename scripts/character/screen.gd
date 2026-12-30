@@ -164,6 +164,7 @@ func forge_tab(body):
 	var list = scroller(body, 800)
 	list.get_parent().custom_minimum_size.y = 316
 	for id in Game.gear:
+		if Game.recipes[id].has("station"): continue  # ada di layar Resep
 		var d = Game.gear[id]
 		var item = Gear.find(id)
 		var preview = {"id":id, "lv":1 if item == null else int(item.lv) + int(d.has("per_level"))}

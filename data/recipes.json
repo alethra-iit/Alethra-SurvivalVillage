@@ -1,21 +1,276 @@
 {
-"sword":{"cost":{"wood":5,"stone":4},"per_level":{"stone":4}},
-"repair":{"cost":{"wood":2},"hp":40},
-"club":{"cost":{"wood":8,"stone":14}},
-"spear":{"cost":{"wood":8,"bone":3},"per_level":{"bone":2}},
-"bow":{"cost":{"wood":12,"leather":2},"per_level":{"wood":6,"bone":1}},
-"wood_shield":{"cost":{"wood":10}},
-"stone_shield":{"cost":{"wood":6,"stone":16}},
-"leather_cap":{"cost":{"leather":3}},
-"stone_helm":{"cost":{"stone":12,"leather":2}},
-"leather_armor":{"cost":{"leather":8}},
-"stone_armor":{"cost":{"stone":25,"leather":5}},
-"leather_pants":{"cost":{"leather":5}},
-"stone_greaves":{"cost":{"stone":14,"leather":2}},
-"leather_boots":{"cost":{"leather":4}},
-"wood_clogs":{"cost":{"wood":10}},
-"wood_charm":{"cost":{"wood":12,"leather":1}},
-"stone_ring":{"cost":{"stone":15}},
-"leather_belt":{"cost":{"leather":6}},
-"bead":{"cost":{"stone":20,"wood":20}}
+  "sword": {
+    "cost": {
+      "wood": 5,
+      "stone": 4
+    },
+    "per_level": {
+      "stone": 4
+    }
+  },
+  "repair": {
+    "cost": {
+      "wood": 2
+    },
+    "hp": 40
+  },
+  "axe": {
+    "station": "workbench",
+    "out": "axe",
+    "n": 1,
+    "cost": {
+      "wood": 6,
+      "stone": 4
+    }
+  },
+  "pickaxe": {
+    "station": "workbench",
+    "out": "pickaxe",
+    "n": 1,
+    "cost": {
+      "wood": 6,
+      "stone": 6
+    }
+  },
+  "arrows": {
+    "station": "workbench",
+    "out": "arrow",
+    "n": 10,
+    "cost": {
+      "wood": 2,
+      "stone": 1,
+      "fiber": 2
+    }
+  },
+  "herb_potion": {
+    "station": "workbench",
+    "out": "potion",
+    "n": 1,
+    "cost": {
+      "herb": 4,
+      "fiber": 1
+    }
+  },
+  "iron_arrows": {
+    "station": "blacksmith",
+    "out": "arrow",
+    "n": 30,
+    "cost": {
+      "wood": 3,
+      "iron": 1,
+      "fiber": 3
+    }
+  },
+  "copper_helm": {
+    "station": "blacksmith",
+    "cost": {
+      "copper": 8,
+      "coal": 3
+    }
+  },
+  "copper_ring": {
+    "station": "blacksmith",
+    "cost": {
+      "copper": 5,
+      "coal": 2
+    }
+  },
+  "iron_shield": {
+    "station": "blacksmith",
+    "cost": {
+      "iron": 6,
+      "coal": 4,
+      "wood": 6
+    }
+  },
+  "iron_armor": {
+    "station": "blacksmith",
+    "cost": {
+      "iron": 12,
+      "coal": 8,
+      "leather": 4
+    }
+  },
+  "club": {
+    "cost": {
+      "wood": 8,
+      "stone": 14
+    }
+  },
+  "spear": {
+    "cost": {
+      "wood": 8,
+      "bone": 3
+    },
+    "per_level": {
+      "bone": 2
+    }
+  },
+  "bow": {
+    "cost": {
+      "wood": 12,
+      "leather": 2
+    },
+    "per_level": {
+      "wood": 6,
+      "bone": 1
+    }
+  },
+  "wood_shield": {
+    "cost": {
+      "wood": 10
+    }
+  },
+  "stone_shield": {
+    "cost": {
+      "wood": 6,
+      "stone": 16
+    }
+  },
+  "leather_cap": {
+    "cost": {
+      "leather": 3
+    }
+  },
+  "stone_helm": {
+    "cost": {
+      "stone": 12,
+      "leather": 2
+    }
+  },
+  "leather_armor": {
+    "cost": {
+      "leather": 8
+    }
+  },
+  "stone_armor": {
+    "cost": {
+      "stone": 25,
+      "leather": 5
+    }
+  },
+  "leather_pants": {
+    "cost": {
+      "leather": 5
+    }
+  },
+  "stone_greaves": {
+    "cost": {
+      "stone": 14,
+      "leather": 2
+    }
+  },
+  "leather_boots": {
+    "cost": {
+      "leather": 4
+    }
+  },
+  "wood_clogs": {
+    "cost": {
+      "wood": 10
+    }
+  },
+  "wood_charm": {
+    "cost": {
+      "wood": 12,
+      "leather": 1
+    }
+  },
+  "stone_ring": {
+    "cost": {
+      "stone": 15
+    }
+  },
+  "leather_belt": {
+    "cost": {
+      "leather": 6
+    }
+  },
+  "bead": {
+    "cost": {
+      "stone": 20,
+      "wood": 20
+    }
+  },
+  "hoe": {
+    "station": "workbench",
+    "out": "hoe",
+    "n": 1,
+    "cost": {
+      "wood": 5,
+      "stone": 3
+    }
+  },
+  "carrot_seed": {
+    "station": "workbench",
+    "out": "carrot_seed",
+    "n": 5,
+    "cost": {
+      "fiber": 2,
+      "herb": 1
+    }
+  },
+  "potato_seed": {
+    "station": "workbench",
+    "out": "potato_seed",
+    "n": 5,
+    "cost": {
+      "fiber": 2,
+      "herb": 1
+    }
+  },
+  "wheat_seed": {
+    "station": "workbench",
+    "out": "wheat_seed",
+    "n": 5,
+    "cost": {
+      "fiber": 2
+    }
+  },
+  "tomato_seed": {
+    "station": "workbench",
+    "out": "tomato_seed",
+    "n": 5,
+    "cost": {
+      "fiber": 2,
+      "herb": 2
+    }
+  },
+  "corn_seed": {
+    "station": "workbench",
+    "out": "corn_seed",
+    "n": 5,
+    "cost": {
+      "fiber": 3,
+      "herb": 1
+    }
+  },
+  "fertilizer": {
+    "station": "workbench",
+    "out": "fertilizer",
+    "n": 3,
+    "cost": {
+      "herb": 2,
+      "fiber": 2
+    }
+  },
+  "stew": {
+    "station": "kitchen",
+    "out": "stew",
+    "n": 1,
+    "cost": {
+      "carrot": 2,
+      "potato": 1,
+      "milk": 1
+    }
+  },
+  "bread": {
+    "station": "kitchen",
+    "out": "bread",
+    "n": 2,
+    "cost": {
+      "wheat": 2,
+      "egg": 1
+    }
+  }
 }

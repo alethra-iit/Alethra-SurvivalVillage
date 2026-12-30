@@ -1,0 +1,88 @@
+extends VBoxContainer
+# Layar resep. Bisa dilihat di mana saja; membuat hanya di dekat stasiunnya.
+const Crafting = preload("res://scripts/crafting/crafting.gd")
+const Gear = preload("res://scripts/character/gear.gd")
+const Icon = preload("res://scripts/inventory/icon.gd")
+const W = preload("res://scripts/menu/widgets.gd")
+
+static var tab = "workbench"
+
+var main
+var buttons = {}
+
+func _ready():
+	add_theme_constant_override("separation", 6)
+	refresh()
+
+func btn(key, text, action: Callable, width) -> Button:
+	var b = W.button(text, action)
+	b.custom_minimum_size = Vector2(width, 46)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.add_theme_font_size_override("font_size", 15)
+	buttons[key] = b
+	return b
+
+func line(text, width, size = 15, color = Color.WHITE) -> Label:
+	var l = W.label(text, size, width)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+func refresh():
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	buttons = {}
+	var top = HBoxContainer.new()
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(top)
+	for k in Game.buildings:
+		if not Game.buildings[k].get("station", false): continue
+		var b = btn("tab_" + k, Game.buildings[k].name, func():
+			tab = k
+			refresh.call_deferred(), 200)
+		if tab == k: b.add_theme_color_override("font_color", Color("ffd94a"))
+		top.add_child(b)
+	var near = main.world.near_station(main.player.position, tab)
+	var note = Game.msg
+	if note == "" and not near:
+		note = "Bangun %s (tombol BANGUN) lalu berdiri di dekatnya." % Game.buildings[tab].name
+	if note == "": note = "Angka bahan: punya/butuh"
+	add_child(line(note, 800, 14, Color("ffd94a")))
+	var scroll = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(800, 310)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var list = VBoxContainer.new()
+	scroll.add_child(list)
+	for id in Crafting.ids(tab): list.add_child(row(id, near))
+	var close = btn("close", "Tutup", main.menu.close, 200)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	add_child(close)
+
+func row(id, near) -> HBoxContainer:
+	var r = Game.recipes[id]
+	var h = HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var name_text
+	var info
+	if Crafting.is_gear(id):
+		h.add_child(Control.new())
+		h.get_child(0).custom_minimum_size = Vector2(44, 44)
+		name_text = Game.gear[id].name
+		info = Gear.summary({"id":id, "lv":1})
+	else:
+		h.add_child(Icon.make(r.out, 44))
+		var item = Game.items[r.out]
+		name_text = "%s x%d" % [item.name, r.n]
+		info = "%s (punya %d)" % [item.desc, Game.count(r.out)]
+	h.add_child(line(name_text, 160, 15))
+	var cost = ", ".join(r.cost.keys().map(func(k): return "%s %d/%d" % [Game.items[k].name, Game.count(k), r.cost[k]]))
+	h.add_child(line("%s\n%s" % [info, cost], 380, 13))
+	var why = Crafting.problem(id, near)
+	var b = btn("make_" + id, "Buat" if why == "" else why, func():
+		Crafting.craft(id, main.world.near_station(main.player.position, tab))
+		main.hud.queue_redraw()
+		refresh.call_deferred(), 170)
+	b.disabled = why != ""
+	h.add_child(b)
+	return h

@@ -111,7 +111,7 @@ func patrol(delta, world):
 func walk(goal, step, world, smash) -> bool:
 	var next = position.move_toward(goal, step)
 	var wall = world.nearest(next, 28)
-	if wall != null and wall.k in ["house", "tower", "wall", "farm"]:
+	if wall != null and Game.buildings.has(wall.k):
 		if smash and cd <= 0:
 			cd = 1.0
 			wall.hp -= d.atk

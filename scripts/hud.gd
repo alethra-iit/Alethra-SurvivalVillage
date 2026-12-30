@@ -69,9 +69,13 @@ func _draw():
 	for k in Game.items:
 		if Game.items[k].get("hud", false): inv.append("%s %d" % [Game.items[k].name, Game.s.inv[k]])
 	text(o + Vector2(0,80), "  ".join(inv))
-	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population()])
+	var ammo = "  Panah %d" % Game.count("arrow") if Game.Gear.weapon_type() == "bow" else ""
+	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population(), ammo])
 	var k = m.world.KINDS[m.world.build]
-	if k != "": text(o + Vector2(0,124), "Bangun %s %s, tekan AKSI" % [k, str(Game.buildings[k].cost)])
+	if k != "":
+		var cost = Game.buildings[k].cost
+		text(o + Vector2(0,124), "Bangun %s (%s), tekan AKSI" % [Game.buildings[k].name,
+			", ".join(cost.keys().map(func(c): return "%s %d" % [Game.items[c].name, cost[c]]))])
 	text(o + Vector2(0,146), Game.msg)
 	if m.flash > 0: text(o + Vector2(0,168), "Tersimpan otomatis", 14)
 

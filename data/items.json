@@ -1,10 +1,312 @@
 {
-"wood":{"name":"Kayu","cat":"bahan","rarity":"biasa","stack":99,"hud":true,"icon":"log","col":"a9713f","desc":"Dari pohon. Untuk membangun, memperbaiki, dan menempa."},
-"stone":{"name":"Batu","cat":"bahan","rarity":"biasa","stack":99,"hud":true,"icon":"stone","col":"a0a0ab","desc":"Dari batu besar dan goblin. Untuk bangunan dan pedang."},
-"leather":{"name":"Kulit","cat":"bahan","rarity":"tidak_biasa","stack":50,"hud":true,"icon":"hide","col":"b5835a","desc":"Dijatuhkan serigala."},
-"bone":{"name":"Tulang","cat":"bahan","rarity":"tidak_biasa","stack":50,"icon":"bone","col":"e6e2d3","desc":"Dari skeleton dan orc. Untuk menempa tombak dan busur."},
-"food":{"name":"Makanan","cat":"konsumsi","rarity":"biasa","stack":20,"hud":true,"icon":"apple","col":"e05545","desc":"Hasil ladang, rumah, dan slime.","use":{"heal":30}},
-"meat":{"name":"Daging Asap","cat":"konsumsi","rarity":"tidak_biasa","stack":10,"icon":"meat","col":"c4624a","desc":"Kadang dibawa serigala. Lebih mengenyangkan.","use":{"heal":50}},
-"tonic":{"name":"Tonik Tenaga","cat":"konsumsi","rarity":"langka","stack":5,"icon":"bottle","col":"e8c547","desc":"Kadang dibawa goblin. Memulihkan tenaga untuk lari dan menghindar.","use":{"stamina":100}},
-"potion":{"name":"Ramuan Herbal","cat":"konsumsi","rarity":"langka","stack":5,"icon":"bottle","col":"5fd17a","desc":"Kadang tertinggal di dalam slime.","use":{"heal":80}}
+  "wood": {
+    "name": "Kayu",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 99,
+    "hud": true,
+    "icon": "log",
+    "col": "a9713f",
+    "desc": "Dari pohon. Untuk membangun, memperbaiki, dan menempa."
+  },
+  "stone": {
+    "name": "Batu",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 99,
+    "hud": true,
+    "icon": "stone",
+    "col": "a0a0ab",
+    "desc": "Dari batu besar dan goblin. Untuk bangunan dan pedang."
+  },
+  "leather": {
+    "name": "Kulit",
+    "cat": "bahan",
+    "rarity": "tidak_biasa",
+    "stack": 50,
+    "hud": true,
+    "icon": "hide",
+    "col": "b5835a",
+    "desc": "Dijatuhkan serigala."
+  },
+  "bone": {
+    "name": "Tulang",
+    "cat": "bahan",
+    "rarity": "tidak_biasa",
+    "stack": 50,
+    "icon": "bone",
+    "col": "e6e2d3",
+    "desc": "Dari skeleton dan orc. Untuk menempa tombak dan busur."
+  },
+  "fiber": {
+    "name": "Serat",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 99,
+    "icon": "fiber",
+    "col": "c8d96a",
+    "desc": "Dari semak. Untuk panah."
+  },
+  "herb": {
+    "name": "Herbal",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "d98ae0",
+    "desc": "Untuk meracik Ramuan Herbal."
+  },
+  "coal": {
+    "name": "Batu Bara",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 99,
+    "icon": "ore",
+    "col": "222228",
+    "desc": "Bahan bakar Pandai Besi."
+  },
+  "copper": {
+    "name": "Tembaga",
+    "cat": "bahan",
+    "rarity": "tidak_biasa",
+    "stack": 99,
+    "icon": "ore",
+    "col": "e0813c",
+    "desc": "Butuh Beliung untuk menambang."
+  },
+  "iron": {
+    "name": "Besi",
+    "cat": "bahan",
+    "rarity": "langka",
+    "stack": 99,
+    "icon": "ore",
+    "col": "d9dde6",
+    "desc": "Butuh Beliung untuk menambang."
+  },
+  "axe": {
+    "name": "Kapak",
+    "cat": "alat",
+    "rarity": "tidak_biasa",
+    "stack": 1,
+    "icon": "axe",
+    "col": "b8bcc6",
+    "desc": "Kayu +2 per tebangan selama ada di Tas."
+  },
+  "pickaxe": {
+    "name": "Beliung",
+    "cat": "alat",
+    "rarity": "tidak_biasa",
+    "stack": 1,
+    "icon": "pickaxe",
+    "col": "b8bcc6",
+    "desc": "Menambang bijih. Batu +2 per pukulan."
+  },
+  "arrow": {
+    "name": "Panah",
+    "cat": "amunisi",
+    "rarity": "biasa",
+    "stack": 99,
+    "icon": "arrow",
+    "col": "d8c39a",
+    "desc": "Amunisi busur. Dibuat di Workbench atau Pandai Besi."
+  },
+  "food": {
+    "name": "Makanan",
+    "cat": "konsumsi",
+    "rarity": "biasa",
+    "stack": 20,
+    "hud": true,
+    "icon": "apple",
+    "col": "e05545",
+    "desc": "Hasil ladang, rumah, dan slime.",
+    "use": {
+      "heal": 30
+    }
+  },
+  "meat": {
+    "name": "Daging Asap",
+    "cat": "konsumsi",
+    "rarity": "tidak_biasa",
+    "stack": 10,
+    "icon": "meat",
+    "col": "c4624a",
+    "desc": "Kadang dibawa serigala. Lebih mengenyangkan.",
+    "use": {
+      "heal": 50
+    }
+  },
+  "tonic": {
+    "name": "Tonik Tenaga",
+    "cat": "konsumsi",
+    "rarity": "langka",
+    "stack": 5,
+    "icon": "bottle",
+    "col": "e8c547",
+    "desc": "Kadang dibawa goblin. Memulihkan tenaga untuk lari dan menghindar.",
+    "use": {
+      "stamina": 100
+    }
+  },
+  "potion": {
+    "name": "Ramuan Herbal",
+    "cat": "konsumsi",
+    "rarity": "langka",
+    "stack": 5,
+    "icon": "bottle",
+    "col": "5fd17a",
+    "desc": "Dari slime, atau diracik di Workbench.",
+    "use": {
+      "heal": 80
+    }
+  },
+  "hoe": {
+    "name": "Cangkul",
+    "cat": "alat",
+    "rarity": "tidak_biasa",
+    "stack": 1,
+    "icon": "hoe",
+    "col": "a9713f",
+    "desc": "Untuk mengolah petak ladang."
+  },
+  "fertilizer": {
+    "name": "Pupuk",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "8aaf42",
+    "desc": "Meningkatkan kualitas panen berikutnya."
+  },
+  "carrot_seed": {
+    "name": "Benih Wortel",
+    "cat": "benih",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "e98a38",
+    "desc": "Benih tanaman wortel."
+  },
+  "potato_seed": {
+    "name": "Benih Kentang",
+    "cat": "benih",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "d7c48b",
+    "desc": "Benih tanaman kentang."
+  },
+  "wheat_seed": {
+    "name": "Benih Gandum",
+    "cat": "benih",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "d9bd52",
+    "desc": "Benih tanaman gandum."
+  },
+  "tomato_seed": {
+    "name": "Benih Tomat",
+    "cat": "benih",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "d84b3f",
+    "desc": "Benih tanaman tomat."
+  },
+  "corn_seed": {
+    "name": "Benih Jagung",
+    "cat": "benih",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "e6c94a",
+    "desc": "Benih tanaman jagung."
+  },
+  "carrot": {
+    "name": "Wortel",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "e98a38",
+    "desc": "Hasil panen wortel."
+  },
+  "potato": {
+    "name": "Kentang",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "c5a66a",
+    "desc": "Hasil panen kentang."
+  },
+  "wheat": {
+    "name": "Gandum",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "fiber",
+    "col": "d9bd52",
+    "desc": "Hasil panen gandum."
+  },
+  "tomato": {
+    "name": "Tomat",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "d84b3f",
+    "desc": "Hasil panen tomat."
+  },
+  "corn": {
+    "name": "Jagung",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "e6c94a",
+    "desc": "Hasil panen jagung."
+  },
+  "egg": {
+    "name": "Telur",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "herb",
+    "col": "f2e7c9",
+    "desc": "Hasil harian kandang ayam."
+  },
+  "milk": {
+    "name": "Susu",
+    "cat": "bahan",
+    "rarity": "biasa",
+    "stack": 50,
+    "icon": "bottle",
+    "col": "f4f1df",
+    "desc": "Hasil harian kandang sapi."
+  },
+  "stew": {
+    "name": "Sup Sayur",
+    "cat": "konsumsi",
+    "rarity": "tidak_biasa",
+    "stack": 10,
+    "icon": "apple",
+    "col": "d78d45",
+    "desc": "Makanan hangat yang memulihkan 65 HP.",
+    "use": {
+      "heal": 65
+    }
+  },
+  "bread": {
+    "name": "Roti",
+    "cat": "konsumsi",
+    "rarity": "biasa",
+    "stack": 10,
+    "icon": "apple",
+    "col": "c99a5c",
+    "desc": "Roti gandum yang memulihkan 45 HP.",
+    "use": {
+      "heal": 45
+    }
+  }
 }

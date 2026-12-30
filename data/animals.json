@@ -1,0 +1,14 @@
+{
+  "chicken_coop": {
+    "name": "Kandang Ayam",
+    "item": "egg",
+    "daily": 2,
+    "chance": 1.0
+  },
+  "cow_shed": {
+    "name": "Kandang Sapi",
+    "item": "milk",
+    "daily": 1,
+    "chance": 1.0
+  }
+}

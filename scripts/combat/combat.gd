@@ -1,5 +1,5 @@
 extends Node2D
-# Serangan pemain menurut jenis senjata (data/weapons.json) dan panah (pooled, tak terbatas).
+# Serangan pemain menurut jenis senjata (data/weapons.json). Busur memakai item "arrow".
 const Pool = preload("res://scripts/pool.gd")
 const Arrow = preload("res://scripts/combat/arrow.gd")
 var arrows = []
@@ -9,10 +9,14 @@ func attack(player, enemies):
 	if player.swing > 0: return
 	var type = Game.Gear.weapon_type()
 	var w = Game.weapons[type]
+	if type == "bow" and Game.count("arrow") <= 0:
+		Game.msg = "Panah habis. Buat di Workbench."
+		return
 	player.weapon_anim = type
 	player.swing_max = w.cooldown / (1.0 + Game.Gear.bonus("attack_speed"))
 	player.swing = player.swing_max
 	if type == "bow":
+		Game.add("arrow", -1)
 		shoot(player, enemies, w)
 		return
 	for e in enemies.alive():

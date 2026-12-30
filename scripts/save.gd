@@ -5,8 +5,12 @@ extends RefCounted
 # v4 = tambah "quick" (4 quick slot). Jumlah di "inv" tidak diubah; item baru mulai dari 0.
 # v5 = "sword" (level) menjadi item pedang di "equip"; tambah "gear", "stats", "points".
 # v6 = monster menyimpan keadaan AI ("st", "ag"); item baru "bone" mulai dari 0.
-const VERSION = 6
+# v7 = tambah "depleted" (sumber daya menunggu muncul), sumber daya baru, panah untuk pemilik busur.
+# v8 = data lahan, tanaman, ternak dan hasil harian; item baru otomatis diisi 0.
+const VERSION = 8
 const SLOTS = 3
+const Gen = preload("res://scripts/world/gen.gd")
+const STARTER_ARROWS = 50
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
 static var dir = "user://"
@@ -59,10 +63,31 @@ static func migrate(d, defaults) -> Dictionary:
 			if e is Dictionary:
 				e.st = "patrol"
 				e.ag = 0.0
+	if not d.get("depleted") is Array: d.depleted = []
+	if version < 7: _add_resources(d)
+	if version < 8: _add_farming(d)
+	for thing in d.things:
+		if thing is Dictionary and thing.get("k", "") == "farm":
+			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
 	return d
+
+static func _add_farming(d):
+	# Petak lama tetap ada dan bisa dicangkul ulang; item baru diisi default.
+	for thing in d.things:
+		if thing is Dictionary and thing.get("k", "") == "farm":
+			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
+
+static func _add_resources(d):
+	var res = JSON.parse_string(FileAccess.get_file_as_string("res://data/resources.json"))
+	d.depleted = Gen.missing(res, d.things)
+	d.things.append_array(Gen.extra(res, d.things + d.depleted))
+	# Pemilik busur (terpasang atau di tas) mendapat panah awal.
+	var owned = d.equip.values() + d.gear
+	if owned.any(func(i): return i is Dictionary and i.get("id") == "bow"):
+		d.inv.arrow = int(d.inv.get("arrow", 0)) + STARTER_ARROWS
 
 # Ringkasan slot. status: "kosong", "ok", atau "rusak" (termasuk versi lebih baru).
 static func info(slot, defaults) -> Dictionary:

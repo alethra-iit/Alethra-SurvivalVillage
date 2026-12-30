@@ -1,5 +1,7 @@
 extends Node2D
-const KINDS = ["", "farm", "house", "tower", "wall"]
+const Art = preload("res://scripts/world/art.gd")
+const Gen = preload("res://scripts/world/gen.gd")
+const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen"]
 var build = 0
 var shots = []
 
@@ -14,46 +16,75 @@ func nearest(p, reach):
 			best = t
 	return best
 
+func is_solid(k) -> bool:
+	return Game.resources[k].solid if Game.resources.has(k) else k != "farm"
+
 func blocked(p):
 	for t in Game.s.things:
-		if t.k != "farm" and p.distance_to(pos(t)) < 24: return true
+		if p.distance_to(pos(t)) < 24 and is_solid(t.k): return true
 	return false
 
 func can_place(p):
 	return p.length() < 420 and nearest(p, 52) == null
 
-func interact(p, front):
+# Mengembalikan jenis stasiun bila AKSI harus membuka layar crafting, selain itu "".
+func interact(p, front) -> String:
 	if build > 0:
 		var k = KINDS[build]
 		if not can_place(front):
 			Game.msg = "Lokasi tidak valid (bangun di dalam desa)"
 		elif Game.pay(Game.buildings[k].cost):
-			Game.s.things.append({"k":k,"x":front.x,"y":front.y,"hp":Game.buildings[k].hp,"g":-1.0})
+			Game.s.things.append(Gen.node(k, front, Game.buildings[k].hp))
 			build = 0
-		return
+		return ""
 	var t = nearest(p, 60)
-	if t == null: return
-	if t.k == "tree" or t.k == "rock":
-		t.hp -= 1
-		Game.add("wood" if t.k == "tree" else "stone", 2)
-		if t.hp <= 0: Game.s.things.erase(t)
+	if t == null: return ""
+	if Game.resources.has(t.k):
+		harvest(t)
 	elif t.k == "farm":
-		if t.g < 0:
-			t.g = 0.0
-			Game.msg = "Benih ditanam, siram dengan AKSI"
-		elif t.g >= 1:
-			t.g = -1.0
-			Game.add("food", 3)
-			Game.gain(8)
-		else:
-			t.g = min(1.0, t.g + 0.15)
-			Game.msg = "Disiram"
-	elif t.hp < Game.buildings[t.k].hp and Game.pay(Game.recipes.repair.cost):
-		t.hp = min(Game.buildings[t.k].hp, t.hp + Game.recipes.repair.hp)
+		get_parent().menu.open_farm(t)
+	else:
+		var b = Game.buildings[t.k]
+		var damaged = t.hp < b.hp
+		# Stasiun rusak tetap bisa dipakai bila bahan perbaikan tidak cukup.
+		if damaged and Game.pay(Game.recipes.repair.cost):
+			t.hp = min(b.hp, t.hp + Game.recipes.repair.hp)
+		elif b.get("station", false):
+			return t.k
+	return ""
+
+func harvest(t):
+	var r = Game.resources[t.k]
+	if r.has("need") and Game.count(r.need) <= 0:
+		Game.msg = "Butuh %s (buat di Workbench)" % Game.items[r.need].name
+		return
+	var n = int(r.per_hit)
+	if r.has("tool") and Game.count(r.tool) > 0: n += int(r.bonus)
+	t.hp -= 1
+	Game.add(r.item, n)
+	Game.msg = "+%d %s" % [n, Game.items[r.item].name]
+	if t.hp <= 0:
+		Game.s.things.erase(t)
+		Game.s.depleted.append({"k":t.k, "x":t.x, "y":t.y, "left":float(r.respawn)})
+
+# Muncul kembali bila waktunya habis dan tempatnya kosong.
+func respawn(delta, player_pos):
+	for i in range(Game.s.depleted.size() - 1, -1, -1):
+		var d = Game.s.depleted[i]
+		d.left -= delta
+		var p = pos(d)
+		if d.left <= 0 and p.distance_to(player_pos) > 60 and nearest(p, 40) == null:
+			Game.s.things.append(Gen.node(d.k, p, Game.resources[d.k].hp))
+			Game.s.depleted.remove_at(i)
+
+# Ada stasiun jenis "kind" di dekat p?
+func near_station(p, kind) -> bool:
+	return Game.s.things.any(func(t): return t.k == kind and p.distance_to(pos(t)) < 90)
 
 func tick(delta, enemies):
+	respawn(delta, get_parent().player.position)
 	for t in Game.s.things:
-		if t.k == "farm" and t.g >= 0: t.g = min(1.0, t.g + delta / 60.0)
+		
 		if t.k == "tower":
 			t.cd = t.get("cd", 0.0) - delta
 			if t.cd <= 0:
@@ -67,32 +98,5 @@ func tick(delta, enemies):
 	shots = shots.filter(func(sh): return sh[2] > 0)
 	queue_redraw()
 
-func box(p, w, h, c): draw_rect(Rect2(p - Vector2(w, h) / 2, Vector2(w, h)), c)
-
 func _draw():
-	box(Vector2.ZERO, 2400, 1600, Color("3f7a3a"))
-	draw_circle(Vector2.ZERO, 420, Color("5c8f45"))
-	for t in Game.s.things:
-		var p = pos(t)
-		match t.k:
-			"tree":
-				box(p + Vector2(0,10), 8, 18, Color("6b4423"))
-				draw_circle(p - Vector2(0,8), 18, Color("1f5c2a"))
-			"rock": draw_circle(p, 15, Color("8d8d96"))
-			"farm":
-				box(p, 40, 40, Color("6e4b2a"))
-				if t.g >= 0: draw_circle(p, 4 + 10 * t.g, Color("e8c547") if t.g >= 1 else Color("8fd14f"))
-			"house":
-				box(p + Vector2(0,6), 40, 28, Color("b98a5a"))
-				draw_colored_polygon([p+Vector2(-26,-8), p+Vector2(0,-30), p+Vector2(26,-8)], Color("a33b32"))
-				var walk = Vector2(sin(Game.s.t * 40 + p.x) * 34, 34)
-				draw_circle(p + walk, 7, Color("e8b48c"))
-			"tower":
-				box(p, 24, 44, Color("77716a"))
-				box(p - Vector2(0,24), 34, 10, Color("4d4842"))
-			"wall": box(p, 44, 24, Color("8a6236"))
-	if build > 0:
-		var pl = get_parent().player
-		var f = pl.position + pl.face * 56
-		box(f, 40, 40, Color(0,1,0,0.4) if can_place(f) else Color(1,0,0,0.4))
-	for sh in shots: draw_line(sh[0], sh[1], Color.YELLOW, 2)
+	Art.paint(self)

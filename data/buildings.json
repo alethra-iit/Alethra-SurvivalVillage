@@ -1,6 +1,75 @@
 {
-"farm":{"hp":40,"cost":{"wood":3}},
-"house":{"hp":120,"cost":{"wood":12,"stone":4}},
-"tower":{"hp":100,"cost":{"wood":10,"stone":12}},
-"wall":{"hp":200,"cost":{"wood":4}}
+  "farm": {
+    "name": "Ladang",
+    "hp": 40,
+    "cost": {
+      "wood": 3
+    }
+  },
+  "house": {
+    "name": "Rumah",
+    "hp": 120,
+    "cost": {
+      "wood": 12,
+      "stone": 4
+    }
+  },
+  "tower": {
+    "name": "Menara",
+    "hp": 100,
+    "cost": {
+      "wood": 10,
+      "stone": 12
+    }
+  },
+  "wall": {
+    "name": "Tembok",
+    "hp": 200,
+    "cost": {
+      "wood": 4
+    }
+  },
+  "workbench": {
+    "name": "Workbench",
+    "hp": 80,
+    "station": true,
+    "cost": {
+      "wood": 10,
+      "stone": 4
+    }
+  },
+  "blacksmith": {
+    "name": "Pandai Besi",
+    "hp": 150,
+    "station": true,
+    "cost": {
+      "wood": 15,
+      "stone": 20
+    }
+  },
+  "chicken_coop": {
+    "name": "Kandang Ayam",
+    "hp": 90,
+    "cost": {
+      "wood": 12,
+      "fiber": 6
+    }
+  },
+  "cow_shed": {
+    "name": "Kandang Sapi",
+    "hp": 140,
+    "cost": {
+      "wood": 18,
+      "stone": 6
+    }
+  },
+  "kitchen": {
+    "name": "Dapur",
+    "hp": 100,
+    "station": true,
+    "cost": {
+      "wood": 12,
+      "stone": 8
+    }
+  }
 }

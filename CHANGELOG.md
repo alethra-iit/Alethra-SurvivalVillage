@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.7.0 (versionCode 8) - Tahap 7: pertanian, ternak, dan memasak
+### Baru
+- Petak ladang memiliki alur cangkul, tanam, siram, tumbuh, pupuk, dan panen melalui layar Ladang.
+- 5 tanaman: Wortel, Kentang, Gandum, Tomat, dan Jagung; benih dibuat di Workbench.
+- Tanaman tumbuh selama persediaan air masih ada. Pupuk memberi kualitas panen Unggul; panen dengan sisa air memberi kualitas Bagus.
+- Kandang Ayam menghasilkan Telur dan Kandang Sapi menghasilkan Susu setiap hari.
+- Dapur dan resep Sup Sayur serta Roti.
+- Panel debug: +Paket Tani, Buat Kandang, Panen Siap, Buat Save v7.
+- Tes headless `tests/smoke_farming.gd`.
+
+### Migrasi save v1-v7 -> v8
+Otomatis saat dimuat. Item pertanian baru dimulai dari 0. Petak Ladang lama tetap ada dan mendapat field pertanian baru; data lama lainnya dipertahankan.
+
+## 1.6.0 (versionCode 7) - Tahap 6: sumber daya dan crafting
+### Baru
+- Bahan: Serat, Herbal, Batu Bara, Tembaga, Besi.
+- Sumber daya muncul kembali, termasuk pohon dan batu.
+- Alat: Kapak dan Beliung.
+- Bangunan Workbench dan Pandai Besi; monster bisa merusaknya.
+- Layar Resep (tombol RESEP atau AKSI di stasiun): alat, panah, ramuan, dan 4 perlengkapan logam.
+- Panel debug: +Bahan Baru, Respawn Kini, Buat Stasiun, Buat Save v6. Kini 5 kolom.
+- Tes headless `tests/smoke_craft.gd`.
+
+### Diubah
+- Busur memakai Panah (dibuat dari Kayu, Batu, Serat; atau Kayu, Besi, Serat).
+- Tulisan bangun di HUD memakai nama bangunan dan bahan yang mudah dibaca.
+
+### Migrasi save v1-v6 -> v7
+Otomatis saat dimuat.
+- Pemilik Busur (terpasang atau di tas) mendapat 50 Panah.
+- Semak, herbal, dan bijih ditambahkan ke peta tanpa menimpa bangunan.
+- Pohon/batu awal yang sudah habis dijadwalkan muncul kembali.
+- Bahan, peralatan, dan bangunan tidak berubah.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.5.0 atau lebih lama.
+
 ## 1.5.0 (versionCode 6) - Tahap 5: senjata dan monster
 ### Baru
 - Tombak dan Busur (bisa ditingkatkan) di samping Pedang, dengan jangkauan, jeda, dan animasi berbeda.

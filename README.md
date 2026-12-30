@@ -1,4 +1,4 @@
-# Survival Village (v1.5.0 - Tahap 5)
+# Survival Village (v1.7.0 - Tahap 7)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,7 +13,7 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, C tempa, F makan, I Tas, H Karakter, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
@@ -40,20 +40,36 @@ seperti saat terakhir disimpan.
 - Data: `data/equipment.json` (alat), `data/attributes.json` (efek per poin), `data/recipes.json` (biaya).
 ## Pertempuran
 - Ganti senjata: tempa di KARAKTER > Tempa, lalu pasang di slot Tangan Utama.
-- Pedang: cepat, ayunan lebar. Tombak: panjang, sempit, menembus. Busur: jarak jauh, panah tak terbatas,
+- Pedang: cepat, ayunan lebar. Tombak: panjang, sempit, menembus. Busur: jarak jauh, memakai item Panah,
   membidik bantu ke monster di arah hadap.
 - Monster: patroli, kejar, serang (lingkaran merah = ancang-ancang, hindari), lalu kembali bila kehilangan
   jejak atau terlalu jauh dari rumah, sambil pulih.
 - Data: `data/weapons.json`, `monsters.json`, `loot.json` (jatuhan), `spawns.json` (kemunculan per hari).
+## Sumber daya dan crafting
+- Semak (Serat) dan Tanaman Herbal bisa dipetik tangan. Batu Bara, Tembaga, Besi butuh Beliung.
+- Kapak: Kayu +2 per tebangan. Beliung: Batu +2 per pukulan. Cukup ada di Tas.
+- Sumber daya yang habis muncul kembali (waktu di `data/resources.json`), bila tempatnya kosong.
+- BANGUN: Workbench (alat, benih, pupuk, panah, ramuan), Pandai Besi (perlengkapan tembaga/besi), dan Dapur.
+- AKSI di stasiun atau tombol RESEP membuka layar resep. Membuat hanya bisa di dekat stasiunnya.
+- Stasiun rusak: AKSI memperbaiki dulu (bila Kayu cukup).
+## Pertanian, ternak, dan memasak
+- Bangun Ladang, buat Cangkul di Workbench, lalu AKSI di petak untuk membuka layar Ladang.
+- Pilih salah satu dari 5 benih, cangkul, tanam, dan siram. Tanaman hanya tumbuh selama air tersedia; siram lagi bila air habis.
+- Pupuk meningkatkan kualitas panen menjadi Unggul dan menambah hasil. Panen saat pertumbuhan 100%.
+- Kandang Ayam menghasilkan Telur dan Kandang Sapi menghasilkan Susu setiap pergantian hari.
+- Bangun Dapur; dekat Dapur tekan AKSI atau RESEP untuk membuat Sup Sayur dan Roti.
+- Data tanaman dan ternak ada di `data/crops.json` dan `data/animals.json`; resep tetap di `data/recipes.json`.
+
 ## Panel debug
 Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.
 ## Tes
 `tests/run.sh /path/ke/godot` (juga dijalankan GitHub Actions sebelum build APK).
 ## Struktur
-`data/` weapons, loot, spawns, monsters, buildings, items, item_meta, equipment, attributes, recipes (.json).
+`data/` resources, weapons, loot, spawns, monsters, buildings, items, item_meta, equipment, attributes, recipes, crops, animals (.json).
 `scripts/` game (state), save (versi & migrasi), enemies (spawn & raid), enemy, world, player,
 hud, layout (posisi tombol), settings, debug_panel, main.
 `scripts/combat/` combat (serangan), arrow, weapon_art. `scripts/enemies/` art, loot. `scripts/pool.gd`.
+`scripts/crafting/` crafting (aturan), screen (layar Resep). `scripts/farming.gd` aturan tanaman/ternak; `scripts/farm_screen.gd` layar Ladang. `scripts/world/` gen (peta), art.
 `scripts/character/` gear (aturan peralatan dan atribut), screen (layar Karakter).
 `scripts/inventory/` items (aturan), screen (layar Tas), icon (gambar item).
 `scripts/menu/` menu (kontrol layar), pages (isi menu), slots (pilih slot), widgets.

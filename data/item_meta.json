@@ -1,8 +1,26 @@
 {
-"categories":{"bahan":"Bahan","konsumsi":"Konsumsi"},
-"rarities":{
-"biasa":{"name":"Biasa","col":"b8b8b8","rank":0},
-"tidak_biasa":{"name":"Tidak Biasa","col":"5fd17a","rank":1},
-"langka":{"name":"Langka","col":"4aa8ff","rank":2}
-}
+  "categories": {
+    "bahan": "Bahan",
+    "konsumsi": "Konsumsi",
+    "alat": "Alat",
+    "amunisi": "Amunisi",
+    "benih": "Benih"
+  },
+  "rarities": {
+    "biasa": {
+      "name": "Biasa",
+      "col": "b8b8b8",
+      "rank": 0
+    },
+    "tidak_biasa": {
+      "name": "Tidak Biasa",
+      "col": "5fd17a",
+      "rank": 1
+    },
+    "langka": {
+      "name": "Langka",
+      "col": "4aa8ff",
+      "rank": 2
+    }
+  }
 }

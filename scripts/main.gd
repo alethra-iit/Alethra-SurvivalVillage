@@ -9,6 +9,7 @@ const Save = preload("res://scripts/save.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
+const Farming = preload("res://scripts/farming.gd")
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
@@ -123,7 +124,10 @@ func act(id):
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
 		"attack": combat.attack(player, enemies)
 		"dodge": player.roll()
-		"use": world.interact(player.position, player.position + player.face * 56)
+		"use":
+			var station = world.interact(player.position, player.position + player.face * 56)
+			if station != "": menu.open_crafting(station)
+		"recipes": menu.open_crafting()
 		"build": world.build = (world.build + 1) % world.KINDS.size()
 		"craft": Game.craft_sword()
 		"eat": Items.use("food", player)
@@ -133,7 +137,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):
@@ -149,8 +153,10 @@ func _process(delta):
 		Game.s.day += 1
 		Game.add("wood", 3 * Game.population())
 		Game.add("food", Game.population())
+		Farming.daily_produce()
 	night.color = Color(0.45,0.45,0.7) if Game.night() else Color.WHITE
 	world.tick(delta, enemies.alive())
+	Farming.tick(delta)
 	if Game.s.hp <= 0:
 		Game.s.hp = Game.max_hp()
 		Game.add("wood", -int(Game.s.inv.wood / 4))
