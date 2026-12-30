@@ -2,6 +2,7 @@ extends RefCounted
 # Gambar peta, sumber daya, dan bangunan.
 const Defense = preload("res://scripts/defense/art.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
+const Calendar = preload("res://scripts/time/calendar.gd")
 
 static func box(w, p, x, y, c): w.draw_rect(Rect2(p - Vector2(x, y) / 2, Vector2(x, y)), c)
 
@@ -9,9 +10,21 @@ static func ore(w, p, speck):
 	w.draw_circle(p, 16, Color("5f5f68"))
 	for o in [Vector2(-6,-4), Vector2(5,-7), Vector2(2,6)]: w.draw_circle(p + o, 4, speck)
 
+# Api unggun desa: tempat tidur darurat dan tempat berkumpul Hari Pasar.
+static func campfire(w):
+	var p = Vector2(Game.calendar.campfire[0], Game.calendar.campfire[1])
+	for i in 8: w.draw_circle(p + Vector2.from_angle(i * TAU / 8) * 14, 4, Color("8d8d96"))
+	w.draw_line(p + Vector2(-9, 5), p + Vector2(9, -3), Color("6b4423"), 4)
+	w.draw_line(p + Vector2(9, 5), p + Vector2(-9, -3), Color("6b4423"), 4)
+	if float(Game.s.t) >= float(Game.calendar.sleep_from):
+		w.draw_colored_polygon([p + Vector2(-7, 2), p + Vector2(0, -17), p + Vector2(7, 2)], Color("ff8a2a"))
+		w.draw_colored_polygon([p + Vector2(-4, 2), p + Vector2(0, -9), p + Vector2(4, 2)], Color("ffd34e"))
+
 static func paint(w):
-	box(w, Vector2.ZERO, 2400, 1600, Color("3f7a3a"))
-	w.draw_circle(Vector2.ZERO, 420, Color("5c8f45"))
+	var season = Calendar.season()
+	box(w, Vector2.ZERO, 2400, 1600, Color(str(season.ground)))
+	w.draw_circle(Vector2.ZERO, 420, Color(str(season.plaza)))
+	campfire(w)
 	for t in Game.s.things:
 		var p = w.pos(t)
 		if t.get("ruined", false):
@@ -20,7 +33,7 @@ static func paint(w):
 		match t.k:
 			"tree":
 				box(w, p + Vector2(0,10), 8, 18, Color("6b4423"))
-				w.draw_circle(p - Vector2(0,8), 18, Color("1f5c2a"))
+				w.draw_circle(p - Vector2(0,8), 18, Color(str(season.leaf)))
 			"rock": w.draw_circle(p, 15, Color("8d8d96"))
 			"bush":
 				for o in [Vector2(-8,3), Vector2(8,3), Vector2(0,-5)]: w.draw_circle(p + o, 9, Color("9fbf4a"))

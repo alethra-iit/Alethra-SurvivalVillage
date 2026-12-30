@@ -5,6 +5,7 @@ const Loot = preload("res://scripts/enemies/loot.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
+const Weather = preload("res://scripts/time/weather.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
 var d
 var kind = ""
@@ -63,6 +64,16 @@ func restore(s):
 	if state not in STATES or state == "attack": state = "chase"
 	aggro = s.get("ag", 0.0)
 
+# Kekuatan efektif: data monster, skala raid, lalu cuaca.
+func attack_power() -> float:
+	return float(d.atk) * atk_mult * Weather.mod("atk")
+
+func sight() -> float:
+	return float(d.see) * Weather.mod("see")
+
+func speed() -> float:
+	return float(d.spd) * Weather.mod("spd")
+
 func hurt(n):
 	if not active or hp <= 0: return
 	hp -= n
@@ -85,13 +96,13 @@ func tick(delta, player, world):
 	var dist = position.distance_to(player.position)
 	match state:
 		"patrol":
-			if dist < d.see: state = "chase"
-			elif raid: walk(raid_goal(), d.spd * delta, world, true)
+			if dist < sight(): state = "chase"
+			elif raid: walk(raid_goal(), speed() * delta, world, true)
 			else:
 				heal(delta)
 				patrol(delta, world)
 		"chase":
-			var lost = dist > d.see * 1.5 and aggro <= 0
+			var lost = dist > sight() * 1.5 and aggro <= 0
 			if lost or (not raid and position.distance_to(home) > d.leash):
 				state = "patrol" if raid else "return"
 				aggro = 0.0
@@ -99,19 +110,19 @@ func tick(delta, player, world):
 				if cd <= 0 and player.dodge <= 0:
 					state = "attack"
 					windup = d.windup
-			else: walk(player.position, d.spd * delta, world, true)
+			else: walk(player.position, speed() * delta, world, true)
 		"attack":
 			windup -= delta
 			if windup <= 0:
 				if dist <= d.range + 8 and player.dodge <= 0:
 					var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard" and not r.get("down", false))
 					var protection = minf(0.4, guards.size() * 0.1)
-					Game.s.hp -= Game.damage_taken(d.atk * atk_mult) * (1.0 - protection) * Skills.rally_guard()
+					Game.s.hp -= Game.damage_taken(attack_power()) * (1.0 - protection) * Skills.rally_guard()
 				cd = 1.0
 				state = "chase"
 		"return":
 			# Menembus bangunan agar tidak tersangkut, dan pulih perlahan.
-			position = position.move_toward(home, d.spd * 1.2 * delta)
+			position = position.move_toward(home, speed() * 1.2 * delta)
 			heal(delta)
 			if position.distance_to(home) < 4: state = "patrol"
 	queue_redraw()
@@ -124,7 +135,7 @@ func patrol(delta, world):
 	if position.distance_to(target) < 4 or wait <= 0:
 		wait = randf_range(2.0, 4.5)
 		target = home + Vector2.from_angle(randf() * TAU) * randf() * d.patrol
-	if not walk(target, d.spd * 0.45 * delta, world, false): wait = 0.0
+	if not walk(target, speed() * 0.45 * delta, world, false): wait = 0.0
 
 # Penyerang mengincar bangunan terdekat. Tembok/gerbang hanya dihancurkan bila
 # menghalangi, dan ladang tidak diincar.
@@ -159,7 +170,7 @@ func walk(goal, step, world, smash) -> bool:
 	if wall != null:
 		if smash and cd <= 0:
 			cd = 1.0
-			if BuildingSystem.damage(wall, d.atk * atk_mult) and Game.s.raid.get("phase", "") == "active":
+			if BuildingSystem.damage(wall, attack_power()) and Game.s.raid.get("phase", "") == "active":
 				Game.s.raid.destroyed = int(Game.s.raid.destroyed) + 1
 		return false
 	position = next

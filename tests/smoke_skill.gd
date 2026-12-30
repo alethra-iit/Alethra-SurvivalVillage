@@ -214,7 +214,7 @@ func _ready():
 	# Migrasi v12 dan data rusak
 	var old = JSON.parse_string(JSON.stringify({"version":12,"lvl":7,"points":4,"inv":{"wood":9},"coins":55,"things":[]}))
 	var d = Save.migrate(old, Game.base_state())
-	check(int(d.version) == 13 and d.skill_points == 6 and d.skills.is_empty() and d.mp == -1.0, "migrasi v12")
+	check(int(d.version) == Save.VERSION and d.skill_points == 6 and d.skills.is_empty() and d.mp == -1.0, "migrasi v12")
 	check(int(d.coins) == 55 and int(d.points) == 4 and int(d.inv.wood) == 9, "data v12 utuh")
 	d = Save.migrate({"version":13,"inv":{},"things":[],"skills":{"c_power":99,"hantu":1,"s_vital":"x"},"skill_points":-3,"mp":"x","cooldowns":{"whirl":999,"zz":1},"buffs":5}, Game.base_state())
 	check(d.skills == {"c_power":3} and d.skill_points == 0 and d.cooldowns == {"whirl":8.0} and d.buffs.is_empty(), "data rusak")

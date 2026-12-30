@@ -1,4 +1,4 @@
-# Survival Village (v1.12.0 - Tahap 12)
+# Survival Village (v1.13.0 - Tahap 13)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,7 +13,7 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, V putar bangunan, T bicara, Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, L skill, 5-8 ability, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, V putar bangunan, T bicara, Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, L skill, 5-8 ability, N kalender, Z tidur, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
@@ -102,8 +102,14 @@ hud, layout (posisi tombol), settings, debug_panel, main.
 - Data: `data/skills.json` (cabang, peringkat, syarat, bonus, biaya, cooldown). Kode: `scripts/skills/`.
 - Menambah skill pasif cukup lewat data bila memakai kunci bonus yang sudah ada.
 
+## Tahap 13 — Waktu, musim, cuaca, tidur
+- JAM: kalender, cuaca hari ini dan besok. 7 hari per musim, 4 musim.
+- TIDUR: sejak sore di dekat Rumah atau api unggun. Raid tidak bisa dilompati.
+- Data: `data/calendar.json` (jam, musim, bobot cuaca, aturan tidur), `data/weather.json` (efek), `data/schedules.json` (jadwal NPC), `data/crops.json` (`season`).
+- Kode: `scripts/time/`. Tes: `tests/smoke_time.gd`.
+
 ## Belum ada
-Cuaca/musim, wilayah lain, kerajaan, perdagangan antarwilayah, minimap, audio, sprite pixel art.
+Wilayah lain, kerajaan, perdagangan antarwilayah, minimap, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 

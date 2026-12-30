@@ -65,7 +65,7 @@ func tick(delta: float, enemies: Array) -> void:
 			if not e.active: continue
 			var d: float = e.position.distance_to(at)
 			if d < float(e.d.size) + 22.0:
-				hp -= float(e.d.atk) * e.atk_mult * float(cfg.damage_taken) * delta
+				hp -= e.attack_power() * float(cfg.damage_taken) * delta
 				hit = true
 			var watched: bool = e.position.distance_to(post) < float(cfg.watch) or e.position.length() < float(cfg.village_watch)
 			if fights and watched and d < best:

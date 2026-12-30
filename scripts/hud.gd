@@ -6,6 +6,9 @@ const Items = preload("res://scripts/inventory/items.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
 const Banner = preload("res://scripts/defense/banner.gd")
 const Abilities = preload("res://scripts/skills/hud_buttons.gd")
+const Calendar = preload("res://scripts/time/calendar.gd")
+const Weather = preload("res://scripts/time/weather.gd")
+const Sleep = preload("res://scripts/time/sleep.gd")
 const Tracker = preload("res://scripts/quest/tracker.gd")
 var stick = Vector2.ZERO
 var finger = -1
@@ -17,11 +20,12 @@ func at(id): return Layout.pos(id, get_viewport_rect().size, ins)
 
 func quick_at(i): return Layout.quick_pos(i, get_viewport_rect().size, ins)
 
-# PUTAR hanya saat memasang bangunan; BICARA hanya di dekat NPC.
+# PUTAR hanya saat memasang bangunan; BICARA di dekat NPC; TIDUR sore di dekat tempat tidur.
 func shown(id) -> bool:
 	var m = get_parent().get_parent()
 	if id == "rotate": return m.world.selected_build_id() != ""
 	if id == "talk": return m.world.npcs.nearest(m.player.position) != ""
+	if id == "sleep": return Sleep.offered(m.player.position)
 	return true
 
 func release():
@@ -90,7 +94,9 @@ func _draw():
 		if Game.items[k].get("hud", false): inv.append("%s %d" % [Game.items[k].name, Game.s.inv[k]])
 	text(o + Vector2(0,80), "  ".join(inv))
 	var ammo = "  Panah %d" % Game.count("arrow") if Game.Gear.weapon_type() == "bow" else ""
-	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, ("MALAM - RAID!" if Game.s.raid.get("phase", "") == "active" else "Malam") if Game.night() else "Siang", Game.s.residents.size(), ammo])
+	var part = "MALAM - RAID!" if Game.s.raid.get("phase", "") == "active" else Calendar.part()
+	text(o + Vector2(0,102), "Hari %d  %s %s  %s %d · %s  Penduduk %d%s" % [Game.s.day, Calendar.clock(), part,
+		Calendar.season().name, Calendar.day_of_season(), Weather.data().name, Game.s.residents.size(), ammo])
 	var k = m.world.selected_build_id()
 	if k != "":
 		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])

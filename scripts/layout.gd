@@ -7,7 +7,8 @@ const BTN = {"attack":["SERANG",-90,-95,60],"dodge":["HINDAR",-220,-62,44],"use"
 	"pause":["JEDA",-400,40,34],"bag":["TAS",-80,118,36],
 	"char":["KARAKTER",-170,118,40],"recipes":["RESEP",-262,118,36],"village":["DESA",-400,118,36],
 	"quests":["MISI",-331,118,28],"talk":["BICARA",-320,-240,38],
-	"skills":["SKILL",-480,40,34]}
+	"skills":["SKILL",-480,40,34],
+	"calendar":["JAM",-70,190,26],"sleep":["TIDUR",-420,-240,38]}
 const QUICK_N = 4
 const QUICK_R = 27
 

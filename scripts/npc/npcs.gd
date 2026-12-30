@@ -1,10 +1,13 @@
 extends RefCounted
-# Posisi NPC menurut jadwal, serta gambarnya. Posisi tidak disimpan:
-# saat dimuat NPC langsung berada di tempat sesuai jam permainan.
+# Posisi NPC menurut jadwal (data/schedules.json), serta gambarnya. Posisi tidak
+# disimpan: saat dimuat NPC langsung berada di tempat sesuai jam permainan.
 const Quests = preload("res://scripts/quest/quests.gd")
 const Art = preload("res://scripts/npc/art.gd")
+const Calendar = preload("res://scripts/time/calendar.gd")
+const Weather = preload("res://scripts/time/weather.gd")
 var spots := {}  # id -> Vector2
 
+# Bagian hari (Pagi/Siang/Sore/Malam), dipakai panel debug.
 static func phase() -> int:
 	var out := 0
 	for i in Game.npcs.phases.size():
@@ -14,15 +17,36 @@ static func phase() -> int:
 static func raid_on() -> bool:
 	return Game.s.raid.get("phase", "") == "active"
 
+static func market_on() -> bool:
+	var m: Dictionary = Game.schedules.market
+	var h := Calendar.hour()
+	return Calendar.weekday_index() == int(m.weekday) and h >= float(m.from) and h < float(m.to)
+
+# Baris jadwal yang berlaku sekarang. Prioritas: cuaca buruk siang hari,
+# Hari Pasar, lalu rutinitas per jam.
+static func entry(id: String) -> Dictionary:
+	var d: Dictionary = Game.schedules.people[id]
+	var since := fposmod(Calendar.hour() - float(Game.calendar.day_hour), 24.0)
+	var out: Dictionary = d.routine[0]
+	for row in d.routine:
+		if since >= fposmod(float(row.from) - float(Game.calendar.day_hour), 24.0) - 0.001: out = row
+	if Game.night() or out.get("sleep", false): return out
+	if Weather.bad(): return d.wet
+	if market_on(): return d.market
+	return out
+
+static func asleep(id: String) -> bool:
+	return not raid_on() and entry(id).get("sleep", false)
+
 static func activity(id: String) -> String:
 	if raid_on(): return "Bersiaga menghadapi raid"
-	return str(Game.npcs.people[id].schedule[phase()].act)
+	return str(entry(id).act)
 
 static func target(id: String) -> Vector2:
-	var d: Dictionary = Game.npcs.people[id]
 	if raid_on():
-		return Vector2(d.shelter[0], d.shelter[1])
-	var spot: Dictionary = d.schedule[phase()]
+		var shelter: Array = Game.npcs.people[id].shelter
+		return Vector2(shelter[0], shelter[1])
+	var spot := entry(id)
 	return Vector2(spot.x, spot.y)
 
 func reset() -> void:
@@ -50,4 +74,7 @@ func nearest(p: Vector2) -> String:
 
 func draw(w: Node2D) -> void:
 	for id in Game.npcs.people:
-		Art.paint(w, Game.npcs.people[id], at(id), Quests.marker(id))
+		var p := at(id)
+		Art.paint(w, Game.npcs.people[id], p, Quests.marker(id))
+		if asleep(id) and p.distance_to(target(id)) < 4.0:
+			w.draw_string(ThemeDB.fallback_font, p + Vector2(10, -20), "Zzz", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("cfe0ff"))

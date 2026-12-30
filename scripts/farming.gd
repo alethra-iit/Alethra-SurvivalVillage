@@ -2,6 +2,7 @@ extends RefCounted
 const Quests = preload("res://scripts/quest/quests.gd")
 # Aturan ladang dan ternak. Detail tanaman/ternak berasal dari data/.
 const Skills = preload("res://scripts/skills/skills.gd")
+const Weather = preload("res://scripts/time/weather.gd")
 
 static func water_time() -> float:
 	return 90.0 * (1.0 + Skills.bonus("water_time"))
@@ -86,10 +87,12 @@ static func harvest(plot: Dictionary) -> bool:
 static func tick(delta: float) -> void:
 	for plot in Game.s.things:
 		if plot.k != "farm" or plot.get("ruined", false): continue
-		plot["water"] = maxf(0.0, float(plot.get("water", 0.0)) - delta)
 		var id = str(plot.get("crop", ""))
+		plot["water"] = maxf(0.0, float(plot.get("water", 0.0)) - delta * Weather.mod("water"))
+		# Hujan menjaga petak yang ditanami tetap penuh air.
+		if id != "" and Weather.raining(): plot["water"] = maxf(plot.water, water_time())
 		if id != "" and float(plot.get("water", 0.0)) > 0.0:
-			plot["growth"] = minf(1.0, float(plot.get("growth", 0.0)) + delta * (1.0 + Skills.bonus("crop_speed")) / float(Game.crops[id].grow_seconds))
+			plot["growth"] = minf(1.0, float(plot.get("growth", 0.0)) + delta * (1.0 + Skills.bonus("crop_speed")) * Weather.crop_factor(id) / float(Game.crops[id].grow_seconds))
 
 static func daily_produce() -> void:
 	for building in Game.s.things:

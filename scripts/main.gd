@@ -10,11 +10,12 @@ const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
 const Farming = preload("res://scripts/farming.gd")
-const Village = preload("res://scripts/village_system.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const Abilities = preload("res://scripts/skills/abilities.gd")
 const Fx = preload("res://scripts/skills/fx.gd")
+const Day = preload("res://scripts/time/day.gd")
+const SkyFx = preload("res://scripts/time/sky.gd")
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
@@ -22,6 +23,7 @@ var enemies = Enemies.new()
 var combat = Combat.new()
 var night = CanvasModulate.new()
 var fx = Fx.new()
+var sky = SkyFx.new()
 var menu = Menu.new()
 var auto_t = 0.0
 var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
@@ -29,6 +31,10 @@ var flash = 0.0  # lama tulisan "Tersimpan otomatis"
 
 func _ready():
 	for n in [world, player, enemies, combat, fx, night]: add_child(n)
+	# Efek cuaca di atas dunia, di bawah HUD (lapisan terpisah, ditambahkan lebih dulu).
+	var sky_layer = CanvasLayer.new()
+	add_child(sky_layer)
+	sky_layer.add_child(sky)
 	var layer = CanvasLayer.new()
 	add_child(layer)
 	fx.player = player
@@ -139,6 +145,8 @@ func act(id):
 		"bag": menu.open_bag()
 		"char": menu.open_character()
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
+		"sleep": menu.open_sleep()
+		"calendar": menu.open_calendar()
 		"attack": combat.attack(player, enemies)
 		"dodge": player.roll()
 		"talk": talk()
@@ -162,7 +170,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk",KEY_L:"skills",KEY_5:"cast_whirl",KEY_6:"cast_wind",KEY_7:"cast_rain",KEY_8:"cast_rally"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk",KEY_L:"skills",KEY_5:"cast_whirl",KEY_6:"cast_wind",KEY_7:"cast_rain",KEY_8:"cast_rally",KEY_N:"calendar",KEY_Z:"sleep"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):
@@ -170,21 +178,15 @@ func _process(delta):
 	if input == Vector2.ZERO:
 		input = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 	player.move(delta, input, hud.stick.length() > 0.95 or Input.is_key_pressed(KEY_SHIFT), world)
-	Game.s.t += delta / 180.0
+	Game.s.t += delta / float(Game.calendar.day_seconds)
 	enemies.tick(delta, player, world)
 	combat.tick(delta, enemies)
 	Raid.tick(delta, enemies)
 	# Malam diperpanjang selama raid belum selesai.
 	if Game.s.t >= 1 and Raid.active():
 		Game.s.t = 0.999
-	if Game.s.t >= 1:
-		Game.s.t = 0.0
-		Game.s.day += 1
-		Game.add("wood", 3 * Game.population())
-		Game.add("food", Game.population())
-		Farming.daily_produce()
-		Village.daily_update()
-	night.color = Color(0.45,0.45,0.7) if Game.night() else Color.WHITE
+	if Game.s.t >= 1: Day.next()
+	night.color = SkyFx.tint()
 	world.tick(delta, enemies.alive())
 	Farming.tick(delta)
 	Skills.tick(delta)

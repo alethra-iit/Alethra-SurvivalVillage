@@ -1,33 +1,35 @@
-# Tes HP — Tahap 12 (v1.12.0)
+# Tes HP — Tahap 13 (v1.13.0)
 Pasang APK di atas versi lama (JANGAN uninstall). Simpan cadangan slot penting lebih dulu (JEDA > Simpan ke slot lain).
-Alat uji: DBG > "Skill >" (tombol paling akhir di halaman DBG).
+Alat uji: DBG > "Waktu >" (tombol paling akhir di halaman DBG). Bila monster mengganggu: DBG > "< Kembali" > Hapus Monster.
 
 ## Save lama
-1. Muat save 1.11.0: posisi, bangunan, penduduk, bahan, koin, misi tetap sama. Poin skill = level - 1, titik kuning di SKILL.
-2. DBG > Skill > Buat Save v12 (butuh slot kosong), lalu muat slot itu.
+1. Muat save 1.12.0: posisi, bangunan, penduduk, bahan, koin, misi, skill, dan angka Hari tetap. Kalender: Senin 1 Musim Semi.
+2. DBG > Waktu > Buat Save v13 (butuh slot kosong), lalu muat slot itu.
 
-## Skill tree
-3. Tekan SKILL: game jeda, 5 cabang terlihat utuh, daftar bisa digeser dengan jari (mulai geser di atas tombol atau teks).
-4. Pelajari sampai poin habis: tombol mati, syarat terbaca. Tombol Kembali Android menutup layar.
-5. DBG > +5 Poin Skill / Pelajari Semua / Reset Skill.
+## Jam dan kalender
+3. Jam di HUD berjalan. Di layar HP: baris Hari/jam/musim/cuaca terbaca dan tidak tertutup tombol.
+4. Tombol JAM: game jeda, semua baris terbaca. Tombol Kembali Android menutup.
+5. DBG > +1 Jam berkali-kali: langit berubah senja, malam, fajar. Lewat 06.00 hari bertambah.
 
-## Ability
-6. Sebelum dipelajari tidak ada tombol ability. Setelah dipelajari muncul di atas quick slot.
-7. DBG > Kepung Monster > Pusaran: semua monster dekat terluka, tenaga berkurang, angka cooldown berjalan.
-8. DBG > Kosongkan TNG/MP: tombol redup, ditekan hanya muncul pesan.
-9. Napas Kedua saat HP penuh: ditolak, MP tidak berkurang. Saat terluka: HP dan tenaga naik.
-10. DBG > Lahan Uji > Hujan: tanaman tersiram dan tumbuh. Jauh dari ladang: ditolak.
-11. Seruan Desa saat raid (DBG > Pertahanan > Mulai Raid Kini): aura emas, penjaga/menara lebih kuat.
-12. Gerakkan joystick sambil mengetuk ability dengan jari lain: tetap bergerak dan ability aktif.
-13. Ukuran tombol ability: cukup besar dan tidak tertutup jempol? Nama dan angka terbaca?
+## Musim dan cuaca
+6. DBG > Musim Berikut: warna tanah dan daun berubah, urutan Semi, Panas, Gugur, Dingin.
+7. DBG > tiap tombol cuaca: efek terlihat, tidak menyilaukan, FPS tetap wajar (DBG > FPS, terutama Badai).
+8. Tanam sesuatu tanpa disiram, DBG > Hujan: tanaman tumbuh. DBG > Terik: air cepat habis.
+9. Layar Ladang menampilkan pengali musim/cuaca.
+10. Kabut: monster baru mengejar saat lebih dekat. Badai: monster terasa lebih cepat.
 
-## Skill pasif
-14. Pengumpul Ulung: hasil tebang naik. Hemat Bahan: angka bahan di RESEP/Tempa turun.
-15. Mandor: konstruksi lebih cepat. Tangan Dingin: panen bertambah. Pemimpin: hasil harian penduduk bertambah.
+## Jadwal NPC
+11. DBG > Jam 07.00, lalu amati warga berpindah seiring +1 Jam. Malam: Zzz di tempat tidur.
+12. DBG > Hujan siang hari: warga berteduh, obrolan menyinggung cuaca. DBG > Hari Pasar: kelima warga berkumpul.
+13. Misi "bicara" dan toko masih bisa dipakai. Panah pelacak misi mengikuti NPC.
 
-## Simpan dan performa
-16. Pakai ability, SIMPAN, tutup paksa, MUAT: skill, MP, dan sisa cooldown tetap.
-17. DBG > FPS, lalu +30 Monster dan pakai semua ability: perhatikan penurunan FPS.
+## Tidur
+14. Pagi: tombol TIDUR tidak ada. DBG > Jam 17.00 > Ke Api Unggun: tombol muncul.
+15. Tekan TIDUR > "Tidur sampai raid": waktu lompat ke malam dan raid mulai.
+16. Selesaikan raid (DBG > Pertahanan > Menangkan Raid), tidur lagi: layar "Selamat pagi", hari +1, HP/MP naik.
+17. Tidur di Rumah: pulih penuh. Tanaman yang tersiram ikut tumbuh, konstruksi maju.
+18. Ada monster dekat: ditolak dengan pesan. Tutup paksa setelah bangun, buka lagi: hari baru tersimpan.
+19. Ukuran tombol TIDUR dan JAM nyaman, tidak salah pencet dengan BICARA/TAS/BANGUN.
 
 ## Regresi
-18. Bangun, tempa, pertanian, ternak, Tas, Karakter, DESA, misi, toko, raid, autosave, tombol Kembali.
+20. Bangun, tempa, pertanian, ternak, Tas, Karakter, DESA, misi, toko, raid, skill, autosave, Minimize.

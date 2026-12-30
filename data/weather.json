@@ -1,0 +1,104 @@
+{
+ "cerah": {
+  "name": "Cerah",
+  "desc": "Tidak ada pengaruh.",
+  "tint": "ffffff",
+  "fx": "",
+  "crop": 1.0,
+  "water": 1.0,
+  "rain": false,
+  "see": 1.0,
+  "spd": 1.0,
+  "atk": 1.0,
+  "spawn_interval": 1.0,
+  "spawn_weight": {}
+ },
+ "mendung": {
+  "name": "Mendung",
+  "desc": "Air petak lebih awet.",
+  "tint": "d5d8e0",
+  "fx": "",
+  "crop": 1.0,
+  "water": 0.7,
+  "rain": false,
+  "see": 1.0,
+  "spd": 1.0,
+  "atk": 1.0,
+  "spawn_interval": 1.0,
+  "spawn_weight": {}
+ },
+ "hujan": {
+  "name": "Hujan",
+  "desc": "Petak tersiram otomatis. Slime lebih banyak.",
+  "tint": "bcc6da",
+  "fx": "rain",
+  "crop": 1.1,
+  "water": 1.0,
+  "rain": true,
+  "see": 1.0,
+  "spd": 1.0,
+  "atk": 1.0,
+  "spawn_interval": 1.0,
+  "spawn_weight": {
+   "slime": 3.0
+  }
+ },
+ "badai": {
+  "name": "Badai",
+  "desc": "Petak tersiram. Monster lebih cepat dan kuat.",
+  "tint": "8f97ad",
+  "fx": "storm",
+  "crop": 0.9,
+  "water": 1.0,
+  "rain": true,
+  "see": 1.0,
+  "spd": 1.1,
+  "atk": 1.15,
+  "spawn_interval": 1.0,
+  "spawn_weight": {}
+ },
+ "terik": {
+  "name": "Terik",
+  "desc": "Air petak cepat habis. Monster lebih lamban.",
+  "tint": "fff0c8",
+  "fx": "",
+  "crop": 1.1,
+  "water": 1.8,
+  "rain": false,
+  "see": 1.0,
+  "spd": 0.9,
+  "atk": 1.0,
+  "spawn_interval": 1.0,
+  "spawn_weight": {}
+ },
+ "kabut": {
+  "name": "Kabut",
+  "desc": "Monster sulit melihatmu, tapi lebih sering muncul.",
+  "tint": "d8dcda",
+  "fx": "fog",
+  "crop": 1.0,
+  "water": 0.7,
+  "rain": false,
+  "see": 0.65,
+  "spd": 1.0,
+  "atk": 1.0,
+  "spawn_interval": 0.6,
+  "spawn_weight": {}
+ },
+ "salju": {
+  "name": "Salju",
+  "desc": "Tanaman melambat. Monster lamban, serigala lebih banyak.",
+  "tint": "dfe8ff",
+  "fx": "snow",
+  "crop": 0.8,
+  "water": 0.5,
+  "rain": false,
+  "see": 1.0,
+  "spd": 0.85,
+  "atk": 1.0,
+  "spawn_interval": 1.0,
+  "spawn_weight": {
+   "wolf": 2.0
+  }
+ }
+}

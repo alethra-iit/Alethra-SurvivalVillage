@@ -1,5 +1,6 @@
 extends RefCounted
 # Rekrutmen, profesi, kebutuhan pangan, dan perkembangan desa.
+const Weather = preload("res://scripts/time/weather.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const PROFESSIONS = ["farmer", "woodcutter", "miner", "guard"]
 
@@ -72,9 +73,18 @@ static func daily_update() -> void:
 			Game.add(str(cfg.resource), amount)
 	add_xp(int(Game.villagers.xp_per_day))
 
+# Warga (selain penjaga) pulang ke rumah saat malam atau cuaca buruk.
+static func resting() -> bool:
+	return (Game.night() or Weather.bad()) and Game.s.raid.get("phase", "") != "active"
+
 static func activity_target(resident: Dictionary, index: int, player: Vector2) -> Vector2:
 	var offset = Vector2(34 + (index % 3) * 15, -38 - (index / 3) * 14)
 	var profession = str(resident.get("profession", "farmer"))
+	if resting():
+		var houses: Array = Game.s.things.filter(func(t): return t.k == "house" and not t.get("under_construction", false) and not t.get("ruined", false))
+		if not houses.is_empty():
+			var home: Dictionary = houses[index % houses.size()]
+			return Vector2(home.x, home.y) + Vector2(-22 + (index / houses.size()) % 3 * 22, 34)
 	for thing in Game.s.things:
 		if profession == "farmer" and thing.get("k", "") == "farm":
 			return Vector2(thing.x, thing.y) + offset

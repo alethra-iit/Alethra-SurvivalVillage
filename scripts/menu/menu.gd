@@ -12,6 +12,8 @@ const VillageScreen = preload("res://scripts/village_screen.gd")
 const DialogScreen = preload("res://scripts/npc/dialog_screen.gd")
 const QuestScreen = preload("res://scripts/quest/screen.gd")
 const SkillScreen = preload("res://scripts/skills/screen.gd")
+const CalendarScreen = preload("res://scripts/time/calendar_screen.gd")
+const SleepScreen = preload("res://scripts/time/sleep_screen.gd")
 const ShopScreen = preload("res://scripts/shop/screen.gd")
 
 var main
@@ -31,6 +33,7 @@ var dialog  # dialog NPC, daftar misi, dan toko
 var quest_screen
 var shop_screen
 var skill_screen
+var calendar_screen
 
 func _ready():
 	layer = 10
@@ -176,6 +179,13 @@ func open_skills():
 	Game.msg = ""
 	skill_screen = _panel("skills", "SKILL", SkillScreen.new())
 
+func open_calendar():
+	Game.msg = ""
+	calendar_screen = _panel("calendar", "KALENDER", CalendarScreen.new())
+
+func open_sleep():
+	SleepScreen.open(self)
+
 # Halaman pemanggil (utama atau jeda).
 func home():
 	if from_pause: open_pause()
@@ -212,6 +222,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "skills"):
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "skills" or e.keycode == KEY_N and screen == "calendar"):
 		get_viewport().set_input_as_handled()
 		close()

@@ -1,6 +1,8 @@
 extends VBoxContainer
 const Farming = preload("res://scripts/farming.gd")
 const W = preload("res://scripts/menu/widgets.gd")
+const Weather = preload("res://scripts/time/weather.gd")
+const Calendar = preload("res://scripts/time/calendar.gd")
 var main
 var plot: Dictionary
 var selected = "carrot"
@@ -32,6 +34,9 @@ func refresh():
 			Game.crops[crop].name, roundi(float(plot.get("growth", 0.0)) * 100.0),
 			float(plot.get("water", 0.0)), "sudah dipupuk" if plot.get("fertilized", false) else "belum dipupuk"]
 	add_child(label(status, 800, 16))
+	var shown = crop if crop != "" else selected
+	add_child(label("Musim %s, %s: %s tumbuh x%.2f%s" % [Calendar.season().name, Weather.data().name,
+		Game.crops[shown].name, Weather.crop_factor(shown), " · tersiram hujan" if Weather.raining() else ""], 800, 14))
 	var seeds = HBoxContainer.new()
 	seeds.alignment = BoxContainer.ALIGNMENT_CENTER
 	for id in Game.crops:

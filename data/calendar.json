@@ -1,0 +1,83 @@
+{
+ "day_hour": 6,
+ "night_hour": 18,
+ "days_per_season": 7,
+ "weekdays": [
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+  "Minggu"
+ ],
+ "seasons": [
+  {
+   "id": "semi",
+   "name": "Semi",
+   "ground": "3f7a3a",
+   "plaza": "5c8f45",
+   "leaf": "1f5c2a",
+   "desc": "Musim tanam. Wortel tumbuh cepat.",
+   "weather": {
+    "cerah": 45,
+    "mendung": 20,
+    "hujan": 30,
+    "badai": 5
+   }
+  },
+  {
+   "id": "panas",
+   "name": "Panas",
+   "ground": "6f7f33",
+   "plaza": "8f9a48",
+   "leaf": "2f6a22",
+   "desc": "Tomat dan Jagung tumbuh cepat. Terik menguras air petak.",
+   "weather": {
+    "cerah": 45,
+    "terik": 30,
+    "mendung": 10,
+    "hujan": 10,
+    "badai": 5
+   }
+  },
+  {
+   "id": "gugur",
+   "name": "Gugur",
+   "ground": "6d6a33",
+   "plaza": "8c8046",
+   "leaf": "b2591f",
+   "desc": "Gandum dan Kentang tumbuh cepat. Sering berkabut.",
+   "weather": {
+    "cerah": 30,
+    "mendung": 20,
+    "kabut": 25,
+    "hujan": 20,
+    "badai": 5
+   }
+  },
+  {
+   "id": "dingin",
+   "name": "Dingin",
+   "ground": "9aa8a4",
+   "plaza": "b6c0b8",
+   "leaf": "6f8f80",
+   "desc": "Semua tanaman tumbuh lambat. Salju tidak menyiram.",
+   "weather": {
+    "cerah": 30,
+    "mendung": 25,
+    "salju": 35,
+    "kabut": 10
+   }
+  }
+ ],
+ "day_seconds": 180,
+ "campfire": [
+  0,
+  0
+ ],
+ "sleep_reach": 75,
+ "sleep_from": 0.5,
+ "sleep_safe": 260,
+ "campfire_restore": 0.5
+}

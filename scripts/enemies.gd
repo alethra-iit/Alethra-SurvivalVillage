@@ -2,6 +2,7 @@ extends Node2D
 # Daftar monster aktif, pool, spawn liar, serta simpan/pulihkan.
 # Aturan raid ada di scripts/defense/raid.gd.
 const Enemy = preload("res://scripts/enemy.gd")
+const Weather = preload("res://scripts/time/weather.gd")
 const Pool = preload("res://scripts/pool.gd")
 var list = []
 var pool = Pool.new(self, func(): return Enemy.new())
@@ -64,9 +65,10 @@ func tick(delta, player, world):
 	var day = int(Game.s.day)
 	Game.s.spawn_timer -= delta
 	if Game.s.spawn_timer <= 0 and list.size() < Game.spawns.max_wild:
-		Game.s.spawn_timer = Game.spawns.interval
+		Game.s.spawn_timer = float(Game.spawns.interval) * Weather.mod("spawn_interval")
 		var p = Vector2.from_angle(randf() * TAU) * randf_range(520, 750)
-		spawn(pick(Game.spawns.east if p.x > 0 else Game.spawns.west, day, randf()), p, false)
+		var table: Array = Weather.spawn_table(Game.spawns.east if p.x > 0 else Game.spawns.west)
+		spawn(pick(table, day, randf()), p, false)
 	for e in list:
 		e.show_ai = show_ai
 		if e.active: e.tick(delta, player, world)

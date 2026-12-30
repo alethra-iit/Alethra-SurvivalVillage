@@ -6,6 +6,7 @@ const Npcs = preload("res://scripts/npc/npcs.gd")
 const Relations = preload("res://scripts/npc/relations.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
 const Shop = preload("res://scripts/shop/shop.gd")
+const Weather = preload("res://scripts/time/weather.gd")
 
 var main
 var id := ""
@@ -23,7 +24,8 @@ func _ready():
 func greeting() -> String:
 	var d: Dictionary = Game.npcs.people[id]
 	if Npcs.raid_on(): return d.raid
-	if Game.night(): return d.night
+	if Game.night() or Npcs.asleep(id): return d.night
+	if Weather.bad(): return Game.npcs.weather_say[id]
 	return d.greet[Relations.level(id)]
 
 func btn(key: String, text: String, action: Callable, width := 560) -> Button:

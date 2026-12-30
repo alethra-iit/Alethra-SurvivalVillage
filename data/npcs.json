@@ -48,28 +48,6 @@
    "role": "Tetua Desa",
    "color": "8e6bbf",
    "hat": "e8e4da",
-   "schedule": [
-    {
-     "x": -70,
-     "y": -60,
-     "act": "Menyapa warga"
-    },
-    {
-     "x": -40,
-     "y": -110,
-     "act": "Mengawasi desa"
-    },
-    {
-     "x": 0,
-     "y": -50,
-     "act": "Duduk di balai"
-    },
-    {
-     "x": -110,
-     "y": -90,
-     "act": "Beristirahat di rumah"
-    }
-   ],
    "shelter": [
     -20,
     -30
@@ -107,28 +85,6 @@
    "role": "Pandai Besi",
    "color": "b5562f",
    "hat": "3a3633",
-   "schedule": [
-    {
-     "x": 150,
-     "y": -90,
-     "act": "Memilah bijih"
-    },
-    {
-     "x": 170,
-     "y": -40,
-     "act": "Menempa"
-    },
-    {
-     "x": 90,
-     "y": 0,
-     "act": "Membereskan alat"
-    },
-    {
-     "x": 200,
-     "y": -130,
-     "act": "Tidur"
-    }
-   ],
    "shelter": [
     30,
     -30
@@ -168,28 +124,6 @@
    "role": "Pedagang",
    "color": "d9a53a",
    "hat": "c4453a",
-   "schedule": [
-    {
-     "x": 110,
-     "y": 90,
-     "act": "Membuka lapak"
-    },
-    {
-     "x": 80,
-     "y": 60,
-     "act": "Berdagang"
-    },
-    {
-     "x": 40,
-     "y": 30,
-     "act": "Menghitung koin"
-    },
-    {
-     "x": 170,
-     "y": 140,
-     "act": "Lapak tutup"
-    }
-   ],
    "shelter": [
     10,
     0
@@ -228,28 +162,6 @@
    "role": "Petani",
    "color": "5d9c4a",
    "hat": "d9c06a",
-   "schedule": [
-    {
-     "x": -170,
-     "y": 80,
-     "act": "Memeriksa tanah"
-    },
-    {
-     "x": -200,
-     "y": 20,
-     "act": "Bekerja di kebun"
-    },
-    {
-     "x": -60,
-     "y": 60,
-     "act": "Pulang dari sawah"
-    },
-    {
-     "x": -190,
-     "y": 150,
-     "act": "Tidur"
-    }
-   ],
    "shelter": [
     -30,
     10
@@ -289,28 +201,6 @@
    "role": "Kapten Penjaga",
    "color": "3f6fb0",
    "hat": "aab4c0",
-   "schedule": [
-    {
-     "x": 60,
-     "y": -170,
-     "act": "Melatih diri"
-    },
-    {
-     "x": 220,
-     "y": 30,
-     "act": "Berpatroli"
-    },
-    {
-     "x": 0,
-     "y": 190,
-     "act": "Memeriksa pertahanan"
-    },
-    {
-     "x": 0,
-     "y": -210,
-     "act": "Jaga malam"
-    }
-   ],
    "shelter": [
     0,
     -90
@@ -345,5 +235,12 @@
     "meat": 3
    }
   }
+ },
+ "weather_say": {
+  "elder": "Langit sedang tidak ramah. Berteduhlah dulu.",
+  "blacksmith": "Cuaca begini, bara harus dijaga baik-baik.",
+  "merchant": "Aduh, daganganku jangan sampai basah.",
+  "farmer": "Kalau hujan begini, ladang tersiram sendiri. Kalau salju, sabar saja.",
+  "captain": "Cuaca buruk bukan alasan lengah."
  }
 }

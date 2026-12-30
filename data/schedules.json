@@ -1,0 +1,270 @@
+{
+ "market": {
+  "weekday": 6,
+  "from": 14,
+  "to": 18
+ },
+ "people": {
+  "elder": {
+   "routine": [
+    {
+     "from": 6,
+     "x": -70,
+     "y": -60,
+     "act": "Menyapa warga"
+    },
+    {
+     "from": 10.5,
+     "x": -40,
+     "y": -110,
+     "act": "Mengawasi desa"
+    },
+    {
+     "from": 13,
+     "x": -20,
+     "y": -40,
+     "act": "Makan siang di api unggun"
+    },
+    {
+     "from": 14,
+     "x": -40,
+     "y": -110,
+     "act": "Mengawasi desa"
+    },
+    {
+     "from": 15.5,
+     "x": 0,
+     "y": -50,
+     "act": "Duduk di balai"
+    },
+    {
+     "from": 18,
+     "x": -60,
+     "y": -40,
+     "act": "Bercerita di api unggun"
+    },
+    {
+     "from": 21,
+     "x": -110,
+     "y": -90,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": -50,
+    "y": -55,
+    "act": "Berteduh di balai"
+   },
+   "market": {
+    "x": -48,
+    "y": -22,
+    "act": "Membuka Hari Pasar"
+   }
+  },
+  "blacksmith": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 150,
+     "y": -90,
+     "act": "Memilah bijih"
+    },
+    {
+     "from": 9,
+     "x": 170,
+     "y": -40,
+     "act": "Menempa"
+    },
+    {
+     "from": 12.5,
+     "x": 40,
+     "y": -30,
+     "act": "Makan siang"
+    },
+    {
+     "from": 14,
+     "x": 170,
+     "y": -40,
+     "act": "Menempa"
+    },
+    {
+     "from": 17,
+     "x": 90,
+     "y": 0,
+     "act": "Membereskan alat"
+    },
+    {
+     "from": 19,
+     "x": 45,
+     "y": -15,
+     "act": "Menghangatkan diri"
+    },
+    {
+     "from": 22,
+     "x": 200,
+     "y": -130,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 175,
+    "y": -60,
+    "act": "Menempa di bawah atap"
+   },
+   "market": {
+    "x": 50,
+    "y": -28,
+    "act": "Memamerkan perkakas"
+   }
+  },
+  "merchant": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 110,
+     "y": 90,
+     "act": "Membuka lapak"
+    },
+    {
+     "from": 9,
+     "x": 80,
+     "y": 60,
+     "act": "Berdagang"
+    },
+    {
+     "from": 15.5,
+     "x": 40,
+     "y": 30,
+     "act": "Menghitung koin"
+    },
+    {
+     "from": 18,
+     "x": 130,
+     "y": 115,
+     "act": "Lapak tutup"
+    },
+    {
+     "from": 21,
+     "x": 170,
+     "y": 140,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 95,
+    "y": 50,
+    "act": "Berdagang di bawah terpal"
+   },
+   "market": {
+    "x": 48,
+    "y": 26,
+    "act": "Menggelar lapak pasar"
+   }
+  },
+  "farmer": {
+   "routine": [
+    {
+     "from": 6,
+     "x": -170,
+     "y": 80,
+     "act": "Memeriksa tanah"
+    },
+    {
+     "from": 8.5,
+     "x": -200,
+     "y": 20,
+     "act": "Bekerja di kebun"
+    },
+    {
+     "from": 12,
+     "x": -45,
+     "y": 35,
+     "act": "Makan bekal"
+    },
+    {
+     "from": 13.5,
+     "x": -200,
+     "y": 20,
+     "act": "Bekerja di kebun"
+    },
+    {
+     "from": 16,
+     "x": -60,
+     "y": 60,
+     "act": "Pulang dari sawah"
+    },
+    {
+     "from": 20,
+     "x": -190,
+     "y": 150,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": -80,
+    "y": 65,
+    "act": "Berteduh, mengawasi ladang"
+   },
+   "market": {
+    "x": -50,
+    "y": 28,
+    "act": "Menjual hasil kebun"
+   }
+  },
+  "captain": {
+   "routine": [
+    {
+     "from": 6,
+     "x": -100,
+     "y": 190,
+     "act": "Tidur setelah jaga malam",
+     "sleep": true
+    },
+    {
+     "from": 7,
+     "x": 60,
+     "y": -170,
+     "act": "Melatih diri"
+    },
+    {
+     "from": 13,
+     "x": 220,
+     "y": 30,
+     "act": "Berpatroli"
+    },
+    {
+     "from": 16,
+     "x": 0,
+     "y": 190,
+     "act": "Memeriksa pertahanan"
+    },
+    {
+     "from": 19,
+     "x": 0,
+     "y": -210,
+     "act": "Jaga malam"
+    },
+    {
+     "from": 0,
+     "x": -210,
+     "y": 0,
+     "act": "Jaga malam"
+    }
+   ],
+   "wet": {
+    "x": 50,
+    "y": -60,
+    "act": "Berjaga di bawah atap"
+   },
+   "market": {
+    "x": 0,
+    "y": 58,
+    "act": "Menjaga keramaian"
+   }
+  }
+ }
+}

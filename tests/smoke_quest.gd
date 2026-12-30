@@ -41,7 +41,7 @@ func check_data() -> void:
 				_: check(o.type in ["recruit", "guard", "crop", "sell", "raid"], id + ": jenis target")
 	for id in Game.npcs.people:
 		var d = Game.npcs.people[id]
-		check(d.schedule.size() == Game.npcs.phases.size() and d.greet.size() == Game.npcs.relations.levels.size(), id + ": jadwal/sapaan")
+		check(Game.schedules.people.has(id) and d.greet.size() == Game.npcs.relations.levels.size(), id + ": jadwal/sapaan")
 		for k in d.likes + d.friend_gift.keys(): check(Game.items.has(k), id + ": item " + k)
 	var best = float(Game.shop.discount.max())
 	for k in Game.shop.buy:

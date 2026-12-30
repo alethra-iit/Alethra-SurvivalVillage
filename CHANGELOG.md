@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.13.0 (versionCode 14) - Tahap 13: waktu, musim, cuaca, jadwal NPC, tidur
+### Baru
+- Jam di HUD (06.00 sampai 06.00; 1 hari tetap 3 menit). Malam mulai 18.00, peringatan raid sekitar 15.10.
+- Kalender: Senin-Minggu, 4 musim (Semi, Panas, Gugur, Dingin) masing-masing 7 hari, dan tahun. Tombol JAM di HUD (keyboard N) membuka layar KALENDER: musim, cuaca, prakiraan besok, Hari Pasar, kecepatan tumbuh.
+- Cuaca harian menurut musim: Cerah, Mendung, Hujan, Badai, Terik, Kabut, Salju.
+  - Tanaman: hujan/badai menyiram petak; terik menguras air 1,8x; mendung/kabut/salju menghemat air; tiap tanaman punya musim cepat dan semua lambat di musim Dingin (tetap bisa tumbuh).
+  - Monster: badai lebih cepat dan kuat; terik dan salju lebih lamban; kabut memendekkan penglihatan tapi spawn lebih sering; hujan menambah Slime; salju menambah Serigala. Berlaku juga saat raid (kecuali bobot jenis dan spawn liar).
+- Warna langit (fajar, senja, malam), efek hujan/salju/kabut/kilat, warna tanah dan daun per musim.
+- Jadwal NPC per jam: bekerja, makan, pulang, tidur (tanda Zzz). Berteduh saat hujan/salju pada siang hari. Hari Pasar tiap Minggu 14.00-18.00 di api unggun. Kapten berjaga malam.
+- Penduduk (selain penjaga) pulang ke rumah saat malam dan cuaca buruk. Hasil harian tidak berubah.
+- Tidur: tombol TIDUR (keyboard Z) muncul sejak sore di dekat Rumah (pulih penuh) atau api unggun desa (tenaga penuh, HP dan MP +50%).
+  - Raid tidak bisa dilompati: bila raid hari ini belum terjadi, kamu terbangun saat malam. Tidur sampai pagi setelah raid selesai.
+  - Ditolak saat raid atau bila ada monster dekat. Tanaman, konstruksi, sumber daya, dan cooldown ikut berjalan selama tidur. Autosave saat bangun.
+- Panel debug: halaman "Waktu". Tes `tests/smoke_time.gd`.
+- Data: `data/calendar.json`, `data/weather.json`, `data/schedules.json`; musim tanaman di `data/crops.json`. Kode: `scripts/time/`.
+
+### Diubah
+- Jadwal NPC dipindah dari `data/npcs.json` ke `data/schedules.json`.
+- Di musim yang cocok, tanaman tumbuh 30% lebih cepat (Semi: Wortel).
+
+### Migrasi save v1-v13 -> v14
+Otomatis saat dimuat. Kalender mulai 1 Musim Semi pada hari yang sedang dimainkan (angka "Hari" tidak berubah), cuaca cerah. Data lain tidak diubah.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.12.0 atau lebih lama.
+
 ## 1.12.0 (versionCode 13) - Tahap 12: skill tree dan ability aktif
 ### Baru
 - Skill tree 5 cabang (Combat, Survival, Farming, Crafting, Village), 22 skill. Tombol SKILL di HUD (keyboard L).
