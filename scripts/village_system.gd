@@ -15,7 +15,7 @@ static func recruit() -> bool:
 		return false
 	if not Game.pay(Game.villagers.recruit_cost):
 		return false
-	var index := Game.s.residents.size()
+	var index: int = Game.s.residents.size()
 	var name := str(Game.villagers.names[index % Game.villagers.names.size()])
 	var resident := {"id": int(Time.get_ticks_msec()) + index, "name": name,
 		"profession":"farmer", "happiness":75, "activity":"idle"}

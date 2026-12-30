@@ -34,8 +34,8 @@ func run(id):
 				if Game.items[k].get("hud", false): Game.add(k, 20)
 		"all":
 			for k in Game.items:
-				if Game.items[k].cat != "alat": Game.add(k, 3)
-				elif Game.count(k) == 0: Game.add(k, 1)
+				if Game.items[k].cat != "alat": Game.add(k, 3, true)
+				elif Game.count(k) == 0: Game.add(k, 1, true)
 			Game.msg = "+3 semua item"
 		"stack": Game.add("wood", 250)
 		"weak":
@@ -110,7 +110,7 @@ func run(id):
 			plots[0].merge({"soil":true,"crop":"carrot","growth":1.0,"water":90.0,"fertilized":true}, true)
 			Game.msg = "Petak siap panen"
 		"mats":
-			for k in ["iron", "copper", "coal", "fiber", "herb", "arrow"]: Game.add(k, 50)
+			for k in ["iron", "copper", "coal", "fiber", "herb", "arrow"]: Game.add(k, 50, true)
 		"regrow":
 			for d in Game.s.depleted: d.left = 0.0
 		"stations":
