@@ -1,53 +1,5 @@
 {
-  "slime": {
-    "hp": 30,
-    "atk": 6,
-    "spd": 55,
-    "see": 170,
-    "xp": 10,
-    "col": "66cc55",
-    "loot": "food"
-  },
-  "wolf": {
-    "hp": 45,
-    "atk": 10,
-    "spd": 115,
-    "see": 230,
-    "xp": 20,
-    "col": "999999",
-    "loot": "leather"
-  },
-  "goblin": {
-    "hp": 40,
-    "atk": 8,
-    "spd": 70,
-    "see": 200,
-    "xp": 18,
-    "col": "8a9a30",
-    "loot": "stone"
-  },
-  "skeleton": {
-    "hp": 58,
-    "atk": 11,
-    "spd": 76,
-    "see": 245,
-    "xp": 28,
-    "col": "d9d3c5",
-    "loot_table": "skeleton",
-    "patrol": 92,
-    "attack_range": 30,
-    "cooldown": 1.15
-  },
-  "orc": {
-    "hp": 105,
-    "atk": 17,
-    "spd": 62,
-    "see": 275,
-    "xp": 55,
-    "col": "557b39",
-    "loot_table": "orc",
-    "patrol": 115,
-    "attack_range": 34,
-    "cooldown": 1.45
-  }
+"slime":{"hp":30,"atk":6,"spd":55,"see":170,"xp":10,"col":"66cc55","loot":"food","extra":{"id":"potion","chance":0.08}},
+"wolf":{"hp":45,"atk":10,"spd":115,"see":230,"xp":20,"col":"999999","loot":"leather","extra":{"id":"meat","chance":0.25}},
+"goblin":{"hp":40,"atk":8,"spd":70,"see":200,"xp":18,"col":"8a9a30","loot":"stone","extra":{"id":"tonic","chance":0.12}}
 }

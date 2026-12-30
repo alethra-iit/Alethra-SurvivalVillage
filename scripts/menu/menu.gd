@@ -3,6 +3,7 @@ extends CanvasLayer
 const W = preload("res://scripts/menu/widgets.gd")
 const Slots = preload("res://scripts/menu/slots.gd")
 const Pages = preload("res://scripts/menu/pages.gd")
+const Bag = preload("res://scripts/inventory/screen.gd")
 
 var main
 var screen = ""
@@ -11,6 +12,7 @@ var back_action = Callable()
 var shade = ColorRect.new()
 var box = VBoxContainer.new()
 var buttons = {}  # label -> Button pada layar saat ini
+var bag  # isi layar Tas, hanya valid saat screen == "bag"
 
 func _ready():
 	layer = 10
@@ -56,6 +58,16 @@ func open_pause():
 	from_pause = true
 	Pages.pause_menu(self)
 
+# Game dijeda selama Tas terbuka.
+func open_bag():
+	from_pause = false
+	show_screen("bag", "TAS", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	Game.msg = ""  # pesan lama dari HUD tidak relevan di sini
+	bag = Bag.new()
+	bag.main = main
+	box.add_child(bag)
+
 # Halaman pemanggil (utama atau jeda).
 func home():
 	if from_pause: open_pause()
@@ -81,11 +93,7 @@ func quit_to_main():
 
 # Tombol Kembali Android atau Esc.
 func go_back():
-	if not visible:
-		if main.inv_ui.visible: main.inv_ui.close()
-		elif main.crafting_ui.visible: main.crafting_ui.close()
-		elif main.character_ui.visible: main.character_ui.close()
-		else: open_pause()
+	if not visible: open_pause()
 	elif back_action.is_valid(): back_action.call()
 
 func _notification(what):
@@ -95,3 +103,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
+	elif e.pressed and not e.echo and e.keycode == KEY_I and screen == "bag":
+		get_viewport().set_input_as_handled()
+		close()

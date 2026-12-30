@@ -1,32 +1,37 @@
-# Langkah tes di HP (1.8.0 — Tahap 8)
+# Langkah tes di HP (1.3.0)
+Pasang APK baru DI ATAS 1.2.0 (jangan uninstall). Sebelum memasang, catat jumlah Kayu, Batu,
+Makanan, dan Kulit di satu save lama.
 
-Pasang APK sebagai pembaruan di atas versi sebelumnya; jangan uninstall agar save lama tetap ada.
+## Pembaruan dan save lama
+1. APK terpasang sebagai pembaruan. Muat save lama: keempat jumlah SAMA dengan catatan.
+2. Buka TAS: total tiap item cocok dengan angka di HUD (kotak Kayu dipecah per 99).
+3. Posisi, bangunan, level, dan pedang sama seperti sebelumnya.
 
-1. Pastikan aplikasi terbuka dalam landscape dan menu/save lama tetap berfungsi. Muat save lama v7; pastikan inventory, equipment, bangunan, monster, dan hari tetap terbaca.
-2. Buka DBG > `+Tahap 7 Farm`. Pastikan Cangkul, pupuk, dan lima jenis benih masuk ke TAS.
-3. Buat Workbench jika belum ada. Buka CRAFT dan buat Cangkul serta benih. Pasang Cangkul melalui CHAR > Main Hand.
-4. Bangun petak Farm melalui BANGUN > farm, lalu tekan AKSI di dekat petak. Pesan harus menyatakan tanah dicangkul.
-5. Buka CRAFT, pilih Gandum (atau Wortel/Kentang/Tomat/Jagung). Dekati petak dan tekan AKSI untuk menanam. Pastikan stok benih berkurang.
-6. Tekan AKSI lagi untuk menyiram. Lewati hari dengan bermain sampai pergantian hari; pertumbuhan harus bertambah hanya setelah petak disiram. Siram lagi pada hari berikutnya sampai matang.
-7. Buka CRAFT dan tekan `Pupuk petak terdekat`. Pastikan pupuk berkurang dan status kualitas meningkat. Panen dengan AKSI saat tanaman matang; periksa jumlah hasil dan kualitas pada pesan panen.
-8. Ulangi alur untuk minimal lima tanaman: Gandum, Wortel, Kentang, Tomat, Jagung. Pastikan hasil panen sesuai jenis benih.
-9. BANGUN > Kandang Ayam, letakkan dengan AKSI. Bangun Kandang Sapi dengan cara sama. Lewati satu hari; periksa telur +2 dan susu +1 per kandang aktif.
-10. Kumpulkan bahan hasil panen dan telur. Buka CRAFT, buat Sup Sayur (wortel + kentang + tomat) dan Telur Dadar (2 telur). Gunakan makanan dari TAS/Quick Slot dan pastikan efek HP/stamina bekerja.
-11. Simpan, tutup aplikasi, buka kembali, lalu muat save. Pastikan status petak (tanaman, pertumbuhan, siraman, pupuk, kualitas), kandang, jumlah telur/susu, dan hasil masak tetap tersimpan.
-12. Uji fitur lama Tahap 1–6: menu dan slot save, inventory, equipment, atribut, resource, crafting alat/senjata, panah, monster, raid, bangunan, autosave, dan kontrol sentuh.
-13. DBG > `Tes Petak` menyiapkan petak gandum hampir matang; `Tes Kandang` menambahkan kedua kandang. Gunakan untuk pemeriksaan cepat.
+## Tombol dan tata letak
+4. TAS dan 4 quick slot tidak tertutup notch atau bilah gestur, dan tidak menimpa tombol lain.
+5. Tahan joystick, lalu ketuk quick slot dan SERANG dengan jari lain: semua merespons.
+6. Gerakkan joystick dari beberapa titik kiri bawah: tidak sering salah mengenai quick slot.
 
-## Verifikasi otomatis
-Jalankan `bash tests/run.sh /path/ke/Godot_v4.4.1-stable_linux.x86_64`. Rangkaian mencakup import headless dan smoke test tahap 1–7. Di lingkungan penyusunan ZIP ini Godot 4.4.1 tidak tersedia, sehingga hasil aktual import, smoke test, export APK, dan tes perangkat Android belum diverifikasi.
+## Tas
+7. Buka TAS saat ada monster: monster dan waktu berhenti. Tutup: berjalan lagi.
+8. Tombol/gestur Kembali Android menutup Tas (bukan keluar game).
+9. Teks dan tombol Tas utuh, tidak terpotong di atas atau bawah.
+10. DBG > +250 Kayu beberapa kali, lalu geser grid dengan jari: bergeser lancar.
+11. Coba semua filter kategori, semua rarity, dan 4 urutan. Kombinasi kosong menampilkan keterangan.
 
+## Pakai dan quick slot
+12. DBG > +Semua Item, lalu HP & Tenaga Turun.
+13. Pakai Makanan, Daging, Ramuan dari Tas: HP naik, jumlah berkurang 1. Pakai Tonik: bar hijau penuh.
+14. HP penuh lalu pakai makanan: jumlah tidak berkurang, ada keterangan.
+15. Pasang item ke slot 2-4, pindahkan, lepas. Ketuk quick slot di HUD: item terpakai.
+16. Item habis: ikon redup, ketuk menampilkan "... habis". Ketuk slot kosong: Tas terbuka.
+17. Simpan, tutup app total, buka, Lanjutkan: isi quick slot dan jumlah tetap.
+18. Minimize saat Tas terbuka, kembali: masih di Tas, tidak ada yang hilang.
 
-## Tahap 8 — bangunan dan gudang
-1. Buka DBG > +Tahap 8 Bangunan untuk menambah bahan uji.
-2. Tekan BANGUN, pilih Gudang. Pastikan ghost preview muncul di depan karakter dan berwarna hijau pada lokasi valid.
-3. Buka menu BANGUN lagi, tekan Putar 90° beberapa kali, lalu tutup. Tekan AKSI untuk mulai membangun.
-4. Tunggu waktu konstruksi selesai; periksa bar dan hitung mundur di atas bangunan.
-5. Periksa TAS: gudang level 1 menambah 12 slot.
-6. Dekati gudang, buka BANGUN > Upgrade terdekat. Kapasitas bertambah 12 slot lagi.
-7. Uji Bongkar terdekat. Pastikan sebagian bahan kembali dan item di tas tidak hilang.
-8. Simpan, keluar, lalu muat save; bangunan, level, dan state konstruksi harus tetap ada.
-9. Uji migrasi save v8 melalui tes headless; item lama di atas kapasitas tetap dipertahankan.
+## Migrasi lewat debug
+19. DBG > Buat Save v3 (perlu slot kosong), muat: Kayu 137, Batu 64, Makanan 23, Kulit 11.
+
+## Fitur lama
+20. Kumpulkan, BANGUN + AKSI, tanam-siram-panen, perbaiki, TEMPA, MAKAN, HINDAR, raid, pingsan.
+21. Bunuh serigala/goblin/slime beberapa kali: sesekali muncul "Dapat ..." (jatuhan tambahan).
+22. SIMPAN/MUAT/SLOT, menu jeda, menu utama, dan pengaturan masih normal.
