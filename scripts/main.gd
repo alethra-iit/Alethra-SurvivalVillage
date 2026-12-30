@@ -54,6 +54,7 @@ func reset():
 	enemies.restore(Game.s.enemies)
 	world.shots = []
 	world.guards.reset()
+	world.npcs.reset()
 	combat.clear()
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 
@@ -116,6 +117,12 @@ func _notification(what):
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		autosave()
 
+func talk() -> bool:
+	var id = world.npcs.nearest(player.position)
+	if id == "": return false
+	menu.open_npc(id)
+	return true
+
 # Quick slot kosong membuka Tas.
 func use_quick(i):
 	if Items.usable(Game.s.quick[i]): Items.use(Game.s.quick[i], player)
@@ -128,7 +135,11 @@ func act(id):
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
 		"attack": combat.attack(player, enemies)
 		"dodge": player.roll()
+		"talk": talk()
+		"quests": menu.open_quests()
 		"use":
+			# Bangunan dan sumber daya didahulukan; NPC bila tidak ada apa pun.
+			if world.selected_build_id() == "" and world.nearest(player.position, 60) == null and talk(): return
 			var station = world.interact(player.position, player.position + player.face * 56)
 			if station != "": menu.open_crafting(station)
 		"recipes": menu.open_crafting()
@@ -143,7 +154,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):

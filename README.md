@@ -1,4 +1,4 @@
-# Survival Village (v1.10.0 - Tahap 10)
+# Survival Village (v1.11.0 - Tahap 11)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,7 +13,7 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, V putar bangunan, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, V putar bangunan, T bicara, Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
@@ -89,9 +89,15 @@ hud, layout (posisi tombol), settings, debug_panel, main.
 - Bangunan hancur menjadi puing: dekati, AKSI, lalu Bangun ulang.
 - Data: `data/raids.json` (gelombang dan hadiah), `data/guards.json`, `data/buildings.json` (`attack`, `segment`, `passable`).
 
+## Tahap 11 — Warga, misi, dan toko
+- Dekati warga lalu tekan BICARA (atau AKSI). Tanda `!` = ada misi, `?` = siap dilaporkan.
+- MISI: daftar dan pilihan misi yang dilacak. Toko ada di dialog Bu Ratna.
+- Menambah NPC/misi/barang: `data/npcs.json`, `data/quests.json`, `data/shop.json`. Jenis target misi:
+  `talk`, `give`, `have`, `build` (`segment` = tembok/gerbang), `recruit`, `guard`, `kill`, `crop`, `sell`, `raid`.
+- Kode: `scripts/npc/`, `scripts/quest/`, `scripts/shop/`.
+
 ## Belum ada
-Skill, NPC, quest, cuaca/musim, wilayah lain,
-kerajaan, perdagangan, minimap, audio, sprite pixel art.
+Skill, cuaca/musim, wilayah lain, kerajaan, perdagangan antarwilayah, minimap, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 

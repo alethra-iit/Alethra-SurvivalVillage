@@ -5,6 +5,7 @@ const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
 const Banner = preload("res://scripts/defense/banner.gd")
+const Tracker = preload("res://scripts/quest/tracker.gd")
 var stick = Vector2.ZERO
 var finger = -1
 var origin = Vector2.ZERO
@@ -14,6 +15,13 @@ var ins = Vector4.ZERO
 func at(id): return Layout.pos(id, get_viewport_rect().size, ins)
 
 func quick_at(i): return Layout.quick_pos(i, get_viewport_rect().size, ins)
+
+# PUTAR hanya saat memasang bangunan; BICARA hanya di dekat NPC.
+func shown(id) -> bool:
+	var m = get_parent().get_parent()
+	if id == "rotate": return m.world.selected_build_id() != ""
+	if id == "talk": return m.world.npcs.nearest(m.player.position) != ""
+	return true
 
 func release():
 	finger = -1
@@ -28,7 +36,7 @@ func _input(e):
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			for id in Layout.BTN:
-				if id == "rotate" and get_parent().get_parent().world.selected_build_id() == "": continue
+				if not shown(id): continue
 				# JEDA ditangani lalu berhenti, agar jari ini tidak jadi joystick.
 				if e.position.distance_to(at(id)) <= Layout.BTN[id][3] + 4:
 					pressed.emit(id)
@@ -55,7 +63,7 @@ func _draw():
 	draw_circle(base, 70, Color(1,1,1,0.15))
 	draw_circle(base + stick * 70, 28, Color(1,1,1,0.4))
 	for id in Layout.BTN:
-		if id == "rotate" and get_parent().get_parent().world.selected_build_id() == "": continue
+		if not shown(id): continue
 		var b = Layout.BTN[id]
 		draw_circle(at(id), b[3], Color(0,0,0,Settings.button_alpha()))
 		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
@@ -77,9 +85,10 @@ func _draw():
 	var k = m.world.selected_build_id()
 	if k != "":
 		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])
-	text(o + Vector2(0,146), "Gudang %d/%d" % [Game.inventory_used(), Game.storage_capacity()])
+	text(o + Vector2(0,146), "Gudang %d/%d  Koin %d" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins])
 	text(o + Vector2(0,168), Game.msg)
 	if m.flash > 0: text(o + Vector2(0,190), "Tersimpan otomatis", 14)
+	Tracker.paint(self, o, m)
 	Banner.paint(self, v, ins)
 
 # Kotak kosong menampilkan nomor dan membuka Tas saat ditekan.

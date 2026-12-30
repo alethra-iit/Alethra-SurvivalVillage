@@ -20,6 +20,9 @@ var animals = _json("animals")
 var villagers = _json("villagers")
 var raids = _json("raids")
 var guards = _json("guards")
+var npcs = _json("npcs")
+var quests = _json("quests")
+var shop = _json("shop")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -37,7 +40,8 @@ func base_state():
 	var stats = {}
 	for k in attributes: stats[k] = 0
 	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"depleted":[],"stats":stats,"points":0,"day":1,"t":0.1,
-		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"}}
+		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"},
+		"coins":int(shop.start_coins),"npcs":{},"quests":{},"tracked":""}
 
 func fresh():
 	s = base_state()

@@ -4,6 +4,7 @@ extends RefCounted
 # Angka dari save JSON bertipe float, jadi selalu dibaca lewat int()/float().
 const Enemies = preload("res://scripts/enemies.gd")
 const Village = preload("res://scripts/village_system.gd")
+const Quests = preload("res://scripts/quest/quests.gd")
 const DIRECTIONS = ["Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut", "Utara", "Timur Laut"]
 const RESULT_SECONDS = 9.0
 
@@ -116,6 +117,7 @@ static func finish(enemies, outcome: String) -> void:
 		text += "\n%d bangunan hancur: dekati puing dan tekan AKSI." % int(r.destroyed)
 	Game.s.raid = {"phase":"none", "result":text, "show":RESULT_SECONDS, "won":outcome == "menang"}
 	Game.msg = text.get_slice("\n", 0)
+	if outcome == "menang": Quests.event("raid")
 
 static func amount(row: Dictionary, level: int, flawless: bool) -> int:
 	var n := int(row.base) + int(row.per_level) * (level - int(row.get("min_level", 1)))

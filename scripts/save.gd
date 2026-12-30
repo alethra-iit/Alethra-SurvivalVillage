@@ -10,9 +10,11 @@ extends RefCounted
 # v9 = metadata konstruksi, level, rotasi, biaya refund dan gudang; inventaris lama tidak dipotong.
 # v10 = penduduk, profesi, happiness, village level dan XP; save lama mendapat desa kosong.
 # v11 = keadaan raid, kekuatan monster raid, bangunan hancur (puing). Desa v10 dipertahankan.
-const VERSION = 11
+# v12 = koin, hubungan NPC, misi, dan misi yang dilacak. Data v11 tidak diubah.
+const VERSION = 12
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
+const Story = preload("res://scripts/quest/story_save.gd")
 const STARTER_ARROWS = 50
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -76,6 +78,7 @@ static func migrate(d, defaults) -> Dictionary:
 			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
 		if thing is Dictionary and str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen","warehouse","stone_wall","gate","archer_tower"]:
 			thing.merge({"level":1,"paid":{},"rotation":0,"under_construction":false,"construction_left":0.0}, false)
+	if version < 12: Story.reset(d, defaults)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
@@ -85,6 +88,7 @@ static func migrate(d, defaults) -> Dictionary:
 	d.village_xp = maxi(0, _number(d.get("village_xp"), 0))
 	if not d.get("raid") is Dictionary or not d.raid.get("phase") in ["none", "warning", "active"]:
 		d.raid = {"phase":"none"}
+	Story.clean(d, defaults)
 	return d
 
 static func _number(value, fallback: int) -> int:

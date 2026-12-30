@@ -3,6 +3,7 @@ extends Node2D
 const Art = preload("res://scripts/enemies/art.gd")
 const Loot = preload("res://scripts/enemies/loot.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
+const Quests = preload("res://scripts/quest/quests.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
 var d
 var kind = ""
@@ -70,6 +71,7 @@ func hurt(n):
 		visible = false
 		Game.gain(int(d.xp))
 		Loot.give(kind)
+		Quests.event("kill", kind)
 		return
 	aggro = 4.0
 	if state == "patrol" or (state == "return" and position.distance_to(home) < d.leash * 0.5):

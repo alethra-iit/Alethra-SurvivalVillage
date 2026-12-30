@@ -210,7 +210,7 @@ func _ready():
 		"enemies":[{"k":"goblin","x":0,"y":0,"hp":10,"raid":true,"cd":0,"hx":0,"hy":0}],
 		"things":[{"k":"wall","x":1,"y":2,"hp":150,"g":-1,"level":1}]}))
 	var d = Save.migrate(old, Game.base_state())
-	check(int(d.version) == 11 and d.village_level == 3 and d.village_xp == 40, "migrasi v10: desa utuh")
+	check(int(d.version) == Save.VERSION and d.village_level == 3 and d.village_xp == 40, "migrasi v10: desa utuh")
 	check(d.residents.size() == 1 and d.raid.phase == "none" and int(d.inv.wood) == 7 and d.things.size() == 1, "migrasi v10: data utuh")
 
 	print("SMOKE DEFENSE OK" if fails == 0 else "SMOKE DEFENSE GAGAL: %d" % fails)

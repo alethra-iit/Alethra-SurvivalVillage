@@ -9,6 +9,9 @@ const CraftScreen = preload("res://scripts/crafting/screen.gd")
 const FarmScreen = preload("res://scripts/farm_screen.gd")
 const BuildingScreen = preload("res://scripts/building_screen.gd")
 const VillageScreen = preload("res://scripts/village_screen.gd")
+const DialogScreen = preload("res://scripts/npc/dialog_screen.gd")
+const QuestScreen = preload("res://scripts/quest/screen.gd")
+const ShopScreen = preload("res://scripts/shop/screen.gd")
 
 var main
 var screen = ""
@@ -23,6 +26,9 @@ var crafting  # isi layar Resep, hanya valid saat screen == "craft"
 var farm_screen
 var building_screen
 var village_screen
+var dialog  # dialog NPC, daftar misi, dan toko
+var quest_screen
+var shop_screen
 
 func _ready():
 	layer = 10
@@ -140,6 +146,30 @@ func open_building(thing: Dictionary):
 	building_screen.building = thing
 	box.add_child(building_screen)
 
+# Game dijeda selama dialog, daftar misi, dan toko terbuka.
+func _panel(id: String, title: String, content: Control):
+	from_pause = false
+	show_screen(id, title, close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	content.main = main
+	box.add_child(content)
+	return content
+
+func open_npc(id: String):
+	Game.msg = ""
+	var content = DialogScreen.new()
+	content.id = id
+	dialog = content
+	_panel("npc", str(Game.npcs.people[id].role).to_upper(), content)
+
+func open_quests():
+	Game.msg = ""
+	quest_screen = _panel("quests", "MISI", QuestScreen.new())
+
+func open_shop():
+	Game.msg = ""
+	shop_screen = _panel("shop", "TOKO BU RATNA", ShopScreen.new())
+
 # Halaman pemanggil (utama atau jeda).
 func home():
 	if from_pause: open_pause()
@@ -176,6 +206,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft"):
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests"):
 		get_viewport().set_input_as_handled()
 		close()

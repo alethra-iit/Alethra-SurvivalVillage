@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.11.0 (versionCode 12) - Tahap 11: warga, misi, koin, dan toko
+### Baru
+- 5 NPC: Mbah Surya (Tetua), Pak Wiro (Pandai Besi), Bu Ratna (Pedagang), Pak Darmo (Petani), Kapten Jaya (Kapten Penjaga).
+  Jadwal pagi/siang/sore/malam; saat raid berkumpul di dekat pusat desa. NPC tidak bisa dilukai dan tidak menghalangi jalan.
+- Dialog: sapaan menurut hubungan dan waktu, topik obrolan (sebagian terbuka setelah Kenalan).
+- Hubungan 0-100 (Asing, Kenalan, Teman, Sahabat): obrolan harian +3, hadiah kesukaan +10 (sekali sehari), hadiah misi.
+  Saat pertama menjadi Teman, NPC memberi bingkisan. Hubungan dengan Bu Ratna memberi potongan harga 5/10/15%.
+- Main quest Bab 1 (6 misi), 9 side quest (2 di antaranya bisa diulang tiap hari).
+- Pelacak misi di HUD dengan panah ke NPC, layar MISI (Aktif, Tersedia, Selesai, pilih misi yang dilacak).
+- Koin (awal 20) dan toko Bu Ratna (Beli/Jual). Toko buka pagi sampai sore, tutup saat malam dan raid.
+- Tombol BICARA (muncul di dekat NPC, keyboard T) dan MISI (keyboard Q). AKSI juga bicara bila tidak ada benda di dekat.
+- Data: `data/npcs.json`, `data/quests.json`, `data/shop.json`.
+- Panel debug: halaman "Misi & NPC". Tes `tests/smoke_quest.gd`.
+
+### Migrasi save v1-v11 -> v12
+Otomatis saat dimuat. Menambah koin awal, hubungan, dan misi kosong; data lain tidak diubah.
+Bangunan dan penduduk yang sudah ada langsung dihitung untuk target misi. Setelah tersimpan ulang, save tidak bisa dibaca APK lama.
+
 ## 1.10.0 (versionCode 11) - Tahap 10: pertahanan desa dan raid
 ### Baru
 - Bangunan: Tembok Batu (HP 500), Gerbang (dilewati pemain, menahan monster), Menara Pemanah (kerusakan dan jangkauan naik per level).

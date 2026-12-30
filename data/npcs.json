@@ -1,0 +1,349 @@
+{
+ "phases": [
+  {
+   "from": 0.0,
+   "name": "Pagi"
+  },
+  {
+   "from": 0.25,
+   "name": "Siang"
+  },
+  {
+   "from": 0.5,
+   "name": "Sore"
+  },
+  {
+   "from": 0.65,
+   "name": "Malam"
+  }
+ ],
+ "speed": 65,
+ "talk_range": 60,
+ "relations": {
+  "talk": 3,
+  "gift": 10,
+  "max": 100,
+  "levels": [
+   {
+    "min": 0,
+    "name": "Asing"
+   },
+   {
+    "min": 20,
+    "name": "Kenalan"
+   },
+   {
+    "min": 45,
+    "name": "Teman"
+   },
+   {
+    "min": 75,
+    "name": "Sahabat"
+   }
+  ]
+ },
+ "people": {
+  "elder": {
+   "name": "Mbah Surya",
+   "role": "Tetua Desa",
+   "color": "8e6bbf",
+   "hat": "e8e4da",
+   "schedule": [
+    {
+     "x": -70,
+     "y": -60,
+     "act": "Menyapa warga"
+    },
+    {
+     "x": -40,
+     "y": -110,
+     "act": "Mengawasi desa"
+    },
+    {
+     "x": 0,
+     "y": -50,
+     "act": "Duduk di balai"
+    },
+    {
+     "x": -110,
+     "y": -90,
+     "act": "Beristirahat di rumah"
+    }
+   ],
+   "shelter": [
+    -20,
+    -30
+   ],
+   "likes": [
+    "herb",
+    "potion"
+   ],
+   "greet": [
+    "Anak muda, desa ini butuh tangan yang rajin.",
+    "Senang melihatmu lagi. Desa mulai hidup.",
+    "Kau sudah seperti keluarga sendiri.",
+    "Kelak desa ini ada di tanganmu. Aku tenang."
+   ],
+   "night": "Malam begini sebaiknya kau waspada.",
+   "raid": "Masuk ke tengah desa! Tahan mereka!",
+   "topics": [
+    {
+     "ask": "Tentang desa",
+     "level": 0,
+     "say": "Dulu desa ini ramai. Rumah memberi tempat warga baru; rekrut mereka lewat layar DESA."
+    },
+    {
+     "ask": "Tentang serangan malam",
+     "level": 1,
+     "say": "Monster datang saat malam. Semakin maju desa, semakin kuat mereka. Siapkan tembok, menara, dan penjaga."
+    }
+   ],
+   "friend_gift": {
+    "potion": 2
+   }
+  },
+  "blacksmith": {
+   "name": "Pak Wiro",
+   "role": "Pandai Besi",
+   "color": "b5562f",
+   "hat": "3a3633",
+   "schedule": [
+    {
+     "x": 150,
+     "y": -90,
+     "act": "Memilah bijih"
+    },
+    {
+     "x": 170,
+     "y": -40,
+     "act": "Menempa"
+    },
+    {
+     "x": 90,
+     "y": 0,
+     "act": "Membereskan alat"
+    },
+    {
+     "x": 200,
+     "y": -130,
+     "act": "Tidur"
+    }
+   ],
+   "shelter": [
+    30,
+    -30
+   ],
+   "likes": [
+    "coal",
+    "iron",
+    "copper"
+   ],
+   "greet": [
+    "Apa? Aku sibuk. ...Baiklah, bicara.",
+    "Oh, kau. Alatmu masih utuh?",
+    "Duduklah. Bara di sini hangat.",
+    "Kau paham besi lebih dari muridku dulu."
+   ],
+   "night": "Bara sudah padam. Besok saja kerja beratnya.",
+   "raid": "Palu ini juga bisa memukul kepala monster!",
+   "topics": [
+    {
+     "ask": "Tentang bijih",
+     "level": 0,
+     "say": "Batu bara, tembaga, dan besi ada jauh dari desa. Tanpa Beliung kau hanya akan memukul angin."
+    },
+    {
+     "ask": "Tentang menempa",
+     "level": 1,
+     "say": "Bangun Pandai Besi untuk helm, perisai, dan zirah. Senjata bisa ditempa lewat KARAKTER."
+    }
+   ],
+   "friend_gift": {
+    "iron": 4,
+    "coal": 6
+   }
+  },
+  "merchant": {
+   "name": "Bu Ratna",
+   "role": "Pedagang",
+   "color": "d9a53a",
+   "hat": "c4453a",
+   "schedule": [
+    {
+     "x": 110,
+     "y": 90,
+     "act": "Membuka lapak"
+    },
+    {
+     "x": 80,
+     "y": 60,
+     "act": "Berdagang"
+    },
+    {
+     "x": 40,
+     "y": 30,
+     "act": "Menghitung koin"
+    },
+    {
+     "x": 170,
+     "y": 140,
+     "act": "Lapak tutup"
+    }
+   ],
+   "shelter": [
+    10,
+    0
+   ],
+   "likes": [
+    "milk",
+    "egg",
+    "tomato"
+   ],
+   "greet": [
+    "Mari, mari. Lihat dulu juga boleh.",
+    "Pelanggan setia datang!",
+    "Untukmu harganya kubuat miring.",
+    "Kita ini sudah rekan dagang."
+   ],
+   "night": "Lapak sudah tutup. Besok pagi datang lagi, ya.",
+   "raid": "Daganganku! Jaga lapakku!",
+   "topics": [
+    {
+     "ask": "Tentang harga",
+     "level": 0,
+     "say": "Makin akrab kita, makin besar potonganmu. Barang hasil kerjamu sendiri kubeli."
+    },
+    {
+     "ask": "Tentang dagang",
+     "level": 1,
+     "say": "Susu, sup, dan bijih besi harganya paling bagus."
+    }
+   ],
+   "friend_gift": {
+    "tonic": 2
+   }
+  },
+  "farmer": {
+   "name": "Pak Darmo",
+   "role": "Petani",
+   "color": "5d9c4a",
+   "hat": "d9c06a",
+   "schedule": [
+    {
+     "x": -170,
+     "y": 80,
+     "act": "Memeriksa tanah"
+    },
+    {
+     "x": -200,
+     "y": 20,
+     "act": "Bekerja di kebun"
+    },
+    {
+     "x": -60,
+     "y": 60,
+     "act": "Pulang dari sawah"
+    },
+    {
+     "x": -190,
+     "y": 150,
+     "act": "Tidur"
+    }
+   ],
+   "shelter": [
+    -30,
+    10
+   ],
+   "likes": [
+    "bread",
+    "corn",
+    "carrot"
+   ],
+   "greet": [
+    "Tanah yang dirawat tidak pernah bohong.",
+    "Eh, kau lagi. Sudah siram tanamanmu?",
+    "Kalau lapar, mampir saja.",
+    "Tanganmu sudah tangan petani."
+   ],
+   "night": "Tanaman juga perlu malam yang tenang.",
+   "raid": "Aduh, ladangku jangan sampai terinjak!",
+   "topics": [
+    {
+     "ask": "Tentang bertani",
+     "level": 0,
+     "say": "Bangun Ladang, buat Cangkul di Workbench, lalu cangkul, tanam, dan siram. Air habis, tanaman berhenti tumbuh."
+    },
+    {
+     "ask": "Tentang pupuk",
+     "level": 1,
+     "say": "Pupuk membuat panen jadi Unggul: hasilnya tambah dua."
+    }
+   ],
+   "friend_gift": {
+    "carrot_seed": 10,
+    "corn_seed": 5
+   }
+  },
+  "captain": {
+   "name": "Kapten Jaya",
+   "role": "Kapten Penjaga",
+   "color": "3f6fb0",
+   "hat": "aab4c0",
+   "schedule": [
+    {
+     "x": 60,
+     "y": -170,
+     "act": "Melatih diri"
+    },
+    {
+     "x": 220,
+     "y": 30,
+     "act": "Berpatroli"
+    },
+    {
+     "x": 0,
+     "y": 190,
+     "act": "Memeriksa pertahanan"
+    },
+    {
+     "x": 0,
+     "y": -210,
+     "act": "Jaga malam"
+    }
+   ],
+   "shelter": [
+    0,
+    -90
+   ],
+   "likes": [
+    "meat",
+    "stew",
+    "arrow"
+   ],
+   "greet": [
+    "Sebutkan urusanmu.",
+    "Kau masih berdiri. Bagus.",
+    "Aku percaya kau menjaga punggungku.",
+    "Desa aman selama kita berdua ada."
+   ],
+   "night": "Aku berjaga. Jangan jauh-jauh dari desa.",
+   "raid": "Barisan depan! Jangan beri mereka jalan!",
+   "topics": [
+    {
+     "ask": "Tentang penjaga",
+     "level": 0,
+     "say": "Tugaskan penduduk jadi Penjaga lewat layar DESA. Mereka mengurangi luka yang kau terima."
+    },
+    {
+     "ask": "Tentang pertahanan",
+     "level": 1,
+     "say": "Tembok batu dan gerbang menahan lebih lama. Menara Pemanah menembak sendiri."
+    }
+   ],
+   "friend_gift": {
+    "arrow": 30,
+    "meat": 3
+   }
+  }
+ }
+}

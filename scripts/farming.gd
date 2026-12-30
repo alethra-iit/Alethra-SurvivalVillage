@@ -1,4 +1,5 @@
 extends RefCounted
+const Quests = preload("res://scripts/quest/quests.gd")
 # Aturan ladang dan ternak. Detail tanaman/ternak berasal dari data/.
 static func till(plot: Dictionary) -> bool:
 	if Game.count("hoe") <= 0:
@@ -74,6 +75,7 @@ static func harvest(plot: Dictionary) -> bool:
 	plot["fertilized"] = false
 	plot["soil"] = true
 	Game.msg = "Panen %s: %s x%d" % [quality, Game.items[d.item].name, amount]
+	Quests.event("crop", id)
 	return true
 
 static func tick(delta: float) -> void:

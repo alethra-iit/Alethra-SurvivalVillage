@@ -6,6 +6,7 @@ const Gear = preload("res://scripts/character/gear.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const VillageSystem = preload("res://scripts/village_system.gd")
 const Defense = preload("res://scripts/defense/debug_defense.gd")
+const DebugQuest = preload("res://scripts/quest/debug_quest.gd")
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -15,14 +16,14 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
 	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
-	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"]]
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"]]
 var main
 var open = false
 var fps = false
-var page = 0  # 0 = umum, 1 = pertahanan
+var page = 0  # 0 = umum, 1 = pertahanan, 2 = misi & NPC
 
 func actions() -> Array:
-	return ACTIONS if page == 0 else Defense.ACTIONS
+	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS][page]
 
 func toggle_pos():
 	var v = get_viewport_rect().size
@@ -36,8 +37,12 @@ func run(id):
 	if id.begins_with("d_"):
 		Defense.run(self, id)
 		return
+	if id.begins_with("q_"):
+		DebugQuest.run(self, id)
+		return
 	match id:
 		"defense": page = 1
+		"story": page = 2
 		"items":
 			for k in Game.items:
 				if Game.items[k].get("hud", false): Game.add(k, 20)
@@ -195,8 +200,10 @@ func make_old_save(version):
 		main.pack()
 		var old = Game.s.duplicate(true)
 		old.version = version
+		# Save sebelum v12 belum punya data cerita.
+		for key in ["coins", "npcs", "quests", "tracked"]: old.erase(key)
 		if version >= 10:
-			_strip_stage10(old)
+			if version == 10: _strip_stage10(old)
 			Game.msg = ("Save v%d dibuat di slot %d" if Save.write(n, old) else "Gagal menulis v%d di slot %d") % [version, n]
 			return
 		_strip_new(old)

@@ -5,11 +5,13 @@ const BuildingSystem = preload("res://scripts/building_system.gd")
 const Village = preload("res://scripts/village_system.gd")
 const Towers = preload("res://scripts/defense/towers.gd")
 const Guards = preload("res://scripts/defense/guards.gd")
+const Npcs = preload("res://scripts/npc/npcs.gd")
 const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower"]
 var build = ""
 var build_rotation = 0
 var shots = []
 var guards = Guards.new()
+var npcs = Npcs.new()
 
 func pos(t): return Vector2(t.x, t.y)
 
@@ -113,6 +115,7 @@ func tick(delta, enemies):
 	respawn(delta, get_parent().player.position)
 	Towers.tick(delta, enemies, shots)
 	guards.tick(delta, enemies)
+	npcs.tick(delta)
 	for sh in shots: sh[2] -= delta
 	shots = shots.filter(func(sh): return sh[2] > 0)
 	queue_redraw()
@@ -121,6 +124,7 @@ func _draw():
 	Art.paint(self)
 	_draw_residents()
 	guards.draw(self)
+	npcs.draw(self)
 
 # Penjaga digambar oleh defense/guards.gd.
 func _draw_residents():
