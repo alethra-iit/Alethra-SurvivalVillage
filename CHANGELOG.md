@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.10.0 (versionCode 11) - Tahap 10: pertahanan desa dan raid
+### Baru
+- Bangunan: Tembok Batu (HP 500), Gerbang (dilewati pemain, menahan monster), Menara Pemanah (kerusakan dan jangkauan naik per level).
+- Tembok, Tembok Batu, dan Gerbang menempel ke kisi 48 piksel sehingga bisa disusun rapat; PUTAR menentukan arah mendatar/tegak.
+- Peringatan raid sekitar 27 detik sebelum malam: arah, jumlah gelombang, jumlah monster, dan penanda di peta.
+- Raid bergelombang. Penyerang datang dari satu arah dan mengincar bangunan.
+- Kesulitan (gelombang, jumlah, jenis, HP, serangan) mengikuti Village Level, bukan nomor hari. Lihat `data/raids.json`.
+- Penjaga bertarung di gerbang/menara (maks. 6 aktif), bisa terluka, pulih saat pagi. Kekuatannya mengikuti Happiness dan Village Level (`data/guards.json`).
+- Kerusakan bangunan: bar HP, retakan, dan puing. Puing tidak berfungsi; bisa dibangun ulang (setengah biaya) atau dibersihkan.
+- Hadiah raid: bahan, XP, XP desa; bonus 50% bahan bila tidak ada bangunan hancur.
+- Panel debug: halaman "Pertahanan". Tes headless `tests/smoke_defense.gd`.
+
+### Diubah
+- Bangunan yang HP-nya habis menjadi puing, tidak lagi lenyap.
+- Malam diperpanjang sampai raid selesai (batas 150 detik); setelah itu sisa monster mundur tanpa hadiah.
+- Pingsan saat raid mengakhiri raid tanpa hadiah.
+- Jumlah monster raid tidak lagi `2 + hari`. Pemain di hari tinggi dengan Village Level rendah akan mendapat raid lebih ringan.
+- Menara lama tidak menembak selagi pertama kali dibangun.
+- Tabel raid pindah dari `data/spawns.json` ke `data/raids.json`.
+
+### Diperbaiki
+- **Village Level dan XP desa ter-reset ke 1 / 0 setiap save dimuat** (bug 1.9.0). Nilai yang sudah terlanjur tersimpan ulang sebagai 1 tidak bisa dikembalikan.
+- Monster bisa menembus tembok bila ada pohon/batu yang lebih dekat.
+
+### Migrasi save v1-v10 -> v11
+Otomatis saat dimuat. Menambah keadaan raid kosong. Penduduk, Village Level, bangunan, dan inventaris dipertahankan.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.9.0 atau lebih lama.
+
 ## 1.8.0 (versionCode 9) - Tahap 8: bangunan dan gudang
 ### Baru
 - Menu bangunan dengan ghost preview hijau/merah dan penempatan melalui tombol AKSI.

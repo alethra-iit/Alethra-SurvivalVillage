@@ -78,7 +78,7 @@ static func harvest(plot: Dictionary) -> bool:
 
 static func tick(delta: float) -> void:
 	for plot in Game.s.things:
-		if plot.k != "farm": continue
+		if plot.k != "farm" or plot.get("ruined", false): continue
 		plot["water"] = maxf(0.0, float(plot.get("water", 0.0)) - delta)
 		var id = str(plot.get("crop", ""))
 		if id != "" and float(plot.get("water", 0.0)) > 0.0:
@@ -86,7 +86,7 @@ static func tick(delta: float) -> void:
 
 static func daily_produce() -> void:
 	for building in Game.s.things:
-		if not Game.animals.has(building.k): continue
+		if not Game.animals.has(building.k) or building.get("ruined", false): continue
 		var d = Game.animals[building.k]
 		var amount = int(d.daily) if randf() <= float(d.chance) else 0
 		if amount > 0:

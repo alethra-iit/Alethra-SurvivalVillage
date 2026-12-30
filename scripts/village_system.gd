@@ -5,7 +5,7 @@ const PROFESSIONS = ["farmer", "woodcutter", "miner", "guard"]
 static func housing_capacity() -> int:
 	var total := 0
 	for b in Game.s.things:
-		if b.get("k", "") == "house" and not b.get("under_construction", false):
+		if b.get("k", "") == "house" and not b.get("under_construction", false) and not b.get("ruined", false):
 			total += int(Game.villagers.housing_per_house) * int(b.get("level", 1))
 	return total
 
@@ -41,6 +41,10 @@ static func add_xp(amount: int) -> void:
 
 static func daily_update() -> void:
 	var residents: Array = Game.s.residents
+	# Penjaga yang terluka pulih saat pagi.
+	for r in residents:
+		r.erase("hp")
+		r.erase("down")
 	if residents.is_empty():
 		return
 	var food_need := int(Game.villagers.food_per_resident) * residents.size()

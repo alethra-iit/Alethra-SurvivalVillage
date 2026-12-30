@@ -1,4 +1,4 @@
-# Survival Village (v1.8.0 - Tahap 8)
+# Survival Village (v1.10.0 - Tahap 10)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -78,9 +78,17 @@ Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enab
 hud, layout (posisi tombol), settings, debug_panel, main.
 `scripts/combat/` combat (serangan), arrow, weapon_art. `scripts/enemies/` art, loot. `scripts/pool.gd`.
 `scripts/crafting/` crafting (aturan), screen (layar Resep). `scripts/farming.gd` aturan tanaman/ternak; `scripts/farm_screen.gd` layar Ladang. `scripts/world/` gen (peta), art.
+`scripts/defense/` raid (aturan), banner, towers, guards, art, debug_defense.
 `scripts/character/` gear (aturan peralatan dan atribut), screen (layar Karakter).
 `scripts/inventory/` items (aturan), screen (layar Tas), icon (gambar item).
 `scripts/menu/` menu (kontrol layar), pages (isi menu), slots (pilih slot), widgets.
+## Tahap 10 — Pertahanan dan raid
+- Susun Tembok Batu dan Gerbang (menempel kisi; PUTAR untuk arah). Gerbang bisa dilewati pemain.
+- Sebelum malam muncul peringatan arah serangan. Kesulitan mengikuti Village Level (lihat layar DESA).
+- Menara Pemanah menembak otomatis; tugaskan penduduk sebagai Penjaga di layar DESA.
+- Bangunan hancur menjadi puing: dekati, AKSI, lalu Bangun ulang.
+- Data: `data/raids.json` (gelombang dan hadiah), `data/guards.json`, `data/buildings.json` (`attack`, `segment`, `passable`).
+
 ## Belum ada
 Skill, NPC, quest, cuaca/musim, wilayah lain,
 kerajaan, perdagangan, minimap, audio, sprite pixel art.

@@ -4,6 +4,7 @@ const Layout = preload("res://scripts/layout.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
+const Banner = preload("res://scripts/defense/banner.gd")
 var stick = Vector2.ZERO
 var finger = -1
 var origin = Vector2.ZERO
@@ -72,13 +73,14 @@ func _draw():
 		if Game.items[k].get("hud", false): inv.append("%s %d" % [Game.items[k].name, Game.s.inv[k]])
 	text(o + Vector2(0,80), "  ".join(inv))
 	var ammo = "  Panah %d" % Game.count("arrow") if Game.Gear.weapon_type() == "bow" else ""
-	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.s.residents.size(), ammo])
+	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, ("MALAM - RAID!" if Game.s.raid.get("phase", "") == "active" else "Malam") if Game.night() else "Siang", Game.s.residents.size(), ammo])
 	var k = m.world.selected_build_id()
 	if k != "":
 		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])
 	text(o + Vector2(0,146), "Gudang %d/%d" % [Game.inventory_used(), Game.storage_capacity()])
 	text(o + Vector2(0,168), Game.msg)
 	if m.flash > 0: text(o + Vector2(0,190), "Tersimpan otomatis", 14)
+	Banner.paint(self, v, ins)
 
 # Kotak kosong menampilkan nomor dan membuka Tas saat ditekan.
 func _draw_quick(i):

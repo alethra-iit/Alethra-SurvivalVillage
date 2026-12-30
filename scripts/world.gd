@@ -3,10 +3,13 @@ const Art = preload("res://scripts/world/art.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Village = preload("res://scripts/village_system.gd")
-const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse"]
+const Towers = preload("res://scripts/defense/towers.gd")
+const Guards = preload("res://scripts/defense/guards.gd")
+const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower"]
 var build = ""
 var build_rotation = 0
 var shots = []
+var guards = Guards.new()
 
 func pos(t): return Vector2(t.x, t.y)
 
@@ -24,11 +27,18 @@ func is_solid(k) -> bool:
 
 func blocked(p):
 	for t in Game.s.things:
-		if p.distance_to(pos(t)) < 24 and is_solid(t.k): return true
+		if p.distance_to(pos(t)) < 24 and is_solid(t.k) and not t.get("ruined", false) \
+				and not Game.buildings.get(t.k, {}).get("passable", false): return true
 	return false
 
-func can_place(p):
-	return p.length() < 420 and nearest(p, 52) == null
+func can_place(p, id := ""):
+	if p.length() >= 420: return false
+	var segment = BuildingSystem.is_segment(id if id != "" else selected_build_id())
+	for t in Game.s.things:
+		# Sesama tembok/gerbang boleh berdampingan di kisi.
+		var reach = 44.0 if segment and BuildingSystem.is_segment(t.k) else 52.0
+		if p.distance_to(pos(t)) < reach: return false
+	return true
 
 func selected_build_id() -> String:
 	if build is int:
@@ -47,7 +57,9 @@ func interact(p, front) -> String:
 		return ""
 	var t = nearest(p, 60)
 	if t == null: return ""
-	if Game.resources.has(t.k):
+	if t.get("ruined", false):
+		get_parent().menu.open_building(t)
+	elif Game.resources.has(t.k):
 		harvest(t)
 	elif t.k == "farm":
 		if t.get("under_construction", false): Game.msg = "Ladang masih dibangun"
@@ -94,22 +106,13 @@ func respawn(delta, player_pos):
 
 # Ada stasiun jenis "kind" di dekat p?
 func near_station(p, kind) -> bool:
-	return Game.s.things.any(func(t): return t.k == kind and not t.get("under_construction", false) and p.distance_to(pos(t)) < 90)
+	return Game.s.things.any(func(t): return t.k == kind and BuildingSystem.working(t) and p.distance_to(pos(t)) < 90)
 
 func tick(delta, enemies):
 	BuildingSystem.tick(delta)
 	respawn(delta, get_parent().player.position)
-	for t in Game.s.things:
-		
-		if t.k == "tower":
-			t.cd = t.get("cd", 0.0) - delta
-			if t.cd <= 0:
-				for e in enemies:
-					if e.position.distance_to(pos(t)) < 220:
-						e.hurt(8)
-						shots.append([pos(t), e.position, 0.15])
-						t.cd = 1.0
-						break
+	Towers.tick(delta, enemies, shots)
+	guards.tick(delta, enemies)
 	for sh in shots: sh[2] -= delta
 	shots = shots.filter(func(sh): return sh[2] > 0)
 	queue_redraw()
@@ -117,12 +120,15 @@ func tick(delta, enemies):
 func _draw():
 	Art.paint(self)
 	_draw_residents()
+	guards.draw(self)
 
+# Penjaga digambar oleh defense/guards.gd.
 func _draw_residents():
 	var player_pos: Vector2 = get_parent().player.position
-	var colors = {"farmer":Color("64c96b"),"woodcutter":Color("b9854c"),"miner":Color("aab4c0"),"guard":Color("e65a5a")}
+	var colors = {"farmer":Color("64c96b"),"woodcutter":Color("b9854c"),"miner":Color("aab4c0")}
 	for i in Game.s.residents.size():
 		var resident: Dictionary = Game.s.residents[i]
+		if str(resident.get("profession", "farmer")) == "guard": continue
 		var at: Vector2 = Village.activity_target(resident, i, player_pos)
 		draw_line(at + Vector2(-9, 0), at + Vector2(9, 0), Color("28221c"), 3.0)
 		draw_circle(at + Vector2(0, -8), 5.0, Color("e9bd8c"))

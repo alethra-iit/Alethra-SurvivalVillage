@@ -2,6 +2,7 @@ extends Node2D
 # Satu monster. AI: patroli -> kejar -> serang -> kembali.
 const Art = preload("res://scripts/enemies/art.gd")
 const Loot = preload("res://scripts/enemies/loot.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
 var d
 var kind = ""
@@ -16,12 +17,18 @@ var wait = 0.0
 var windup = 0.0
 var aggro = 0.0  # dipukul dari jauh: tetap mengejar selama ini
 var show_ai = false
+var max_hp = 0.0
+var hp_mult = 1.0  # monster raid menguat sesuai village level
+var atk_mult = 1.0
 
 # Mengatur ulang SEMUA keadaan, karena node bisa bekas monster lain.
 func setup(k, at, is_raid):
 	kind = k
 	d = Game.monsters[k]
-	hp = d.hp
+	hp_mult = 1.0
+	atk_mult = 1.0
+	max_hp = float(d.hp)
+	hp = max_hp
 	position = at
 	home = at
 	target = at
@@ -34,10 +41,17 @@ func setup(k, at, is_raid):
 	aggro = 0.0
 	queue_redraw()
 
+func scale_power(health: float, attack: float):
+	hp_mult = health
+	atk_mult = attack
+	max_hp = float(d.hp) * hp_mult
+	hp = max_hp
+
 func serialize():
-	return {"k":kind,"x":position.x,"y":position.y,"hp":hp,"raid":raid,"cd":cd,"hx":home.x,"hy":home.y,"st":state,"ag":aggro}
+	return {"k":kind,"x":position.x,"y":position.y,"hp":hp,"raid":raid,"cd":cd,"hx":home.x,"hy":home.y,"st":state,"ag":aggro,"hm":hp_mult,"am":atk_mult}
 
 func restore(s):
+	scale_power(float(s.get("hm", 1.0)), float(s.get("am", 1.0)))
 	hp = s.hp
 	cd = s.cd
 	home = Vector2(s.hx, s.hy)
@@ -69,7 +83,7 @@ func tick(delta, player, world):
 	match state:
 		"patrol":
 			if dist < d.see: state = "chase"
-			elif raid: walk(Vector2.ZERO, d.spd * delta, world, true)
+			elif raid: walk(raid_goal(), d.spd * delta, world, true)
 			else:
 				heal(delta)
 				patrol(delta, world)
@@ -87,9 +101,9 @@ func tick(delta, player, world):
 			windup -= delta
 			if windup <= 0:
 				if dist <= d.range + 8 and player.dodge <= 0:
-					var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard")
+					var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard" and not r.get("down", false))
 					var protection = minf(0.4, guards.size() * 0.1)
-					Game.s.hp -= Game.damage_taken(d.atk) * (1.0 - protection)
+					Game.s.hp -= Game.damage_taken(d.atk * atk_mult) * (1.0 - protection)
 				cd = 1.0
 				state = "chase"
 		"return":
@@ -101,7 +115,7 @@ func tick(delta, player, world):
 
 # Monster liar yang tidak bertarung pulih 25% HP per detik.
 func heal(delta):
-	hp = min(float(d.hp), hp + d.hp * 0.25 * delta)
+	hp = min(max_hp, hp + max_hp * 0.25 * delta)
 
 func patrol(delta, world):
 	if position.distance_to(target) < 4 or wait <= 0:
@@ -109,15 +123,41 @@ func patrol(delta, world):
 		target = home + Vector2.from_angle(randf() * TAU) * randf() * d.patrol
 	if not walk(target, d.spd * 0.45 * delta, world, false): wait = 0.0
 
+# Penyerang mengincar bangunan terdekat. Tembok/gerbang hanya dihancurkan bila
+# menghalangi, dan ladang tidak diincar.
+func raid_goal() -> Vector2:
+	var goal = Vector2.ZERO
+	var best = INF
+	for t in Game.s.things:
+		if t.k == "farm" or not Game.buildings.has(t.k) or t.get("ruined", false) or BuildingSystem.is_segment(t.k): continue
+		var at = Vector2(t.x, t.y)
+		var d = position.distance_squared_to(at)
+		if d < best:
+			best = d
+			goal = at
+	return goal
+
+# Bangunan utuh terdekat yang menghalangi titik p, atau null.
+func obstacle(p: Vector2):
+	var found = null
+	var reach = 28.0
+	for t in Game.s.things:
+		if not Game.buildings.has(t.k) or t.get("ruined", false): continue
+		var d = p.distance_to(Vector2(t.x, t.y))
+		if d < reach:
+			reach = d
+			found = t
+	return found
+
 # Bergerak; bangunan yang menghalangi diserang bila "smash". false = terhalang.
 func walk(goal, step, world, smash) -> bool:
 	var next = position.move_toward(goal, step)
-	var wall = world.nearest(next, 28)
-	if wall != null and Game.buildings.has(wall.k):
+	var wall = obstacle(next)
+	if wall != null:
 		if smash and cd <= 0:
 			cd = 1.0
-			wall.hp -= d.atk
-			if wall.hp <= 0: Game.s.things.erase(wall)
+			if BuildingSystem.damage(wall, d.atk * atk_mult) and Game.s.raid.get("phase", "") == "active":
+				Game.s.raid.destroyed = int(Game.s.raid.destroyed) + 1
 		return false
 	position = next
 	return true

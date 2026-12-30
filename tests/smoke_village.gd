@@ -58,7 +58,7 @@ func _ready():
     main.menu.close()
     var old = {"version":9,"inv":{"wood":123456},"things":[house.duplicate(true)]}
     var migrated = Save.migrate(old, Game.base_state())
-    check(int(migrated.version) == 10 and migrated.residents.is_empty(), "migrasi save v9")
+    check(int(migrated.version) == Save.VERSION and migrated.residents.is_empty(), "migrasi save v9")
     check(int(migrated.inv.wood) == 123456, "item lama overflow tidak dihapus")
     var fresh = Game.base_state()
     check(fresh.residents.is_empty() and int(fresh.village_level) == 1, "state desa baru")

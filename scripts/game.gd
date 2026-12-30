@@ -18,6 +18,8 @@ var resources = _json("resources")
 var crops = _json("crops")
 var animals = _json("animals")
 var villagers = _json("villagers")
+var raids = _json("raids")
+var guards = _json("guards")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -35,7 +37,7 @@ func base_state():
 	var stats = {}
 	for k in attributes: stats[k] = 0
 	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"depleted":[],"stats":stats,"points":0,"day":1,"t":0.1,
-		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0}
+		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"}}
 
 func fresh():
 	s = base_state()
@@ -91,7 +93,7 @@ func gain(x):
 		msg = "Naik level!"
 
 func population():
-	return s.things.filter(func(t): return t.k == "house" and not t.get("under_construction", false)).size()
+	return s.things.filter(func(t): return t.k == "house" and BuildingSystem.working(t)).size()
 
 func _write(n):
 	s.saved_at = Time.get_unix_time_from_system()

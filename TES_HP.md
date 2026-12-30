@@ -1,71 +1,39 @@
-# Langkah tes di HP (1.7.0)
-Pasang APK baru DI ATAS versi lama (jangan uninstall) agar migrasi save v1-v7 dapat diuji. Buat cadangan slot penting terlebih dahulu.
+# Tes HP — Tahap 10 (v1.10.0)
+Pasang APK di atas versi lama (JANGAN uninstall). Simpan cadangan slot penting lebih dulu (JEDA > Simpan ke slot lain).
+Alat uji: DBG > "Pertahanan >" (tombol paling akhir di halaman DBG).
 
-## Migrasi dan fitur lama
-1. Muat save lama: bahan, peralatan, bangunan, monster, dan posisi tetap benar.
-2. Simpan, keluar, lalu muat ulang. Pastikan slot tidak rusak dan item pertanian baru mulai dari 0.
-3. Uji Tas, quick slot, Karakter, crafting lama, senjata, monster, raid, autosave, jeda, dan tombol Kembali Android.
+## Save lama
+1. Muat save 1.9.0. Penduduk, bangunan, bahan, dan posisi tetap ada.
+2. Buka DESA: Village Level sama seperti yang tersimpan. Simpan, tutup aplikasi, buka, muat: level TIDAK kembali ke 1.
+3. DBG > Pertahanan > Buat Save v10 (butuh slot kosong), lalu muat dari slot itu.
 
-## Pertanian
-4. Bangun Workbench, buat Cangkul dan beberapa benih (Wortel, Kentang, Gandum, Tomat, Jagung).
-5. Bangun Ladang, dekati, tekan AKSI. Layar Ladang harus terbuka.
-6. Tekan Cangkul, pilih benih, tekan Tanam, lalu Siram.
-7. Keluar dari layar Ladang dan biarkan game berjalan. Kembali setelah pertumbuhan berlangsung; siram lagi jika air habis.
-8. Buat Pupuk di Workbench, berikan sebelum panen, lalu panen saat 100%. Pastikan kualitas Unggul dan hasil bertambah.
-9. Uji panen tanpa pupuk tetapi dengan sisa air (Bagus), serta panen tanpa pupuk dan tanpa sisa air (Biasa).
-10. Simpan dan muat saat tanaman sedang tumbuh. Periksa pertumbuhan, air, dan status pupuk tetap tersimpan.
+## Membangun
+4. BANGUN: Tembok Batu, Gerbang, dan Menara Pemanah ada di daftar (geser daftar dengan jari).
+5. Susun 3-4 Tembok Batu dan 1 Gerbang berjajar; pastikan menempel rapat. PUTAR mengubah mendatar/tegak.
+6. Jalan menembus Gerbang (bisa) dan Tembok (tidak bisa).
+7. Ghost Menara Pemanah menampilkan lingkaran jangkauan.
+8. Cek apakah cukup mudah menempatkan tembok dengan jari.
 
-## Ternak dan memasak
-11. Bangun Kandang Ayam dan Kandang Sapi. Lewati satu hari game; pastikan Telur dan Susu bertambah.
-12. Bangun Dapur, dekati, tekan AKSI. Buat Sup Sayur dan Roti; pastikan bahan berkurang dan makanan masuk Tas.
-13. Pakai Sup Sayur/Roti dari Tas atau quick slot dan pastikan HP pulih.
+## Raid
+9. Tunggu siang berakhir (atau DBG > Peringatan Raid): spanduk, arah, hitung mundur, dan penanda di peta muncul.
+10. Saat malam, monster datang dari arah itu; spanduk menampilkan gelombang dan jumlah yang dikalahkan.
+11. DBG > Village Lv +1 beberapa kali, lalu Mulai Raid Kini: gelombang dan monster bertambah. Layar DESA menunjukkan angka yang sama.
+12. Kalahkan semua: spanduk hijau, bahan dan XP bertambah. Gudang penuh memberi keterangan.
+13. DBG > Mulai Raid Kini, lalu Habiskan Waktu: monster hilang, tanpa hadiah.
+14. Biarkan diri pingsan saat raid: raid berakhir, tidak pingsan berulang.
 
-## Debug dan pemeriksaan akhir
-14. DBG > +Paket Tani, Buat Kandang, Panen Siap. Pastikan alat, benih, pupuk, kandang, dan panen uji tersedia.
-15. DBG > Buat Save v7 di slot kosong, muat, dan pastikan migrasi ke save v8 berhasil.
-16. Uji build APK landscape, tombol sentuh, area aman/notch, dan performa setelah beberapa hari game.
+## Penjaga, menara, kerusakan
+15. DBG > +3 Penjaga, Buat Benteng, Mulai Raid Kini: penjaga bergerak menyerang, menara menembak.
+16. Penjaga yang terluka tergeletak, lalu pulih esok pagi.
+17. DBG > Rusak Bangunan: bar HP dan retakan tampil. AKSI memperbaiki (2 Kayu).
+18. DBG > Hancurkan Terdekat: jadi PUING. AKSI > Bangun ulang; coba juga Bersihkan puing.
+19. Rumah/Gudang/Workbench yang jadi puing tidak memberi kapasitas penduduk/gudang/resep.
 
+## Simpan di tengah raid dan performa
+20. Saat gelombang 2, SIMPAN, tutup paksa aplikasi, MUAT: gelombang, jumlah monster, dan sisa waktu berlanjut.
+21. Minimalkan aplikasi saat peringatan, buka lagi: peringatan dan arah sama.
+22. DBG > Village Lv +1 sampai 10, Buat Benteng, Mulai Raid Kini, nyalakan FPS: catat FPS saat ramai.
+23. Cek spanduk tidak menutupi tombol pada layar Anda (notch, rasio 20:9).
 
-# Tambahan tes HP — Tahap 8 (v1.8.0)
-Pasang APK v1.8.0 di atas versi lama (jangan uninstall) agar migrasi save v1-v8 dapat diuji. Buat cadangan slot penting terlebih dahulu.
-
-## Menu dan penempatan bangunan
-1. Tekan BANGUN. Pastikan daftar bangunan tampil dan dapat digulir.
-2. Pilih Rumah atau Workbench. Menu tertutup dan ghost preview tampil di depan karakter.
-3. Gerakkan karakter dan pastikan preview mengikuti arah hadap.
-4. Tekan PUTAR beberapa kali; indikator berubah 0°, 90°, 180°, 270°. Tombol V juga memutar.
-5. Coba lokasi terhalang: preview merah dan AKSI tidak boleh menghabiskan bahan.
-6. Tempatkan di lokasi valid: bahan terpotong dan timer konstruksi tampil.
-7. Tunggu sampai selesai; bangunan berubah menjadi siap digunakan.
-
-## Upgrade dan bongkar
-8. Dekati bangunan selesai dan tekan AKSI. Upgrade bangunan; pastikan bahan terpotong dan timer upgrade berjalan.
-9. Tunggu selesai dan periksa level/HP bangunan. Ulangi sampai Lv 3 dan pastikan upgrade berikutnya tidak tersedia.
-10. Bongkar bangunan; pastikan 50% bahan biaya pembangunan dan upgrade dikembalikan.
-
-## Gudang dan item lama
-11. Buat Gudang dari menu BANGUN. Tunggu konstruksi selesai; kapasitas bertambah 200 per level.
-12. Upgrade Gudang; setelah selesai kapasitas bertambah lagi 200.
-13. Muat save lama dengan jumlah item di atas 500. Pastikan jumlah item tidak berkurang setelah migrasi.
-14. Saat inventaris penuh, coba ambil item baru. Pastikan item lama tidak terhapus dan HUD menampilkan kapasitas.
-15. Bongkar Gudang saat inventaris di atas kapasitas baru. Pastikan item tetap ada walaupun kapasitas sekarang terlampaui.
-
-## Regresi dan debug
-16. Gunakan Workbench, Pandai Besi, dan Dapur; resep lama tetap dapat dibuat.
-17. Uji pertanian, panen, ternak, crafting, combat, Tas, Karakter, save, load, dan autosave.
-18. Buka DBG/F1. Gunakan Buat Gudang, Selesaikan Bangunan, dan Tes Kapasitas.
-19. Tutup/minimalkan aplikasi ketika konstruksi berjalan, buka kembali, dan pastikan timer berlanjut dari save terakhir.
-
-
-## Tahap 9 — Penduduk dan Village Management
-1. Buka menu BANGUN dan bangun Rumah; tunggu konstruksi selesai.
-2. Buka tombol DESA (atau tekan M) dan periksa kapasitas penduduk.
-3. Rekrut penduduk; pastikan nama, profesi awal Petani, dan Happiness tampil.
-4. Rekrut sampai kapasitas rumah penuh; rekrut berikutnya harus ditolak.
-5. Ubah profesi ke Penebang, Penambang, dan Penjaga. Pastikan hanya satu profesi aktif per penduduk.
-6. Tunggu satu hari game. Pastikan penebang menambah kayu, penambang menambah batu, petani menambah makanan, dan kebutuhan makanan dikonsumsi.
-7. Kosongkan makanan melalui panel debug; lewati satu hari dan pastikan Happiness turun.
-8. Periksa karakter penduduk tergambar di peta, berpindah titik visual sesuai profesi/area kerja.
-9. Naikkan XP desa dan pastikan Village Level bertambah.
-10. Simpan, tutup game, muat ulang, lalu pastikan nama, profesi, Happiness, dan Village Level tetap ada.
-11. Muat save Tahap 8; pastikan bangunan, item, inventory overflow, pertanian, ternak, crafting, dan combat tetap tersedia.
+## Regresi
+24. Pertanian, ternak, crafting, Tas, Karakter, senjata, autosave, tombol Kembali Android.

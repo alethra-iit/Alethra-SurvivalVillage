@@ -43,7 +43,41 @@
       "stone": 9
     },
     "max_level": 3,
-    "storage_capacity": 0
+    "storage_capacity": 0,
+    "attack": {
+      "dmg": 8,
+      "range": 220,
+      "cd": 1.0,
+      "dmg_per_level": 0,
+      "range_per_level": 0,
+      "color": "ffe93b"
+    }
+  },
+  "archer_tower": {
+    "name": "Menara Pemanah",
+    "hp": 160,
+    "cost": {
+      "wood": 22,
+      "stone": 18,
+      "fiber": 6
+    },
+    "build_time": 20,
+    "upgrade_time": 14,
+    "upgrade_cost": {
+      "wood": 14,
+      "stone": 12,
+      "fiber": 4
+    },
+    "max_level": 3,
+    "storage_capacity": 0,
+    "attack": {
+      "dmg": 14,
+      "range": 290,
+      "cd": 1.1,
+      "dmg_per_level": 5,
+      "range_per_level": 25,
+      "color": "f4efe0"
+    }
   },
   "wall": {
     "name": "Tembok",
@@ -57,7 +91,42 @@
       "wood": 3
     },
     "max_level": 3,
-    "storage_capacity": 0
+    "storage_capacity": 0,
+    "segment": true
+  },
+  "stone_wall": {
+    "name": "Tembok Batu",
+    "hp": 500,
+    "cost": {
+      "stone": 10,
+      "wood": 2
+    },
+    "build_time": 8,
+    "upgrade_time": 8,
+    "upgrade_cost": {
+      "stone": 8
+    },
+    "max_level": 3,
+    "storage_capacity": 0,
+    "segment": true
+  },
+  "gate": {
+    "name": "Gerbang",
+    "hp": 350,
+    "cost": {
+      "wood": 14,
+      "stone": 6
+    },
+    "build_time": 12,
+    "upgrade_time": 10,
+    "upgrade_cost": {
+      "wood": 8,
+      "stone": 6
+    },
+    "max_level": 3,
+    "storage_capacity": 0,
+    "segment": true,
+    "passable": true
   },
   "workbench": {
     "name": "Workbench",

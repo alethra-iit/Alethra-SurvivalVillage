@@ -11,6 +11,7 @@ const Items = preload("res://scripts/inventory/items.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
 const Farming = preload("res://scripts/farming.gd")
 const Village = preload("res://scripts/village_system.gd")
+const Raid = preload("res://scripts/defense/raid.gd")
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
@@ -52,6 +53,7 @@ func reset():
 	hud.release()
 	enemies.restore(Game.s.enemies)
 	world.shots = []
+	world.guards.reset()
 	combat.clear()
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 
@@ -152,6 +154,10 @@ func _process(delta):
 	Game.s.t += delta / 180.0
 	enemies.tick(delta, player, world)
 	combat.tick(delta, enemies)
+	Raid.tick(delta, enemies)
+	# Malam diperpanjang selama raid belum selesai.
+	if Game.s.t >= 1 and Raid.active():
+		Game.s.t = 0.999
 	if Game.s.t >= 1:
 		Game.s.t = 0.0
 		Game.s.day += 1
@@ -167,6 +173,8 @@ func _process(delta):
 		Game.add("wood", -int(Game.s.inv.wood / 4))
 		player.position = Vector2(0, 60)
 		Game.msg = "Kamu pingsan. Sebagian kayu hilang."
+		# Raid berakhir agar tidak pingsan berulang di tengah penyerang.
+		if Raid.active(): Raid.finish(enemies, "kalah")
 	flash -= delta
 	auto_t += delta
 	if auto_t >= (test_interval if test_interval > 0 else float(Settings.interval)):

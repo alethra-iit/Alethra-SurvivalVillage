@@ -1,5 +1,6 @@
 extends Node2D
-# Daftar monster aktif, pool, spawn, raid malam, serta simpan/pulihkan.
+# Daftar monster aktif, pool, spawn liar, serta simpan/pulihkan.
+# Aturan raid ada di scripts/defense/raid.gd.
 const Enemy = preload("res://scripts/enemy.gd")
 const Pool = preload("res://scripts/pool.gd")
 var list = []
@@ -8,9 +9,11 @@ var show_ai = false  # panel debug
 
 # Monster yang mati dikembalikan ke pool di sini (bukan saat dipukul),
 # sehingga node tidak dipakai ulang selagi masih diproses.
-func sweep():
+func sweep(count := true):
 	for i in range(list.size() - 1, -1, -1):
 		if not list[i].active:
+			if count and list[i].raid and list[i].hp <= 0 and Game.s.raid.get("phase", "") == "active":
+				Game.s.raid.killed = int(Game.s.raid.killed) + 1
 			pool.give(list[i])
 			list.remove_at(i)
 
@@ -26,7 +29,17 @@ func spawn(kind, p, raid):
 
 func clear():
 	for e in list: e.active = false
+	# Tidak menghitung korban: dipakai saat memuat save lain.
+	sweep(false)
+
+func raiders():
+	return alive().filter(func(e): return e.raid)
+
+func despawn_raiders():
 	sweep()
+	for e in list:
+		if e.raid: e.active = false
+	sweep(false)
 
 func serialize():
 	return alive().map(func(e): return e.serialize())
@@ -49,12 +62,6 @@ static func pick(table: Array, day: int, roll: float) -> String:
 func tick(delta, player, world):
 	sweep()
 	var day = int(Game.s.day)
-	# Raid sekali per hari; ditandai di save agar tidak hilang atau dobel.
-	if Game.night() and int(Game.s.raid_day) != day:
-		Game.s.raid_day = day
-		Game.msg = "Monster menyerang desa!"
-		for i in 2 + day:
-			spawn(pick(Game.spawns.raid, day, randf()), Vector2.from_angle(randf() * TAU) * 600, true)
 	Game.s.spawn_timer -= delta
 	if Game.s.spawn_timer <= 0 and list.size() < Game.spawns.max_wild:
 		Game.s.spawn_timer = Game.spawns.interval

@@ -42,7 +42,7 @@ func _ready():
 	DirAccess.make_dir_recursive_absolute(Save.dir)
 	wipe()
 	for id in ["skeleton", "orc"]: check(Game.monsters.has(id) and Game.loot.has(id), "monster " + id)
-	for table in [Game.spawns.west, Game.spawns.east, Game.spawns.raid]:
+	for table in [Game.spawns.west, Game.spawns.east, Game.raids.levels[-1].mix]:
 		for row in table: check(Game.monsters.has(row.k), "spawn " + row.k)
 	check(Enemies.pick(Game.spawns.east, 1, 0.99) == "wolf" and Enemies.pick(Game.spawns.east, 3, 0.99) == "orc", "tabel spawn per hari")
 

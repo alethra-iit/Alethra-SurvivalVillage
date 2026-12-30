@@ -23,7 +23,7 @@ static func paint(e):
 			e.draw_circle(Vector2.ZERO, r, col)
 	var eyes = Color("c03020") if e.kind in ["skeleton", "orc"] else Color.BLACK
 	for x in [-4, 4]: e.draw_circle(Vector2(x, -7 if e.kind == "skeleton" else -3), 2, eyes)
-	e.draw_rect(Rect2(-14, -r - 9, 28.0 * max(e.hp, 0) / d.hp, 4), Color.RED)
+	e.draw_rect(Rect2(-14, -r - 9, 28.0 * max(e.hp, 0) / e.max_hp, 4), Color.RED)
 	if e.show_ai:
 		e.draw_string(ThemeDB.fallback_font, Vector2(-30, r + 14), e.state, HORIZONTAL_ALIGNMENT_CENTER, 60, 11)
 		e.draw_arc(Vector2.ZERO, d.see, 0, TAU, 48, Color(1, 1, 0, 0.25), 1)

@@ -170,7 +170,7 @@ func _ready():
 	panel.run("old6")
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(Save.path(1)))
 	check(int(raw.version) == 6 and not raw.has("depleted") and not raw.inv.has("arrow"), "bentuk v6")
-	check(main.load_slot(1) and int(Game.s.version) == 10, "muat v6")
+	check(main.load_slot(1) and int(Game.s.version) == Save.VERSION, "muat v6")
 	check(Game.count("arrow") == 50 and Game.count("wood") == 137 and Gear.weapon_type() == "bow", "panah awal")
 	check(Game.s.depleted.size() == 1 and kinds("house").size() == 1 and kinds("iron").size() == 8, "sumber daya v6")
 	main.save_game()

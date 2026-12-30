@@ -5,6 +5,7 @@ const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const VillageSystem = preload("res://scripts/village_system.gd")
+const Defense = preload("res://scripts/defense/debug_defense.gd")
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -14,10 +15,14 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
 	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
-	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"]]
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"]]
 var main
 var open = false
 var fps = false
+var page = 0  # 0 = umum, 1 = pertahanan
+
+func actions() -> Array:
+	return ACTIONS if page == 0 else Defense.ACTIONS
 
 func toggle_pos():
 	var v = get_viewport_rect().size
@@ -28,7 +33,11 @@ func rect(i):
 	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 95 + (i / 5) * 48, 150, 44)
 
 func run(id):
+	if id.begins_with("d_"):
+		Defense.run(self, id)
+		return
 	match id:
+		"defense": page = 1
 		"items":
 			for k in Game.items:
 				if Game.items[k].get("hud", false): Game.add(k, 20)
@@ -44,8 +53,12 @@ func run(id):
 		"heal": Game.s.hp = Game.max_hp()
 		"night":
 			if not Game.night(): Game.s.t = Game.NIGHT + 0.001
-		"morning": Game.s.t = 1.0
-		"clear": main.enemies.clear()
+		"morning":
+			Defense.abort(main)
+			Game.s.t = 1.0
+		"clear":
+			if Game.s.raid.get("phase", "") != "none": Defense.abort(main)
+			main.enemies.clear()
 		"fps": fps = not fps
 		"auto":
 			if main.autosave(): Game.msg = "Autosave ke slot %d" % Game.active
@@ -149,6 +162,19 @@ func _strip_new(old):
 		old.inv.erase(key)
 	for k in ["fiber", "herb", "coal", "copper", "iron", "axe", "pickaxe", "arrow"]: old.inv.erase(k)
 
+# Save Tahap 9: tanpa raid, puing, dan bangunan baru. Desa tetap ada.
+func _strip_stage10(old):
+	old.erase("raid")
+	old.things = old.things.filter(func(t): return t.k not in ["stone_wall", "gate", "archer_tower"])
+	for t in old.things:
+		t.erase("ruined")
+	for r in old.residents:
+		r.erase("hp")
+		r.erase("down")
+	for e in old.enemies:
+		e.erase("hm")
+		e.erase("am")
+
 # Pedang -> tombak -> busur; yang belum ada dibuat gratis.
 func next_weapon():
 	var order = ["sword", "spear", "bow"]
@@ -169,6 +195,10 @@ func make_old_save(version):
 		main.pack()
 		var old = Game.s.duplicate(true)
 		old.version = version
+		if version >= 10:
+			_strip_stage10(old)
+			Game.msg = ("Save v%d dibuat di slot %d" if Save.write(n, old) else "Gagal menulis v%d di slot %d") % [version, n]
+			return
 		_strip_new(old)
 		if version < 6:
 			for e in old.enemies:
@@ -178,6 +208,10 @@ func make_old_save(version):
 		if version < 5:
 			old.sword = Gear.sword_level()
 			for key in ["equip", "gear", "stats", "points"]: old.erase(key)
+		old.erase("raid")
+		for e in old.enemies:
+			e.erase("hm")
+			e.erase("am")
 		if version < 4: old.erase("quick")
 		if version < 3: old.erase("saved_at")
 		else:
@@ -202,10 +236,11 @@ func _input(e):
 		get_viewport().set_input_as_handled()
 		return
 	if not open: return
-	for i in ACTIONS.size():
+	for i in actions().size():
 		if rect(i).has_point(e.position):
-			run(ACTIONS[i][0])
 			get_viewport().set_input_as_handled()
+			run(actions()[i][0])
+			return
 
 func _process(_delta): queue_redraw()
 
@@ -219,7 +254,7 @@ func _draw():
 		draw_string(font, Vector2(v.x - Layout.current_insets(v).z - 340, Layout.current_insets(v).y + 112),
 			"FPS %d  Monster %d  Node %d  Panah %d" % [Engine.get_frames_per_second(), main.enemies.list.size(), main.enemies.pool.created, main.combat.arrows.size()], HORIZONTAL_ALIGNMENT_CENTER, 200, 16)
 	if not open: return
-	for i in ACTIONS.size():
+	for i in actions().size():
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
-		draw_string(font, r.position + Vector2(0,29), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)
+		draw_string(font, r.position + Vector2(0,29), actions()[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)

@@ -13,7 +13,8 @@ static func begin_build(world, id: String) -> bool:
 static func place(world, at: Vector2) -> bool:
     var id = world.selected_build_id()
     if id == "": return false
-    if not world.can_place(at):
+    at = snap(id, at)
+    if not world.can_place(at, id):
         Game.msg = "Lokasi tidak valid atau terlalu dekat bangunan lain"
         return false
     var data = Game.buildings[id]
@@ -28,11 +29,62 @@ static func place(world, at: Vector2) -> bool:
     Game.msg = "%s mulai dibangun" % data.name
     return true
 
+# Tembok dan gerbang menempel ke kisi 48 piksel agar bisa disusun rapat.
+const GRID = 48.0
+
+static func is_segment(id: String) -> bool:
+    return Game.buildings.get(id, {}).get("segment", false)
+
+static func snap(id: String, at: Vector2) -> Vector2:
+    return at.snapped(Vector2(GRID, GRID)) if is_segment(id) else at
+
+# Bangunan yang selesai dan tidak hancur.
+static func working(building: Dictionary) -> bool:
+    return not building.get("under_construction", false) and not building.get("ruined", false)
+
+static func max_hp(building: Dictionary) -> float:
+    return float(Game.buildings[building.k].hp) * int(building.get("level", 1))
+
+# Mengembalikan true bila serangan ini membuat bangunan hancur menjadi puing.
+static func damage(building: Dictionary, amount: float) -> bool:
+    if building.get("ruined", false): return false
+    building["hp"] = maxf(0.0, float(building.hp) - amount)
+    if building.hp > 0: return false
+    building["ruined"] = true
+    building["under_construction"] = false
+    building["construction_left"] = 0.0
+    building.erase("upgrade_pending")
+    building.erase("pending_paid")
+    if building.k == "farm":
+        building.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, true)
+    Game.msg = "%s hancur!" % Game.buildings[building.k].name
+    return true
+
+# Membangun ulang puing: setengah biaya awal, dibulatkan ke atas.
+static func rebuild_cost(building: Dictionary) -> Dictionary:
+    var cost: Dictionary = Game.buildings[building.k].cost
+    var out = {}
+    for id in cost: out[id] = ceili(float(cost[id]) * 0.5)
+    return out
+
+static func rebuild(building: Dictionary) -> bool:
+    if not building.get("ruined", false) or not Game.pay(rebuild_cost(building)): return false
+    var data = Game.buildings[building.k]
+    building.erase("ruined")
+    building["hp"] = max_hp(building)
+    building["under_construction"] = true
+    building["construction_left"] = float(data.get("build_time", 0.0))
+    Game.msg = "%s mulai dibangun ulang" % data.name
+    return true
+
 static func upgrade(building: Dictionary) -> bool:
     var id = str(building.get("k", ""))
     if not Game.buildings.has(id): return false
     var data = Game.buildings[id]
     var level = int(building.get("level", 1))
+    if building.get("ruined", false):
+        Game.msg = "Bangun ulang puing terlebih dahulu"
+        return false
     if building.get("under_construction", false):
         Game.msg = "Bangunan masih dalam konstruksi"
         return false
@@ -53,6 +105,10 @@ static func demolish(building: Dictionary) -> bool:
     var paid: Dictionary = building.get("paid", {}).duplicate(true)
     var pending: Dictionary = building.get("pending_paid", {})
     var refund = {}
+    if building.get("ruined", false):
+        Game.s.things.erase(building)
+        Game.msg = "Puing dibersihkan"
+        return true
     for id in paid: refund[id] = int(floor(float(paid[id]) * REFUND_RATE))
     for id in pending: refund[id] = int(refund.get(id, 0)) + int(floor(float(pending[id]) * REFUND_RATE))
     Game.s.things.erase(building)
@@ -86,7 +142,7 @@ static func tick(delta: float) -> void:
 static func capacity() -> int:
     var total = 500
     for building in Game.s.things:
-        if building.get("under_construction", false): continue
+        if not working(building): continue
         var data = Game.buildings.get(str(building.get("k", "")), {})
         total += int(data.get("storage_capacity", 0)) * int(building.get("level", 1))
     return total

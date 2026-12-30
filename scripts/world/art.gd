@@ -1,5 +1,7 @@
 extends RefCounted
 # Gambar peta, sumber daya, dan bangunan.
+const Defense = preload("res://scripts/defense/art.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
 
 static func box(w, p, x, y, c): w.draw_rect(Rect2(p - Vector2(x, y) / 2, Vector2(x, y)), c)
 
@@ -12,6 +14,9 @@ static func paint(w):
 	w.draw_circle(Vector2.ZERO, 420, Color("5c8f45"))
 	for t in Game.s.things:
 		var p = w.pos(t)
+		if t.get("ruined", false):
+			Defense.ruin(w, p)
+			continue
 		match t.k:
 			"tree":
 				box(w, p + Vector2(0,10), 8, 18, Color("6b4423"))
@@ -43,7 +48,10 @@ static func paint(w):
 			"tower":
 				box(w, p, 24, 44, Color("77716a"))
 				box(w, p - Vector2(0,24), 34, 10, Color("4d4842"))
-			"wall": box(w, p, 44, 24, Color("8a6236"))
+			"wall": Defense.wall(w, t, p)
+			"stone_wall": Defense.stone_wall(w, t, p)
+			"gate": Defense.gate(w, t, p, _someone_near(w, p))
+			"archer_tower": Defense.archer_tower(w, p)
 			"workbench":
 				box(w, p, 42, 14, Color("c39255"))
 				for x in [-16, 16]: box(w, p + Vector2(x, 14), 6, 16, Color("7a5230"))
@@ -69,7 +77,11 @@ static func paint(w):
 				box(w,p,58,42,Color("9b754b"))
 				w.draw_colored_polygon([p+Vector2(-34,-16),p+Vector2(0,-40),p+Vector2(34,-16)],Color("6d4933"))
 				box(w,p+Vector2(0,10),16,22,Color("4a3527"))
+	Defense.raid_marker(w)
 	for t in Game.s.things:
+		if Game.buildings.has(t.k) and not t.get("ruined", false): Defense.damage(w, t, w.pos(t))
+	for t in Game.s.things:
+		if t.get("ruined", false): continue
 		if t.get("under_construction", false):
 			var bp = w.pos(t)
 			w.draw_arc(bp, 29, 0, TAU, 32, Color("ffd34e"), 3)
@@ -77,16 +89,23 @@ static func paint(w):
 		elif Game.buildings.has(t.k) and int(t.get("level", 1)) > 1:
 			w.draw_string(ThemeDB.fallback_font, w.pos(t) + Vector2(-10,-25), "Lv%d" % int(t.level), HORIZONTAL_ALIGNMENT_CENTER, 30, 11, Color.WHITE)
 	for t in Game.s.things:
-		if Game.buildings.has(t.k) and not t.get("under_construction", false):
+		if Game.buildings.has(t.k) and BuildingSystem.working(t):
 			var direction = Vector2.RIGHT.rotated(float(t.get("rotation", 0)) * PI / 2.0)
 			w.draw_line(w.pos(t) + direction * 15.0, w.pos(t) + direction * 25.0, Color("fff1a8"), 2)
 	if w.selected_build_id() != "":
 		var pl = w.get_parent().player
-		var f = pl.position + pl.face * 56
+		var id = w.selected_build_id()
+		var f = BuildingSystem.snap(id, pl.position + pl.face * 56)
+		if Game.buildings[id].has("attack"):
+			w.draw_arc(f, float(Game.buildings[id].attack.range), 0, TAU, 64, Color(1, 1, 1, 0.3), 2)
 		var tint = Color(0,1,0,0.4) if w.can_place(f) else Color(1,0,0,0.4)
 		box(w, f, 48, 48, tint)
 		w.draw_arc(f, 30, 0, TAU, 32, Color.WHITE, 2)
 		var facing = Vector2.RIGHT.rotated(float(w.build_rotation) * PI / 2.0)
 		w.draw_line(f, f + facing * 24.0, Color.WHITE, 4)
 		w.draw_string(ThemeDB.fallback_font, f + Vector2(-24,-34), "%d°" % (w.build_rotation * 90), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
-	for sh in w.shots: w.draw_line(sh[0], sh[1], Color.YELLOW, 2)
+	for sh in w.shots: w.draw_line(sh[0], sh[1], sh[3], 2)
+
+static func _someone_near(w, p: Vector2) -> bool:
+	if w.get_parent().player.position.distance_to(p) < 52: return true
+	return w.guards.spots.values().any(func(at): return at.distance_to(p) < 40)

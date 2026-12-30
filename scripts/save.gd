@@ -9,7 +9,8 @@ extends RefCounted
 # v8 = data lahan, tanaman, ternak dan hasil harian; item baru otomatis diisi 0.
 # v9 = metadata konstruksi, level, rotasi, biaya refund dan gudang; inventaris lama tidak dipotong.
 # v10 = penduduk, profesi, happiness, village level dan XP; save lama mendapat desa kosong.
-const VERSION = 10
+# v11 = keadaan raid, kekuatan monster raid, bangunan hancur (puing). Desa v10 dipertahankan.
+const VERSION = 11
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
 const STARTER_ARROWS = 50
@@ -73,15 +74,21 @@ static func migrate(d, defaults) -> Dictionary:
 	for thing in d.things:
 		if thing is Dictionary and thing.get("k", "") == "farm":
 			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
-		if thing is Dictionary and str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen","warehouse"]:
+		if thing is Dictionary and str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen","warehouse","stone_wall","gate","archer_tower"]:
 			thing.merge({"level":1,"paid":{},"rotation":0,"under_construction":false,"construction_left":0.0}, false)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
 	if not d.get("residents") is Array: d.residents = []
-	if not d.get("village_level") is int: d.village_level = 1
-	if not d.get("village_xp") is int: d.village_xp = 0
+	# JSON membaca semua angka sebagai float; dulu nilai ini ikut ter-reset tiap dimuat.
+	d.village_level = maxi(1, _number(d.get("village_level"), 1))
+	d.village_xp = maxi(0, _number(d.get("village_xp"), 0))
+	if not d.get("raid") is Dictionary or not d.raid.get("phase") in ["none", "warning", "active"]:
+		d.raid = {"phase":"none"}
 	return d
+
+static func _number(value, fallback: int) -> int:
+	return int(value) if value is float or value is int else fallback
 
 static func _add_village(d):
 	# Tidak mengubah inventaris atau bangunan lama; penduduk dimulai kosong.
