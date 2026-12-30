@@ -4,6 +4,7 @@ const Art = preload("res://scripts/enemies/art.gd")
 const Loot = preload("res://scripts/enemies/loot.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
+const Skills = preload("res://scripts/skills/skills.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
 var d
 var kind = ""
@@ -105,7 +106,7 @@ func tick(delta, player, world):
 				if dist <= d.range + 8 and player.dodge <= 0:
 					var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard" and not r.get("down", false))
 					var protection = minf(0.4, guards.size() * 0.1)
-					Game.s.hp -= Game.damage_taken(d.atk * atk_mult) * (1.0 - protection)
+					Game.s.hp -= Game.damage_taken(d.atk * atk_mult) * (1.0 - protection) * Skills.rally_guard()
 				cd = 1.0
 				state = "chase"
 		"return":

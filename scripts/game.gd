@@ -3,6 +3,7 @@ const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
+const Skills = preload("res://scripts/skills/skills.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
@@ -23,6 +24,7 @@ var guards = _json("guards")
 var npcs = _json("npcs")
 var quests = _json("quests")
 var shop = _json("shop")
+var skills = _json("skills")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -41,7 +43,8 @@ func base_state():
 	for k in attributes: stats[k] = 0
 	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"depleted":[],"stats":stats,"points":0,"day":1,"t":0.1,
 		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"},
-		"coins":int(shop.start_coins),"npcs":{},"quests":{},"tracked":""}
+		"coins":int(shop.start_coins),"npcs":{},"quests":{},"tracked":"",
+		"skills":{},"skill_points":0,"mp":-1.0,"cooldowns":{},"buffs":{}}
 
 func fresh():
 	s = base_state()
@@ -49,10 +52,13 @@ func fresh():
 	s.inv.merge({"wood":15,"stone":8,"food":3}, true)
 	s.things = Gen.trees_and_rocks()
 	s.things.append_array(Gen.extra(resources, s.things))
+	s.mp = max_mp()
 
 func night(): return s.t > NIGHT
 func max_hp(): return 100 + 12 * (int(s.lvl) - 1) + int(Gear.bonus("max_hp"))
 func max_stamina(): return 100.0 + Gear.bonus("max_stamina")
+func max_mp() -> float:
+	return float(skills.mp.base) + float(skills.mp.per_level) * (int(s.lvl) - 1) + Gear.bonus("max_mp")
 func atk(): return 10 + 2 * int(s.lvl) + int(Gear.bonus("atk"))
 func damage_taken(raw): return raw * 20.0 / (20.0 + Gear.bonus("def"))
 func count(k) -> int: return int(s.inv.get(k, 0))
@@ -93,7 +99,9 @@ func gain(x):
 		s.xp -= int(s.lvl) * 50
 		s.lvl += 1
 		s.points = int(s.points) + Gear.POINTS_PER_LEVEL
+		s.skill_points = int(s.skill_points) + int(skills.points_per_level)
 		s.hp = max_hp()
+		s.mp = max_mp()
 		msg = "Naik level!"
 
 func population():
@@ -119,6 +127,8 @@ func load_game():
 		msg = ("Save slot %d tidak bisa dibaca" if FileAccess.file_exists(Save.path(slot)) else "Slot %d kosong") % slot
 		return false
 	s = d
+	# -1 = save lama tanpa MP: mulai penuh.
+	s.mp = max_mp() if s.mp < 0 else minf(s.mp, max_mp())
 	active = slot
 	msg = "Slot %d dimuat" % slot
 	return true

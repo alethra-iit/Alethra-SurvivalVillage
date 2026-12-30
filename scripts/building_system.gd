@@ -118,9 +118,10 @@ static func demolish(building: Dictionary) -> bool:
     return true
 
 static func tick(delta: float) -> void:
+    var speed = 1.0 + Game.Gear.bonus("build_speed")
     for building in Game.s.things:
         if not building.get("under_construction", false): continue
-        building["construction_left"] = maxf(0.0, float(building.get("construction_left", 0.0)) - delta)
+        building["construction_left"] = maxf(0.0, float(building.get("construction_left", 0.0)) - delta * speed)
         if float(building.construction_left) > 0.0: continue
         var id = str(building.k)
         var data = Game.buildings.get(id, {})

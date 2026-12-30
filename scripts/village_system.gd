@@ -1,5 +1,6 @@
 extends RefCounted
 # Rekrutmen, profesi, kebutuhan pangan, dan perkembangan desa.
+const Skills = preload("res://scripts/skills/skills.gd")
 const PROFESSIONS = ["farmer", "woodcutter", "miner", "guard"]
 
 static func housing_capacity() -> int:
@@ -33,6 +34,7 @@ static func assign(resident: Dictionary, profession: String) -> bool:
 	return true
 
 static func add_xp(amount: int) -> void:
+	amount = roundi(amount * (1.0 + Skills.bonus("village_xp")))
 	Game.s.village_xp = int(Game.s.get("village_xp", 0)) + amount
 	while Game.s.village_xp >= int(Game.s.village_level) * 100:
 		Game.s.village_xp -= int(Game.s.village_level) * 100
@@ -66,6 +68,7 @@ static func daily_update() -> void:
 		var cfg: Dictionary = Game.villagers.professions[profession]
 		var amount := int(cfg.daily) * workers.size()
 		if amount > 0:
+			amount += int(Skills.bonus("worker_yield")) * workers.size()
 			Game.add(str(cfg.resource), amount)
 	add_xp(int(Game.villagers.xp_per_day))
 

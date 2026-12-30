@@ -1,6 +1,7 @@
 extends RefCounted
 # Peralatan dan atribut. s.equip = {slot: {id, lv} atau null}, s.gear = yang belum dipasang.
 # Data: data/equipment.json, data/attributes.json, biaya di data/recipes.json.
+const Skills = preload("res://scripts/skills/skills.gd")
 const SLOTS = {"head":"Kepala","body":"Badan","legs":"Kaki","feet":"Telapak","main_hand":"Tangan Utama",
 	"off_hand":"Tangan Kedua","acc1":"Aksesori 1","acc2":"Aksesori 2","acc3":"Aksesori 3"}
 const STAT_NAMES = {"atk":"Serangan","def":"Pertahanan"}
@@ -39,9 +40,9 @@ static func worn(key) -> float:
 static func attribute(a) -> int:
 	return int(Game.s.stats.get(a, 0)) + int(worn(a))
 
-# Bonus turunan (atk, def, max_hp, ...) dari peralatan dan atribut.
+# Bonus turunan (atk, def, max_hp, ...) dari peralatan, atribut, dan skill pasif.
 static func bonus(key) -> float:
-	var sum = worn(key)
+	var sum = worn(key) + Skills.bonus(key)
 	for a in Game.attributes: sum += attribute(a) * Game.attributes[a].per.get(key, 0)
 	return sum
 
@@ -101,7 +102,7 @@ static func cost(id) -> Dictionary:
 	var r = Game.recipes[id]
 	var out = r.cost.duplicate()
 	for k in r.get("per_level", {}): out[k] = out.get(k, 0) + r.per_level[k] * level_of(id)
-	return out
+	return Skills.discounted(out)
 
 static func cost_text(id) -> String:
 	var c = cost(id)

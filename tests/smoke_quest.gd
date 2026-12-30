@@ -249,7 +249,7 @@ func _ready():
 	var old = JSON.parse_string(JSON.stringify({"version":11,"inv":{"wood":9},"day":7,"village_level":3,
 		"things":[{"k":"workbench","x":1,"y":2,"hp":80,"g":-1}]}))
 	var d = Save.migrate(old, Game.base_state())
-	check(int(d.version) == 12 and int(d.coins) == 20 and d.quests.is_empty() and d.npcs.is_empty(), "migrasi v11")
+	check(int(d.version) == Save.VERSION and int(d.coins) == 20 and d.quests.is_empty() and d.npcs.is_empty(), "migrasi v11")
 	check(int(d.inv.wood) == 9 and int(d.day) == 7 and d.village_level == 3 and d.things.size() == 1, "data v11 utuh")
 	d = Save.migrate({"version":12,"inv":{},"things":[],"coins":"x","npcs":{"hantu":{}},"quests":{"m1":{"st":"active"},"zz":{},"m2":5}}, Game.base_state())
 	check(int(d.coins) == 20 and d.npcs.is_empty() and d.quests.keys() == ["m1"] and d.quests.m1.p.size() == 4, "data rusak dibersihkan")

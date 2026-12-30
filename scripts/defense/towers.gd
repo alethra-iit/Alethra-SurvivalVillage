@@ -1,6 +1,8 @@
 extends RefCounted
 # Menara yang menembak sendiri. Kekuatan dari "attack" di data/buildings.json.
 
+const Skills = preload("res://scripts/skills/skills.gd")
+
 static func stats(t: Dictionary) -> Dictionary:
 	var a: Dictionary = Game.buildings[t.k].attack
 	var extra := int(t.get("level", 1)) - 1
@@ -27,6 +29,6 @@ static func tick(delta: float, enemies: Array, shots: Array) -> void:
 				reach = d
 				best = e
 		if best != null:
-			best.hurt(s.dmg)
+			best.hurt(s.dmg * Skills.rally_power())
 			shots.append([at + Vector2(0, -24), best.position, 0.15, s.color])
 			t.cd = s.cd

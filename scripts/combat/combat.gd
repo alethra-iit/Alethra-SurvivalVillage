@@ -27,7 +27,7 @@ func attack(player, enemies):
 
 func hit(e, w):
 	var crit = randf() < Game.Gear.bonus("crit")
-	e.hurt(Game.atk() * w.mult * (1.5 if crit else 1.0))
+	e.hurt(Game.atk() * w.mult * (1.0 + Game.Gear.bonus("dmg")) * (1.5 if crit else 1.0))
 	if crit: Game.msg = "Kritis!"
 
 # Bidik bantu: monster terdekat di arah hadap; bila tidak ada, lurus ke depan.

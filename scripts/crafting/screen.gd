@@ -83,7 +83,8 @@ func row(id, near) -> HBoxContainer:
 		name_text = "%s x%d" % [item.name, r.n]
 		info = "%s (punya %d)" % [item.desc, Game.count(r.out)]
 	h.add_child(line(name_text, 160, 15))
-	var cost = ", ".join(r.cost.keys().map(func(k): return "%s %d/%d" % [Game.items[k].name, Game.count(k), r.cost[k]]))
+	var need = Crafting.cost(id)
+	var cost = ", ".join(need.keys().map(func(k): return "%s %d/%d" % [Game.items[k].name, Game.count(k), need[k]]))
 	h.add_child(line("%s\n%s" % [info, cost], 380, 13))
 	var why = Crafting.problem(id, near)
 	var b = btn("make_" + id, "Buat" if why == "" else why, func():

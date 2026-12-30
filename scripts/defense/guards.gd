@@ -2,6 +2,7 @@ extends RefCounted
 # Penduduk berprofesi Penjaga: berjaga di gerbang/menara dan menyerang monster.
 # Monster tidak sengaja mengincar penjaga, tetapi melukai penjaga yang menempel.
 # Posisi hanya saat berjalan; HP dan status terluka disimpan pada data penduduk.
+const Skills = preload("res://scripts/skills/skills.gd")
 var spots := {}  # indeks penduduk -> Vector2
 var cooldown := {}
 
@@ -15,7 +16,8 @@ static func max_hp() -> float:
 static func damage(resident: Dictionary) -> float:
 	var base := float(Game.guards.damage) + float(Game.guards.damage_per_village_level) * (int(Game.s.village_level) - 1)
 	# Happiness 75 = kekuatan normal.
-	return base * (0.5 + float(resident.get("happiness", 75)) / 150.0)
+	return base * (0.5 + float(resident.get("happiness", 75)) / 150.0) \
+		* (1.0 + Skills.bonus("guard_dmg")) * Skills.rally_power()
 
 static func indices() -> Array:
 	return range(Game.s.residents.size()).filter(func(i): return Game.s.residents[i].get("profession", "") == "guard")

@@ -1,4 +1,4 @@
-# Survival Village (v1.11.0 - Tahap 11)
+# Survival Village (v1.12.0 - Tahap 12)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,7 +13,7 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, V putar bangunan, T bicara, Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, V putar bangunan, T bicara, Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, L skill, 5-8 ability, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
@@ -96,8 +96,14 @@ hud, layout (posisi tombol), settings, debug_panel, main.
   `talk`, `give`, `have`, `build` (`segment` = tembok/gerbang), `recruit`, `guard`, `kill`, `crop`, `sell`, `raid`.
 - Kode: `scripts/npc/`, `scripts/quest/`, `scripts/shop/`.
 
+## Tahap 12 — Skill dan ability
+- SKILL: pilih cabang, tekan Pelajari (1 poin). Sebagian skill punya syarat. Tidak bisa dibatalkan (kecuali lewat panel debug).
+- Ability: ketuk tombol di atas quick slot. Angka di tombol = sisa cooldown; redup = tenaga/MP kurang.
+- Data: `data/skills.json` (cabang, peringkat, syarat, bonus, biaya, cooldown). Kode: `scripts/skills/`.
+- Menambah skill pasif cukup lewat data bila memakai kunci bonus yang sudah ada.
+
 ## Belum ada
-Skill, cuaca/musim, wilayah lain, kerajaan, perdagangan antarwilayah, minimap, audio, sprite pixel art.
+Cuaca/musim, wilayah lain, kerajaan, perdagangan antarwilayah, minimap, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 

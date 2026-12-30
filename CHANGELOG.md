@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.12.0 (versionCode 13) - Tahap 12: skill tree dan ability aktif
+### Baru
+- Skill tree 5 cabang (Combat, Survival, Farming, Crafting, Village), 22 skill. Tombol SKILL di HUD (keyboard L).
+- 1 poin skill per naik level (terpisah dari poin atribut).
+- 4 ability aktif (keyboard 5-8). Tombolnya muncul di atas quick slot setelah dipelajari:
+  - Tebasan Pusaran (Combat): 35 tenaga, cooldown 8 dtk.
+  - Napas Kedua (Survival): 25 MP, cooldown 25 dtk.
+  - Hujan Berkah (Farming): 20 MP, cooldown 30 dtk.
+  - Seruan Desa (Village): 30 MP, cooldown 45 dtk.
+- MP (bar biru): dasar 50, +2 per level, pulih 1,5 per detik, penuh saat naik level.
+- Efek visual untuk tiap ability dan aura selama Seruan Desa.
+- Biaya dan cooldown tidak terpakai bila ability tidak bisa bekerja (HP/tenaga penuh, tidak ada tanaman).
+- Data: `data/skills.json`. Kode: `scripts/skills/`. Tes: `tests/smoke_skill.gd`. Panel debug: halaman "Skill".
+
+### Diubah
+- Atribut Kecerdasan kini juga memberi +4 MP maksimum per poin (termasuk poin yang sudah dibagikan).
+- Bar HP dan tenaga digeser sedikit ke atas untuk memberi tempat bar MP.
+
+### Migrasi save v1-v12 -> v13
+Otomatis saat dimuat. Memberi poin skill sebanyak level - 1, MP penuh, skill kosong. Data lain tidak diubah.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.11.0 atau lebih lama.
+
 ## 1.11.0 (versionCode 12) - Tahap 11: warga, misi, koin, dan toko
 ### Baru
 - 5 NPC: Mbah Surya (Tetua), Pak Wiro (Pandai Besi), Bu Ratna (Pedagang), Pak Darmo (Petani), Kapten Jaya (Kapten Penjaga).

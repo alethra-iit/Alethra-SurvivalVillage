@@ -12,21 +12,26 @@ const Combat = preload("res://scripts/combat/combat.gd")
 const Farming = preload("res://scripts/farming.gd")
 const Village = preload("res://scripts/village_system.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
+const Skills = preload("res://scripts/skills/skills.gd")
+const Abilities = preload("res://scripts/skills/abilities.gd")
+const Fx = preload("res://scripts/skills/fx.gd")
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
 var enemies = Enemies.new()
 var combat = Combat.new()
 var night = CanvasModulate.new()
+var fx = Fx.new()
 var menu = Menu.new()
 var auto_t = 0.0
 var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
 var flash = 0.0  # lama tulisan "Tersimpan otomatis"
 
 func _ready():
-	for n in [world, player, enemies, combat, night]: add_child(n)
+	for n in [world, player, enemies, combat, fx, night]: add_child(n)
 	var layer = CanvasLayer.new()
 	add_child(layer)
+	fx.player = player
 	layer.add_child(hud)
 	hud.pressed.connect(act)
 	# Matikan lewat survival/debug/enabled di project.godot.
@@ -56,6 +61,7 @@ func reset():
 	world.guards.reset()
 	world.npcs.reset()
 	combat.clear()
+	fx.clear()
 	player.position = Vector2(Game.s.pos[0], Game.s.pos[1])
 
 func pack():
@@ -137,6 +143,8 @@ func act(id):
 		"dodge": player.roll()
 		"talk": talk()
 		"quests": menu.open_quests()
+		"skills": menu.open_skills()
+		"cast_whirl", "cast_wind", "cast_rain", "cast_rally": Abilities.cast(id.trim_prefix("cast_"), self)
 		"use":
 			# Bangunan dan sumber daya didahulukan; NPC bila tidak ada apa pun.
 			if world.selected_build_id() == "" and world.nearest(player.position, 60) == null and talk(): return
@@ -154,7 +162,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk",KEY_L:"skills",KEY_5:"cast_whirl",KEY_6:"cast_wind",KEY_7:"cast_rain",KEY_8:"cast_rally"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):
@@ -179,8 +187,10 @@ func _process(delta):
 	night.color = Color(0.45,0.45,0.7) if Game.night() else Color.WHITE
 	world.tick(delta, enemies.alive())
 	Farming.tick(delta)
+	Skills.tick(delta)
 	if Game.s.hp <= 0:
 		Game.s.hp = Game.max_hp()
+		Game.s.buffs = {}
 		Game.add("wood", -int(Game.s.inv.wood / 4))
 		player.position = Vector2(0, 60)
 		Game.msg = "Kamu pingsan. Sebagian kayu hilang."

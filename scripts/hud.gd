@@ -5,6 +5,7 @@ const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
 const Banner = preload("res://scripts/defense/banner.gd")
+const Abilities = preload("res://scripts/skills/hud_buttons.gd")
 const Tracker = preload("res://scripts/quest/tracker.gd")
 var stick = Vector2.ZERO
 var finger = -1
@@ -45,6 +46,10 @@ func _input(e):
 				if e.position.distance_to(quick_at(i)) <= Layout.QUICK_R + 2:
 					pressed.emit("quick%d" % i)
 					return
+			var ability := Abilities.hit(e.position, get_viewport_rect().size, ins)
+			if ability != "":
+				pressed.emit("cast_" + ability)
+				return
 			if finger < 0 and e.position.x < get_viewport_rect().size.x / 2:
 				finger = e.index
 				origin = e.position
@@ -69,11 +74,15 @@ func _draw():
 		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
 	for i in Layout.QUICK_N: _draw_quick(i)
 	# Titik kuning: ada poin atribut belum dibagikan.
+	# Titik kuning pada SKILL: ada poin skill belum dipakai.
+	if int(Game.s.skill_points) > 0: draw_circle(at("skills") + Vector2(26, -22), 9, Color("ffd94a"))
 	if int(Game.s.points) > 0: draw_circle(at("char") + Vector2(30, -28), 9, Color("ffd94a"))
 	var m = get_parent().get_parent()
 	var o = Vector2(ins.x + 10, ins.y)
-	draw_rect(Rect2(o + Vector2(0,10), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
-	draw_rect(Rect2(o + Vector2(0,28), Vector2(200.0 * m.player.stamina / Game.max_stamina(), 10)), Color.GREEN)
+	draw_rect(Rect2(o + Vector2(0,6), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
+	draw_rect(Rect2(o + Vector2(0,23), Vector2(200.0 * m.player.stamina / Game.max_stamina(), 9)), Color.GREEN)
+	draw_rect(Rect2(o + Vector2(0,35), Vector2(200.0 * clampf(float(Game.s.mp) / Game.max_mp(), 0, 1), 8)), Color("3f8cff"))
+	text(o + Vector2(206,45), "MP %d" % int(Game.s.mp), 11)
 	text(o + Vector2(0,58), "Lv %d  XP %d  Serang %d  Slot %d%s" % [Game.s.lvl, Game.s.xp, Game.atk(), Game.slot,
 		"" if Game.active == Game.slot or Game.active == 0 else "  (autosave: %d)" % Game.active])
 	var inv = []
@@ -88,6 +97,7 @@ func _draw():
 	text(o + Vector2(0,146), "Gudang %d/%d  Koin %d" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins])
 	text(o + Vector2(0,168), Game.msg)
 	if m.flash > 0: text(o + Vector2(0,190), "Tersimpan otomatis", 14)
+	Abilities.paint(self, v, ins, m.player)
 	Tracker.paint(self, o, m)
 	Banner.paint(self, v, ins)
 

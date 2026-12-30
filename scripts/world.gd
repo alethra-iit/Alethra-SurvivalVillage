@@ -71,7 +71,7 @@ func interact(p, front) -> String:
 		if t.get("under_construction", false):
 			Game.msg = "%s masih dibangun (%.0f detik)" % [data.name, float(t.get("construction_left", 0.0))]
 		elif float(t.hp) < float(data.hp) * int(t.get("level", 1)) and Game.pay(Game.recipes.repair.cost):
-			t.hp = minf(float(data.hp) * int(t.get("level", 1)), float(t.hp) + float(Game.recipes.repair.hp))
+			t.hp = minf(float(data.hp) * int(t.get("level", 1)), float(t.hp) + float(Game.recipes.repair.hp) * (1.0 + Game.Gear.bonus("repair")))
 			Game.msg = "%s diperbaiki" % data.name
 		elif data.get("station", false):
 			return t.k
@@ -84,7 +84,7 @@ func harvest(t):
 	if r.has("need") and Game.count(r.need) <= 0:
 		Game.msg = "Butuh %s (buat di Workbench)" % Game.items[r.need].name
 		return
-	var n = int(r.per_hit)
+	var n = int(r.per_hit) + int(Game.Gear.bonus("gather"))
 	if r.has("tool") and Game.count(r.tool) > 0: n += int(r.bonus)
 	var added = Game.add(r.item, n)
 	if added <= 0:

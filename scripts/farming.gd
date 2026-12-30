@@ -1,6 +1,11 @@
 extends RefCounted
 const Quests = preload("res://scripts/quest/quests.gd")
 # Aturan ladang dan ternak. Detail tanaman/ternak berasal dari data/.
+const Skills = preload("res://scripts/skills/skills.gd")
+
+static func water_time() -> float:
+	return 90.0 * (1.0 + Skills.bonus("water_time"))
+
 static func till(plot: Dictionary) -> bool:
 	if Game.count("hoe") <= 0:
 		Game.msg = "Butuh Cangkul (buat di Workbench)"
@@ -34,7 +39,7 @@ static func water(plot: Dictionary) -> bool:
 	if plot.get("crop", "") == "":
 		Game.msg = "Belum ada tanaman"
 		return false
-	plot["water"] = 90.0
+	plot["water"] = water_time()
 	Game.msg = "Tanaman disiram"
 	return true
 
@@ -57,7 +62,7 @@ static func harvest(plot: Dictionary) -> bool:
 		return false
 	var d = Game.crops[id]
 	var quality = "Biasa"
-	var amount = int(d["yield"])
+	var amount = int(d["yield"]) + int(Skills.bonus("crop_yield"))
 	if plot.get("fertilized", false):
 		quality = "Unggul"
 		amount += 2
@@ -84,7 +89,7 @@ static func tick(delta: float) -> void:
 		plot["water"] = maxf(0.0, float(plot.get("water", 0.0)) - delta)
 		var id = str(plot.get("crop", ""))
 		if id != "" and float(plot.get("water", 0.0)) > 0.0:
-			plot["growth"] = minf(1.0, float(plot.get("growth", 0.0)) + delta / float(Game.crops[id].grow_seconds))
+			plot["growth"] = minf(1.0, float(plot.get("growth", 0.0)) + delta * (1.0 + Skills.bonus("crop_speed")) / float(Game.crops[id].grow_seconds))
 
 static func daily_produce() -> void:
 	for building in Game.s.things:
@@ -92,6 +97,7 @@ static func daily_produce() -> void:
 		var d = Game.animals[building.k]
 		var amount = int(d.daily) if randf() <= float(d.chance) else 0
 		if amount > 0:
+			amount += int(Skills.bonus("animal_yield"))
 			var added = Game.add(d.item, amount)
 			if added > 0:
 				Game.msg = "%s menghasilkan %s x%d" % [d.name, Game.items[d.item].name, added]

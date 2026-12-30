@@ -1,0 +1,38 @@
+{
+"points_per_level": 1,
+"mp": {"base": 50, "per_level": 2, "regen": 1.5},
+"branches": {"combat":"Combat","survival":"Survival","farming":"Farming","crafting":"Crafting","village":"Village"},
+"nodes": {
+ "c_power": {"branch":"combat","name":"Pukulan Berat","desc":"+8% kerusakan seranganmu per peringkat","max":3,"per":{"dmg":0.08}},
+ "c_crit":  {"branch":"combat","name":"Mata Tajam","desc":"+4% peluang kritis per peringkat","max":3,"per":{"crit":0.04}},
+ "c_skin":  {"branch":"combat","name":"Kulit Baja","desc":"+3 pertahanan per peringkat","max":3,"per":{"def":3}},
+ "c_whirl": {"branch":"combat","name":"Tebasan Pusaran","desc":"Melukai semua monster di sekelilingmu","max":3,"requires":{"c_power":1},"ability":"whirl"},
+
+ "s_vital": {"branch":"survival","name":"Tubuh Tangguh","desc":"+15 HP maksimum per peringkat","max":3,"per":{"max_hp":15}},
+ "s_lungs": {"branch":"survival","name":"Napas Panjang","desc":"+12 tenaga maks dan +2 pulih/detik","max":3,"per":{"max_stamina":12,"regen":2}},
+ "s_mind":  {"branch":"survival","name":"Pikiran Jernih","desc":"+10 MP maks dan +0.4 MP pulih/detik","max":3,"per":{"max_mp":10,"mp_regen":0.4}},
+ "s_wind":  {"branch":"survival","name":"Napas Kedua","desc":"Memulihkan HP dan tenaga seketika","max":3,"requires":{"s_vital":1},"ability":"wind"},
+
+ "f_grow":  {"branch":"farming","name":"Pupuk Alami","desc":"Tanaman tumbuh 10% lebih cepat per peringkat","max":3,"per":{"crop_speed":0.1}},
+ "f_water": {"branch":"farming","name":"Tanah Lembap","desc":"Air siraman bertahan 25% lebih lama","max":2,"per":{"water_time":0.25}},
+ "f_yield": {"branch":"farming","name":"Tangan Dingin","desc":"+1 hasil panen per peringkat","max":2,"requires":{"f_grow":1},"per":{"crop_yield":1}},
+ "f_ranch": {"branch":"farming","name":"Peternak","desc":"Tiap kandang menghasilkan +1 per hari","max":1,"requires":{"f_water":1},"per":{"animal_yield":1}},
+ "f_rain":  {"branch":"farming","name":"Hujan Berkah","desc":"Menyiram dan mempercepat tanaman di sekitarmu","max":3,"requires":{"f_grow":1},"ability":"rain"},
+
+ "k_gather":{"branch":"crafting","name":"Pengumpul Ulung","desc":"+1 bahan tiap kali mengambil sumber daya","max":2,"per":{"gather":1}},
+ "k_save":  {"branch":"crafting","name":"Hemat Bahan","desc":"Bahan resep dan tempa -10% per peringkat (dibulatkan ke atas)","max":3,"requires":{"k_gather":1},"per":{"discount":0.1}},
+ "k_fix":   {"branch":"crafting","name":"Tukang Andal","desc":"Perbaikan bangunan +50% per peringkat","max":2,"per":{"repair":0.5}},
+ "k_build": {"branch":"crafting","name":"Mandor","desc":"Konstruksi 15% lebih cepat per peringkat","max":3,"requires":{"k_fix":1},"per":{"build_speed":0.15}},
+
+ "v_lead":  {"branch":"village","name":"Pemimpin","desc":"+1 hasil harian tiap pekerja","max":2,"per":{"worker_yield":1}},
+ "v_guard": {"branch":"village","name":"Pelatih Penjaga","desc":"+15% kerusakan penjaga per peringkat","max":3,"per":{"guard_dmg":0.15}},
+ "v_bond":  {"branch":"village","name":"Gotong Royong","desc":"+10% XP desa per peringkat","max":3,"requires":{"v_lead":1},"per":{"village_xp":0.1}},
+ "v_rally": {"branch":"village","name":"Seruan Desa","desc":"Penjaga dan menara lebih kuat, luka pemain berkurang","max":3,"requires":{"v_guard":1},"ability":"rally"}
+},
+"abilities": {
+ "whirl": {"node":"c_whirl","name":"Pusaran","cost_type":"stamina","cost":35,"cooldown":8,"radius":95,"mult":[1.4,1.8,2.2]},
+ "wind":  {"node":"s_wind","name":"Napas","cost_type":"mp","cost":25,"cooldown":25,"heal":[0.3,0.4,0.5],"stamina":[30,45,60]},
+ "rain":  {"node":"f_rain","name":"Hujan","cost_type":"mp","cost":20,"cooldown":30,"radius":220,"boost":[0.15,0.22,0.3]},
+ "rally": {"node":"v_rally","name":"Seruan","cost_type":"mp","cost":30,"cooldown":45,"duration":[10,13,16],"power":0.5,"guard_of_player":0.25}
+}
+}
