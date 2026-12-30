@@ -20,7 +20,7 @@ static func paint(hud: Node2D, view: Vector2, ins: Vector4, main) -> void:
 	if d.has("water"):
 		var w: Array = d.water
 		var points := PackedVector2Array()
-		for i in 24: points.append(at.call(Vector2(w[0], w[1]) + Vector2.from_angle(i * TAU / 24) * Vector2(w[2], w[3])))
+		for i in 48: points.append(at.call(Vector2(w[0], w[1]) + Vector2.from_angle(i * TAU / 48) * Vector2(w[2], w[3]) * Areas.water_scale(i * TAU / 48)))
 		hud.draw_colored_polygon(points, Color("2f6fb0"))
 	for wall in d.get("walls", []):
 		hud.draw_circle(at.call(Vector2(wall[0], wall[1])), float(wall[2]) * k.x * 0.8, Color(0.1, 0.09, 0.12, 0.8))

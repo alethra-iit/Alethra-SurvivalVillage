@@ -65,11 +65,27 @@ static func generate(id: String) -> Array:
 			left -= 1
 	return out
 
+# Bentuk tepi air (data/water_shape.json, dibuat tools/make_ground.py): bagian dari
+# jari-jari elips "water" per sudut. Gambar dan tabrakan memakai angka yang sama.
+static var shapes = null
+
+static func water_scale(angle: float, id := "") -> float:
+	if shapes == null:
+		shapes = JSON.parse_string(FileAccess.get_file_as_string("res://data/water_shape.json"))
+	var list: Array = shapes.get(id if id != "" else current(), [])
+	if list.is_empty(): return 1.0
+	var at := fposmod(angle, TAU) / TAU * list.size()
+	var i := int(at) % list.size()
+	return lerpf(list[i], list[(i + 1) % list.size()], at - floorf(at))
+
 static func in_water(p: Vector2, grow := 0.0, id := "") -> bool:
 	var d := data(id)
 	if not d.has("water"): return false
 	var w: Array = d.water
-	return ((p - Vector2(w[0], w[1])) / Vector2(w[2] + grow, w[3] + grow)).length_squared() < 1.0
+	var offset := p - Vector2(w[0], w[1])
+	var radius := Vector2(w[2], w[3])
+	var f := water_scale((offset / radius).angle(), id)
+	return (offset / (radius * f + Vector2(grow, grow))).length_squared() < 1.0
 
 # Air dan tebing tidak bisa dilewati.
 static func terrain(p: Vector2, grow := 0.0, id := "") -> bool:

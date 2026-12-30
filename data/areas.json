@@ -10,7 +10,7 @@
       300,
       165
     ],
-    "ground": "6f8c3b",
+    "ground": "748c3c",
     "exits": [
       {
         "to": "forest",
@@ -64,7 +64,7 @@
       90,
       165
     ],
-    "ground": "4c6b30",
+    "ground": "57743a",
     "exits": [
       {
         "to": "village",
@@ -132,7 +132,7 @@
       300,
       290
     ],
-    "ground": "6c8c42",
+    "ground": "7a9244",
     "exits": [
       {
         "to": "village",
@@ -199,7 +199,7 @@
       300,
       40
     ],
-    "ground": "7a756a",
+    "ground": "989275",
     "exits": [
       {
         "to": "village",
@@ -321,7 +321,7 @@
       540,
       40
     ],
-    "ground": "3a3540",
+    "ground": "524c56",
     "exits": [
       {
         "to": "mountain",
@@ -433,7 +433,7 @@
       540,
       290
     ],
-    "ground": "75903f",
+    "ground": "758f48",
     "exits": [
       {
         "to": "lake",
@@ -473,7 +473,7 @@
       90,
       40
     ],
-    "ground": "8a7a63",
+    "ground": "a08c68",
     "exits": [
       {
         "to": "mountain",
@@ -506,7 +506,7 @@
       90,
       290
     ],
-    "ground": "8d8a78",
+    "ground": "a8a286",
     "exits": [
       {
         "to": "forest",
@@ -539,7 +539,7 @@
       540,
       165
     ],
-    "ground": "2b1f38",
+    "ground": "453554",
     "nodes": {
       "rock": 5,
       "crystal": 5

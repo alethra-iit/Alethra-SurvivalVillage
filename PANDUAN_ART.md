@@ -41,20 +41,6 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   8 arah x 8 frame. Belum dipasang di game (game masih sel 32x32).
 - Variasi pohon: skala, cermin, bentuk tajuk, dan rona diacak per posisi.
 
-## Rumput (tahap 1A)
-- Bukan ubin berulang: `ground_grass.png` berisi potongan putih (rumpun gelap/terang 16x16, bercak 64x48),
-  disebar dan diwarnai oleh `grass()` di `scripts/world/ground.gd`.
-- Warna dasar dari `ground`/`plaza` di `data/calendar.json` dan `data/areas.json`.
-
-## Jalan tanah dan batu (tahap 1B)
-- Bukan ubin berulang: `road_pieces.png` (`tools/make_roads.py`, abu-abu + alfa) disebar oleh
-  `scripts/world/road.gd` mengikuti lengkung jalan; susunannya tetap (dari hash).
-- Tanah: warna dasar rata, bercak, butiran, retakan, kerikil, batu pipih berkelompok.
-- Batu (Kota Raja, Retakan): batu satu per satu berselang-seling, dengan batu pinggir.
-- Tepi: rumpun sewarna tanah musim itu, bayangan di bibir atas/kiri, sorot di bibir lain.
-- Warna jalan per wilayah ada di `STYLE` di `scripts/world/ground.gd`.
-- `ground_dirt.png` masih dipakai untuk tepi kolam.
-
 ## Target ukuran (px art, perkiraan dari contoh)
 | Benda | Sekarang | Target |
 |---|---|---|
@@ -73,3 +59,17 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
 - Cek juga save lama: bangunan yang sudah diletakkan bisa jadi tumpang tindih.
 - Serangan: 6 frame x 8 arah per karakter, sel 144x144, kaki di baris 111, frame 3 = kena.
   Berkas: `contoh/karakter_<nama>_serang.png`.
+
+## Tanah dan air (Tahap 1, sudah dipakai game)
+- Dibuat `tools/make_ground.py` (perlu Pillow dan numpy), digambar `scripts/world/ground.gd`.
+- Ubin 256x256 px art, abu-abu hangat sebagai pengali warna; warna asli ada di
+  `data/calendar.json` (desa per musim), `data/areas.json` (wilayah lain), dan `STYLE` (jalan).
+- Pengulangan dipecah oleh bercak besar dan hiasan yang letaknya acak tetap per wilayah.
+- Tepi jalan dan alun-alun: rumpun dari `ground_edge.png`; bayangan di bibir atas, sorot di bawah.
+- Air: `water_<wilayah>.png` + `_rim.png` berada di dalam elips "water"
+  di areas.json. Bentuk tepinya diatur `SHAPE_SEED` di skrip dan ditulis ke `data/water_shape.json`,
+  yang juga dipakai tabrakan, pancing, dan minimap.
+  Ubah elips atau tambah kolam -> jalankan ulang skrip; kolam di wilayah baru juga
+  harus didaftarkan di `WATERS` (ground.gd).
+- Tambahan palet air: #cfe3cf #68a096 #508a8c #3f7482 #356274 #2f576a.
+

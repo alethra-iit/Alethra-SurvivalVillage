@@ -5,9 +5,6 @@ const TOWN = preload("res://assets/sprites/town.png")
 static func cell(w: Node2D, i: int, p: Vector2, tint := Color.WHITE) -> void:
 	w.draw_texture_rect_region(TOWN, Rect2(p - Vector2(44, 64), Vector2(88, 96)), Rect2(i * 44, 0, 44, 48), tint)
 
-static func ground(w: Node2D) -> void:
-	w.draw_circle(Vector2(0, -20), 230, Color(1, 0.95, 0.8, 0.16))
-
 static func house(w: Node2D, id: String, p: Vector2) -> void:
 	cell(w, 0, p)
 	cell(w, 1, p, Color(str(Game.settlements.list[id].color)))

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnxydgrf5qqad"
-path="res://.godot/imported/road_pieces.png-bf2b13028dba9f91a12ab41c3ed78331.ctex"
+uid="uid://b7b2ju0y37fch"
+path="res://.godot/imported/ground_edge.png-825bebb7cb36f19adf1662ea8fad07b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/road_pieces.png"
-dest_files=["res://.godot/imported/road_pieces.png-bf2b13028dba9f91a12ab41c3ed78331.ctex"]
+source_file="res://assets/sprites/ground_edge.png"
+dest_files=["res://.godot/imported/ground_edge.png-825bebb7cb36f19adf1662ea8fad07b6.ctex"]
 
 [params]
 

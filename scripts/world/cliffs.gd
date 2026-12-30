@@ -44,7 +44,7 @@ static func _tris(out: Array, pts: Array, col: Color) -> void:
 	for i in range(1, pts.size() - 1): index.append_array([0, i, i + 1])
 	var verts := PackedVector2Array(pts)
 	var uv := PackedVector2Array()
-	for v in verts: uv.append(v / 256.0)
+	for v in verts: uv.append(v / 512.0)
 	out.append({"v":verts, "i":index, "uv":uv, "c":col})
 
 # Satu bongkah: sisi tegak (kiri terang, kanan gelap), lalu muka atas.

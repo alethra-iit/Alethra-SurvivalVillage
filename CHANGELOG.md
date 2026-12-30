@@ -1,11 +1,11 @@
 # Changelog
 
-## Jalan baru (tahap 1B)
-- Jalan tanah dan batu digambar ulang (`tools/make_roads.py`, `scripts/world/road.gd`): tanpa ubin berulang, warna lebih hangat, tepi rumput bergerigi dengan bayangan lembut.
-- `ground_cobble.png` dihapus karena tidak dipakai lagi.
-
-## Rumput baru (tahap 1A)
-- Rumput desa, hutan, danau, dan Tirta memakai rumpun dan bercak acak, tanpa ubin berulang; warna lebih hangat; tepi alun-alun tidak lagi lingkaran sempurna.
+## Art tahap 1: tanah dan air
+- Tekstur rumput, jalan tanah, batu, dan jalan batu baru dengan warna hangat mengikuti `referensi/acuan_gaya.png`.
+- Rumput menjorok ke jalan dan alun-alun; danau dan kolam punya tebing tanah, buih, batu, teratai, dan alang-alang.
+- Hiasan baru: bunga berumpun, kerikil, rumput tinggi, semanggi, daun jatuh.
+- Danau dan kolam tidak lagi elips: bertepi teluk dan tanjung. Batas jalan kaki, pancing, dan
+  minimap mengikuti bentuk itu (hanya menyusut dari batas lama). Data save tidak diubah.
 
 ## Sprite manusia bervolume
 - Pemain, penduduk, penjaga, dan 11 NPC digambar ulang (`tools/make_humans.py`): sel 32x32, 8 arah dari model 3D, 8 frame jalan, segaya monster.

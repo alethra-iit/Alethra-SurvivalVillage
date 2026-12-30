@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djjkqgvb7lckg"
-path="res://.godot/imported/ground_water.png-eafcd82df888aa04c3dfc597f0826d6c.ctex"
+uid="uid://cw2gr0evnxxvb"
+path="res://.godot/imported/water_lake.png-13292a040cf8c449b7bd48b03fe81306.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ground_water.png"
-dest_files=["res://.godot/imported/ground_water.png-eafcd82df888aa04c3dfc597f0826d6c.ctex"]
+source_file="res://assets/sprites/water_lake.png"
+dest_files=["res://.godot/imported/water_lake.png-13292a040cf8c449b7bd48b03fe81306.ctex"]
 
 [params]
 

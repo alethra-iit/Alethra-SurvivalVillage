@@ -72,9 +72,10 @@ static func paint_ground(c: Node2D) -> void:
 	else:
 		var season = Calendar.season()
 		var grass := Color(str(season.ground))
-		Ground.base(c, Areas.half(), grass, view, Color(str(season.plaza)))
-		Ground.scatter(c, view, grass, season.id == "dingin")
-		Ground.roads(c, view, grass, Color(str(season.plaza)))
+		var plaza := Color(str(season.plaza))
+		Ground.base(c, Areas.half(), grass, view, plaza)
+		Ground.scatter(c, view, grass, season.id == "dingin", plaza)
+		Ground.roads(c, view, grass, plaza)
 		AreaArt.paint_exits(c)
 		campfire(c)
 		Defense.raid_marker(c)
@@ -84,7 +85,7 @@ static func paint_ground(c: Node2D) -> void:
 		elif t.k == "farm":
 			structure(c, 3 if float(t.get("water", 0.0)) > 0.0 else 2, p)
 			# Belum dicangkul: rumput menutupi tanah.
-			if not t.get("soil", false): box(c, p, 40, 40, Color(0.36, 0.55, 0.22, 0.6))
+			if not t.get("soil", false): box(c, p, 40, 40, Color(Color(str(Calendar.season().plaza)), 0.7))
 			if t.get("crop", "") != "":
 				var growth := float(t.get("growth", 0.0))
 				Sprites.nature(c, "%s_%d" % [t.crop, 2 if growth >= 1.0 else (1 if growth >= 0.4 else 0)], p)

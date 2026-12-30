@@ -2,7 +2,6 @@ extends RefCounted
 # Gambar wilayah di luar desa, pintu keluar, dan tali pancing.
 const Areas = preload("res://scripts/areas/areas.gd")
 const Ground = preload("res://scripts/world/ground.gd")
-const TownArt = preload("res://scripts/diplomacy/art.gd")
 
 static func paint_exits(w: Node2D) -> void:
 	for e in Areas.data().exits:
@@ -25,15 +24,8 @@ static func paint_ground(w: Node2D, view: Rect2) -> void:
 	var col := Color(str(d.ground))
 	Ground.base(w, half, col, view)
 	Ground.scatter(w, view, col)
-	if d.has("water"):
-		var a: Array = d.water
-		var at := Vector2(a[0], a[1])
-		var size := Vector2(a[2], a[3])
-		Ground.ellipse(w, at, size + Vector2(24, 24), Ground.DIRT, Color("c8b47a"))
-		Ground.ellipse(w, at, size + Vector2(5, 5), Ground.WATER, Color("7fb4d0"))
-		Ground.ellipse(w, at, size, Ground.WATER, Color("2f6fb0"))
-		Ground.ellipse(w, at, size * 0.62, Ground.WATER, Color("275f9c"))
-	if d.has("settlement"): TownArt.ground(w)
+	if d.has("water"): Ground.water(w, Vector2(d.water[0], d.water[1]), col)
+	if d.has("settlement"): Ground.town_square(w, view, col)
 	Ground.roads(w, view, col)
 	for wall in d.get("walls", []): Areas.Cliffs.shadow(w, wall)
 	if d.has("boss"):
@@ -42,7 +34,6 @@ static func paint_ground(w: Node2D, view: Rect2) -> void:
 		for i in 8:
 			var p := at + Vector2.from_angle(i * TAU / 8) * float(d.boss.arena)
 			w.draw_colored_polygon([p + Vector2(-9, 8), p + Vector2(0, -20), p + Vector2(9, 8)], Color("7fd8ff"))
-	if d.has("settlement"): TownArt.ground(w)
 	paint_exits(w)
 
 static func fishing_line(w: Node2D, main: Node) -> void:
