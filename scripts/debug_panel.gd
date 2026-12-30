@@ -9,6 +9,13 @@ const Defense = preload("res://scripts/defense/debug_defense.gd")
 const DebugQuest = preload("res://scripts/quest/debug_quest.gd")
 const DebugSkill = preload("res://scripts/skills/debug_skill.gd")
 const DebugTime = preload("res://scripts/time/debug_time.gd")
+const DebugWorld = preload("res://scripts/areas/debug_world.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
+const Travel = preload("res://scripts/areas/travel.gd")
+# Alat yang bekerja pada desa: pulang dulu agar tidak menaruh apa pun di wilayah lain.
+const HOME_ONLY = ["night", "morning", "old", "old3", "old4", "old5", "old6", "old7", "animals", "warehouse",
+	"house", "readycrop", "stations", "finishbuild", "q_goto", "q_fill", "q_finish", "q_next", "q_old11",
+	"k_old12", "t_old13", "t_camp", "t_sleep", "w_old14"]
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -18,14 +25,14 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
 	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
-	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"]]
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"]]
 var main
 var open = false
 var fps = false
-var page = 0  # 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu
+var page = 0  # 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia
 
 func actions() -> Array:
-	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS][page]
+	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS][page]
 
 func toggle_pos():
 	var v = get_viewport_rect().size
@@ -36,6 +43,11 @@ func rect(i):
 	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 95 + (i / 5) * 48, 150, 44)
 
 func run(id):
+	if Areas.away() and (id in HOME_ONLY or (id.begins_with("d_") and id != "d_back")):
+		Travel.go(main, Areas.HOME)
+	if id.begins_with("w_"):
+		DebugWorld.run(self, id)
+		return
 	if id.begins_with("d_"):
 		Defense.run(self, id)
 		return
@@ -49,6 +61,7 @@ func run(id):
 		DebugTime.run(self, id)
 		return
 	match id:
+		"worldpage": page = 5
 		"timepage": page = 4
 		"skillpage": page = 3
 		"defense": page = 1
@@ -152,7 +165,8 @@ func run(id):
 			main.enemies.spawn(id, main.player.position + main.player.face * 120, false)
 		"swarm":
 			for i in 30:
-				var kind = Game.monsters.keys()[i % Game.monsters.size()]
+				var kinds = Game.monsters.keys().filter(func(k): return not Game.monsters[k].has("boss"))
+				var kind = kinds[i % kinds.size()]
 				main.enemies.spawn(kind, main.player.position + Vector2.from_angle(i * TAU / 30) * 320, false)
 		"ai": main.enemies.show_ai = not main.enemies.show_ai
 		"level": Game.gain(int(Game.s.lvl) * 50)
@@ -211,7 +225,10 @@ func make_old_save(version):
 		var old = Game.s.duplicate(true)
 		old.version = version
 		# Kalender dan cuaca baru ada sejak v14.
-		for key in ["cal_start", "weather", "forecast"]: old.erase(key)
+		if version < 14:
+			for key in ["cal_start", "weather", "forecast"]: old.erase(key)
+		# Wilayah dan boss baru ada sejak v15.
+		for key in ["area", "areas", "visited", "boss"]: old.erase(key)
 		# Data skill baru ada sejak v13.
 		if version < 13:
 			for key in ["skills", "skill_points", "mp", "cooldowns", "buffs"]: old.erase(key)

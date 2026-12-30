@@ -6,6 +6,7 @@ const BuildingSystem = preload("res://scripts/building_system.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const Weather = preload("res://scripts/time/weather.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
 var d
 var kind = ""
@@ -66,13 +67,25 @@ func restore(s):
 
 # Kekuatan efektif: data monster, skala raid, lalu cuaca.
 func attack_power() -> float:
-	return float(d.atk) * atk_mult * Weather.mod("atk")
+	return float(d.atk) * atk_mult * weather_mod("atk")
 
 func sight() -> float:
-	return float(d.see) * Weather.mod("see")
+	return float(d.see) * weather_mod("see")
 
 func speed() -> float:
-	return float(d.spd) * Weather.mod("spd")
+	return float(d.spd) * weather_mod("spd")
+
+# Cuaca tidak terasa di dalam gua.
+func weather_mod(key: String) -> float:
+	return 1.0 if Areas.indoor() else Weather.mod(key)
+
+# Melukai pemain. Penjaga desa hanya melindungi di desa.
+func strike(mult := 1.0) -> void:
+	var protection := 0.0
+	if not Areas.away():
+		var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard" and not r.get("down", false))
+		protection = minf(0.4, guards.size() * 0.1)
+	Game.s.hp -= Game.damage_taken(attack_power() * mult) * (1.0 - protection) * Skills.rally_guard()
 
 func hurt(n):
 	if not active or hp <= 0: return
@@ -115,9 +128,7 @@ func tick(delta, player, world):
 			windup -= delta
 			if windup <= 0:
 				if dist <= d.range + 8 and player.dodge <= 0:
-					var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard" and not r.get("down", false))
-					var protection = minf(0.4, guards.size() * 0.1)
-					Game.s.hp -= Game.damage_taken(attack_power()) * (1.0 - protection) * Skills.rally_guard()
+					strike()
 				cd = 1.0
 				state = "chase"
 		"return":
@@ -142,7 +153,7 @@ func patrol(delta, world):
 func raid_goal() -> Vector2:
 	var goal = Vector2.ZERO
 	var best = INF
-	for t in Game.s.things:
+	for t in Areas.things():
 		if t.k == "farm" or not Game.buildings.has(t.k) or t.get("ruined", false) or BuildingSystem.is_segment(t.k): continue
 		var at = Vector2(t.x, t.y)
 		var d = position.distance_squared_to(at)
@@ -155,7 +166,7 @@ func raid_goal() -> Vector2:
 func obstacle(p: Vector2):
 	var found = null
 	var reach = 28.0
-	for t in Game.s.things:
+	for t in Areas.things():
 		if not Game.buildings.has(t.k) or t.get("ruined", false): continue
 		var d = p.distance_to(Vector2(t.x, t.y))
 		if d < reach:
@@ -166,6 +177,7 @@ func obstacle(p: Vector2):
 # Bergerak; bangunan yang menghalangi diserang bila "smash". false = terhalang.
 func walk(goal, step, world, smash) -> bool:
 	var next = position.move_toward(goal, step)
+	if Areas.terrain(next) and not Areas.terrain(position): return false
 	var wall = obstacle(next)
 	if wall != null:
 		if smash and cd <= 0:

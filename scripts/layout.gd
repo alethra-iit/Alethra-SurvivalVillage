@@ -6,11 +6,15 @@ const BTN = {"attack":["SERANG",-90,-95,60],"dodge":["HINDAR",-220,-62,44],"use"
 	"save":["SIMPAN",-240,40,34],"load":["MUAT",-160,40,34],"slot":["SLOT",-80,40,34],
 	"pause":["JEDA",-400,40,34],"bag":["TAS",-80,118,36],
 	"char":["KARAKTER",-170,118,40],"recipes":["RESEP",-262,118,36],"village":["DESA",-400,118,36],
-	"quests":["MISI",-331,118,28],"talk":["BICARA",-320,-240,38],
+	"quests":["MISI",-331,118,28],"talk":["BICARA",-300,-240,38],
 	"skills":["SKILL",-480,40,34],
-	"calendar":["JAM",-70,190,26],"sleep":["TIDUR",-420,-240,38]}
+	"calendar":["JAM",-70,190,26],"sleep":["TIDUR",-420,-214,38]}
 const QUICK_N = 4
 const QUICK_R = 27
+
+# Minimap (juga tombol peta dunia).
+static func map_rect(view: Vector2, ins: Vector4) -> Rect2:
+	return Rect2(view.x - ins.z - 456, ins.y + 156, 120, 76)
 
 # Quick slot: baris bawah di antara joystick dan tombol TEMPA.
 static func quick_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:

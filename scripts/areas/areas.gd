@@ -1,0 +1,109 @@
+extends RefCounted
+# Wilayah dunia. Data: data/areas.json.
+# s.things / s.depleted selalu milik desa (ladang, gudang, penduduk tetap jalan saat
+# pemain pergi). Wilayah lain disimpan di s.areas[id] = {"things", "depleted"}.
+const Gen = preload("res://scripts/world/gen.gd")
+const HOME = "village"
+
+static func current() -> String:
+	var id := str(Game.s.get("area", HOME))
+	return id if Game.areas.has(id) else HOME
+
+static func away() -> bool:
+	return current() != HOME
+
+static func data(id := "") -> Dictionary:
+	return Game.areas[id if id != "" else current()]
+
+static func indoor() -> bool:
+	return data().get("indoor", false)
+
+static func half() -> Vector2:
+	return Vector2(data().half[0], data().half[1])
+
+# Sumber daya dan bangunan di wilayah tempat pemain berada.
+static func things() -> Array:
+	if not away(): return Game.s.things
+	ensure(current())
+	return Game.s.areas[current()].things
+
+static func depleted() -> Array:
+	if not away(): return Game.s.depleted
+	ensure(current())
+	return Game.s.areas[current()].depleted
+
+# Isi wilayah dibuat saat pertama kali dikunjungi; hasilnya selalu sama.
+static func ensure(id: String) -> void:
+	if id == HOME or Game.s.areas.has(id): return
+	Game.s.areas[id] = {"things":generate(id), "depleted":[]}
+
+static func generate(id: String) -> Array:
+	var out := []
+	var d := data(id)
+	var limit := Vector2(d.half[0], d.half[1]) - Vector2(70, 70)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	var nodes: Dictionary = d.get("nodes", {})
+	# Jenis langka ditempatkan dulu agar pasti mendapat tempat.
+	var kinds := nodes.keys()
+	kinds.sort_custom(func(a, b): return int(nodes[a]) < int(nodes[b]))
+	for k in kinds:
+		var left := int(nodes[k])
+		for attempt in 800:
+			if left == 0: break
+			var p := Vector2(rng.randf_range(-limit.x, limit.x), rng.randf_range(-limit.y, limit.y))
+			if terrain(p, 40.0, id) or near_passage(p, 130.0, id) or in_arena(p, id): continue
+			if out.any(func(t): return p.distance_to(Vector2(t.x, t.y)) < 62): continue
+			out.append(Gen.node(k, p, Game.resources[k].hp))
+			left -= 1
+	return out
+
+static func in_water(p: Vector2, grow := 0.0, id := "") -> bool:
+	var d := data(id)
+	if not d.has("water"): return false
+	var w: Array = d.water
+	return ((p - Vector2(w[0], w[1])) / Vector2(w[2] + grow, w[3] + grow)).length_squared() < 1.0
+
+# Air dan tebing tidak bisa dilewati.
+static func terrain(p: Vector2, grow := 0.0, id := "") -> bool:
+	if in_water(p, grow, id): return true
+	for w in data(id).get("walls", []):
+		if p.distance_to(Vector2(w[0], w[1])) < float(w[2]) + grow: return true
+	return false
+
+static func water_near(p: Vector2, reach: float) -> Vector2:
+	for i in 16:
+		var at := p + Vector2.from_angle(i * TAU / 16) * reach
+		if in_water(at): return at
+	return Vector2.INF
+
+static func in_arena(p: Vector2, id := "") -> bool:
+	var d := data(id)
+	if not d.has("boss"): return false
+	return p.distance_to(Vector2(d.boss.x, d.boss.y)) < float(d.boss.arena)
+
+static func rect(row: Array) -> Rect2:
+	return Rect2(row[0], row[1], row[2], row[3])
+
+static func exit_at(p: Vector2):
+	for e in data().exits:
+		if rect(e.rect).has_point(p): return e
+	return null
+
+# Dekat pintu keluar atau titik datang (tidak diisi sumber daya atau monster).
+static func near_passage(p: Vector2, reach: float, id := "") -> bool:
+	var key := id if id != "" else current()
+	for e in data(key).exits:
+		if rect(e.rect).grow(reach).has_point(p): return true
+		for other in data(e.to).exits:
+			if other.to == key and p.distance_to(Vector2(other.arrive[0], other.arrive[1])) < reach: return true
+	return false
+
+# Pintu pertama pada rute menuju desa (untuk panah pelacak misi).
+static func way_home() -> Vector2:
+	var from := current()
+	for e in data(from).exits:
+		if e.to == HOME: return rect(e.rect).get_center()
+	for e in data(from).exits:
+		if data(e.to).exits.any(func(x): return x.to == HOME): return rect(e.rect).get_center()
+	return Vector2.ZERO

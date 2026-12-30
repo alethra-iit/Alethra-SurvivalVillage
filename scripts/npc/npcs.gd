@@ -5,6 +5,7 @@ const Quests = preload("res://scripts/quest/quests.gd")
 const Art = preload("res://scripts/npc/art.gd")
 const Calendar = preload("res://scripts/time/calendar.gd")
 const Weather = preload("res://scripts/time/weather.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 var spots := {}  # id -> Vector2
 
 # Bagian hari (Pagi/Siang/Sore/Malam), dipakai panel debug.
@@ -64,6 +65,7 @@ func at(id: String) -> Vector2:
 # Id NPC terdekat dalam jangkauan bicara, atau "".
 func nearest(p: Vector2) -> String:
 	var best := ""
+	if Areas.away(): return best
 	var reach := float(Game.npcs.talk_range)
 	for id in Game.npcs.people:
 		var d := p.distance_to(at(id))

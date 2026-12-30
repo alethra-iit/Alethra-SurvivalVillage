@@ -2,6 +2,8 @@ extends Node2D
 # Daftar monster aktif, pool, spawn liar, serta simpan/pulihkan.
 # Aturan raid ada di scripts/defense/raid.gd.
 const Enemy = preload("res://scripts/enemy.gd")
+const Boss = preload("res://scripts/enemies/boss.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Pool = preload("res://scripts/pool.gd")
 var list = []
@@ -15,7 +17,8 @@ func sweep(count := true):
 		if not list[i].active:
 			if count and list[i].raid and list[i].hp <= 0 and Game.s.raid.get("phase", "") == "active":
 				Game.s.raid.killed = int(Game.s.raid.killed) + 1
-			pool.give(list[i])
+			if list[i] is Boss: list[i].queue_free()
+			else: pool.give(list[i])
 			list.remove_at(i)
 
 func alive():
@@ -23,7 +26,12 @@ func alive():
 	return list.duplicate()
 
 func spawn(kind, p, raid):
-	var e = pool.take()
+	var e
+	if Game.monsters[kind].has("boss"):
+		e = Boss.new()
+		add_child(e)
+	else:
+		e = pool.take()
 	e.setup(kind, p, raid)
 	list.append(e)
 	return e
@@ -60,15 +68,44 @@ static func pick(table: Array, day: int, roll: float) -> String:
 		if left < 0: return t.k
 	return ok.back().k
 
+func boss():
+	for e in list:
+		if e is Boss and e.active: return e
+	return null
+
 func tick(delta, player, world):
 	sweep()
 	var day = int(Game.s.day)
+	var area := Areas.data()
+	if area.has("boss") and day >= int(Game.s.boss.ready_day) and boss() == null:
+		spawn(area.boss.k, Vector2(area.boss.x, area.boss.y), false)
 	Game.s.spawn_timer -= delta
-	if Game.s.spawn_timer <= 0 and list.size() < Game.spawns.max_wild:
-		Game.s.spawn_timer = float(Game.spawns.interval) * Weather.mod("spawn_interval")
-		var p = Vector2.from_angle(randf() * TAU) * randf_range(520, 750)
-		var table: Array = Weather.spawn_table(Game.spawns.east if p.x > 0 else Game.spawns.west)
-		spawn(pick(table, day, randf()), p, false)
-	for e in list:
+	var limit: int = int(area.max_wild) if Areas.away() else int(Game.spawns.max_wild)
+	if Game.s.spawn_timer <= 0 and list.size() < limit:
+		if Areas.away(): _spawn_area(area, player, day)
+		else: _spawn_village(day)
+	for e in list.duplicate():
 		e.show_ai = show_ai
 		if e.active: e.tick(delta, player, world)
+		if e is Boss and e.minion_request > 0:
+			for i in e.minion_request:
+				spawn(e.d.boss.minion, e.position + Vector2.from_angle(i * TAU / e.minion_request) * 70, false)
+			e.minion_request = 0
+
+func _spawn_village(day: int):
+	Game.s.spawn_timer = float(Game.spawns.interval) * Weather.mod("spawn_interval")
+	var p = Vector2.from_angle(randf() * TAU) * randf_range(520, 750)
+	var table: Array = Weather.spawn_table(Game.spawns.east if p.x > 0 else Game.spawns.west)
+	spawn(pick(table, day, randf()), p, false)
+
+# Muncul jauh dari pemain, pintu, medan, dan arena boss.
+func _spawn_area(area: Dictionary, player, day: int):
+	var indoor := Areas.indoor()
+	Game.s.spawn_timer = float(area.spawn_interval) * (1.0 if indoor else Weather.mod("spawn_interval"))
+	var limit := Areas.half() - Vector2(60, 60)
+	for attempt in 20:
+		var p := Vector2(randf_range(-limit.x, limit.x), randf_range(-limit.y, limit.y))
+		if p.distance_to(player.position) < 420 or Areas.terrain(p, 30) or Areas.near_passage(p, 220) or Areas.in_arena(p): continue
+		var table: Array = area.spawns if indoor else Weather.spawn_table(area.spawns)
+		spawn(pick(table, day, randf()), p, false)
+		return

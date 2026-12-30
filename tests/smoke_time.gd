@@ -233,7 +233,7 @@ func check_ui() -> void:
 func check_save() -> void:
 	var old = {"version":13, "inv":{}, "things":[], "day":23, "t":0.3, "skills":{"c_power":1}, "skill_points":2, "coins":55}
 	var d = Save.migrate(old.duplicate(true), Game.base_state())
-	check(int(d.version) == 14 and d.cal_start == 23 and d.weather == "cerah" and d.forecast == "cerah", "migrasi v13")
+	check(int(d.version) == Save.VERSION and d.cal_start == 23 and d.weather == "cerah" and d.forecast == "cerah", "migrasi v13")
 	check(int(d.coins) == 55 and int(d.skill_points) == 2 and d.skills.c_power == 1, "data v13 utuh")
 	d = Save.migrate({"version":14, "inv":{}, "things":[], "cal_start":"x", "weather":"api", "forecast":5}, Game.base_state())
 	check(d.cal_start == 1 and d.weather == "cerah" and d.forecast == "cerah", "data rusak dibersihkan")

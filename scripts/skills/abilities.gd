@@ -2,6 +2,7 @@ extends RefCounted
 # Empat ability aktif: syarat, biaya, cooldown, dan efeknya.
 const Skills = preload("res://scripts/skills/skills.gd")
 const Farming = preload("res://scripts/farming.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 
 static func data(id: String) -> Dictionary:
 	return Game.skills.abilities[id]
@@ -29,6 +30,7 @@ static func cost_text(id: String) -> String:
 # Tanaman belum matang di sekitar p.
 static func rain_targets(p: Vector2) -> Array:
 	var reach := float(data("rain").radius)
+	if Areas.away(): return []
 	return Game.s.things.filter(func(t):
 		return t.k == "farm" and not t.get("ruined", false) and str(t.get("crop", "")) != "" \
 			and float(t.get("growth", 0.0)) < 1.0 and p.distance_to(Vector2(t.x, t.y)) <= reach)

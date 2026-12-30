@@ -16,6 +16,9 @@ const Abilities = preload("res://scripts/skills/abilities.gd")
 const Fx = preload("res://scripts/skills/fx.gd")
 const Day = preload("res://scripts/time/day.gd")
 const SkyFx = preload("res://scripts/time/sky.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
+const Travel = preload("res://scripts/areas/travel.gd")
+const Fishing = preload("res://scripts/fishing/fishing.gd")
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
@@ -25,6 +28,9 @@ var night = CanvasModulate.new()
 var fx = Fx.new()
 var sky = SkyFx.new()
 var menu = Menu.new()
+var fishing = Fishing.new()
+var exit_armed = false  # pintu aktif setelah pemain keluar dari zonanya
+var fade = 0.0
 var auto_t = 0.0
 var test_interval = 0.0  # diisi panel debug; 0 = pakai pengaturan
 var flash = 0.0  # lama tulisan "Tersimpan otomatis"
@@ -62,6 +68,11 @@ func reset():
 	player.dodge = 0.0
 	player.face = Vector2.DOWN
 	hud.release()
+	fishing.cancel()
+	exit_armed = false
+	fade = 0.0
+	Areas.ensure(Areas.current())
+	player.set_bounds(Areas.half())
 	enemies.restore(Game.s.enemies)
 	world.shots = []
 	world.guards.reset()
@@ -129,6 +140,19 @@ func _notification(what):
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		autosave()
 
+# AKSI: memancing yang berjalan, lalu bangunan/sumber daya, NPC, atau air.
+func use():
+	if fishing.state != "":
+		fishing.press(self)
+		return
+	var empty: bool = world.selected_build_id() == "" and world.nearest(player.position, 60) == null
+	if empty and talk(): return
+	if empty and Fishing.available(player.position):
+		fishing.start(self)
+		return
+	var station = world.interact(player.position, player.position + player.face * 56)
+	if station != "": menu.open_crafting(station)
+
 func talk() -> bool:
 	var id = world.npcs.nearest(player.position)
 	if id == "": return false
@@ -147,20 +171,21 @@ func act(id):
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
 		"sleep": menu.open_sleep()
 		"calendar": menu.open_calendar()
-		"attack": combat.attack(player, enemies)
+		"attack":
+			fishing.cancel()
+			combat.attack(player, enemies)
 		"dodge": player.roll()
 		"talk": talk()
 		"quests": menu.open_quests()
 		"skills": menu.open_skills()
 		"cast_whirl", "cast_wind", "cast_rain", "cast_rally": Abilities.cast(id.trim_prefix("cast_"), self)
-		"use":
-			# Bangunan dan sumber daya didahulukan; NPC bila tidak ada apa pun.
-			if world.selected_build_id() == "" and world.nearest(player.position, 60) == null and talk(): return
-			var station = world.interact(player.position, player.position + player.face * 56)
-			if station != "": menu.open_crafting(station)
+		"use": use()
+		"map": menu.open_map()
 		"recipes": menu.open_crafting()
 		"village": menu.open_village()
-		"build": menu.open_build_menu()
+		"build":
+			if Areas.away(): Game.msg = "Hanya bisa membangun di Desa"
+			else: menu.open_build_menu()
 		"rotate": world.rotate_build()
 		"craft": Game.craft_sword()
 		"eat": Items.use("food", player)
@@ -170,7 +195,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk",KEY_L:"skills",KEY_5:"cast_whirl",KEY_6:"cast_wind",KEY_7:"cast_rain",KEY_8:"cast_rally",KEY_N:"calendar",KEY_Z:"sleep"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3",KEY_M:"village",KEY_Q:"quests",KEY_T:"talk",KEY_L:"skills",KEY_5:"cast_whirl",KEY_6:"cast_wind",KEY_7:"cast_rain",KEY_8:"cast_rally",KEY_N:"calendar",KEY_Z:"sleep",KEY_G:"map"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):
@@ -178,6 +203,9 @@ func _process(delta):
 	if input == Vector2.ZERO:
 		input = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 	player.move(delta, input, hud.stick.length() > 0.95 or Input.is_key_pressed(KEY_SHIFT), world)
+	Travel.check(self)
+	fishing.tick(delta, self)
+	fade -= delta * 2.5
 	Game.s.t += delta / float(Game.calendar.day_seconds)
 	enemies.tick(delta, player, world)
 	combat.tick(delta, enemies)
@@ -194,10 +222,14 @@ func _process(delta):
 		Game.s.hp = Game.max_hp()
 		Game.s.buffs = {}
 		Game.add("wood", -int(Game.s.inv.wood / 4))
-		player.position = Vector2(0, 60)
 		Game.msg = "Kamu pingsan. Sebagian kayu hilang."
 		# Raid berakhir agar tidak pingsan berulang di tengah penyerang.
 		if Raid.active(): Raid.finish(enemies, "kalah")
+		# Selalu sadar di desa, juga bila pingsan di wilayah lain.
+		if Areas.away():
+			Travel.go(self, Areas.HOME)
+			Game.msg = "Kamu pingsan dan dibawa pulang. Sebagian kayu hilang."
+		else: player.position = Vector2(0, 60)
 	flash -= delta
 	auto_t += delta
 	if auto_t >= (test_interval if test_interval > 0 else float(Settings.interval)):

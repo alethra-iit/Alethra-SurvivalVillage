@@ -6,9 +6,12 @@ const Farming = preload("res://scripts/farming.gd")
 const Village = preload("res://scripts/village_system.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
+const AwayRaid = preload("res://scripts/defense/away.gd")
 
 static func next() -> void:
 	var old_season := Calendar.season_index()
+	# Raid yang tidak dihadiri diselesaikan oleh pertahanan desa.
+	AwayRaid.settle()
 	Game.s.t = 0.0
 	Game.s.day = int(Game.s.day) + 1
 	Weather.next_day()

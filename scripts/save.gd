@@ -13,12 +13,14 @@ extends RefCounted
 # v12 = koin, hubungan NPC, misi, dan misi yang dilacak. Data v11 tidak diubah.
 # v13 = skill, poin skill (1 per level), MP, cooldown ability, dan buff. Data v12 tidak diubah.
 # v14 = awal kalender, cuaca hari ini, dan prakiraan besok. Data v13 tidak diubah.
-const VERSION = 14
+# v15 = wilayah aktif, isi wilayah, wilayah yang dikunjungi, dan boss. Data v14 tidak diubah.
+const VERSION = 15
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
 const Story = preload("res://scripts/quest/story_save.gd")
 const SkillSave = preload("res://scripts/skills/skill_save.gd")
 const TimeSave = preload("res://scripts/time/time_save.gd")
+const AreaSave = preload("res://scripts/areas/area_save.gd")
 const STARTER_ARROWS = 50
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -85,6 +87,7 @@ static func migrate(d, defaults) -> Dictionary:
 	if version < 12: Story.reset(d, defaults)
 	if version < 13: SkillSave.reset(d)
 	if version < 14: TimeSave.reset(d)
+	if version < 15: AreaSave.reset(d)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
@@ -97,6 +100,7 @@ static func migrate(d, defaults) -> Dictionary:
 	Story.clean(d, defaults)
 	SkillSave.clean(d)
 	TimeSave.clean(d)
+	AreaSave.clean(d)
 	return d
 
 static func _number(value, fallback: int) -> int:

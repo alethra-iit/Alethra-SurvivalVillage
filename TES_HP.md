@@ -1,35 +1,40 @@
-# Tes HP — Tahap 13 (v1.13.0)
-Pasang APK di atas versi lama (JANGAN uninstall). Simpan cadangan slot penting lebih dulu (JEDA > Simpan ke slot lain).
-Alat uji: DBG > "Waktu >" (tombol paling akhir di halaman DBG). Bila monster mengganggu: DBG > "< Kembali" > Hapus Monster.
+# Tes HP — Tahap 14 (v1.14.0)
+Pasang APK di atas versi lama (JANGAN uninstall). Cadangkan slot penting dulu (JEDA > Simpan ke slot lain).
+Alat uji: DBG > "Dunia >" (tombol paling akhir di halaman DBG). Catatan: tombol Ke Boss dan +Bahan Langka mengubah save.
 
 ## Save lama
-1. Muat save 1.12.0: posisi, bangunan, penduduk, bahan, koin, misi, skill, dan angka Hari tetap. Kalender: Senin 1 Musim Semi.
-2. DBG > Waktu > Buat Save v13 (butuh slot kosong), lalu muat slot itu.
+1. Muat save 1.13.0: posisi, bangunan, bahan, koin, misi, skill, dan jam tetap.
+2. DBG > Dunia > Buat Save v14 (butuh slot kosong), lalu muat slot itu.
 
-## Jam dan kalender
-3. Jam di HUD berjalan. Di layar HP: baris Hari/jam/musim/cuaca terbaca dan tidak tertutup tombol.
-4. Tombol JAM: game jeda, semua baris terbaca. Tombol Kembali Android menutup.
-5. DBG > +1 Jam berkali-kali: langit berubah senja, malam, fajar. Lewat 06.00 hari bertambah.
+## Perpindahan area
+3. Jalan ke tepi barat, selatan, utara desa: masuk Hutan, Danau, Gunung. Dari Gunung masuk mulut gua ke Gua.
+4. Kembali lewat pintu yang sama. Tidak bolak-balik sendiri, tidak tersangkut di pohon, air, atau tebing.
+5. Di luar desa: tombol BANGUN hilang, tidak ada NPC, panah misi menunjuk jalan pulang.
+6. Simpan di Gua, tutup paksa aplikasi, Lanjutkan: tetap di Gua.
 
-## Musim dan cuaca
-6. DBG > Musim Berikut: warna tanah dan daun berubah, urutan Semi, Panas, Gugur, Dingin.
-7. DBG > tiap tombol cuaca: efek terlihat, tidak menyilaukan, FPS tetap wajar (DBG > FPS, terutama Badai).
-8. Tanam sesuatu tanpa disiram, DBG > Hujan: tanaman tumbuh. DBG > Terik: air cepat habis.
-9. Layar Ladang menampilkan pengali musim/cuaca.
-10. Kabut: monster baru mengejar saat lebih dekat. Badai: monster terasa lebih cepat.
+## Minimap dan peta dunia
+7. Minimap terbaca, tidak menutupi tombol (cek ponsel berponi). Ketuk: PETA DUNIA terbuka, game jeda.
+8. Ketuk tiap wilayah di peta; Tombol Kembali Android menutup.
+9. Tombol BICARA dan TIDUR di posisi baru tidak salah pencet.
 
-## Jadwal NPC
-11. DBG > Jam 07.00, lalu amati warga berpindah seiring +1 Jam. Malam: Zzz di tempat tidur.
-12. DBG > Hujan siang hari: warga berteduh, obrolan menyinggung cuaca. DBG > Hari Pasar: kelima warga berkumpul.
-13. Misi "bicara" dan toko masih bisa dipakai. Panah pelacak misi mengikuti NPC.
+## Memancing
+10. Buat Joran di Workbench (atau DBG > +Joran). DBG > Ke Tepi Air, tekan AKSI.
+11. Saat tanda ! muncul tekan TARIK!. Coba juga: terlalu cepat, terlambat, bergerak (semua batal).
+12. Nilai apakah jendela waktu tarik nyaman di HP (angkanya di data/fishing.json).
 
-## Tidur
-14. Pagi: tombol TIDUR tidak ada. DBG > Jam 17.00 > Ke Api Unggun: tombol muncul.
-15. Tekan TIDUR > "Tidur sampai raid": waktu lompat ke malam dan raid mulai.
-16. Selesaikan raid (DBG > Pertahanan > Menangkan Raid), tidur lagi: layar "Selamat pagi", hari +1, HP/MP naik.
-17. Tidur di Rumah: pulih penuh. Tanaman yang tersiram ikut tumbuh, konstruksi maju.
-18. Ada monster dekat: ditolak dengan pesan. Tutup paksa setelah bangun, buka lagi: hari baru tersimpan.
-19. Ukuran tombol TIDUR dan JAM nyaman, tidak salah pencet dengan BICARA/TAS/BANGUN.
+## Bahan langka
+13. Hutan: Pohon Purba (butuh Kapak), Bunga Bulan. Gunung: Mithril. Gua: Kristal (butuh Beliung).
+14. Masak Ikan Bakar; DBG > +Bahan Langka lalu tempa Pedang Kristal dan pasang.
 
-## Regresi
-20. Bangun, tempa, pertanian, ternak, Tas, Karakter, DESA, misi, toko, raid, skill, autosave, Minimize.
+## Boss
+15. DBG > Ke Boss. Hindari lingkaran merah muda; di bawah 50% HP ia memanggil Kelelawar.
+16. Lawan tanpa debug sekali dan catat level serta peralatanmu: terlalu mudah atau terlalu sulit?
+17. Kalahkan (atau DBG > Boss HP 10%): hadiah masuk Tas, peta menulis "muncul lagi dalam 3 hari".
+
+## Raid saat pergi
+18. Menjelang sore pergi ke Hutan: minimap menulis DESA TERANCAM!. Pulang malam itu: raid mulai, pintu terkunci.
+19. Ulangi tanpa pulang sampai pagi: ada pesan hasil; cek bangunan.
+
+## Regresi dan performa
+20. Bangun, tempa, tani, ternak, Tas, Karakter, DESA, misi, toko, raid, skill, tidur, autosave.
+21. DBG > FPS di Hutan dan Danau saat hujan/badai: tetap lancar, ponsel tidak cepat panas.

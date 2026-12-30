@@ -1,4 +1,4 @@
-# Survival Village (v1.13.0 - Tahap 13)
+# Survival Village (v1.14.0 - Tahap 14)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -108,8 +108,14 @@ hud, layout (posisi tombol), settings, debug_panel, main.
 - Data: `data/calendar.json` (jam, musim, bobot cuaca, aturan tidur), `data/weather.json` (efek), `data/schedules.json` (jadwal NPC), `data/crops.json` (`season`).
 - Kode: `scripts/time/`. Tes: `tests/smoke_time.gd`.
 
+## Tahap 14 — Wilayah dan peta
+- Hutan, Danau, Gunung, Gua: jalan ke jalur di tepi peta. Ketuk minimap (G) untuk peta dunia.
+- Memancing di Danau dengan Joran. Boss di Gua. Aturan raid saat pergi ada di CHANGELOG.
+- Data: `data/areas.json`, `data/fishing.json`; boss di `data/monsters.json` (`boss`).
+- Kode: `scripts/areas/`, `scripts/map/`, `scripts/fishing/`, `scripts/enemies/boss.gd`, `scripts/defense/away.gd`.
+
 ## Belum ada
-Wilayah lain, kerajaan, perdagangan antarwilayah, minimap, audio, sprite pixel art.
+Kerajaan, perdagangan antarwilayah, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 

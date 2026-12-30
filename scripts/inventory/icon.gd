@@ -36,6 +36,7 @@ static func paint(ci: CanvasItem, item_id, c: Vector2, s: float, a := 1.0):
 		"herb":
 			ci.draw_line(c + Vector2(0, s), c + Vector2(0, -s * 0.3), Color("2f7a3a", a), s * 0.2)
 			ci.draw_circle(c + Vector2(0, -s * 0.45), s * 0.5, col)
+		"gem", "fish", "rod", "flower": paint_extra(ci, d.icon, c, s, col, a)
 		"hoe":
 			ci.draw_line(c + Vector2(-s * 0.55, s * 0.8), c + Vector2(s * 0.45, -s * 0.7), Color("a9713f", a), s * 0.22)
 			ci.draw_line(c + Vector2(s * 0.05, -s * 0.45), c + Vector2(s * 0.85, -s * 0.65), col, s * 0.32)
@@ -61,3 +62,21 @@ static func paint(ci: CanvasItem, item_id, c: Vector2, s: float, a := 1.0):
 
 func _draw():
 	if id != "": paint(self, id, size / 2, minf(size.x, size.y) * 0.32)
+
+# Bentuk tambahan Tahap 14.
+static func paint_extra(ci: CanvasItem, shape: String, c: Vector2, s: float, col: Color, a: float):
+	match shape:
+		"gem":
+			ci.draw_colored_polygon([c + Vector2(0, -s), c + Vector2(s * 0.8, -s * 0.2), c + Vector2(0, s), c + Vector2(-s * 0.8, -s * 0.2)], col)
+			ci.draw_line(c + Vector2(-s * 0.8, -s * 0.2), c + Vector2(s * 0.8, -s * 0.2), col.lightened(0.5), s * 0.14)
+		"fish":
+			ci.draw_circle(c + Vector2(-s * 0.25, 0), s * 0.55, col)
+			ci.draw_colored_polygon([c + Vector2(s * 0.1, 0), c + Vector2(s, -s * 0.6), c + Vector2(s, s * 0.6)], col)
+			ci.draw_circle(c + Vector2(-s * 0.45, -s * 0.15), s * 0.11, Color(0, 0, 0, a))
+		"rod":
+			ci.draw_line(c + Vector2(-s * 0.8, s * 0.8), c + Vector2(s * 0.7, -s * 0.8), col, s * 0.18)
+			ci.draw_line(c + Vector2(s * 0.7, -s * 0.8), c + Vector2(s * 0.7, s * 0.4), Color(1, 1, 1, a), s * 0.08)
+			ci.draw_circle(c + Vector2(s * 0.7, s * 0.5), s * 0.16, Color("e8483c", a))
+		"flower":
+			for i in 5: ci.draw_circle(c + Vector2.from_angle(i * TAU / 5) * s * 0.55, s * 0.38, col)
+			ci.draw_circle(c, s * 0.25, Color("ffd34e", a))

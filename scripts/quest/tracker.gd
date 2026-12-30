@@ -1,6 +1,7 @@
 extends RefCounted
 # Pelacak misi di HUD (kiri, di atas joystick).
 const Quests = preload("res://scripts/quest/quests.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 
 # Hasil: {"title", "lines", "npc"}; kosong bila tidak ada yang perlu ditampilkan.
 static func info() -> Dictionary:
@@ -33,7 +34,8 @@ static func paint(hud: Node2D, origin: Vector2, main) -> void:
 		hud.draw_string(font, rect.position + Vector2(8, 36 + 18 * i), data.lines[i], HORIZONTAL_ALIGNMENT_LEFT, 232, 13)
 	# Panah menuju NPC yang dicari.
 	if data.npc != "":
-		var dir: Vector2 = (main.world.npcs.at(data.npc) - main.player.position).normalized()
+		var goal: Vector2 = Areas.way_home() if Areas.away() else main.world.npcs.at(data.npc)
+		var dir: Vector2 = (goal - main.player.position).normalized()
 		var at := rect.position + Vector2(230, 13)
 		if dir != Vector2.ZERO:
 			hud.draw_colored_polygon([at + dir * 11, at + dir.rotated(2.5) * 9, at + dir.rotated(-2.5) * 9], Color("ffd34e"))

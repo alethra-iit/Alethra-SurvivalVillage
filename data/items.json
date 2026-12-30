@@ -308,5 +308,19 @@
     "use": {
       "heal": 45
     }
-  }
+  },
+  "crystal": {"name": "Kristal Gua", "cat": "bahan", "rarity": "langka", "stack": 50, "icon": "gem", "col": "7fd8ff", "desc": "Bahan langka dari Gua. Butuh Beliung."},
+  "heartwood": {"name": "Kayu Tua", "cat": "bahan", "rarity": "langka", "stack": 50, "icon": "log", "col": "c0603a", "desc": "Dari Pohon Purba di Hutan. Butuh Kapak."},
+  "moonflower": {"name": "Bunga Bulan", "cat": "bahan", "rarity": "langka", "stack": 50, "icon": "flower", "col": "cfe0ff", "desc": "Bunga langka di Hutan dan tepi Danau."},
+  "mithril": {"name": "Mithril", "cat": "bahan", "rarity": "langka", "stack": 50, "icon": "ore", "col": "9ff0e0", "desc": "Logam langka dari Gunung. Butuh Beliung."},
+  "pearl": {"name": "Mutiara Danau", "cat": "bahan", "rarity": "langka", "stack": 50, "icon": "stone", "col": "f4eefc", "desc": "Tangkapan langka saat memancing."},
+  "crystal_heart": {"name": "Jantung Kristal", "cat": "bahan", "rarity": "epik", "stack": 20, "icon": "gem", "col": "ff7ad0", "desc": "Dijatuhkan Golem Kristal, penguasa Gua."},
+  "rod": {"name": "Joran", "cat": "alat", "rarity": "tidak_biasa", "stack": 1, "icon": "rod", "col": "a9713f", "desc": "Untuk memancing di Danau (tombol AKSI di tepi air)."},
+  "fish_wader": {"name": "Ikan Wader", "cat": "bahan", "rarity": "biasa", "stack": 50, "icon": "fish", "col": "b8c4d0", "desc": "Ikan kecil Danau. Bisa dibakar di Dapur."},
+  "fish_carp": {"name": "Ikan Mas", "cat": "bahan", "rarity": "biasa", "stack": 50, "icon": "fish", "col": "e8a13c", "desc": "Bisa dijual atau dimasak."},
+  "fish_catfish": {"name": "Lele", "cat": "bahan", "rarity": "tidak_biasa", "stack": 50, "icon": "fish", "col": "6a5a52", "desc": "Lebih sering menggigit saat malam atau hujan."},
+  "fish_moon": {"name": "Ikan Bulan", "cat": "bahan", "rarity": "langka", "stack": 50, "icon": "fish", "col": "aab8ff", "desc": "Hanya muncul malam hari."},
+  "grilled_fish": {"name": "Ikan Bakar", "cat": "konsumsi", "rarity": "biasa", "stack": 20, "icon": "fish", "col": "b5652f", "desc": "Memulihkan HP dan sedikit tenaga.", "use": {"heal": 45, "stamina": 20}},
+  "fish_soup": {"name": "Sup Ikan", "cat": "konsumsi", "rarity": "tidak_biasa", "stack": 20, "icon": "bottle", "col": "e8b04a", "desc": "Masakan hangat yang mengenyangkan.", "use": {"heal": 80, "stamina": 60}},
+  "elixir": {"name": "Eliksir Bulan", "cat": "konsumsi", "rarity": "epik", "stack": 10, "icon": "bottle", "col": "c79aff", "desc": "Ramuan terkuat dari bahan langka.", "use": {"heal": 250, "stamina": 100}}
 }

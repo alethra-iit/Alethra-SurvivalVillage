@@ -1,6 +1,7 @@
 extends Node2D
 # Warna langit menurut jam dan cuaca, serta efek hujan, salju, dan kabut di layar.
 const Weather = preload("res://scripts/time/weather.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 const DAY = Color(1, 1, 1)
 const DAWN = Color(0.82, 0.76, 0.86)
 const DUSK = Color(1.0, 0.82, 0.66)
@@ -15,6 +16,8 @@ static func time_tint(t: float) -> Color:
 
 # Dipakai CanvasModulate untuk dunia.
 static func tint() -> Color:
+	# Gua selalu remang, tidak tergantung jam dan cuaca.
+	if Areas.indoor(): return Color(str(Areas.data().tint))
 	return time_tint(float(Game.s.t)) * Color(str(Weather.data().tint))
 
 func _process(delta: float) -> void:
@@ -22,6 +25,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if Areas.indoor(): return
 	var v := get_viewport_rect().size
 	match str(Weather.data().fx):
 		"rain": _rain(v, 90, 620.0)

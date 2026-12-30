@@ -272,5 +272,12 @@
       "wheat": 2,
       "egg": 1
     }
-  }
+  },
+  "rod": {"station": "workbench", "out": "rod", "n": 1, "cost": {"wood": 4, "fiber": 6}},
+  "elixir": {"station": "workbench", "out": "elixir", "n": 1, "cost": {"moonflower": 2, "fish_moon": 1, "herb": 2}},
+  "grilled_fish": {"station": "kitchen", "out": "grilled_fish", "n": 1, "cost": {"fish_wader": 2, "wood": 1}},
+  "fish_soup": {"station": "kitchen", "out": "fish_soup", "n": 1, "cost": {"fish_catfish": 1, "fish_carp": 1, "herb": 1}},
+  "crystal_blade": {"station": "blacksmith", "cost": {"crystal_heart": 1, "mithril": 4, "heartwood": 3}},
+  "mithril_armor": {"station": "blacksmith", "cost": {"mithril": 6, "crystal": 3, "coal": 6}},
+  "pearl_ring": {"station": "blacksmith", "cost": {"pearl": 2, "crystal": 2, "copper": 4}}
 }

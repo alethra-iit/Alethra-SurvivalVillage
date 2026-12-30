@@ -1,0 +1,372 @@
+{
+  "village": {
+    "name": "Desa",
+    "desc": "Rumahmu. Bangunan, ladang, dan warga ada di sini.",
+    "half": [
+      1200,
+      800
+    ],
+    "map": [
+      300,
+      165
+    ],
+    "ground": "3f7a3a",
+    "exits": [
+      {
+        "to": "forest",
+        "rect": [
+          -1190,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          880,
+          0
+        ]
+      },
+      {
+        "to": "lake",
+        "rect": [
+          -110,
+          735,
+          220,
+          60
+        ],
+        "arrive": [
+          0,
+          -520
+        ]
+      },
+      {
+        "to": "mountain",
+        "rect": [
+          -110,
+          -795,
+          220,
+          60
+        ],
+        "arrive": [
+          0,
+          570
+        ]
+      }
+    ]
+  },
+  "forest": {
+    "name": "Hutan",
+    "desc": "Kayu melimpah, Pohon Purba, dan Bunga Bulan. Hati-hati serigala.",
+    "half": [
+      1000,
+      700
+    ],
+    "map": [
+      90,
+      165
+    ],
+    "ground": "24502a",
+    "exits": [
+      {
+        "to": "village",
+        "rect": [
+          930,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          -1070,
+          0
+        ]
+      }
+    ],
+    "nodes": {
+      "tree": 60,
+      "ancient_tree": 4,
+      "bush": 14,
+      "herb": 10,
+      "moonflower": 3,
+      "rock": 6
+    },
+    "max_wild": 10,
+    "spawn_interval": 4.0,
+    "spawns": [
+      {
+        "k": "wolf",
+        "weight": 5,
+        "min_day": 1
+      },
+      {
+        "k": "spider",
+        "weight": 5,
+        "min_day": 1
+      },
+      {
+        "k": "goblin",
+        "weight": 3,
+        "min_day": 1
+      }
+    ]
+  },
+  "lake": {
+    "name": "Danau",
+    "desc": "Tempat memancing. Butuh Joran.",
+    "half": [
+      900,
+      650
+    ],
+    "map": [
+      300,
+      290
+    ],
+    "ground": "5c8f55",
+    "exits": [
+      {
+        "to": "village",
+        "rect": [
+          -110,
+          -645,
+          220,
+          60
+        ],
+        "arrive": [
+          0,
+          675
+        ]
+      }
+    ],
+    "water": [
+      0,
+      110,
+      500,
+      310
+    ],
+    "nodes": {
+      "tree": 16,
+      "bush": 10,
+      "herb": 8,
+      "moonflower": 3
+    },
+    "max_wild": 6,
+    "spawn_interval": 6.0,
+    "spawns": [
+      {
+        "k": "slime",
+        "weight": 7,
+        "min_day": 1
+      },
+      {
+        "k": "goblin",
+        "weight": 2,
+        "min_day": 1
+      }
+    ]
+  },
+  "mountain": {
+    "name": "Gunung",
+    "desc": "Bijih logam dan Mithril. Mulut Gua ada di utara.",
+    "half": [
+      900,
+      700
+    ],
+    "map": [
+      300,
+      40
+    ],
+    "ground": "7a756a",
+    "exits": [
+      {
+        "to": "village",
+        "rect": [
+          -110,
+          635,
+          220,
+          60
+        ],
+        "arrive": [
+          0,
+          -670
+        ]
+      },
+      {
+        "to": "cave",
+        "rect": [
+          -70,
+          -575,
+          140,
+          60
+        ],
+        "arrive": [
+          0,
+          430
+        ]
+      }
+    ],
+    "walls": [
+      [
+        -190,
+        -600,
+        90
+      ],
+      [
+        190,
+        -600,
+        90
+      ],
+      [
+        -330,
+        -620,
+        80
+      ],
+      [
+        330,
+        -620,
+        80
+      ],
+      [
+        -560,
+        -180,
+        110
+      ],
+      [
+        540,
+        60,
+        130
+      ],
+      [
+        -420,
+        330,
+        90
+      ],
+      [
+        260,
+        -230,
+        70
+      ]
+    ],
+    "nodes": {
+      "rock": 26,
+      "copper": 8,
+      "iron": 8,
+      "coal": 6,
+      "mithril": 5
+    },
+    "max_wild": 8,
+    "spawn_interval": 5.0,
+    "spawns": [
+      {
+        "k": "wolf",
+        "weight": 4,
+        "min_day": 1
+      },
+      {
+        "k": "stone_golem",
+        "weight": 4,
+        "min_day": 1
+      },
+      {
+        "k": "orc",
+        "weight": 3,
+        "min_day": 3
+      }
+    ]
+  },
+  "cave": {
+    "name": "Gua",
+    "desc": "Gelap dan berbahaya. Kristal dan Golem Kristal di kedalaman.",
+    "half": [
+      800,
+      600
+    ],
+    "map": [
+      540,
+      40
+    ],
+    "ground": "3a3540",
+    "exits": [
+      {
+        "to": "mountain",
+        "rect": [
+          -90,
+          535,
+          180,
+          60
+        ],
+        "arrive": [
+          0,
+          -450
+        ]
+      }
+    ],
+    "walls": [
+      [
+        -500,
+        300,
+        120
+      ],
+      [
+        500,
+        300,
+        120
+      ],
+      [
+        -260,
+        60,
+        80
+      ],
+      [
+        300,
+        40,
+        90
+      ],
+      [
+        -620,
+        -120,
+        110
+      ],
+      [
+        620,
+        -160,
+        110
+      ],
+      [
+        -360,
+        -420,
+        90
+      ],
+      [
+        360,
+        -420,
+        90
+      ]
+    ],
+    "nodes": {
+      "rock": 10,
+      "coal": 10,
+      "iron": 6,
+      "crystal": 7
+    },
+    "max_wild": 8,
+    "spawn_interval": 5.0,
+    "spawns": [
+      {
+        "k": "bat",
+        "weight": 7,
+        "min_day": 1
+      },
+      {
+        "k": "skeleton",
+        "weight": 4,
+        "min_day": 1
+      }
+    ],
+    "indoor": true,
+    "tint": "8a82b0",
+    "boss": {
+      "k": "crystal_golem",
+      "x": 0,
+      "y": -330,
+      "arena": 230
+    }
+  }
+}

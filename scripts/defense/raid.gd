@@ -5,6 +5,7 @@ extends RefCounted
 const Enemies = preload("res://scripts/enemies.gd")
 const Village = preload("res://scripts/village_system.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 const DIRECTIONS = ["Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut", "Utara", "Timur Laut"]
 const RESULT_SECONDS = 9.0
 
@@ -71,7 +72,7 @@ static func spawn_wave(enemies) -> void:
 
 static func tick(delta: float, enemies) -> void:
 	var r: Dictionary = Game.s.raid
-	if r.has("show"):
+	if r.has("show") and not Areas.away():
 		r.show = float(r.show) - delta
 		if r.show <= 0:
 			r.erase("show")
@@ -80,6 +81,12 @@ static func tick(delta: float, enemies) -> void:
 	match phase():
 		"none", "warning":
 			if int(Game.s.raid_day) == day: return
+			# Selama pemain pergi, raid hanya diperingatkan; mulai saat ia pulang.
+			if Areas.away():
+				if float(Game.s.t) >= float(Game.raids.warn_at) and (phase() != "warning" or int(r.get("day", 0)) != day):
+					warn()
+					Game.msg = "Desa akan diserang! Pulang sebelum pagi."
+				return
 			if Game.night(): start(enemies)
 			elif float(Game.s.t) >= float(Game.raids.warn_at):
 				if phase() != "warning" or int(r.get("day", 0)) != day: warn()

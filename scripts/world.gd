@@ -1,5 +1,6 @@
 extends Node2D
 const Art = preload("res://scripts/world/art.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Village = preload("res://scripts/village_system.gd")
@@ -17,7 +18,7 @@ func pos(t): return Vector2(t.x, t.y)
 
 func nearest(p, reach):
 	var best = null
-	for t in Game.s.things:
+	for t in Areas.things():
 		var d = p.distance_to(pos(t))
 		if d < reach:
 			reach = d
@@ -28,13 +29,14 @@ func is_solid(k) -> bool:
 	return Game.resources[k].solid if Game.resources.has(k) else k != "farm"
 
 func blocked(p):
-	for t in Game.s.things:
+	if Areas.terrain(p): return true
+	for t in Areas.things():
 		if p.distance_to(pos(t)) < 24 and is_solid(t.k) and not t.get("ruined", false) \
 				and not Game.buildings.get(t.k, {}).get("passable", false): return true
 	return false
 
 func can_place(p, id := ""):
-	if p.length() >= 420: return false
+	if Areas.away() or p.length() >= 420: return false
 	var segment = BuildingSystem.is_segment(id if id != "" else selected_build_id())
 	for t in Game.s.things:
 		# Sesama tembok/gerbang boleh berdampingan di kisi.
@@ -93,28 +95,36 @@ func harvest(t):
 	t.hp -= 1
 	Game.msg = "+%d %s" % [added, Game.items[r.item].name]
 	if t.hp <= 0:
-		Game.s.things.erase(t)
-		Game.s.depleted.append({"k":t.k, "x":t.x, "y":t.y, "left":float(r.respawn)})
+		Areas.things().erase(t)
+		Areas.depleted().append({"k":t.k, "x":t.x, "y":t.y, "left":float(r.respawn)})
 
-# Muncul kembali bila waktunya habis dan tempatnya kosong.
+# Muncul kembali bila waktunya habis dan tempatnya kosong. Berlaku di semua wilayah.
 func respawn(delta, player_pos):
-	for i in range(Game.s.depleted.size() - 1, -1, -1):
-		var d = Game.s.depleted[i]
+	var here := Areas.current()
+	_respawn_list(Game.s.things, Game.s.depleted, delta, player_pos if here == Areas.HOME else Vector2.INF)
+	for id in Game.s.areas:
+		_respawn_list(Game.s.areas[id].things, Game.s.areas[id].depleted, delta, player_pos if here == id else Vector2.INF)
+
+func _respawn_list(things: Array, waiting: Array, delta: float, player_pos: Vector2):
+	for i in range(waiting.size() - 1, -1, -1):
+		var d = waiting[i]
 		d.left -= delta
 		var p = pos(d)
-		if d.left <= 0 and p.distance_to(player_pos) > 60 and nearest(p, 40) == null:
-			Game.s.things.append(Gen.node(d.k, p, Game.resources[d.k].hp))
-			Game.s.depleted.remove_at(i)
+		if d.left <= 0 and p.distance_to(player_pos) > 60 and not things.any(func(t): return p.distance_to(pos(t)) < 40):
+			things.append(Gen.node(d.k, p, Game.resources[d.k].hp))
+			waiting.remove_at(i)
 
 # Ada stasiun jenis "kind" di dekat p?
 func near_station(p, kind) -> bool:
-	return Game.s.things.any(func(t): return t.k == kind and BuildingSystem.working(t) and p.distance_to(pos(t)) < 90)
+	return not Areas.away() and Game.s.things.any(func(t): return t.k == kind and BuildingSystem.working(t) and p.distance_to(pos(t)) < 90)
 
 func tick(delta, enemies):
 	BuildingSystem.tick(delta)
 	respawn(delta, get_parent().player.position)
-	Towers.tick(delta, enemies, shots)
-	guards.tick(delta, enemies)
+	# Pertahanan hanya berhadapan dengan monster di desa.
+	if not Areas.away():
+		Towers.tick(delta, enemies, shots)
+		guards.tick(delta, enemies)
 	npcs.tick(delta)
 	for sh in shots: sh[2] -= delta
 	shots = shots.filter(func(sh): return sh[2] > 0)
@@ -122,6 +132,7 @@ func tick(delta, enemies):
 
 func _draw():
 	Art.paint(self)
+	if Areas.away(): return
 	_draw_residents()
 	guards.draw(self)
 	npcs.draw(self)

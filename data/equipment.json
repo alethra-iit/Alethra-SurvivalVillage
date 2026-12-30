@@ -20,5 +20,8 @@
 "wood_charm":{"name":"Jimat Kayu","slot":"accessory","rarity":"tidak_biasa","desc":"Konon membawa untung.","stats":{"luk":3}},
 "stone_ring":{"name":"Cincin Batu","slot":"accessory","rarity":"tidak_biasa","desc":"Terasa berat di jari.","stats":{"str":2}},
 "leather_belt":{"name":"Sabuk Kulit","slot":"accessory","rarity":"tidak_biasa","desc":"Menopang badan.","stats":{"vit":2}},
-"bead":{"name":"Manik Bijak","slot":"accessory","rarity":"langka","desc":"Menenangkan pikiran.","stats":{"int":3}}
+"bead":{"name":"Manik Bijak","slot":"accessory","rarity":"langka","desc":"Menenangkan pikiran.","stats":{"int":3}},
+  "crystal_blade": {"name": "Pedang Kristal", "slot": "main_hand", "rarity": "epik", "weapon": "sword", "desc": "Ditempa dari Jantung Kristal.", "stats": {"atk": 42, "str": 3}},
+  "mithril_armor": {"name": "Zirah Mithril", "slot": "body", "rarity": "langka", "desc": "Ringan dan sangat kuat.", "stats": {"def": 16, "vit": 3}},
+  "pearl_ring": {"name": "Cincin Mutiara", "slot": "accessory", "rarity": "langka", "desc": "Membawa keberuntungan.", "stats": {"int": 3, "luk": 4}}
 }

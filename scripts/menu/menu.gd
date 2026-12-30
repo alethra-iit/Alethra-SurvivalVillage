@@ -15,6 +15,7 @@ const SkillScreen = preload("res://scripts/skills/screen.gd")
 const CalendarScreen = preload("res://scripts/time/calendar_screen.gd")
 const SleepScreen = preload("res://scripts/time/sleep_screen.gd")
 const ShopScreen = preload("res://scripts/shop/screen.gd")
+const WorldMapScreen = preload("res://scripts/map/world_map_screen.gd")
 
 var main
 var screen = ""
@@ -34,6 +35,7 @@ var quest_screen
 var shop_screen
 var skill_screen
 var calendar_screen
+var map_screen
 
 func _ready():
 	layer = 10
@@ -183,6 +185,10 @@ func open_calendar():
 	Game.msg = ""
 	calendar_screen = _panel("calendar", "KALENDER", CalendarScreen.new())
 
+func open_map():
+	Game.msg = ""
+	map_screen = _panel("map", "PETA DUNIA", WorldMapScreen.new())
+
 func open_sleep():
 	SleepScreen.open(self)
 
@@ -222,6 +228,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "skills" or e.keycode == KEY_N and screen == "calendar"):
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "skills" or e.keycode == KEY_N and screen == "calendar" or e.keycode == KEY_G and screen == "map"):
 		get_viewport().set_input_as_handled()
 		close()

@@ -2,6 +2,7 @@ extends RefCounted
 # Tidur: di dekat Rumah (pulih penuh) atau api unggun desa (pulih setengah).
 # Raid malam tidak bisa dilewati: bila belum terjadi, pemain terbangun saat malam.
 const Day = preload("res://scripts/time/day.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 
 static func campfire() -> Vector2:
@@ -9,6 +10,7 @@ static func campfire() -> Vector2:
 
 # "house", "campfire", atau "" bila tidak di dekat tempat tidur.
 static func spot(p: Vector2) -> String:
+	if Areas.away(): return ""
 	for t in Game.s.things:
 		if t.k == "house" and BuildingSystem.working(t) and p.distance_to(Vector2(t.x, t.y)) < float(Game.calendar.sleep_reach):
 			return "house"

@@ -28,6 +28,8 @@ var skills = _json("skills")
 var calendar = _json("calendar")
 var weather = _json("weather")
 var schedules = _json("schedules")
+var areas = _json("areas")
+var fishing = _json("fishing")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -48,7 +50,8 @@ func base_state():
 		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"},
 		"coins":int(shop.start_coins),"npcs":{},"quests":{},"tracked":"",
 		"skills":{},"skill_points":0,"mp":-1.0,"cooldowns":{},"buffs":{},
-		"cal_start":1,"weather":"cerah","forecast":"cerah"}
+		"cal_start":1,"weather":"cerah","forecast":"cerah",
+		"area":"village","areas":{},"visited":{"village":true},"boss":{"kills":0,"ready_day":1}}
 
 func fresh():
 	s = base_state()

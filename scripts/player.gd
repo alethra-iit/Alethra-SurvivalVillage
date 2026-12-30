@@ -7,14 +7,20 @@ var swing_max = 0.25
 var weapon_anim = "fist"
 var dodge = 0.0
 var step = 0.0
+var camera = Camera2D.new()
+var limit = Vector2(1180, 780)
 
 func _ready():
-	var c = Camera2D.new()
-	c.limit_left = -1200
-	c.limit_right = 1200
-	c.limit_top = -800
-	c.limit_bottom = 800
-	add_child(c)
+	set_bounds(Vector2(1200, 800))
+	add_child(camera)
+
+# Batas kamera dan gerak mengikuti ukuran wilayah.
+func set_bounds(half: Vector2):
+	limit = half - Vector2(20, 20)
+	camera.limit_left = int(-half.x)
+	camera.limit_right = int(half.x)
+	camera.limit_top = int(-half.y)
+	camera.limit_bottom = int(half.y)
 
 func move(delta, input, run, world):
 	swing -= delta
@@ -35,7 +41,7 @@ func move(delta, input, run, world):
 	for axis in [Vector2(v.x,0), Vector2(0,v.y)]:
 		var n = position + axis * delta
 		if not world.blocked(n) or world.blocked(position): position = n
-	position = position.clamp(Vector2(-1180,-780), Vector2(1180,780))
+	position = position.clamp(-limit, limit)
 	queue_redraw()
 
 func roll():

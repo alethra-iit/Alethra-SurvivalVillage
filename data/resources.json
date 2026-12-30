@@ -5,5 +5,9 @@
 "herb":{"name":"Tanaman Herbal","item":"herb","per_hit":1,"hp":2,"respawn":75,"solid":false,"count":14},
 "coal":{"name":"Batu Bara","item":"coal","per_hit":2,"hp":3,"respawn":150,"need":"pickaxe","solid":true,"count":12},
 "copper":{"name":"Tembaga","item":"copper","per_hit":1,"hp":3,"respawn":180,"need":"pickaxe","solid":true,"count":10},
-"iron":{"name":"Besi","item":"iron","per_hit":1,"hp":4,"respawn":240,"need":"pickaxe","solid":true,"count":8}
+"iron":{"name":"Besi","item":"iron","per_hit":1,"hp":4,"respawn":240,"need":"pickaxe","solid":true,"count":8},
+  "ancient_tree": {"name": "Pohon Purba", "item": "heartwood", "per_hit": 1, "hp": 4, "respawn": 600, "solid": true, "need": "axe"},
+  "moonflower": {"name": "Bunga Bulan", "item": "moonflower", "per_hit": 1, "hp": 1, "respawn": 420, "solid": false},
+  "crystal": {"name": "Kristal", "item": "crystal", "per_hit": 1, "hp": 3, "respawn": 480, "solid": true, "need": "pickaxe"},
+  "mithril": {"name": "Urat Mithril", "item": "mithril", "per_hit": 1, "hp": 4, "respawn": 600, "solid": true, "need": "pickaxe"}
 }

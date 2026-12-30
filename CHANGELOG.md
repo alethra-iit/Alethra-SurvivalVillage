@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.14.0 (versionCode 15) - Tahap 14: wilayah, peta, memancing, bahan langka, boss
+### Baru
+- 4 wilayah terpisah: Hutan (barat desa), Danau (selatan), Gunung (utara), Gua (lewat mulut gua di Gunung). Berjalan ke jalur di tepi peta untuk pindah; autosave saat pindah.
+- Tiap wilayah punya sumber daya, monster, dan medan sendiri (air di Danau, tebing di Gunung dan Gua). Gua selalu remang dan tidak terkena cuaca.
+- Monster baru: Laba-laba, Kelelawar, Golem Batu.
+- Minimap di HUD; ketuk (keyboard G) untuk PETA DUNIA: posisi, sambungan wilayah, rincian, dan status boss.
+- Memancing di Danau: butuh Joran (Workbench atau toko Bu Ratna). AKSI di tepi air, tunggu tanda !, tekan TARIK!. Ikan sulit butuh 2-3 tarikan. Data: `data/fishing.json`.
+- 5 jenis ikan/tangkapan, termasuk Ikan Bulan (malam) dan Mutiara Danau.
+- Bahan langka: Kayu Tua, Bunga Bulan, Kristal Gua, Mithril, Mutiara, Jantung Kristal. Rarity baru: Epik.
+- Resep baru: Joran, Ikan Bakar, Sup Ikan, Eliksir Bulan, Pedang Kristal, Zirah Mithril, Cincin Mutiara.
+- Boss Golem Kristal di ujung Gua: hantaman area (keluar dari lingkaran), mengamuk di bawah 50% HP dan memanggil Kelelawar. Hadiah: Jantung Kristal, Kristal, 2 Ramuan, 100 koin, 400 XP. Muncul lagi 3 hari kemudian.
+- Panel debug: halaman "Dunia". Tes `tests/smoke_world.gd`.
+
+### Aturan saat pergi dari desa
+- Ladang, ternak, konstruksi, dan penduduk tetap berjalan.
+- Raid tidak dimulai saat kamu pergi; minimap menulis DESA TERANCAM!. Pulang di malam yang sama = raid mulai.
+- Bila kamu tidak pulang sampai pagi, menara dan penjaga bertahan sendiri. Tanpa hadiah; bila kurang kuat, sampai 3 bangunan rusak (bisa hancur).
+- Selama raid berlangsung kamu tidak bisa meninggalkan desa.
+- Pingsan di wilayah lain: dibawa pulang, kehilangan 25% kayu seperti biasa.
+
+### Diubah
+- Tombol BICARA dan TIDUR digeser sedikit untuk memberi ruang minimap.
+- Minimap disembunyikan di desa selama spanduk raid tampil.
+- Tombol BANGUN hanya ada di desa.
+
+### Migrasi save v1-v14 -> v15
+Otomatis. Pemain tetap di desa, wilayah lain belum dijelajahi, boss siap. Data lama tidak diubah.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.13.0 atau lebih lama.
+
 ## 1.13.0 (versionCode 14) - Tahap 13: waktu, musim, cuaca, jadwal NPC, tidur
 ### Baru
 - Jam di HUD (06.00 sampai 06.00; 1 hari tetap 3 menit). Malam mulai 18.00, peringatan raid sekitar 15.10.

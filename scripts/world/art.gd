@@ -3,6 +3,8 @@ extends RefCounted
 const Defense = preload("res://scripts/defense/art.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Calendar = preload("res://scripts/time/calendar.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
+const AreaArt = preload("res://scripts/areas/art.gd")
 
 static func box(w, p, x, y, c): w.draw_rect(Rect2(p - Vector2(x, y) / 2, Vector2(x, y)), c)
 
@@ -20,30 +22,56 @@ static func campfire(w):
 		w.draw_colored_polygon([p + Vector2(-7, 2), p + Vector2(0, -17), p + Vector2(7, 2)], Color("ff8a2a"))
 		w.draw_colored_polygon([p + Vector2(-4, 2), p + Vector2(0, -9), p + Vector2(4, 2)], Color("ffd34e"))
 
+static func resource(w, k: String, p: Vector2):
+	match k:
+		"tree":
+			box(w, p + Vector2(0,10), 8, 18, Color("6b4423"))
+			w.draw_circle(p - Vector2(0,8), 18, Color(str(Calendar.season().leaf)))
+		"ancient_tree":
+			box(w, p + Vector2(0,10), 16, 28, Color("4a2f1c"))
+			for o in [Vector2(-18,-10), Vector2(18,-10), Vector2(0,-24)]: w.draw_circle(p + o, 19, Color("2f6b4a"))
+			for o in [Vector2(-10,-14), Vector2(12,-22), Vector2(2,-6)]: w.draw_circle(p + o, 3, Color("ffd34e"))
+		"rock": w.draw_circle(p, 15, Color("8d8d96"))
+		"bush":
+			for o in [Vector2(-8,3), Vector2(8,3), Vector2(0,-5)]: w.draw_circle(p + o, 9, Color("9fbf4a"))
+		"herb":
+			for x in [-8, 0, 8]:
+				w.draw_line(p + Vector2(x, 9), p + Vector2(x, -4), Color("2f7a3a"), 2)
+				w.draw_circle(p + Vector2(x, -6), 4, Color("d98ae0"))
+		"moonflower":
+			w.draw_circle(p, 17, Color(0.8, 0.88, 1.0, 0.22))
+			w.draw_line(p + Vector2(0, 10), p, Color("2f7a3a"), 2)
+			for i in 5: w.draw_circle(p + Vector2.from_angle(i * TAU / 5) * 7, 5, Color("cfe0ff"))
+			w.draw_circle(p, 3, Color("ffd34e"))
+		"coal": ore(w, p, Color("141418"))
+		"copper": ore(w, p, Color("e0813c"))
+		"iron": ore(w, p, Color("d9dde6"))
+		"mithril": ore(w, p, Color("5affd8"))
+		"crystal":
+			w.draw_circle(p, 20, Color(0.5, 0.85, 1.0, 0.2))
+			for o in [Vector2(-9, 4), Vector2(9, 5), Vector2(0, -4)]:
+				w.draw_colored_polygon([p + o + Vector2(-7, 8), p + o + Vector2(0, -14), p + o + Vector2(7, 8)], Color("7fd8ff"))
+
 static func paint(w):
+	if Areas.away():
+		AreaArt.paint(w, resource)
+		AreaArt.fishing_line(w)
+		for sh in w.shots: w.draw_line(sh[0], sh[1], sh[3], 2)
+		return
 	var season = Calendar.season()
 	box(w, Vector2.ZERO, 2400, 1600, Color(str(season.ground)))
 	w.draw_circle(Vector2.ZERO, 420, Color(str(season.plaza)))
+	AreaArt.paint_exits(w)
 	campfire(w)
 	for t in Game.s.things:
 		var p = w.pos(t)
 		if t.get("ruined", false):
 			Defense.ruin(w, p)
 			continue
+		if Game.resources.has(t.k):
+			resource(w, t.k, p)
+			continue
 		match t.k:
-			"tree":
-				box(w, p + Vector2(0,10), 8, 18, Color("6b4423"))
-				w.draw_circle(p - Vector2(0,8), 18, Color(str(season.leaf)))
-			"rock": w.draw_circle(p, 15, Color("8d8d96"))
-			"bush":
-				for o in [Vector2(-8,3), Vector2(8,3), Vector2(0,-5)]: w.draw_circle(p + o, 9, Color("9fbf4a"))
-			"herb":
-				for x in [-8, 0, 8]:
-					w.draw_line(p + Vector2(x, 9), p + Vector2(x, -4), Color("2f7a3a"), 2)
-					w.draw_circle(p + Vector2(x, -6), 4, Color("d98ae0"))
-			"coal": ore(w, p, Color("141418"))
-			"copper": ore(w, p, Color("e0813c"))
-			"iron": ore(w, p, Color("d9dde6"))
 			"farm":
 				box(w, p, 40, 40, Color("6e4b2a"))
 				if t.get("soil", false): box(w, p, 34, 34, Color("4a2d1b"))

@@ -10,6 +10,8 @@ const Calendar = preload("res://scripts/time/calendar.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Sleep = preload("res://scripts/time/sleep.gd")
 const Tracker = preload("res://scripts/quest/tracker.gd")
+const Areas = preload("res://scripts/areas/areas.gd")
+const Minimap = preload("res://scripts/map/minimap.gd")
 var stick = Vector2.ZERO
 var finger = -1
 var origin = Vector2.ZERO
@@ -23,6 +25,7 @@ func quick_at(i): return Layout.quick_pos(i, get_viewport_rect().size, ins)
 # PUTAR hanya saat memasang bangunan; BICARA di dekat NPC; TIDUR sore di dekat tempat tidur.
 func shown(id) -> bool:
 	var m = get_parent().get_parent()
+	if id == "build": return not Areas.away()
 	if id == "rotate": return m.world.selected_build_id() != ""
 	if id == "talk": return m.world.npcs.nearest(m.player.position) != ""
 	if id == "sleep": return Sleep.offered(m.player.position)
@@ -40,6 +43,9 @@ func _notification(what):
 func _input(e):
 	if e is InputEventScreenTouch:
 		if e.pressed:
+			if Minimap.visible() and Layout.map_rect(get_viewport_rect().size, ins).has_point(e.position):
+				pressed.emit("map")
+				return
 			for id in Layout.BTN:
 				if not shown(id): continue
 				# JEDA ditangani lalu berhenti, agar jari ini tidak jadi joystick.
@@ -68,6 +74,9 @@ func text(p, t, size = 16):
 func _draw():
 	var v = get_viewport_rect().size
 	ins = Layout.current_insets(v)
+	var m = get_parent().get_parent()
+	# Layar menggelap sebentar saat pindah wilayah.
+	if m.fade > 0: draw_rect(Rect2(Vector2.ZERO, v), Color(0, 0, 0, minf(1.0, m.fade)))
 	var base = origin if finger >= 0 else Layout.stick_base(v, ins)
 	draw_circle(base, 70, Color(1,1,1,0.15))
 	draw_circle(base + stick * 70, 28, Color(1,1,1,0.4))
@@ -75,13 +84,13 @@ func _draw():
 		if not shown(id): continue
 		var b = Layout.BTN[id]
 		draw_circle(at(id), b[3], Color(0,0,0,Settings.button_alpha()))
-		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
+		var label: String = "TARIK!" if id == "use" and m.fishing.state == "bite" else b[0]
+		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), label, HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
 	for i in Layout.QUICK_N: _draw_quick(i)
 	# Titik kuning: ada poin atribut belum dibagikan.
 	# Titik kuning pada SKILL: ada poin skill belum dipakai.
 	if int(Game.s.skill_points) > 0: draw_circle(at("skills") + Vector2(26, -22), 9, Color("ffd94a"))
 	if int(Game.s.points) > 0: draw_circle(at("char") + Vector2(30, -28), 9, Color("ffd94a"))
-	var m = get_parent().get_parent()
 	var o = Vector2(ins.x + 10, ins.y)
 	draw_rect(Rect2(o + Vector2(0,6), Vector2(200.0 * clamp(Game.s.hp / float(Game.max_hp()), 0, 1), 14)), Color.RED)
 	draw_rect(Rect2(o + Vector2(0,23), Vector2(200.0 * m.player.stamina / Game.max_stamina(), 9)), Color.GREEN)
@@ -100,12 +109,14 @@ func _draw():
 	var k = m.world.selected_build_id()
 	if k != "":
 		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])
-	text(o + Vector2(0,146), "Gudang %d/%d  Koin %d" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins])
+	text(o + Vector2(0,146), "Gudang %d/%d  Koin %d  · %s" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins, Areas.data().name])
 	text(o + Vector2(0,168), Game.msg)
 	if m.flash > 0: text(o + Vector2(0,190), "Tersimpan otomatis", 14)
 	Abilities.paint(self, v, ins, m.player)
 	Tracker.paint(self, o, m)
-	Banner.paint(self, v, ins)
+	if not Areas.away(): Banner.paint(self, v, ins)
+	Minimap.paint(self, v, ins, m)
+	Minimap.boss_bar(self, v, ins, m)
 
 # Kotak kosong menampilkan nomor dan membuka Tas saat ditekan.
 func _draw_quick(i):
