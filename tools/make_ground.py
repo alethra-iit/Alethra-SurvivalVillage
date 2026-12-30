@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tekstur tanah (ubin 256x256 tanpa sambungan, abu-abu, diwarnai game) dan hiasan tanah."""
+"""Tekstur tanah (abu-abu/putih, diwarnai game) dan hiasan tanah.
+Rumput bukan ubin: ground_grass.png berisi potongan yang disebar acak oleh scripts/world/ground.gd."""
 import random
 from PIL import Image, ImageDraw
 N = 128
@@ -14,12 +15,6 @@ def tile(name, base, paint, seed):
                 if (i / (rx + .3)) ** 2 + (j / (ry + .3)) ** 2 <= 1: put(x + i, y + j, v)
     paint(put, blob, lambda: (random.randrange(N), random.randrange(N)))
     im.resize((N * 2, N * 2), Image.NEAREST).convert("RGB").save(f"assets/sprites/ground_{name}.png")
-
-def grass(put, blob, at):
-    for _ in range(90): x, y = at(); blob(x, y, random.randint(3, 8), random.randint(2, 5), random.choice([214, 236]))
-    for _ in range(520):
-        x, y = at(); v = random.choice([190, 200, 255, 250])
-        put(x, y, v); put(x, y - 1, v); put(x - 1, y - 2, v); put(x + 2, y, v); put(x + 2, y - 1, v)
 
 def rock(put, blob, at):
     for _ in range(70): x, y = at(); blob(x, y, random.randint(3, 9), random.randint(2, 6), random.choice([206, 240]))
@@ -48,9 +43,45 @@ def water(put, blob, at):
         x, y = at()
         for i in range(random.randint(4, 11)): put(x + i, y - (1 if 2 < i < 7 else 0), 255)
 
-for args in (("grass", 225, grass, 1), ("rock", 222, rock, 2), ("dirt", 228, dirt, 3),
+for args in (("rock", 222, rock, 2), ("dirt", 228, dirt, 3),
              ("cobble", 230, cobble, 4), ("water", 232, water, 5)):
     tile(*args)
+
+# ---------- Potongan rumput (putih + alfa, warna diberikan game) ----------
+# Baris 0: bagian gelap 8 rumpun (16x16); baris 1: bagian terang rumpun yang sama.
+# Di bawahnya 6 bercak 64x48 bertepi bergerigi (2 kolom x 3 baris).
+def grass_atlas():
+    rng = random.Random(11)
+    im = Image.new("RGBA", (128, 176))
+    def put(x, y): im.putpixel((x, y), (255, 255, 255, 255))
+    # (x, y) relatif; d = gelap, l = terang
+    shapes = [
+        ["d...d", "dl.ld", ".dld.", "..d.."],
+        ["..l..", "l.d.l", "d.d.d", ".ddd."],
+        [".l...l.", "ld..ld.", ".d.ld..", "..dd..."],
+        ["ll.ll", "lldll", "ddldd", "..d.."],      # semanggi
+        ["l...", "d.l.", "..d."],
+        ["...l.....", "l..d...l.", "d..d.l.d.", ".d.d.d.d.", "..ddddd.."],
+        [".ll.....", "lld..ll.", ".d..lld.", ".....d.."],  # semanggi ganda
+        ["d.....", "......", "....d.", ".d...."],   # bintik
+    ]
+    # Tiap sel berisi 2-3 rumpun berbeda supaya padat tanpa menambah panggilan gambar.
+    for i in range(8):
+        parts = [(i, 0, 1), ((i + 3) % 8, 7, 10)]
+        if i % 2 == 0: parts.append((4 if i % 4 else 7, 10, 2))
+        for k, px, py in parts:
+            for y, row in enumerate(shapes[k]):
+                for x, c in enumerate(row):
+                    if c != "." and px + x < 16 and py + y < 16: put(i * 16 + px + x, py + y + (16 if c == "l" else 0))
+    for n in range(6):
+        ox, oy = (n % 2) * 64, 32 + (n // 2) * 48
+        lobes = [(32 + rng.randint(-14, 14), 24 + rng.randint(-8, 8), rng.randint(9, 17), rng.randint(6, 12)) for _ in range(6)]
+        for y in range(48):
+            for x in range(64):
+                d = min(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 for cx, cy, rx, ry in lobes)
+                if d < 0.8 or (d < 1.25 and rng.random() < 0.3): put(ox + x, oy + y)
+    im.save("assets/sprites/ground_grass.png")
+grass_atlas()
 
 # ---------- Hiasan 16x16: rumput(2, abu-abu), bunga(3), kerikil(2), jamur, ranting, serpih kristal ----------
 INK = (40, 34, 38, 255)

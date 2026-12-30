@@ -37,8 +37,61 @@ static func ellipse(w: CanvasItem, c: Vector2, r: Vector2, tex: Texture2D, col: 
 	for i in 48: points.append(c + Vector2.from_angle(i * TAU / 48) * r)
 	polygon(w, points, tex, col)
 
-static func base(w: CanvasItem, half: Vector2, col: Color) -> void:
-	w.draw_texture_rect(STYLE[Areas.current()][0], Rect2(-half, half * 2), true, _lit(col))
+static func base(w: CanvasItem, half: Vector2, col: Color, view: Rect2, plaza = null) -> void:
+	if STYLE[Areas.current()][0] == GRASS: grass(w, half, col, view, plaza)
+	else: w.draw_texture_rect(STYLE[Areas.current()][0], Rect2(-half, half * 2), true, _lit(col))
+
+# Rumput tanpa ubin berulang: warna dasar rata, lalu bercak dan rumpun yang jenis
+# serta posisinya diacak dari koordinat petak (tetap sama tiap frame dan tiap muat).
+const PLAZA_RADIUS := 420.0
+const PATCH_CELL := 144.0
+const TUFT_CELL := 44.0
+
+static func _rand(gx: int, gy: int, salt: int) -> int:
+	return absi(hash(Vector3i(gx, gy, salt)))
+
+# Jari-jari alun-alun bergelombang supaya tepinya tidak berupa lingkaran sempurna.
+static func _plaza_edge(angle: float) -> float:
+	return PLAZA_RADIUS + 22.0 * sin(angle * 5.0 + 1.3) + 12.0 * sin(angle * 11.0) + 6.0 * sin(angle * 23.0 + 2.0)
+
+static func _in_plaza(p: Vector2) -> bool:
+	return p.length() < _plaza_edge(p.angle())
+
+# Potongan hanya digambar bila utuh di dalam peta.
+static func _stamp(w: CanvasItem, src: Rect2, at: Vector2, col: Color, map: Rect2) -> void:
+	var dst := Rect2(at.snapped(Vector2(2, 2)), src.size * 2.0)
+	if map.encloses(dst): w.draw_texture_rect_region(GRASS, dst, src, col)
+
+static func grass(w: CanvasItem, half: Vector2, col: Color, view: Rect2, plaza = null) -> void:
+	var map := Rect2(-half, half * 2)
+	w.draw_rect(map, col)
+	if plaza != null:
+		var points := PackedVector2Array()
+		for i in 160:
+			var angle := i * TAU / 160
+			points.append((Vector2.from_angle(angle) * _plaza_edge(angle)).clamp(-half, half))
+		w.draw_colored_polygon(points, plaza)
+	var area := view.intersection(map)
+	# Bercak terang/gelap samar.
+	for gy in range(floori(area.position.y / PATCH_CELL) - 1, ceili(area.end.y / PATCH_CELL) + 1):
+		for gx in range(floori(area.position.x / PATCH_CELL) - 1, ceili(area.end.x / PATCH_CELL) + 1):
+			var h := _rand(gx, gy, 1)
+			if h % 4 == 0: continue
+			var at := Vector2(gx, gy) * PATCH_CELL + Vector2((h >> 3) % 120, (h >> 11) % 120) - Vector2(32, 16)
+			var n := (h >> 19) % 6
+			var ground: Color = plaza if plaza != null and _in_plaza(at + Vector2(64, 48)) else col
+			var tone := Color("d2cc66") if (h >> 23) % 2 == 0 else Color("2c4a30")
+			_stamp(w, Rect2((n % 2) * 64, 32 + (n / 2) * 48, 64, 48), at, ground.lerp(tone, 0.09), map)
+	# Rumpun dan semanggi.
+	for gy in range(floori(area.position.y / TUFT_CELL) - 1, ceili(area.end.y / TUFT_CELL) + 1):
+		for gx in range(floori(area.position.x / TUFT_CELL) - 1, ceili(area.end.x / TUFT_CELL) + 1):
+			var h := _rand(gx, gy, 2)
+			if h % 10 < 1: continue
+			var at := Vector2(gx, gy) * TUFT_CELL + Vector2((h >> 4) % 44, (h >> 11) % 44)
+			var n := (h >> 18) % 8
+			var ground: Color = plaza if plaza != null and _in_plaza(at + Vector2(16, 16)) else col
+			_stamp(w, Rect2(n * 16, 0, 16, 16), at, ground.lerp(Color("2c4a30"), 0.58), map)
+			_stamp(w, Rect2(n * 16, 16, 16, 16), at, ground.lerp(Color("d2cc66"), 0.58), map)
 
 # Titik jalan dari pusat wilayah ke tepi peta. "hub" dan "via" di areas.json untuk memutari rintangan.
 static func road_points(e: Dictionary) -> PackedVector2Array:
@@ -151,6 +204,8 @@ static func scatter(w: CanvasItem, view: Rect2, col: Color, winter := false) -> 
 			var p := Vector2(gx, gy) * 80.0 + Vector2(8 + (h >> 4) % 64, 8 + (h >> 11) % 64)
 			var k: int = kinds[(h >> 18) % kinds.size()]
 			if winter and k in [2, 3, 4, 7]: k = 0
+			# Di rumput, rumpun sudah digambar oleh grass().
+			if k < 2 and STYLE[Areas.current()][0] == GRASS: continue
 			if Areas.in_water(p, 30.0) or not Rect2(-half, half * 2).has_point(p): continue
 			if paved.any(func(road): return _near(road, p)): continue
 			deco(w, k, p, blade if k < 2 else Color.WHITE)

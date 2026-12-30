@@ -41,6 +41,11 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   8 arah x 8 frame. Belum dipasang di game (game masih sel 32x32).
 - Variasi pohon: skala, cermin, bentuk tajuk, dan rona diacak per posisi.
 
+## Rumput (tahap 1A)
+- Bukan ubin berulang: `ground_grass.png` berisi potongan putih (rumpun gelap/terang 16x16, bercak 64x48),
+  disebar dan diwarnai oleh `grass()` di `scripts/world/ground.gd`.
+- Warna dasar dari `ground`/`plaza` di `data/calendar.json` dan `data/areas.json`.
+
 ## Target ukuran (px art, perkiraan dari contoh)
 | Benda | Sekarang | Target |
 |---|---|---|

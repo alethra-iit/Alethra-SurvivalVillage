@@ -23,7 +23,7 @@ static func paint_ground(w: Node2D, view: Rect2) -> void:
 	var half := Areas.half()
 	w.draw_rect(Rect2(-half - Vector2(400, 300), half * 2 + Vector2(800, 600)), Color("101418"))
 	var col := Color(str(d.ground))
-	Ground.base(w, half, col)
+	Ground.base(w, half, col, view)
 	Ground.scatter(w, view, col)
 	if d.has("water"):
 		var a: Array = d.water

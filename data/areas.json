@@ -10,7 +10,7 @@
       300,
       165
     ],
-    "ground": "3f7a3a",
+    "ground": "6f8c3b",
     "exits": [
       {
         "to": "forest",
@@ -64,7 +64,7 @@
       90,
       165
     ],
-    "ground": "24502a",
+    "ground": "4c6b30",
     "exits": [
       {
         "to": "village",
@@ -132,7 +132,7 @@
       300,
       290
     ],
-    "ground": "5c8f55",
+    "ground": "6c8c42",
     "exits": [
       {
         "to": "village",
@@ -433,7 +433,7 @@
       540,
       290
     ],
-    "ground": "5f9a63",
+    "ground": "75903f",
     "exits": [
       {
         "to": "lake",

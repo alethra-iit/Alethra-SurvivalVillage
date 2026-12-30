@@ -15,8 +15,8 @@
   {
    "id": "semi",
    "name": "Semi",
-   "ground": "3f7a3a",
-   "plaza": "5c8f45",
+   "ground": "6f8c3b",
+   "plaza": "84994a",
    "leaf": "1f5c2a",
    "desc": "Musim tanam. Wortel tumbuh cepat.",
    "weather": {
@@ -29,8 +29,8 @@
   {
    "id": "panas",
    "name": "Panas",
-   "ground": "6f7f33",
-   "plaza": "8f9a48",
+   "ground": "82913f",
+   "plaza": "97a04c",
    "leaf": "2f6a22",
    "desc": "Tomat dan Jagung tumbuh cepat. Terik menguras air petak.",
    "weather": {
@@ -44,8 +44,8 @@
   {
    "id": "gugur",
    "name": "Gugur",
-   "ground": "6d6a33",
-   "plaza": "8c8046",
+   "ground": "8a7f3a",
+   "plaza": "9d8e48",
    "leaf": "b2591f",
    "desc": "Gandum dan Kentang tumbuh cepat. Sering berkabut.",
    "weather": {

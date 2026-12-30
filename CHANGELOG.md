@@ -1,5 +1,8 @@
 # Changelog
 
+## Rumput baru (tahap 1A)
+- Rumput desa, hutan, danau, dan Tirta memakai rumpun dan bercak acak, tanpa ubin berulang; warna lebih hangat; tepi alun-alun tidak lagi lingkaran sempurna.
+
 ## Sprite manusia bervolume
 - Pemain, penduduk, penjaga, dan 11 NPC digambar ulang (`tools/make_humans.py`): sel 32x32, 8 arah dari model 3D, 8 frame jalan, segaya monster.
 

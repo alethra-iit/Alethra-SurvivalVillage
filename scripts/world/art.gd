@@ -72,8 +72,7 @@ static func paint_ground(c: Node2D) -> void:
 	else:
 		var season = Calendar.season()
 		var grass := Color(str(season.ground))
-		Ground.base(c, Areas.half(), grass)
-		Ground.ellipse(c, Vector2.ZERO, Vector2(420, 420), Ground.GRASS, Color(str(season.plaza)))
+		Ground.base(c, Areas.half(), grass, view, Color(str(season.plaza)))
 		Ground.scatter(c, view, grass, season.id == "dingin")
 		Ground.roads(c)
 		AreaArt.paint_exits(c)
