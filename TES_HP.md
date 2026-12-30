@@ -24,3 +24,34 @@ Pasang APK baru DI ATAS versi lama (jangan uninstall) agar migrasi save v1-v7 da
 14. DBG > +Paket Tani, Buat Kandang, Panen Siap. Pastikan alat, benih, pupuk, kandang, dan panen uji tersedia.
 15. DBG > Buat Save v7 di slot kosong, muat, dan pastikan migrasi ke save v8 berhasil.
 16. Uji build APK landscape, tombol sentuh, area aman/notch, dan performa setelah beberapa hari game.
+
+
+# Tambahan tes HP — Tahap 8 (v1.8.0)
+Pasang APK v1.8.0 di atas versi lama (jangan uninstall) agar migrasi save v1-v8 dapat diuji. Buat cadangan slot penting terlebih dahulu.
+
+## Menu dan penempatan bangunan
+1. Tekan BANGUN. Pastikan daftar bangunan tampil dan dapat digulir.
+2. Pilih Rumah atau Workbench. Menu tertutup dan ghost preview tampil di depan karakter.
+3. Gerakkan karakter dan pastikan preview mengikuti arah hadap.
+4. Tekan PUTAR beberapa kali; indikator berubah 0°, 90°, 180°, 270°. Tombol V juga memutar.
+5. Coba lokasi terhalang: preview merah dan AKSI tidak boleh menghabiskan bahan.
+6. Tempatkan di lokasi valid: bahan terpotong dan timer konstruksi tampil.
+7. Tunggu sampai selesai; bangunan berubah menjadi siap digunakan.
+
+## Upgrade dan bongkar
+8. Dekati bangunan selesai dan tekan AKSI. Upgrade bangunan; pastikan bahan terpotong dan timer upgrade berjalan.
+9. Tunggu selesai dan periksa level/HP bangunan. Ulangi sampai Lv 3 dan pastikan upgrade berikutnya tidak tersedia.
+10. Bongkar bangunan; pastikan 50% bahan biaya pembangunan dan upgrade dikembalikan.
+
+## Gudang dan item lama
+11. Buat Gudang dari menu BANGUN. Tunggu konstruksi selesai; kapasitas bertambah 200 per level.
+12. Upgrade Gudang; setelah selesai kapasitas bertambah lagi 200.
+13. Muat save lama dengan jumlah item di atas 500. Pastikan jumlah item tidak berkurang setelah migrasi.
+14. Saat inventaris penuh, coba ambil item baru. Pastikan item lama tidak terhapus dan HUD menampilkan kapasitas.
+15. Bongkar Gudang saat inventaris di atas kapasitas baru. Pastikan item tetap ada walaupun kapasitas sekarang terlampaui.
+
+## Regresi dan debug
+16. Gunakan Workbench, Pandai Besi, dan Dapur; resep lama tetap dapat dibuat.
+17. Uji pertanian, panen, ternak, crafting, combat, Tas, Karakter, save, load, dan autosave.
+18. Buka DBG/F1. Gunakan Buat Gudang, Selesaikan Bangunan, dan Tes Kapasitas.
+19. Tutup/minimalkan aplikasi ketika konstruksi berjalan, buka kembali, dan pastikan timer berlanjut dari save terakhir.

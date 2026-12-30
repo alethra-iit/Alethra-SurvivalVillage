@@ -7,7 +7,8 @@ extends RefCounted
 # v6 = monster menyimpan keadaan AI ("st", "ag"); item baru "bone" mulai dari 0.
 # v7 = tambah "depleted" (sumber daya menunggu muncul), sumber daya baru, panah untuk pemilik busur.
 # v8 = data lahan, tanaman, ternak dan hasil harian; item baru otomatis diisi 0.
-const VERSION = 8
+# v9 = metadata konstruksi, level, rotasi, biaya refund dan gudang; inventaris lama tidak dipotong.
+const VERSION = 9
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
 const STARTER_ARROWS = 50
@@ -66,13 +67,23 @@ static func migrate(d, defaults) -> Dictionary:
 	if not d.get("depleted") is Array: d.depleted = []
 	if version < 7: _add_resources(d)
 	if version < 8: _add_farming(d)
+	if version < 9: _add_building_metadata(d)
 	for thing in d.things:
 		if thing is Dictionary and thing.get("k", "") == "farm":
 			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
+		if thing is Dictionary and str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen","warehouse"]:
+			thing.merge({"level":1,"paid":{},"rotation":0,"under_construction":false,"construction_left":0.0}, false)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
 	return d
+
+static func _add_building_metadata(d):
+	# Bangunan lama langsung dianggap selesai; tidak dikenakan biaya atau dihapus.
+	for thing in d.things:
+		if not thing is Dictionary: continue
+		if str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen"]:
+			thing.merge({"level":1,"paid":{},"rotation":0,"under_construction":false,"construction_left":0.0}, false)
 
 static func _add_farming(d):
 	# Petak lama tetap ada dan bisa dicangkul ulang; item baru diisi default.

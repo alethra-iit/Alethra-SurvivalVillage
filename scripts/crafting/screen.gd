@@ -55,6 +55,13 @@ func refresh():
 	var list = VBoxContainer.new()
 	scroll.add_child(list)
 	for id in Crafting.ids(tab): list.add_child(row(id, near))
+	var nearby_buildings = Game.s.things.filter(func(t): return t.k == tab and main.player.position.distance_to(main.world.pos(t)) < 90)
+	var manage_action = func():
+		if not nearby_buildings.is_empty(): main.menu.open_building(nearby_buildings[0])
+	var manage = btn("manage", "Kelola Bangunan", manage_action, 200)
+	manage.disabled = nearby_buildings.is_empty()
+	manage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	add_child(manage)
 	var close = btn("close", "Tutup", main.menu.close, 200)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(close)

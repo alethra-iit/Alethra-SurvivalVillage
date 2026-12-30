@@ -63,6 +63,9 @@ static func harvest(plot: Dictionary) -> bool:
 	elif float(plot.get("water", 0.0)) > 10.0:
 		quality = "Bagus"
 		amount += 1
+	if Game.inventory_used() + amount > Game.storage_capacity():
+		Game.msg = "Gudang penuh; panen tetap di petak"
+		return false
 	Game.add(d.item, amount)
 	Game.gain(int(d.xp) + (4 if quality == "Unggul" else 0))
 	plot["crop"] = ""
@@ -87,5 +90,6 @@ static func daily_produce() -> void:
 		var d = Game.animals[building.k]
 		var amount = int(d.daily) if randf() <= float(d.chance) else 0
 		if amount > 0:
-			Game.add(d.item, amount)
-			Game.msg = "%s menghasilkan %s x%d" % [d.name, Game.items[d.item].name, amount]
+			var added = Game.add(d.item, amount)
+			if added > 0:
+				Game.msg = "%s menghasilkan %s x%d" % [d.name, Game.items[d.item].name, added]

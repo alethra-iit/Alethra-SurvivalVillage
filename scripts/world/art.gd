@@ -65,8 +65,28 @@ static func paint(w):
 				box(w,p,48,34,Color("9a7652"))
 				box(w,p+Vector2(0,12),24,10,Color("ff8a2a"))
 				box(w,p+Vector2(14,-22),8,16,Color("55504c"))
-	if w.build > 0:
+			"warehouse":
+				box(w,p,58,42,Color("9b754b"))
+				w.draw_colored_polygon([p+Vector2(-34,-16),p+Vector2(0,-40),p+Vector2(34,-16)],Color("6d4933"))
+				box(w,p+Vector2(0,10),16,22,Color("4a3527"))
+	for t in Game.s.things:
+		if t.get("under_construction", false):
+			var bp = w.pos(t)
+			w.draw_arc(bp, 29, 0, TAU, 32, Color("ffd34e"), 3)
+			w.draw_string(ThemeDB.fallback_font, bp + Vector2(-24,-34), "%ds" % ceili(float(t.get("construction_left", 0.0))), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
+		elif Game.buildings.has(t.k) and int(t.get("level", 1)) > 1:
+			w.draw_string(ThemeDB.fallback_font, w.pos(t) + Vector2(-10,-25), "Lv%d" % int(t.level), HORIZONTAL_ALIGNMENT_CENTER, 30, 11, Color.WHITE)
+	for t in Game.s.things:
+		if Game.buildings.has(t.k) and not t.get("under_construction", false):
+			var direction = Vector2.RIGHT.rotated(float(t.get("rotation", 0)) * PI / 2.0)
+			w.draw_line(w.pos(t) + direction * 15.0, w.pos(t) + direction * 25.0, Color("fff1a8"), 2)
+	if w.selected_build_id() != "":
 		var pl = w.get_parent().player
 		var f = pl.position + pl.face * 56
-		box(w, f, 40, 40, Color(0,1,0,0.4) if w.can_place(f) else Color(1,0,0,0.4))
+		var tint = Color(0,1,0,0.4) if w.can_place(f) else Color(1,0,0,0.4)
+		box(w, f, 48, 48, tint)
+		w.draw_arc(f, 30, 0, TAU, 32, Color.WHITE, 2)
+		var facing = Vector2.RIGHT.rotated(float(w.build_rotation) * PI / 2.0)
+		w.draw_line(f, f + facing * 24.0, Color.WHITE, 4)
+		w.draw_string(ThemeDB.fallback_font, f + Vector2(-24,-34), "%d°" % (w.build_rotation * 90), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
 	for sh in w.shots: w.draw_line(sh[0], sh[1], Color.YELLOW, 2)

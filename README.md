@@ -1,4 +1,4 @@
-# Survival Village (v1.7.0 - Tahap 7)
+# Survival Village (v1.8.0 - Tahap 8)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -13,14 +13,14 @@ APK ditandatangani dengan kunci release. Sebelum build, isi di Settings > Secret
 - `KEYSTORE_PASSWORD`: password di `signing_RAHASIA/password.txt`
 ## Kontrol
 Joystick kiri (dorong penuh = lari). Keyboard: panah, Shift, Spasi serang, K hindar, E aksi,
-B bangun, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
+B bangun, V putar bangunan, C tempa, F makan, I Tas, H Karakter, R Resep, 1-4 quick slot, F5 simpan, F9 muat, Tab ganti slot, P atau Esc jeda.
 ## Save dan autosave
 3 slot. Autosave selalu menulis ke slot permainan yang berjalan, termasuk menimpa simpanan manual di slot itu.
 Titik cadangan: JEDA > Simpan ke slot lain. Setelah itu autosave pindah ke slot tersebut dan slot lama tetap
 seperti saat terakhir disimpan.
 ## Cara main
 - AKSI di dekat pohon/batu: kumpulkan. Di bangunan rusak: perbaiki.
-- BANGUN memilih jenis, AKSI meletakkan. Ladang: AKSI tanam, siram, panen.
+- BANGUN membuka menu bangunan; pilih bangunan untuk ghost preview. PUTAR/V mengubah arah, AKSI meletakkan. Konstruksi dan upgrade memakai waktu game. Dekati bangunan untuk upgrade atau bongkar (refund 50%).
 - Rumah menambah penduduk (produksi harian). Menara menembak monster.
 - Malam hari desa diserang.
 ## Tas dan item
@@ -28,7 +28,7 @@ seperti saat terakhir disimpan.
 - Filter: Semua / Bahan / Konsumsi, dan rarity. Urut: Jenis, Nama, Rarity, Jumlah.
 - Ketuk kotak untuk melihat rincian, memakai, atau memasang ke quick slot 1-4.
 - Quick slot di bawah layar: ketuk untuk memakai; slot kosong membuka Tas.
-- Tidak ada batas kapasitas. "Stack" adalah jumlah maksimum per kotak; kelebihannya jadi kotak baru.
+- Kapasitas dasar inventaris 500; Gudang menambah 200 per level. Item save lama yang melebihi kapasitas tidak dihapus; item baru tidak dapat ditambahkan sampai ruang tersedia. "Stack" adalah jumlah maksimum per kotak; kelebihannya jadi kotak baru.
 - Item baru: tambah di `data/items.json` (kategori dan rarity di `data/item_meta.json`).
   `use` mendukung `heal` dan `stamina`. Bentuk `icon`: log, stone, hide, apple, meat, bottle.
 ## Karakter, peralatan, atribut
@@ -52,6 +52,14 @@ seperti saat terakhir disimpan.
 - BANGUN: Workbench (alat, benih, pupuk, panah, ramuan), Pandai Besi (perlengkapan tembaga/besi), dan Dapur.
 - AKSI di stasiun atau tombol RESEP membuka layar resep. Membuat hanya bisa di dekat stasiunnya.
 - Stasiun rusak: AKSI memperbaiki dulu (bila Kayu cukup).
+## Bangunan dan gudang
+- Menu BANGUN menampilkan seluruh bangunan; ghost hijau berarti lokasi valid, merah berarti terhalang/di luar area.
+- Tombol PUTAR atau V memutar orientasi 90 derajat.
+- Konstruksi dan upgrade berproses selama game berjalan; progres tersimpan.
+- Dekati bangunan biasa untuk upgrade atau bongkar. Bongkar mengembalikan 50% bahan pembangunan dan upgrade.
+- Gudang memberi +200 kapasitas per level (maksimal Lv 3). Kapasitas tidak menghapus item lama yang sudah overflow.
+- Data biaya, waktu, level, dan kapasitas ada di `data/buildings.json`.
+
 ## Pertanian, ternak, dan memasak
 - Bangun Ladang, buat Cangkul di Workbench, lalu AKSI di petak untuk membuka layar Ladang.
 - Pilih salah satu dari 5 benih, cangkul, tanam, dan siram. Tanaman hanya tumbuh selama air tersedia; siram lagi bila air habis.
@@ -78,3 +86,11 @@ Skill, NPC, quest, cuaca/musim, wilayah lain,
 kerajaan, perdagangan, minimap, audio, sprite pixel art.
 ## Lisensi aset
 Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
+
+
+## Tahap 8 — Bangunan dan gudang
+- Menu bangunan dengan ghost preview, penempatan, dan rotasi 90 derajat.
+- Konstruksi dan upgrade memakai waktu game.
+- Bangunan dapat dibongkar dengan refund 50% bahan yang tercatat.
+- Gudang menambah kapasitas inventaris; kapasitas dasar 120 dan gudang menambah 200 per level.
+- Item dari save lama yang melebihi kapasitas tidak dihapus. Penambahan item baru dibatasi sampai ruang tersedia.

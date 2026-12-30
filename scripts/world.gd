@@ -1,8 +1,10 @@
 extends Node2D
 const Art = preload("res://scripts/world/art.gd")
 const Gen = preload("res://scripts/world/gen.gd")
-const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen"]
-var build = 0
+const BuildingSystem = preload("res://scripts/building_system.gd")
+const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse"]
+var build = ""
+var build_rotation = 0
 var shots = []
 
 func pos(t): return Vector2(t.x, t.y)
@@ -27,30 +29,39 @@ func blocked(p):
 func can_place(p):
 	return p.length() < 420 and nearest(p, 52) == null
 
+func selected_build_id() -> String:
+	if build is int:
+		return KINDS[build] if build >= 0 and build < KINDS.size() else ""
+	return str(build)
+
+func rotate_build():
+	if selected_build_id() == "": return
+	build_rotation = (build_rotation + 1) % 4
+	Game.msg = "Rotasi bangunan: %d°" % (build_rotation * 90)
+
 # Mengembalikan jenis stasiun bila AKSI harus membuka layar crafting, selain itu "".
 func interact(p, front) -> String:
-	if build > 0:
-		var k = KINDS[build]
-		if not can_place(front):
-			Game.msg = "Lokasi tidak valid (bangun di dalam desa)"
-		elif Game.pay(Game.buildings[k].cost):
-			Game.s.things.append(Gen.node(k, front, Game.buildings[k].hp))
-			build = 0
+	if selected_build_id() != "":
+		BuildingSystem.place(self, front)
 		return ""
 	var t = nearest(p, 60)
 	if t == null: return ""
 	if Game.resources.has(t.k):
 		harvest(t)
 	elif t.k == "farm":
-		get_parent().menu.open_farm(t)
-	else:
-		var b = Game.buildings[t.k]
-		var damaged = t.hp < b.hp
-		# Stasiun rusak tetap bisa dipakai bila bahan perbaikan tidak cukup.
-		if damaged and Game.pay(Game.recipes.repair.cost):
-			t.hp = min(b.hp, t.hp + Game.recipes.repair.hp)
-		elif b.get("station", false):
+		if t.get("under_construction", false): Game.msg = "Ladang masih dibangun"
+		else: get_parent().menu.open_farm(t)
+	elif Game.buildings.has(t.k):
+		var data = Game.buildings[t.k]
+		if t.get("under_construction", false):
+			Game.msg = "%s masih dibangun (%.0f detik)" % [data.name, float(t.get("construction_left", 0.0))]
+		elif float(t.hp) < float(data.hp) * int(t.get("level", 1)) and Game.pay(Game.recipes.repair.cost):
+			t.hp = minf(float(data.hp) * int(t.get("level", 1)), float(t.hp) + float(Game.recipes.repair.hp))
+			Game.msg = "%s diperbaiki" % data.name
+		elif data.get("station", false):
 			return t.k
+		else:
+			get_parent().menu.open_building(t)
 	return ""
 
 func harvest(t):
@@ -60,9 +71,12 @@ func harvest(t):
 		return
 	var n = int(r.per_hit)
 	if r.has("tool") and Game.count(r.tool) > 0: n += int(r.bonus)
+	var added = Game.add(r.item, n)
+	if added <= 0:
+		Game.msg = "Gudang penuh; sumber daya belum diambil"
+		return
 	t.hp -= 1
-	Game.add(r.item, n)
-	Game.msg = "+%d %s" % [n, Game.items[r.item].name]
+	Game.msg = "+%d %s" % [added, Game.items[r.item].name]
 	if t.hp <= 0:
 		Game.s.things.erase(t)
 		Game.s.depleted.append({"k":t.k, "x":t.x, "y":t.y, "left":float(r.respawn)})
@@ -79,9 +93,10 @@ func respawn(delta, player_pos):
 
 # Ada stasiun jenis "kind" di dekat p?
 func near_station(p, kind) -> bool:
-	return Game.s.things.any(func(t): return t.k == kind and p.distance_to(pos(t)) < 90)
+	return Game.s.things.any(func(t): return t.k == kind and not t.get("under_construction", false) and p.distance_to(pos(t)) < 90)
 
 func tick(delta, enemies):
+	BuildingSystem.tick(delta)
 	respawn(delta, get_parent().player.position)
 	for t in Game.s.things:
 		

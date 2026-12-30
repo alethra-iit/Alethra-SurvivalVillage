@@ -48,6 +48,6 @@ func _ready():
 	check(Crafting.craft("stew", true), "memasak sup")
 	check(Game.count("stew") == 1 and Game.count("carrot") == 0, "bahan masakan terpakai")
 	var migrated = Save.migrate({"version":7,"inv":{"wood":7},"things":[{"k":"farm","x":0,"y":0,"hp":40,"g":0.4}]}, Game.base_state())
-	check(int(migrated.version) == 8 and migrated.things[0].get("soil", false) == false, "migrasi v7 ke v8")
+	check(int(migrated.version) == 9 and migrated.things[0].get("soil", false) == false, "migrasi v7 ke v9")
 	print("SMOKE FARMING OK" if fails == 0 else "SMOKE FARMING GAGAL: %d" % fails)
 	get_tree().quit(0 if fails == 0 else 1)

@@ -29,6 +29,11 @@ static func craft(id, near: bool) -> bool:
 		return false
 	if is_gear(id): return Gear.forge(id)
 	var r = Game.recipes[id]
+	var spent = 0
+	for material in r.cost: spent += int(r.cost[material])
+	if Game.inventory_used() - spent + int(r.n) > Game.storage_capacity():
+		Game.msg = "Gudang penuh; kosongkan ruang sebelum memasak/membuat item"
+		return false
 	if not Game.pay(r.cost): return false
 	Game.add(r.out, int(r.n))
 	Game.msg = "Dibuat: %s x%d" % [Game.items[r.out].name, r.n]

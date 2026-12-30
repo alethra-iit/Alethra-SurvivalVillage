@@ -3,6 +3,7 @@ extends Node2D
 const Layout = preload("res://scripts/layout.gd")
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -10,7 +11,8 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["level","+1 Level"],["gear","+Semua Alat"],["respec","Reset Atribut"],["old4","Buat Save v4"],
 	["weapon","Ganti Senjata"],["skeleton","+Skeleton"],["orc","+Orc"],["swarm","+30 Monster"],["ai","Lihat AI"],["old5","Buat Save v5"],
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
-	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"]]
+	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
+	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"]]
 var main
 var open = false
 var fps = false
@@ -66,6 +68,20 @@ func run(id):
 				var at = main.player.position + Vector2(-70 if k == "chicken_coop" else 70, -60)
 				Game.s.things.append(main.world.Gen.node(k, at, Game.buildings[k].hp))
 			Game.msg = "Kandang ayam dan sapi dibuat"
+		"warehouse":
+			var at = main.player.position + Vector2(0, -80)
+			var t = main.world.Gen.node("warehouse", at, Game.buildings.warehouse.hp)
+			t.merge({"level":1,"paid":{"wood":30,"stone":20},"rotation":0,"under_construction":false,"construction_left":0.0}, true)
+			Game.s.things.append(t)
+			Game.msg = "Gudang debug dibuat (+200 kapasitas)"
+		"finishbuild":
+			for t in Game.s.things:
+				if t.get("under_construction", false): t.construction_left = 0.0
+			BuildingSystem.tick(0.01)
+			Game.msg = "Semua konstruksi diselesaikan"
+		"overflow":
+			Game.add("wood", Game.storage_capacity() * 2)
+			Game.msg = "Tes overflow: item lama tidak dihapus"
 		"readycrop":
 			var plots = Game.s.things.filter(func(t): return t.k == "farm")
 			if plots.is_empty():

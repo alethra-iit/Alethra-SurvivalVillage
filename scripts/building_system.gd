@@ -1,0 +1,92 @@
+extends RefCounted
+# Logika pembangunan dipisah dari world agar mudah diuji dan dirawat.
+const Gen = preload("res://scripts/world/gen.gd")
+const REFUND_RATE = 0.5
+
+static func begin_build(world, id: String) -> bool:
+    if not Game.buildings.has(id): return false
+    world.build = id
+    world.build_rotation = 0
+    Game.msg = "Pilih lokasi %s, lalu tekan AKSI" % Game.buildings[id].name
+    return true
+
+static func place(world, at: Vector2) -> bool:
+    var id = world.selected_build_id()
+    if id == "": return false
+    if not world.can_place(at):
+        Game.msg = "Lokasi tidak valid atau terlalu dekat bangunan lain"
+        return false
+    var data = Game.buildings[id]
+    if not Game.pay(data.cost): return false
+    var node = Gen.node(id, at, data.hp)
+    node.merge({
+        "level":1, "paid":data.cost.duplicate(true), "rotation":world.build_rotation,
+        "under_construction":true, "construction_left":float(data.get("build_time", 0.0))
+    }, true)
+    Game.s.things.append(node)
+    world.build = ""
+    Game.msg = "%s mulai dibangun" % data.name
+    return true
+
+static func upgrade(building: Dictionary) -> bool:
+    var id = str(building.get("k", ""))
+    if not Game.buildings.has(id): return false
+    var data = Game.buildings[id]
+    var level = int(building.get("level", 1))
+    if building.get("under_construction", false):
+        Game.msg = "Bangunan masih dalam konstruksi"
+        return false
+    if level >= int(data.get("max_level", 1)):
+        Game.msg = "Level bangunan sudah maksimal"
+        return false
+    var cost: Dictionary = data.get("upgrade_cost", {})
+    if not Game.pay(cost): return false
+    building["pending_paid"] = cost.duplicate(true)
+    building["under_construction"] = true
+    building["upgrade_pending"] = true
+    building["construction_left"] = float(data.get("upgrade_time", 0.0))
+    Game.msg = "Upgrade %s ke Lv %d dimulai" % [data.name, level + 1]
+    return true
+
+static func demolish(building: Dictionary) -> bool:
+    if not Game.s.things.has(building): return false
+    var paid: Dictionary = building.get("paid", {}).duplicate(true)
+    var pending: Dictionary = building.get("pending_paid", {})
+    var refund = {}
+    for id in paid: refund[id] = int(floor(float(paid[id]) * REFUND_RATE))
+    for id in pending: refund[id] = int(refund.get(id, 0)) + int(floor(float(pending[id]) * REFUND_RATE))
+    Game.s.things.erase(building)
+    for id in refund:
+        if int(refund[id]) > 0: Game.add(id, int(refund[id]), true)
+    Game.msg = "Bangunan dibongkar; 50% bahan dikembalikan"
+    return true
+
+static func tick(delta: float) -> void:
+    for building in Game.s.things:
+        if not building.get("under_construction", false): continue
+        building["construction_left"] = maxf(0.0, float(building.get("construction_left", 0.0)) - delta)
+        if float(building.construction_left) > 0.0: continue
+        var id = str(building.k)
+        var data = Game.buildings.get(id, {})
+        if building.get("upgrade_pending", false):
+            building["level"] = int(building.get("level", 1)) + 1
+            building["hp"] = minf(float(data.hp) * float(building.level), float(building.hp) + float(data.hp))
+            var paid: Dictionary = building.get("paid", {})
+            var pending: Dictionary = building.get("pending_paid", {})
+            for k in pending: paid[k] = int(paid.get(k, 0)) + int(pending[k])
+            building["paid"] = paid
+            building.erase("pending_paid")
+            building.erase("upgrade_pending")
+            Game.msg = "%s berhasil di-upgrade ke Lv %d" % [data.name, building.level]
+        else:
+            Game.msg = "%s selesai dibangun" % data.get("name", id)
+        building["under_construction"] = false
+        building["construction_left"] = 0.0
+
+static func capacity() -> int:
+    var total = 500
+    for building in Game.s.things:
+        if building.get("under_construction", false): continue
+        var data = Game.buildings.get(str(building.get("k", "")), {})
+        total += int(data.get("storage_capacity", 0)) * int(building.get("level", 1))
+    return total

@@ -27,6 +27,7 @@ func _input(e):
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			for id in Layout.BTN:
+				if id == "rotate" and get_parent().get_parent().world.selected_build_id() == "": continue
 				# JEDA ditangani lalu berhenti, agar jari ini tidak jadi joystick.
 				if e.position.distance_to(at(id)) <= Layout.BTN[id][3] + 4:
 					pressed.emit(id)
@@ -53,6 +54,7 @@ func _draw():
 	draw_circle(base, 70, Color(1,1,1,0.15))
 	draw_circle(base + stick * 70, 28, Color(1,1,1,0.4))
 	for id in Layout.BTN:
+		if id == "rotate" and get_parent().get_parent().world.selected_build_id() == "": continue
 		var b = Layout.BTN[id]
 		draw_circle(at(id), b[3], Color(0,0,0,Settings.button_alpha()))
 		draw_string(ThemeDB.fallback_font, at(id) + Vector2(-b[3], 5), b[0], HORIZONTAL_ALIGNMENT_CENTER, b[3] * 2, 15)
@@ -71,13 +73,12 @@ func _draw():
 	text(o + Vector2(0,80), "  ".join(inv))
 	var ammo = "  Panah %d" % Game.count("arrow") if Game.Gear.weapon_type() == "bow" else ""
 	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population(), ammo])
-	var k = m.world.KINDS[m.world.build]
+	var k = m.world.selected_build_id()
 	if k != "":
-		var cost = Game.buildings[k].cost
-		text(o + Vector2(0,124), "Bangun %s (%s), tekan AKSI" % [Game.buildings[k].name,
-			", ".join(cost.keys().map(func(c): return "%s %d" % [Game.items[c].name, cost[c]]))])
-	text(o + Vector2(0,146), Game.msg)
-	if m.flash > 0: text(o + Vector2(0,168), "Tersimpan otomatis", 14)
+		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])
+	text(o + Vector2(0,146), "Gudang %d/%d" % [Game.inventory_used(), Game.storage_capacity()])
+	text(o + Vector2(0,168), Game.msg)
+	if m.flash > 0: text(o + Vector2(0,190), "Tersimpan otomatis", 14)
 
 # Kotak kosong menampilkan nomor dan membuka Tas saat ditekan.
 func _draw_quick(i):

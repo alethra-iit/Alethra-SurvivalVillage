@@ -7,6 +7,7 @@ const Bag = preload("res://scripts/inventory/screen.gd")
 const Character = preload("res://scripts/character/screen.gd")
 const CraftScreen = preload("res://scripts/crafting/screen.gd")
 const FarmScreen = preload("res://scripts/farm_screen.gd")
+const BuildingScreen = preload("res://scripts/building_screen.gd")
 
 var main
 var screen = ""
@@ -19,6 +20,7 @@ var bag  # isi layar Tas, hanya valid saat screen == "bag"
 var character  # isi layar Karakter, hanya valid saat screen == "char"
 var crafting  # isi layar Resep, hanya valid saat screen == "craft"
 var farm_screen
+var building_screen
 
 func _ready():
 	layer = 10
@@ -105,6 +107,27 @@ func open_farm(plot: Dictionary):
 	farm_screen.main = main
 	farm_screen.plot = plot
 	box.add_child(farm_screen)
+
+func open_build_menu():
+	Game.msg = ""
+	from_pause = false
+	show_screen("buildings", "BANGUNAN", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	building_screen = BuildingScreen.new()
+	building_screen.main = main
+	building_screen.mode = "build"
+	box.add_child(building_screen)
+
+func open_building(thing: Dictionary):
+	Game.msg = ""
+	from_pause = false
+	show_screen("building", "KELOLA BANGUNAN", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	building_screen = BuildingScreen.new()
+	building_screen.main = main
+	building_screen.mode = "manage"
+	building_screen.building = thing
+	box.add_child(building_screen)
 
 # Halaman pemanggil (utama atau jeda).
 func home():

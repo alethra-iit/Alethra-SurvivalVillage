@@ -1,9 +1,10 @@
 extends Node
-# Tes Tahap 6: sumber daya, respawn, alat, stasiun, resep, panah, migrasi v6 -> v7.
+# Tes Tahap 6: sumber daya, respawn, alat, stasiun, resep, panah, migrasi v6 -> v9.
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Crafting = preload("res://scripts/crafting/crafting.gd")
 const Gen = preload("res://scripts/world/gen.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
 var fails = 0
 var main
 var menu
@@ -94,7 +95,8 @@ func _ready():
 	p.face = Vector2.RIGHT
 	main.world.build = main.world.KINDS.find("workbench")
 	main.act("use")
-	check(kinds("workbench").size() == 1, "bangun workbench")
+	check(kinds("workbench").size() == 1 and kinds("workbench")[0].under_construction, "mulai bangun workbench")
+	BuildingSystem.tick(100.0)
 	main.act("use")
 	check(menu.screen == "craft" and get_tree().paused and menu.crafting.tab == "workbench", "AKSI membuka resep")
 	var view = get_viewport().get_visible_rect()
@@ -168,7 +170,7 @@ func _ready():
 	panel.run("old6")
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(Save.path(1)))
 	check(int(raw.version) == 6 and not raw.has("depleted") and not raw.inv.has("arrow"), "bentuk v6")
-	check(main.load_slot(1) and int(Game.s.version) == 8, "muat v6")
+	check(main.load_slot(1) and int(Game.s.version) == 9, "muat v6")
 	check(Game.count("arrow") == 50 and Game.count("wood") == 137 and Gear.weapon_type() == "bow", "panah awal")
 	check(Game.s.depleted.size() == 1 and kinds("house").size() == 1 and kinds("iron").size() == 8, "sumber daya v6")
 	main.save_game()

@@ -42,7 +42,8 @@ func _ready():
 func reset():
 	auto_t = 0.0
 	flash = 0.0
-	world.build = 0
+	world.build = ""
+	world.build_rotation = 0
 	player.stamina = Game.max_stamina()
 	player.swing = 0.0
 	player.dodge = 0.0
@@ -128,7 +129,8 @@ func act(id):
 			var station = world.interact(player.position, player.position + player.face * 56)
 			if station != "": menu.open_crafting(station)
 		"recipes": menu.open_crafting()
-		"build": world.build = (world.build + 1) % world.KINDS.size()
+		"build": menu.open_build_menu()
+		"rotate": world.rotate_build()
 		"craft": Game.craft_sword()
 		"eat": Items.use("food", player)
 		"save": request_save(Game.slot)
@@ -137,7 +139,7 @@ func act(id):
 		"slot": Game.slot = Game.slot % 3 + 1
 
 func _unhandled_key_input(e):
-	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3"}
+	var keys = {KEY_SPACE:"attack",KEY_K:"dodge",KEY_E:"use",KEY_B:"build",KEY_C:"craft",KEY_F:"eat",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"slot",KEY_P:"pause",KEY_I:"bag",KEY_H:"char",KEY_R:"recipes",KEY_V:"rotate",KEY_1:"quick0",KEY_2:"quick1",KEY_3:"quick2",KEY_4:"quick3"}
 	if e.pressed and not e.echo and keys.has(e.keycode): act(keys[e.keycode])
 
 func _process(delta):

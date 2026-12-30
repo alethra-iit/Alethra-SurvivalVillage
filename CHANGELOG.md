@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.0 (versionCode 9) - Tahap 8: bangunan dan gudang
+### Baru
+- Menu bangunan dengan ghost preview hijau/merah dan penempatan melalui tombol AKSI.
+- Rotasi bangunan per 90 derajat melalui tombol PUTAR atau tombol keyboard V; orientasi tersimpan.
+- Konstruksi memakai waktu game dan progresnya disimpan. Bangunan lama langsung dianggap selesai.
+- Upgrade maksimal Lv 3 dengan biaya dan waktu konstruksi; HP maksimum bertambah per level.
+- Bongkar bangunan mengembalikan 50% biaya pembangunan dan upgrade yang tercatat.
+- Gudang menambah kapasitas 200 item per level; kapasitas dasar inventaris 500.
+- Penambahan item baru dibatasi kapasitas. Item lama yang sudah melebihi kapasitas tidak pernah dipotong saat migrasi atau bongkar gudang.
+- Panel debug: Buat Gudang, Selesaikan Bangunan, Tes Kapasitas.
+- Tes headless `tests/smoke_buildings.gd`.
+
+### Migrasi save v1-v8 -> v9
+Otomatis saat dimuat. Bangunan lama tetap ada dan langsung dianggap selesai; level dimulai dari 1. Biaya bangunan lama tidak diasumsikan sehingga tidak memberi refund palsu. Inventaris lama tidak dipangkas meskipun jumlah item melebihi kapasitas awal.
+
+---
+
+
 ## 1.7.0 (versionCode 8) - Tahap 7: pertanian, ternak, dan memasak
 ### Baru
 - Petak ladang memiliki alur cangkul, tanam, siram, tumbuh, pupuk, dan panen melalui layar Ladang.

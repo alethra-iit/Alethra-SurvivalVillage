@@ -2,6 +2,7 @@ extends Node
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Gen = preload("res://scripts/world/gen.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
@@ -48,7 +49,26 @@ func max_stamina(): return 100.0 + Gear.bonus("max_stamina")
 func atk(): return 10 + 2 * int(s.lvl) + int(Gear.bonus("atk"))
 func damage_taken(raw): return raw * 20.0 / (20.0 + Gear.bonus("def"))
 func count(k) -> int: return int(s.inv.get(k, 0))
-func add(k, n): s.inv[k] = int(s.inv.get(k, 0)) + n
+func inventory_used() -> int:
+	var total = 0
+	for value in s.inv.values(): total += maxi(0, int(value))
+	return total
+
+func storage_capacity() -> int:
+	return BuildingSystem.capacity()
+
+func add(k, n, ignore_capacity := false):
+	var amount = int(n)
+	if amount > 0 and not ignore_capacity:
+		var room = maxi(0, storage_capacity() - inventory_used())
+		if room <= 0:
+			msg = "Gudang penuh (%d/%d). Item lama tetap aman." % [inventory_used(), storage_capacity()]
+			return 0
+		if amount > room:
+			amount = room
+			msg = "Kapasitas gudang tercapai; sebagian hasil tidak tertampung"
+	s.inv[k] = int(s.inv.get(k, 0)) + amount
+	return amount
 
 func pay(cost):
 	for k in cost:
@@ -70,7 +90,7 @@ func gain(x):
 		msg = "Naik level!"
 
 func population():
-	return s.things.filter(func(t): return t.k == "house").size()
+	return s.things.filter(func(t): return t.k == "house" and not t.get("under_construction", false)).size()
 
 func _write(n):
 	s.saved_at = Time.get_unix_time_from_system()
