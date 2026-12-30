@@ -1,5 +1,9 @@
 # Changelog
 
+## Art tahap 2D: tanaman ladang
+- Lima tanaman ladang digambar ulang dalam 3 tahap dan 2 variasi per petak (`tools/make_crops.py`).
+- Hanya tampilan yang berubah; aturan tanam dan data save tidak disentuh.
+
 ## Art tahap 1: tanah dan air
 - Tekstur rumput, jalan tanah, batu, dan jalan batu baru dengan warna hangat mengikuti `referensi/acuan_gaya.png`.
 - Rumput menjorok ke jalan dan alun-alun; danau dan kolam punya tebing tanah, buih, batu, teratai, dan alang-alang.

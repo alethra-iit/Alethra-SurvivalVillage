@@ -13,10 +13,12 @@ const Sleep = preload("res://scripts/time/sleep.gd")
 const Tracker = preload("res://scripts/quest/tracker.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Minimap = preload("res://scripts/map/minimap.gd")
+const ContextAction = preload("res://scripts/context_action.gd")
 const ICON_SHEET = preload("res://assets/sprites/hud.png")
 # Tombol bergambar (urutan sel hud.png); tombol lain tetap memakai label.
-const ICONS := {"attack": 0, "dodge": 1, "use": 2, "craft": 3, "eat": 4, "build": 5}
-const ICON_BITE := 6
+const ICONS := {"attack": 0, "dodge": 1, "use": 2, "build": 5, "bag": 12}
+# Ikon SERANG mengikuti senjata di Tangan Utama.
+const WEAPON_ICONS := {"fist": 7, "sword": 0, "spear": 8, "bow": 9}
 var stick = Vector2.ZERO
 var finger = -1
 var origin = Vector2.ZERO
@@ -61,6 +63,9 @@ func _input(e):
 				if Layout.square(quick_at(i), Layout.QUICK_R + 2).has_point(e.position):
 					pressed.emit("quick%d" % i)
 					return
+			if Layout.square(quick_at(Layout.WEAPON_SLOT), Layout.QUICK_R + 2).has_point(e.position):
+				pressed.emit("weapon")
+				return
 			var ability := Abilities.hit(e.position, get_viewport_rect().size, ins)
 			if ability != "":
 				pressed.emit("cast_" + ability)
@@ -91,17 +96,26 @@ func _draw():
 		if not shown(id): continue
 		var b = Layout.BTN[id]
 		var r := Layout.rect(id, v, ins)
-		UI.button(self, r, Settings.button_alpha(), Color("e0705a") if id == "attack" else Color(UI.BORDER, 0.8))
+		# TAS hanya ikon, tanpa latar dan bingkai.
+		if id != "bag": UI.button(self, r, Settings.button_alpha(), Color("e0705a") if id == "attack" else Color(UI.BORDER, 0.8))
 		if ICONS.has(id):
 			# Skala 2x bulat agar piksel tetap tajam dan seukuran di semua tombol.
 			var side := 48.0
-			var cell: int = ICON_BITE if id == "use" and m.fishing.state == "bite" else ICONS[id]
+			var cell: int = ICONS[id]
+			if id == "attack": cell = WEAPON_ICONS.get(Game.Gear.weapon_type(), 7)
+			elif id == "use":
+				var plan := ContextAction.plan(m)
+				if plan.has("item"):
+					Icon.paint(self, plan.item, r.get_center(), 18)
+					continue
+				cell = plan.cell
 			draw_texture_rect_region(ICON_SHEET, Rect2(r.get_center() - Vector2(side, side) / 2, Vector2(side, side)), Rect2(cell * 24, 0, 24, 24))
 			continue
 		var label: String = b[0]
 		var size := 17 if r.size.y > 50 else 13
 		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.get_center().y + size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size)
 	for i in Layout.QUICK_N: _draw_quick(i)
+	_draw_weapon()
 	# Tanda kuning di sudut: ada poin skill atau atribut yang belum dipakai.
 	for mark in [["skills", Game.s.skill_points], ["char", Game.s.points]]:
 		if int(mark[1]) > 0:
@@ -145,14 +159,26 @@ func _bar(p: Vector2, height: float, ratio: float, color: Color, label: String):
 	draw_string_outline(ThemeDB.fallback_font, base, label, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, 11, 3, Color(0, 0, 0, 0.7))
 	draw_string(ThemeDB.fallback_font, base, label, HORIZONTAL_ALIGNMENT_CENTER, WIDTH, 11)
 
-# Kotak kosong menampilkan nomor dan membuka Tas saat ditekan.
+# Slot senjata (abu-abu): isi Tangan Utama. Tekan untuk ganti senjata.
+func _draw_weapon():
+	var p: Vector2 = quick_at(Layout.WEAPON_SLOT)
+	var r := Layout.QUICK_R
+	var item = Game.s.equip.get("main_hand")
+	UI.panel(self, Layout.square(p, r), Color(0.5, 0.5, 0.53, 0.9), Color(0.82, 0.82, 0.85))
+	var cell: int = WEAPON_ICONS.get(Game.Gear.weapon_type(), 7)
+	draw_texture_rect_region(ICON_SHEET, Rect2(p - Vector2(24, 24), Vector2(48, 48)), Rect2(cell * 24, 0, 24, 24),
+		Color(1, 1, 1, 1.0 if Game.Gear.valid(item) else 0.35))
+
+# Kotak kosong menampilkan nomor; isinya diatur di layar TAS.
 func _draw_quick(i):
 	var p = quick_at(i)
 	var r = Layout.QUICK_R
 	var box := Layout.square(p, r)
 	var id = Game.s.quick[i]
-	UI.button(self, box, Settings.button_alpha(), Color(Items.rarity(id).col) if Items.usable(id) else Color(UI.BORDER, 0.8))
-	if not Items.usable(id):
+	UI.button(self, box, Settings.button_alpha(), Color(Items.rarity(id).col) if Items.slottable(id) else Color(UI.BORDER, 0.8))
+	if i == get_parent().get_parent().selected_slot:
+		draw_rect(box.grow(2), Color("ffd94a"), false, 4.0)
+	if not Items.slottable(id):
 		draw_string(ThemeDB.fallback_font, p + Vector2(-r, 6), str(i + 1), HORIZONTAL_ALIGNMENT_CENTER, r * 2, 16)
 		return
 	var n = Items.count(id)

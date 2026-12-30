@@ -6,7 +6,16 @@ const HH = preload("res://assets/sprites/human_hat.png")
 const PROPS = preload("res://assets/sprites/props.png")
 const CELLS = ["trunk","leaf","rock","bush","herb","ore","speck","crystal","moonflower","ancient_tree","house","workbench","blacksmith","tower","kitchen","warehouse","chicken_coop","cow_shed"]
 const NATURE_SHEET = preload("res://assets/sprites/nature.png")
-# Urutan sel nature.png (tools/make_nature.py). Tanaman ladang: <jenis>_<tahap 0-2>.
+# Pohon: kolom = batang+bayangan lalu tajuk per musim. Rimbun dewasa dari
+# tools/make_tree.py, sisanya dari tools/make_trees.py.
+const TREES_SHEET = preload("res://assets/sprites/trees.png")
+const TREE_PURBA = preload("res://assets/sprites/tree_purba.png")
+# Baris pertama tiap jenis di trees.png, tahap 0-3 (rimbun dewasa punya berkas sendiri).
+const TREE_ROWS := [0, 3, 7, 11]  # rimbun, cemara, lebar, ramping
+const TREE_RIMBUN = preload("res://assets/sprites/tree_rimbun.png")
+const SEASONS = ["semi", "panas", "gugur", "dingin"]
+# Urutan sel nature.png (tools/make_nature.py). Sel tanaman lama tidak lagi digambar
+# (lihat crop()), tetapi dibiarkan agar indeks sel lain tidak bergeser.
 const NATURE = ["trunk","leaf","rock","bush","herb","coal","copper","iron","mithril","crystal","moonflower","ancient_tree",
 	"carrot_0","carrot_1","carrot_2","potato_0","potato_1","potato_2","wheat_0","wheat_1","wheat_2",
 	"tomato_0","tomato_1","tomato_2","corn_0","corn_1","corn_2",
@@ -78,6 +87,40 @@ static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
 static func nature(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
 	var i := NATURE.find(id)
 	c.draw_texture_rect_region(NATURE_SHEET, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2((i % 8) * 32, (i / 8) * 40, 32, 40), tint)
+
+# Dasar batang: 26 px di bawah posisi pohon (Pohon Purba 30 px).
+static func _tree_cells(c: CanvasItem, tex: Texture2D, cell: Vector2, row: int, base: Vector2, season: String) -> void:
+	var at := Rect2(base - Vector2(cell.x, cell.y * 2 - 16), cell * 2)
+	for col in [0, 1 + maxi(SEASONS.find(season), 0)]:
+		c.draw_texture_rect_region(tex, at, Rect2(Vector2(col, row) * cell, cell))
+
+# shape: Trees.shape(); stage: 0 bibit, 1 kecil, 2 sedang, 3 dewasa.
+static func tree(c: CanvasItem, p: Vector2, shape: int, stage: int, season: String) -> void:
+	if shape == 0 and stage >= 3: _tree_cells(c, TREE_RIMBUN, Vector2(64, 72), 0, p + Vector2(0, 26), season)
+	else: _tree_cells(c, TREES_SHEET, Vector2(64, 72), TREE_ROWS[shape] + mini(stage, 3), p + Vector2(0, 26), season)
+
+static func ancient_tree(c: CanvasItem, p: Vector2, stage: int, season: String) -> void:
+	_tree_cells(c, TREE_PURBA, Vector2(80, 88), mini(stage, 3), p + Vector2(0, 30), season)
+
+# Semak (tools/make_bush.py): 3 variasi tetap per posisi; dasar 18 px di bawah posisi.
+const BUSH_SHEET = preload("res://assets/sprites/bush.png")
+
+static func bush(c: CanvasItem, p: Vector2, season: String) -> void:
+	var cell := Vector2(40, 36)
+	var from := Vector2(maxi(SEASONS.find(season), 0), absi(hash(Vector2i(p))) % 3) * cell
+	c.draw_texture_rect_region(BUSH_SHEET, Rect2(p - Vector2(40, 42), cell * 2), Rect2(from, cell))
+
+# Tanaman ladang (tools/make_crops.py): sel 32x40, titik (16,24) = posisi petak.
+# Kolom = tahap + 3 * variasi (tetap per posisi), baris = CROP_ROWS.
+const CROP_SHEET = preload("res://assets/sprites/crops.png")
+const CROP_ROWS = ["carrot", "potato", "wheat", "tomato", "corn"]
+
+static func crop(c: CanvasItem, id: String, stage: int, p: Vector2) -> void:
+	var row := CROP_ROWS.find(id)
+	if row < 0: return
+	var col := stage + 3 * (absi(hash(Vector2i(p))) % 2)
+	var cell := Vector2(32, 40)
+	c.draw_texture_rect_region(CROP_SHEET, Rect2(p - Vector2(32, 48), cell * 2), Rect2(Vector2(col, row) * cell, cell))
 
 static func monster(c: CanvasItem, kind: String, size: float, dir: int, f: int, tint := Color.WHITE):
 	frame(c, monster_texture(kind), Vector2.ZERO, dir, f, Vector2(32, 32), maxf(1.75, size * 2.8 / 20.0), tint)

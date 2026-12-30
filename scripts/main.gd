@@ -10,6 +10,7 @@ const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
 const Farming = preload("res://scripts/farming.gd")
+const ContextAction = preload("res://scripts/context_action.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const Abilities = preload("res://scripts/skills/abilities.gd")
@@ -68,6 +69,7 @@ func _ready():
 	menu.open_main()
 
 func reset():
+	selected_slot = -1
 	auto_t = 0.0
 	flash = 0.0
 	world.build = ""
@@ -169,14 +171,34 @@ func talk() -> bool:
 	menu.open_npc(id)
 	return true
 
-# Quick slot kosong membuka Tas.
+# Slot yang disorot menentukan fungsi AKSI (tidak disimpan di save).
+var selected_slot := -1
+
+func selected_item() -> String:
+	if selected_slot < 0: return ""
+	var id := str(Game.s.quick[selected_slot])
+	return id if Items.slottable(id) else ""
+
+# Ganti ke senjata berikutnya; yang lama masuk ke belakang daftar.
+func next_weapon():
+	var others: Array = Game.Gear.for_slot("main_hand")
+	if others.is_empty():
+		menu.open_character()
+		return
+	Game.Gear.equip(others[0], "main_hand")
+	Game.msg = "Senjata: " + Game.Gear.title(others[0])
+
+# Tekan slot: sorot; tekan lagi: lepas. Mengisi slot dilakukan di layar TAS.
 func use_quick(i):
-	if Items.usable(Game.s.quick[i]): Items.use(Game.s.quick[i], player)
-	else: menu.open_bag()
+	selected_slot = -1 if selected_slot == i else i
+	if selected_slot < 0: Game.msg = "Pilihan slot dilepas"
+	elif selected_item() == "": Game.msg = "Slot %d kosong. Isi lewat TAS." % (i + 1)
+	else: Game.msg = "%s dipilih, tekan AKSI" % Game.items[selected_item()].name
 
 func act(id):
 	match id:
 		"bag": menu.open_bag()
+		"weapon": next_weapon()
 		"char": menu.open_character()
 		"quick0", "quick1", "quick2", "quick3": use_quick(int(id.right(1)))
 		"sleep": menu.open_sleep()
@@ -189,7 +211,7 @@ func act(id):
 		"quests": menu.open_quests()
 		"skills": menu.open_skills()
 		"cast_whirl", "cast_wind", "cast_rain", "cast_rally": Abilities.cast(id.trim_prefix("cast_"), self)
-		"use": use()
+		"use": ContextAction.plan(self).run.call()
 		"map": menu.open_map()
 		"recipes": menu.open_crafting()
 		"village": menu.open_village()
@@ -197,7 +219,9 @@ func act(id):
 			if Areas.away(): Game.msg = "Hanya bisa membangun di Desa"
 			else: menu.open_build_menu()
 		"rotate": world.rotate_build()
-		"craft": Game.craft_sword()
+		"craft":
+			if Game.Gear.at_station("sword", world, player.position): Game.craft_sword()
+			else: Game.msg = "Tempa pedang di " + Game.Gear.station_names("sword")
 		"eat": Items.use("food", player)
 		"save": request_save(Game.slot)
 		"load": load_slot(Game.slot)

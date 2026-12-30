@@ -1,5 +1,7 @@
 {
   "sword": {
+    "forge_at": ["workbench", "blacksmith"],
+    "upgrade_at": ["blacksmith"],
     "cost": {
       "wood": 5,
       "stone": 4

@@ -4,24 +4,25 @@ extends RefCounted
 # Kanan atas: menu 6 kolom x 2 baris. Kanan bawah: aksi 3 kolom.
 const BTN = {
 	"pause":["JEDA",-46,30,76,40], "calendar":["JAM",-128,30,76,40],
-	"bag":["TAS",-46,76,76,40], "char":["KARAKTER",-128,76,76,40], "skills":["SKILL",-210,76,76,40],
-	"village":["DESA",-292,76,76,40], "quests":["MISI",-374,76,76,40], "recipes":["RESEP",-456,76,76,40],
+	# TAS menempel di kiri quick slot pertama; posisinya dihitung di pos().
+	"bag":["TAS",0,0,54,54], "char":["KARAKTER",-46,76,76,40], "skills":["SKILL",-128,76,76,40],
+	"village":["DESA",-210,76,76,40], "quests":["MISI",-292,76,76,40], "recipes":["RESEP",-374,76,76,40],
 	"attack":["SERANG",-56,-76,96,136], "dodge":["HINDAR",-160,-40,96,64], "use":["AKSI",-160,-112,96,64],
-	"craft":["TEMPA",-264,-40,96,64], "eat":["MAKAN",-264,-112,96,64],
 	"build":["BANGUN",-56,-184,96,64], "rotate":["PUTAR",-160,-184,96,64],
 	"talk":["BICARA",-264,-184,96,64], "sleep":["TIDUR",-368,-184,96,64]}
 # Tombol panel debug, di kolom kosong baris atas.
 const DEBUG_BTN = [-210,30,76,40]
 const QUICK_N = 4
+const WEAPON_SLOT = 4  # posisi slot senjata, di kanan quick slot terakhir
 const QUICK_R = 27
 
 # Minimap (juga tombol peta dunia).
 static func map_rect(view: Vector2, ins: Vector4) -> Rect2:
 	return Rect2(ins.x + 8, ins.y + 8, 132, 106)
 
-# Quick slot: baris bawah di antara joystick dan tombol TEMPA.
+# Baris bawah di antara joystick dan tombol aksi: TAS (i=-1), quick slot 0..3, senjata (i=4).
 static func quick_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:
-	var mid = (ins.x + 200 + view.x - ins.z - 366) / 2
+	var mid = (ins.x + 200 + view.x - ins.z - 216) / 2
 	return Vector2(mid + (i - 1.5) * 58, view.y - ins.w - 36)
 
 # Ability: baris tepat di atas quick slot.
@@ -29,6 +30,7 @@ static func ability_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:
 	return quick_pos(i, view, ins) - Vector2(0, 60)
 
 static func pos(id, view: Vector2, ins: Vector4) -> Vector2:
+	if id == "bag": return quick_pos(-1, view, ins)
 	var b = BTN[id]
 	return Vector2(view.x - ins.z + b[1], ins.y + b[2] if b[2] > 0 else view.y - ins.w + b[2])
 

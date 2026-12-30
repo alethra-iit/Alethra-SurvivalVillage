@@ -62,7 +62,36 @@ def bite(d):  # ikan dan tanda seru
     R(d, (13,10,14,11), OUT)
     R(d, (20,3,21,11), GOLD); R(d, (20,14,21,15), GOLD)
 
-ICONS = [attack, dodge, use, craft, eat, build, bite]
+def punch(d):  # kepalan
+    R(d, (6,7,18,16), SKIN); R(d, (6,7,18,8), shade(SKIN,.3))
+    for x in (9,12,15): L(d, [(x,7),(x,12)], shade(SKIN,-.35))
+    P(d, [(5,12),(13,12),(14,15),(6,16)], shade(SKIN,-.15)); R(d, (8,17,16,21), BLUE)
+    for a, b in (((20,6),(22,4)), ((20,11),(23,11)), ((20,16),(22,18))): L(d, [a,b], CREAM)
+
+def spear(d):
+    L(d, [(3,20),(15,8)], WOOD, 2); L(d, [(13,8),(16,11)], RED, 2)
+    P(d, [(21,2),(20,9),(16,9),(14,7),(14,3)], METAL); L(d, [(20,3),(15,8)], shade(METAL,.45))
+
+def bow(d):
+    L(d, [(6,3),(13,4),(18,8),(20,13),(21,18)], WOOD, 2); L(d, [(6,3),(21,18)], CREAM)
+    L(d, [(4,19),(16,7)], shade(WOOD,.3)); P(d, [(19,4),(18,9),(14,5)], METAL)
+    L(d, [(2,18),(5,18)], RED); L(d, [(5,21),(5,18)], RED)
+
+def chat(d):  # balon bicara
+    E(d, (2,3,21,17), CREAM); P(d, [(6,15),(5,21),(12,16)], CREAM)
+    for x in (7,11,15): R(d, (x,9,x+1,10), OUT)
+
+def water(d):  # tetes air
+    P(d, [(12,2),(18,12),(6,12)], BLUE); E(d, (5,8,19,21), BLUE)
+    E(d, (8,12,11,16), shade(BLUE,.5))
+
+def bag(d):  # tas ransel
+    d.arc((8,2,16,10), 180, 360, fill=shade(WOOD,-.3), width=2)
+    d.rounded_rectangle((4,6,19,21), 4, fill=WOOD)
+    d.rounded_rectangle((4,6,19,12), 3, fill=shade(WOOD,.22))
+    R(d, (7,15,16,19), shade(WOOD,-.25)); R(d, (11,11,12,14), GOLD)
+
+ICONS = [attack, dodge, use, craft, eat, build, bite, punch, spear, bow, chat, water, bag]
 
 def outline(im):
     a, out = im.getchannel("A").load(), im.copy()

@@ -97,19 +97,21 @@ func _ready():
 	check(not Items.use("wood", p) and Items.count("wood") == 250, "bahan tidak bisa dipakai")
 	Game.s.hp = 10
 	main.act("eat")
-	check(Game.s.hp == 40, "tombol MAKAN tetap jalan")
+	check(Game.s.hp == 40, "aksi makan (tombol F) tetap jalan")
 
 	# Quick slot lewat sentuhan
 	Game.s.hp = 10
 	Game.s.inv.food = 2
 	await frames(2)
 	touch(main.hud.quick_at(0))
-	check(Game.s.hp == 40 and Items.count("food") == 1, "sentuh quick slot")
+	check(Game.s.hp == 10 and main.selected_slot == 0, "sentuh quick slot menyorot")
+	main.act("use")
+	check(Game.s.hp == 40 and Items.count("food") == 1, "AKSI makan dari slot")
 	check(main.hud.finger < 0, "quick slot tidak jadi joystick")
 	touch(main.hud.quick_at(2))
-	check(menu.screen == "bag" and get_tree().paused, "slot kosong membuka Tas")
-	menu.go_back()
-	check(menu.screen == "" and not get_tree().paused, "Kembali menutup Tas")
+	check(menu.screen == "" and not get_tree().paused and main.selected_slot == 2, "slot kosong hanya disorot")
+	touch(main.hud.quick_at(2))
+	check(main.selected_slot == -1, "tekan lagi melepas sorotan")
 
 	# Layar Tas: tombol TAS, filter, urutan, pilih, pakai, pasang quick
 	Bag.cat = ""

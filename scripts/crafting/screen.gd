@@ -77,7 +77,9 @@ func row(id, near) -> HBoxContainer:
 		h.add_child(Control.new())
 		h.get_child(0).custom_minimum_size = Vector2(44, 44)
 		name_text = Game.gear[id].name
-		info = Gear.summary({"id":id, "lv":1})
+		var next := Gear.level_of(id) + 1
+		info = Gear.summary({"id":id, "lv":next})
+		if next > 1: name_text = "%s +%d" % [name_text, next]
 	else:
 		h.add_child(Icon.make(r.out, 44))
 		var item = Game.items[r.out]
@@ -87,9 +89,9 @@ func row(id, near) -> HBoxContainer:
 	var need = Crafting.cost(id)
 	var cost = ", ".join(need.keys().map(func(k): return "%s %d/%d" % [Game.items[k].name, Game.count(k), need[k]]))
 	h.add_child(line("%s\n%s" % [info, cost], 380, 13))
-	var why = Crafting.problem(id, near)
+	var why = Crafting.problem(id, near, tab)
 	var b = btn("make_" + id, "Buat" if why == "" else why, func():
-		Crafting.craft(id, main.world.near_station(main.player.position, tab))
+		Crafting.craft(id, main.world.near_station(main.player.position, tab), tab)
 		main.hud.queue_redraw()
 		refresh.call_deferred(), 170)
 	b.disabled = why != ""

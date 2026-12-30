@@ -7,6 +7,7 @@ const W = preload("res://scripts/menu/widgets.gd")
 const COLS = 5
 const CELL = 76
 const MIN_CELLS = 20
+const SLOT = 58
 
 static var cat = ""
 static var rare = ""
@@ -73,7 +74,41 @@ func refresh():
 		p.add_theme_stylebox_override("panel", box(Color(1, 1, 1, 0.06), Color(1, 1, 1, 0.12), 1))
 		grid.add_child(p)
 	body.add_child(detail(list))
-	add_child(keep("close", small("Tutup", main.menu.close, 200)))
+
+	# Baris bawah: Tutup di tengah, quick slot 1-4 di pojok kanan.
+	var bottom = HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 6)
+	add_child(bottom)
+	var left = Control.new()
+	left.custom_minimum_size.x = 4 * SLOT + 3 * 6  # penyeimbang agar Tutup tetap di tengah
+	bottom.add_child(left)
+	var mid = CenterContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.add_child(keep("close", small("Tutup", main.menu.close, 200)))
+	bottom.add_child(mid)
+	for i in Items.QUICK_N: bottom.add_child(keep("quick%d" % i, slot_button(i)))
+
+# Kotak quick slot: pilih item di grid, lalu tekan slot untuk menaruhnya.
+func slot_button(i) -> Button:
+	var id := str(Game.s.quick[i])
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(SLOT, SLOT)
+	b.focus_mode = Control.FOCUS_NONE
+	var here: bool = selected != "" and id == selected
+	var style := box(Color(1, 1, 1, 0.1), Color("ffd94a") if here else Color(1, 1, 1, 0.35), 3 if here else 2)
+	for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, style)
+	if Items.slottable(id):
+		var icon = Icon.make(id, SLOT)
+		icon.size = Vector2(SLOT, SLOT)
+		b.add_child(icon)
+	var n := Label.new()
+	n.text = str(i + 1)
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.position = Vector2(5, 0)
+	n.add_theme_font_size_override("font_size", 12)
+	b.add_child(n)
+	b.pressed.connect(func(): set_quick(i))
+	return b
 
 func box(fill, edge, width) -> StyleBoxFlat:
 	var s = StyleBoxFlat.new()
@@ -136,13 +171,6 @@ func detail(list) -> VBoxContainer:
 	v.add_child(line(d.desc, 14))
 	if Items.usable(selected):
 		v.add_child(keep("use", small("Pakai (%s)" % Items.effect_text(selected), use_selected, 340)))
-		v.add_child(line("Quick slot (tekan lagi untuk melepas)", 13))
-		var row = HBoxContainer.new()
-		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.add_child(row)
-		for i in Items.QUICK_N:
-			var here = Game.s.quick[i] == selected
-			row.add_child(keep("quick%d" % i, small(str(i + 1) + (" *" if here else ""), func(): set_quick(i), 78, here)))
 	v.add_child(line(Game.msg, 13, Color("ffd94a")))
 	return v
 
@@ -165,6 +193,10 @@ func use_selected():
 	refresh.call_deferred()
 
 func set_quick(i):
-	Items.toggle_quick(i, selected)
+	if selected == "": Game.msg = "Pilih item dulu, lalu tekan slot"
+	elif not Items.slottable(selected): Game.msg = "%s tidak bisa ditaruh di slot" % Game.items[selected].name
+	else:
+		Items.toggle_quick(i, selected)
+		Game.msg = "%s %s slot %d" % [Game.items[selected].name, "ditaruh di" if Game.s.quick[i] == selected else "dilepas dari", i + 1]
 	main.hud.queue_redraw()
 	refresh.call_deferred()

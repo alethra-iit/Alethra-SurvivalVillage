@@ -70,7 +70,7 @@ func _palace(area: Rect2) -> bool:
 	return Solid.PALACE.any(func(r): return r.intersects(area))
 
 func blocked(p):
-	if Areas.terrain(p): return true
+	if Areas.terrain(p) or Areas.wet_depth(p) > 0.0: return true
 	var body := Solid.body(p)
 	var things: Array = Areas.things()
 	return _palace(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
@@ -79,6 +79,9 @@ func blocked(p):
 # telanjur di dalam benda (save lama) bisa keluar tanpa menembus benda lain.
 func can_move(from: Vector2, to: Vector2) -> bool:
 	if Areas.terrain(to) and not Areas.terrain(from): return false
+	# Kaki tidak boleh masuk air. Yang telanjur di tepi (save lama) boleh keluar, tidak makin dalam.
+	var wet := Areas.wet_depth(to)
+	if wet > 0.0 and wet > Areas.wet_depth(from): return false
 	var here := Solid.body(from)
 	var there := Solid.body(to)
 	if _palace(there) and not _palace(here): return false

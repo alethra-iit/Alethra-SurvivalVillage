@@ -112,6 +112,17 @@ static func cost_text(id) -> String:
 static func can_forge(id) -> bool:
 	return Game.gear[id].has("per_level") or find(id) == null
 
+# Stasiun tempat "id" boleh ditempa sekarang; kosong = di mana saja.
+static func stations(id) -> Array:
+	return Game.recipes[id].get("forge_at" if find(id) == null else "upgrade_at", [])
+
+static func station_names(id) -> String:
+	return " / ".join(stations(id).map(func(k): return Game.buildings[k].name))
+
+static func at_station(id, world, at: Vector2) -> bool:
+	var list := stations(id)
+	return list.is_empty() or list.any(func(k): return world.near_station(at, k))
+
 # Buat peralatan baru, atau tingkatkan senjata bertingkat. Langsung dipasang bila slotnya kosong.
 static func forge(id) -> bool:
 	if not can_forge(id):

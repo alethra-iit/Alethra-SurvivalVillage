@@ -10,6 +10,11 @@ static func stage(t: Dictionary) -> int:
 	var total := float(t.get("span", Game.resources[t.k].respawn))
 	return clampi(int((1.0 - float(t.left) / total) * 3.0), 0, 2)
 
+# Bentuk pohon (0 rimbun, 1 cemara, 2 lebar, 3 ramping), tetap per posisi:
+# tidak berubah setelah tumbuh lagi atau dimuat.
+static func shape(p: Vector2) -> int:
+	return absi(hash(Vector2i(p))) % 4
+
 # Pukulan sampai habis: makin kecil pohonnya, makin sedikit kayunya.
 static func hp_for(k: String, size: int) -> int:
 	var full := int(Game.resources[k].hp)

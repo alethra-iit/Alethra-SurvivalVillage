@@ -47,9 +47,11 @@ func _ready():
 	panel.run("fps")
 
 	# Tombol game
+	Game.s.things.append(main.world.Gen.node("blacksmith", main.player.position + Vector2(50, 0), 150))
 	var sword = Game.Gear.sword_level()
-	tap(main.hud.at("craft"))
-	check(Game.Gear.sword_level() == sword + 1, "TEMPA")
+	main.act("craft")
+	check(Game.Gear.sword_level() == sword + 1, "tempa pedang")
+	Game.s.things.pop_back()
 	for id in Layout.BTN:
 		if id not in ["load", "pause"]: main.act(id)
 		if main.menu.visible: main.menu.close()
@@ -106,6 +108,7 @@ func _ready():
 			var all = []
 			for id in Layout.BTN:
 				all.append([Layout.rect(id, view, ins), id])
+			all.append([Layout.square(Layout.quick_pos(Layout.WEAPON_SLOT, view, ins), Layout.QUICK_R), "senjata"])
 			for i in Layout.QUICK_N:
 				all.append([Layout.square(Layout.quick_pos(i, view, ins), Layout.QUICK_R), "quick%d" % i])
 			var d: Array = Layout.DEBUG_BTN

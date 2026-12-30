@@ -178,4 +178,8 @@ func forge_tab(body):
 			Gear.forge(id)
 			changed(), 150)
 		b.disabled = not Gear.can_forge(id)
+		if not Gear.at_station(id, main.world, main.player.position):
+			b.text = "Perlu " + Gear.station_names(id)
+			b.add_theme_font_size_override("font_size", 12)
+			b.disabled = true
 		h.add_child(b)

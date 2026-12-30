@@ -19,6 +19,12 @@ const FOOT := {
 	"tower": Rect2(-19, 0, 38, 32), "archer_tower": Rect2(-20, 0, 40, 22), "kitchen": Rect2(-26, -6, 52, 32),
 	"warehouse": Rect2(-29, -8, 58, 38), "chicken_coop": Rect2(-26, -6, 52, 30), "cow_shed": Rect2(-28, -6, 56, 34),
 }
+# Pohon dewasa: hanya batangnya yang padat (lebar mengikuti gambar batang). Batas bawah
+# sama dengan FOOT, jadi urutan depan/belakang tidak berubah. Urutan = Trees.shape().
+# Rimbun (contoh Tahap 2A) lebih pendek; yang lain setinggi FOOT.tree supaya deret
+# rapat tetap tidak bercelah bagi navigasi monster (tests/smoke_monster.gd).
+const TRUNKS := [Rect2(-9, 14, 18, 12), Rect2(-7, 6, 14, 20), Rect2(-11, 6, 22, 20), Rect2(-6, 6, 12, 20)]
+const TRUNK_ANCIENT := Rect2(-13, 16, 26, 14)
 const DEFAULT := Rect2(-16, -4, 32, 22)
 # Pohon muda (kecil, sedang) lebih sempit; alasnya sejajar dengan pohon dewasa.
 const YOUNG := {
@@ -67,6 +73,8 @@ static func wall_half(k: String) -> float:
 
 static func rects(t: Dictionary, things: Array) -> Array:
 	if t.has("left") and YOUNG.has(t.k): return [YOUNG[t.k][clampi(Trees.stage(t), 1, 2) - 1]]
+	if t.k == "ancient_tree": return [TRUNK_ANCIENT]
+	if t.k == "tree": return [TRUNKS[Trees.shape(Vector2(t.x, t.y))]]
 	if not is_wall(t.k): return [FOOT.get(t.k, DEFAULT)]
 	var h := wall_half(t.k)
 	var mask := arms(t, things)

@@ -73,3 +73,38 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   harus didaftarkan di `WATERS` (ground.gd).
 - Tambahan palet air: #cfe3cf #68a096 #508a8c #3f7482 #356274 #2f576a.
 
+## Pohon (Tahap 2A dan 2B, sudah dipakai game)
+- Jalankan `python3 tools/make_tree.py` (rimbun dewasa, contoh yang disetujui) dan
+  `python3 tools/make_trees.py` (sisanya). Keduanya berbagi fungsi tajuk dan outline.
+- `tree_rimbun.png`: rimbun dewasa. `trees.png`: rimbun muda, cemara, lebar, ramping
+  (sel 64x72, titik (32,64)). `tree_purba.png`: Pohon Purba 4 tahap (sel 80x88, titik (40,80)).
+- Kolom: batang+bayangan, tajuk semi, panas, gugur, dingin. Warna musim dipanggang di
+  sprite; `leaf` di calendar.json tidak lagi dipakai pohon.
+- Ciri: cemara bertingkat kebiruan; lebar bertajuk zaitun, gugur merah; ramping
+  berbatang pucat (birch), gugur kuning; purba toska dengan sedikit buah cahaya.
+- Collision hanya batang (`Solid.TRUNKS`, `TRUNK_ANCIENT`, `YOUNG`). Batas bawah sama
+  dengan `FOOT`, jadi garis urutan kedalaman tidak berubah. Cemara, lebar, ramping
+  setinggi 20 px; dipendekkan menjadi 12 membuat goblin macet di deret berjarak 24 px.
+- Kotak tembus pandang per jenis dan tahap: `CROWN` di `scripts/world/art.gd`.
+- Sel pohon lama di `nature.png` tidak lagi digambar, tetapi dibiarkan agar indeks sel
+  lain tidak bergeser.
+- Resep: gumpalan berlapis, tiap gumpalan punya sorot atas-kiri dan bayangan ke
+  gumpalan di belakangnya; tajuk menutup pangkal batang; bayangan tanah tiga lapis lembut.
+
+## Semak dan pagar tanaman (Tahap 2C)
+- `python3 tools/make_bush.py` -> `bush.png` (dipakai game) dan `hedge.png` (belum dipakai).
+- Semak Serat: sel 40x36, titik (20,30) = dasar = 18 px dunia di bawah posisi; 3 variasi
+  per posisi, 4 musim; hanya gumpalan daun, tanpa helai runcing.
+- Semak tidak padat (`"solid": false`). Urutan kedalaman tetap memakai `Solid.DEFAULT`.
+- Pagar tanaman belum ada sebagai benda di game; menunggu keputusan cara pemakaiannya.
+
+## Tanaman ladang (Tahap 2D, sudah dipakai game)
+- `python3 tools/make_crops.py` -> `crops.png` (perlu Pillow; memakai `outline` dari make_tree.py).
+- Sel 32x40, titik (16,24) = posisi petak. Kolom = tahap (tunas, muda, panen) + 3 * variasi;
+  baris = wortel, kentang, gandum, tomat, jagung (`CROP_ROWS` di sprites.gd).
+- 4 rumpun per petak (gandum muda dan matang 6). Tiap rumpun beroutline sendiri dan punya
+  bayangan lembut sedikit ke kanan.
+- Ciri panen: wortel bahu umbi jingga, kentang bunga dan umbi, gandum bulir emas rapat,
+  tomat buah merah dengan ajir, jagung tinggi bertongkol dan berbunga jantan.
+- Tanaman tetap digambar di lapisan tanah (selalu di belakang karakter).
+- Sel tanaman lama di `nature.png` tidak lagi digambar.

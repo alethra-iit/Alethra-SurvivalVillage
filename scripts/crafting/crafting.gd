@@ -3,7 +3,9 @@ extends RefCounted
 const Gear = preload("res://scripts/character/gear.gd")
 
 static func ids(station) -> Array:
-	return Game.recipes.keys().filter(func(id): return Game.recipes[id].get("station", "") == station)
+	var own: Array = Game.recipes.keys().filter(func(id): return Game.recipes[id].get("station", "") == station)
+	# Pedang (tempat tempanya diatur forge_at/upgrade_at) di akhir daftar.
+	return own + Game.recipes.keys().filter(func(id): return is_gear(id) and station in Gear.stations(id))
 
 static func is_gear(id) -> bool: return Game.gear.has(id)
 
@@ -18,16 +20,16 @@ static func owned_once(id) -> bool:
 	return out.cat == "alat" and Game.count(Game.recipes[id].out) > 0
 
 # Alasan tidak bisa dibuat, atau "" bila bisa.
-static func problem(id, near: bool) -> String:
+static func problem(id, near: bool, at := "") -> String:
 	if owned_once(id): return "Sudah punya"
-	if not near: return "Dekati " + Game.buildings[Game.recipes[id].station].name
+	if not near: return "Dekati " + Game.buildings[Game.recipes[id].get("station", at)].name
 	var need = cost(id)
 	for k in need:
 		if Game.count(k) < need[k]: return "Bahan kurang"
 	return ""
 
-static func craft(id, near: bool) -> bool:
-	var why = problem(id, near)
+static func craft(id, near: bool, at := "") -> bool:
+	var why = problem(id, near, at)
 	if why != "":
 		Game.msg = why
 		return false

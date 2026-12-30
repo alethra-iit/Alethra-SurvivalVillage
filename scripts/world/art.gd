@@ -14,7 +14,14 @@ const STRUCTURES = preload("res://assets/sprites/structures.png")
 
 # Bangunan yang digambar lewat kode; sisanya memakai sprite di props.png.
 const Trees = preload("res://scripts/world/trees.gd")
-const TREES = ["", "pine_", "wide_", "slim_"]
+# Kotak tajuk (relatif posisi pohon) untuk tembus pandang: [kecil, sedang, dewasa].
+const CROWN := [
+	[Rect2(-20, -38, 40, 48), Rect2(-26, -62, 52, 70), Rect2(-36, -84, 72, 90)],   # rimbun
+	[Rect2(-16, -34, 34, 46), Rect2(-22, -58, 46, 68), Rect2(-30, -96, 60, 106)],  # cemara
+	[Rect2(-30, -32, 62, 40), Rect2(-46, -60, 94, 64), Rect2(-58, -86, 116, 84)],  # lebar
+	[Rect2(-12, -46, 26, 48), Rect2(-20, -72, 42, 74), Rect2(-28, -96, 56, 102)],  # ramping
+]
+const CROWN_ANCIENT := [Rect2(-30, -50, 62, 54), Rect2(-50, -84, 102, 80), Rect2(-70, -118, 142, 116)]
 const DRAWN = ["farm", "wall", "stone_wall", "gate", "archer_tower"]
 
 static func has_art(k: String) -> bool:
@@ -38,21 +45,15 @@ static func campfire(w):
 
 # stage: 0 bibit, 1 kecil, 2 sedang, 3 dewasa.
 static func tree(w, k: String, p: Vector2, stage := 3):
-	var suffix := "" if stage >= 3 else "_%d" % stage
-	if k == "ancient_tree":
-		Sprites.nature(w, k + suffix, p)
-		return
-	# Bentuk tetap per posisi: tidak berubah setelah tumbuh lagi atau dimuat.
-	var kind: String = TREES[absi(hash(Vector2i(p))) % TREES.size()]
-	var leaf := Color(str(Calendar.season().leaf))
-	if kind == "pine_": leaf = leaf.lerp(Color("17503f"), 0.5)  # cemara tetap kebiruan
-	elif kind == "slim_": leaf = leaf.lightened(0.22)
-	Sprites.nature(w, kind + "trunk" + suffix, p)
-	Sprites.nature(w, kind + "leaf" + suffix, p, leaf)
+	var season := str(Calendar.season().id)
+	if k == "ancient_tree": Sprites.ancient_tree(w, p, stage, season)
+	else: Sprites.tree(w, p, Trees.shape(p), stage, season)
 
 static func resource(w, k: String, p: Vector2, stage := 3):
 	if k in Trees.KINDS:
 		tree(w, k, p, stage)
+	elif k == "bush":
+		Sprites.bush(w, p, str(Calendar.season().id))
 	else:
 		if k in ["moonflower", "crystal"]: w.draw_circle(p, 24, Color(0.6, 0.85, 1.0, 0.2))
 		Sprites.nature(w, k, p)
@@ -88,7 +89,7 @@ static func paint_ground(c: Node2D) -> void:
 			if not t.get("soil", false): box(c, p, 40, 40, Color(Color(str(Calendar.season().plaza)), 0.7))
 			if t.get("crop", "") != "":
 				var growth := float(t.get("growth", 0.0))
-				Sprites.nature(c, "%s_%d" % [t.crop, 2 if growth >= 1.0 else (1 if growth >= 0.4 else 0)], p)
+				Sprites.crop(c, str(t.crop), 2 if growth >= 1.0 else (1 if growth >= 0.4 else 0), p)
 				if t.get("fertilized", false): c.draw_circle(p + Vector2(14, -14), 3, Color("e8d64a"))
 
 # Menyusun lapisan benda berdiri tiap frame; urutan depan/belakang diatur y-sort.
@@ -104,7 +105,8 @@ static func build(w: Node2D) -> void:
 		if Game.resources.has(t.k):
 			var item = w.place_item(p.x, p.y + Solid.FOOT.get(t.k, Solid.DEFAULT).end.y - Solid.FEET,
 				func(c): resource(c, t.k, p, Trees.stage(t) if t.k in Trees.KINDS else 3))
-			_fade(item, t.k, p, player)
+			if t.k in Trees.KINDS: _fade_tree(item, t, p, player)
+			else: _fade(item, t.k, p, player)
 		elif Solid.is_wall(t.k):
 			_wall(w, t, p, Solid.arms(t, things), _wall_links(t, things))
 		elif t.k == "gate":
@@ -171,8 +173,17 @@ static func build(w: Node2D) -> void:
 static func _fade(item: Node2D, k: String, p: Vector2, player: Vector2) -> void:
 	if player.y >= item.position.y or k in ["rock", "coal", "copper", "iron", "mithril", "herb", "fiber"]: return
 	var cover := Rect2(p + Vector2(-28, -40), Vector2(56, 66))
-	if k == "tree": cover = Rect2(p + Vector2(-22, -36), Vector2(46, 56))
+	if k == "bush": cover = Rect2(p + Vector2(-26, -24), Vector2(52, 42))
 	elif k == "town": cover = Rect2(p + Vector2(-42, -48), Vector2(84, 76))
+	_fade_cover(item, cover, player)
+
+static func _fade_tree(item: Node2D, t: Dictionary, p: Vector2, player: Vector2) -> void:
+	if player.y >= item.position.y: return
+	var i := clampi(Trees.stage(t), 1, 3) - 1
+	var cover: Rect2 = CROWN_ANCIENT[i] if t.k == "ancient_tree" else CROWN[Trees.shape(p)][i]
+	_fade_cover(item, Rect2(cover.position + p, cover.size), player)
+
+static func _fade_cover(item: Node2D, cover: Rect2, player: Vector2) -> void:
 	if cover.intersects(Rect2(player + Vector2(-8, -20), Vector2(16, 34))): item.modulate.a = 0.45
 
 # Arah yang benar-benar tersambung ke tembok/gerbang tetangga.

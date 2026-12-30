@@ -91,3 +91,10 @@ Menambah isi: item `data/items.json` (+ `item_meta.json`), resep `recipes.json`,
 ## Lisensi
 Grafis dan audio buatan sendiri, CC0 1.0. Godot Engine dan pustakanya berlisensi masing-masing.
 Lihat `assets/LICENSES.md`.
+
+## Tombol AKSI dan SERANG
+- Quick slot 1-4 di layar game hanya untuk menyorot atau melepas. Mengisinya di layar TAS: pilih item, lalu tekan slot 1-4 di pojok kanan bawah.
+- AKSI memakai isi slot yang disorot (makan, tebang, tambang, cangkul, tanam, pupuk, pancing); tanpa sorotan, mengikuti benda di dekat pemain.
+- Ikon SERANG mengikuti senjata di Tangan Utama: kepalan, pedang, tombak, atau busur.
+- Pedang pertama ditempa di Workbench atau Pandai Besi; peningkatannya hanya di Pandai Besi (`forge_at`/`upgrade_at` di `data/recipes.json`).
+- TAS ada di kiri quick slot. Slot abu-abu di kanan khusus senjata: tekan untuk ganti senjata; bila tidak ada cadangan, membuka KARAKTER.

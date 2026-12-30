@@ -8,6 +8,10 @@ const SORTS = ["Jenis", "Nama", "Rarity", "Jumlah"]
 static func usable(id) -> bool:
 	return Game.items.has(id) and Game.items[id].has("use")
 
+# Boleh dipasang di quick slot: konsumsi, alat, benih, dan pupuk.
+static func slottable(id) -> bool:
+	return usable(id) or (Game.items.has(id) and (Game.items[id].cat in ["alat", "benih"] or id == "fertilizer"))
+
 static func count(id) -> int:
 	return int(Game.s.inv.get(id, 0))
 
@@ -56,7 +60,7 @@ static func _before(a, b, sort) -> bool:
 
 # Pasang item ke quick slot i. Item yang sama dipindah; pasang ulang di slot sama = lepas.
 static func toggle_quick(i, id):
-	if not usable(id): return
+	if not slottable(id): return
 	var was = Game.s.quick[i] == id
 	for k in QUICK_N:
 		if Game.s.quick[k] == id: Game.s.quick[k] = ""

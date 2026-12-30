@@ -87,6 +87,26 @@ static func in_water(p: Vector2, grow := 0.0, id := "") -> bool:
 	var f := water_scale((offset / radius).angle(), id)
 	return (offset / (radius * f + Vector2(grow, grow))).length_squared() < 1.0
 
+# Telapak kaki pemain relatif terhadap posisinya (sprite berakhir 14 px di bawah).
+const SOLES := [Vector2(-7, 10), Vector2(7, 10), Vector2(-7, 14), Vector2(0, 14), Vector2(7, 14)]
+
+# Seberapa dalam kaki di posisi p masuk ke air atau tebing tepinya (> 0 = masuk).
+# Tebing digambar di luar garis air, paling lebar di sisi utara (tools/make_ground.py).
+static func wet_depth(p: Vector2, id := "") -> float:
+	var d := data(id)
+	if not d.has("water"): return -1.0
+	var w: Array = d.water
+	var center := Vector2(w[0], w[1])
+	var radius := Vector2(w[2], w[3])
+	var deepest := -INF
+	for sole in SOLES:
+		var offset: Vector2 = p + sole - center
+		var angle := (offset / radius).angle()
+		var bank := 4.0 + 8.0 * maxf(0.0, -sin(angle))
+		var edge := radius * water_scale(angle, id) + Vector2(bank, bank)
+		deepest = maxf(deepest, 1.0 - (offset / edge).length())
+	return deepest
+
 # Air dan tebing tidak bisa dilewati.
 static func terrain(p: Vector2, grow := 0.0, id := "") -> bool:
 	if in_water(p, grow, id): return true
