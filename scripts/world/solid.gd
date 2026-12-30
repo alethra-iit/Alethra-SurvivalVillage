@@ -25,6 +25,12 @@ const PALACE := [Rect2(-168, -310, 56, 40), Rect2(112, -310, 56, 40)]
 static func body(p: Vector2) -> Rect2:
 	return Rect2(p + Vector2(-8, 4), Vector2(16, 10))
 
+# Benda yang tidak bisa dilewati pejalan kaki.
+static func blocks(t: Dictionary) -> bool:
+	var solid: bool = Game.resources[t.k].solid if Game.resources.has(t.k) else t.k != "farm"
+	return solid and not t.get("ruined", false) \
+			and not Game.buildings.get(t.k, {}).get("passable", false)
+
 static func is_wall(k: String) -> bool:
 	return k == "wall" or k == "stone_wall"
 

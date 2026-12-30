@@ -7,10 +7,13 @@ const Arc = preload("res://scripts/story/arc.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 var spots := {}  # indeks penduduk -> Vector2
 var cooldown := {}
+const Path = preload("res://scripts/world/path.gd")
+var path := Path.new()
 
 func reset() -> void:
 	spots = {}
 	cooldown = {}
+	path.reset()
 
 static func max_hp() -> float:
 	return float(Game.guards.hp)
@@ -77,9 +80,9 @@ func tick(delta: float, enemies: Array) -> void:
 				target = e
 		cooldown[i] = float(cooldown.get(i, 0.0)) - delta
 		if target == null:
-			spots[i] = at.move_toward(post, float(cfg.speed) * delta)
+			spots[i] = path.step(i, at, post, float(cfg.speed) * delta)
 		elif best > float(cfg.range):
-			spots[i] = at.move_toward(target.position, float(cfg.speed) * delta)
+			spots[i] = path.step(i, at, target.position, float(cfg.speed) * delta)
 		elif cooldown[i] <= 0:
 			cooldown[i] = float(cfg.cooldown)
 			target.hurt(damage(resident))

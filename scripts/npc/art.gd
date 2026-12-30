@@ -3,7 +3,9 @@ const Sprites = preload("res://scripts/art/sprites.gd")
 # Gambar NPC di dunia dan potretnya di layar dialog.
 
 static func body(c: CanvasItem, d: Dictionary, p: Vector2, k := 1.0, dir := 2, f := 0) -> void:
-	Sprites.human(c, p, dir, f, Color(d.color), Color(d.hat), 1.8 * k)
+	Sprites.human(c, p, dir, f, Color(d.color), null, 1.8 * k)
+	var s := 1.8 * k
+	Sprites.frame(c, Sprites.look_texture(d.look), p + Vector2(0, -3) * s, dir, f, Vector2(16, 20), s)
 
 static func paint(w: Node2D, d: Dictionary, p: Vector2) -> void:
 	var m := Sprites.motion("npc" + str(d.name), p)

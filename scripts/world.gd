@@ -60,8 +60,7 @@ func is_solid(k) -> bool:
 	return Game.resources[k].solid if Game.resources.has(k) else k != "farm"
 
 func _solid(t) -> bool:
-	return is_solid(t.k) and not t.get("ruined", false) \
-			and not Game.buildings.get(t.k, {}).get("passable", false)
+	return Solid.blocks(t)
 
 func _palace(area: Rect2) -> bool:
 	if Areas.data().get("settlement", "") != "kota": return false
@@ -174,6 +173,7 @@ func tick(delta, enemies):
 	if not Areas.away():
 		Towers.tick(delta, enemies, shots)
 		guards.tick(delta, enemies)
+		npcs.tick_residents(delta, get_parent().player.position)
 	npcs.tick(delta)
 	for sh in shots: sh[2] -= delta
 	shots = shots.filter(func(sh): return sh[2] > 0)

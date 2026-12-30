@@ -6,6 +6,10 @@ const Art = preload("res://scripts/npc/art.gd")
 const Calendar = preload("res://scripts/time/calendar.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Path = preload("res://scripts/world/path.gd")
+const Village = preload("res://scripts/village_system.gd")
+var path := Path.new()
+var residents := {}  # indeks penduduk -> Vector2
 var spots := {}  # id -> Vector2
 # Memeriksa semua misi untuk tiap warga mahal; cukup beberapa kali per detik.
 const MARK_MS = 250
@@ -74,12 +78,27 @@ static func target(id: String) -> Vector2:
 func reset() -> void:
 	spots = {}
 	marks = {}
+	residents = {}
+	path.reset()
 	for id in Game.npcs.people: spots[id] = target(id)
 
 func tick(delta: float) -> void:
 	for id in Game.npcs.people:
 		var goal := target(id)
-		spots[id] = spots.get(id, goal).move_toward(goal, float(Game.npcs.speed) * delta)
+		var from: Vector2 = spots.get(id, goal)
+		var far := float(Game.npcs.speed) * delta
+		# Di wilayah lain tidak terlihat, jadi tidak perlu mencari jalur.
+		spots[id] = path.step(id, from, goal, far) if here(id) else from.move_toward(goal, far)
+
+# Warga (selain penjaga) berjalan ke tempat kerjanya, rumah, atau mengikuti pemain.
+func tick_residents(delta: float, player: Vector2) -> void:
+	for i in Game.s.residents.size():
+		var resident: Dictionary = Game.s.residents[i]
+		if str(resident.get("profession", "farmer")) == "guard": continue
+		var goal: Vector2 = Village.activity_target(resident, i, player)
+		if not residents.has(i): residents[i] = goal
+		var far: float = maxf(float(Game.npcs.speed), residents[i].distance_to(goal)) * delta
+		residents[i] = path.step("res%d" % i, residents[i], goal, minf(far, 220.0 * delta))
 
 func at(id: String) -> Vector2:
 	return spots.get(id, target(id))
@@ -102,5 +121,5 @@ func draw_one(w: Node2D, id: String) -> void:
 func draw_label(w: Node2D, id: String) -> void:
 	var p := at(id)
 	Art.label(w, Game.npcs.people[id], p, mark(id))
-	if asleep(id) and p.distance_to(target(id)) < 4.0:
+	if asleep(id) and p.distance_to(target(id)) < 40.0:
 		w.draw_string(ThemeDB.fallback_font, p + Vector2(10, -20), "Zzz", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("cfe0ff"))

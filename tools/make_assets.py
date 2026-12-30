@@ -13,7 +13,24 @@ def sheet(path,w,h,fn):
     im.save(f"assets/sprites/{path}.png")
 def base(g,dx,dy,f):
     s=[0,1,0,-1][f]; side=dy==0
-    g.rectangle([5,15,6,18+min(s,0)],fill=(70,48,32,255)); g.rectangle([9,15,10,18-max(s,0)],fill=(70,48,32,255))
+    leg=(70,48,32,255); far=(48,32,22,255)
+    if dx:
+        # Samping dan serong: kaki melangkah depan-belakang, telapak tetap di y=18.
+        def baris(x0,x1,y,warna):
+            # Ditulis untuk hadap kanan, dicerminkan untuk hadap kiri.
+            if dx<0: x0,x1=15-x1,15-x0
+            g.line([x0,y,x1,y],fill=warna)
+        if s==0:
+            for y in (15,16,17,18): baris(5,7,y,far); baris(8,10,y,leg)
+            baris(11,11,18,leg)
+        else:
+            blk,dpn=(far,leg) if s>0 else (leg,far)
+            for y,m in ((15,0),(16,0),(17,1),(18,2 if side else 1)):
+                baris(6-m,8-m,y,blk); baris(8+m if m else 9,10+m,y,dpn)
+    else:
+        # Depan/belakang: kaki yang melangkah terangkat 1 px dan lebih gelap.
+        for x,naik in ((4,s<0),(9,s>0)):
+            g.rectangle([x,15,x+2,17 if naik else 18],fill=far if naik else leg)
     for x,o in ((3,s),(12,-s)): g.rectangle([x,10+o,x,13+o],fill=SKIN)
     g.ellipse([3,1,12,9],fill=SKIN,outline=INK)
     hair=(92,56,30,255)

@@ -44,6 +44,7 @@
  },
  "people": {
   "elder": {
+   "look": "elder",
    "name": "Mbah Surya",
    "role": "Tetua Desa",
    "color": "8e6bbf",
@@ -81,6 +82,7 @@
    }
   },
   "blacksmith": {
+   "look": "blacksmith",
    "name": "Pak Wiro",
    "role": "Pandai Besi",
    "color": "b5562f",
@@ -120,6 +122,7 @@
    }
   },
   "merchant": {
+   "look": "merchant",
    "name": "Bu Ratna",
    "role": "Pedagang",
    "color": "d9a53a",
@@ -158,6 +161,7 @@
    }
   },
   "farmer": {
+   "look": "farmer",
    "name": "Pak Darmo",
    "role": "Petani",
    "color": "5d9c4a",
@@ -197,6 +201,7 @@
    }
   },
   "captain": {
+   "look": "captain",
    "name": "Kapten Jaya",
    "role": "Kapten Penjaga",
    "color": "3f6fb0",
@@ -236,6 +241,7 @@
    }
   },
   "tirta_lead": {
+   "look": "tirta_lead",
    "area": "tirta",
    "service": "diplomacy",
    "name": "Nyai Sekar",
@@ -271,6 +277,7 @@
    }
   },
   "tirta_trade": {
+   "look": "tirta_trade",
    "area": "tirta",
    "service": "market",
    "name": "Mang Jala",
@@ -306,6 +313,7 @@
    }
   },
   "karang_lead": {
+   "look": "karang_lead",
    "area": "karang",
    "service": "diplomacy",
    "name": "Ki Bara",
@@ -341,6 +349,7 @@
    }
   },
   "karang_trade": {
+   "look": "karang_trade",
    "area": "karang",
    "service": "market",
    "name": "Mbok Tembaga",
@@ -376,6 +385,7 @@
    }
   },
   "kota_lead": {
+   "look": "kota_lead",
    "area": "kota",
    "service": "diplomacy",
    "name": "Adipati Wiranata",
@@ -411,6 +421,7 @@
    }
   },
   "kota_trade": {
+   "look": "kota_trade",
    "area": "kota",
    "service": "market",
    "name": "Saudagar Lim",

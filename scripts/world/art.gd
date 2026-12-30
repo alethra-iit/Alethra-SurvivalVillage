@@ -122,7 +122,7 @@ static func build(w: Node2D) -> void:
 			var resident: Dictionary = Game.s.residents[i]
 			var job := str(resident.get("profession", "farmer"))
 			if job == "guard": continue
-			var at: Vector2 = Village.activity_target(resident, i, player)
+			var at: Vector2 = w.npcs.residents.get(i, Village.activity_target(resident, i, player))
 			w.place_item(at.x, at.y, func(c):
 				var m := Sprites.motion("res%d" % i, at)
 				Sprites.human(c, at, m[0], m[1], colors.get(job, Color.WHITE), null, 1.5))

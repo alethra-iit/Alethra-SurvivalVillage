@@ -14,6 +14,12 @@ static func monster_texture(kind: String) -> Texture2D:
 	if not monsters.has(kind): monsters[kind] = load("res://assets/sprites/mon_%s.png" % kind)
 	return monsters[kind]
 
+static var looks := {}
+
+static func look_texture(id: String) -> Texture2D:
+	if not looks.has(id): looks[id] = load("res://assets/sprites/npc_%s.png" % id)
+	return looks[id]
+
 static func dir_of(v: Vector2) -> int: return wrapi(roundi(v.angle() / (PI / 4)), 0, 8)
 
 # Arah dan frame dari perpindahan posisi (NPC, penduduk, monster).
