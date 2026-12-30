@@ -35,23 +35,41 @@ static func look_texture(id: String) -> Texture2D:
 static func dir_of(v: Vector2) -> int: return wrapi(roundi(v.angle() / (PI / 4)), 0, 8)
 
 # Arah dan frame dari perpindahan posisi (NPC, penduduk, monster).
-static func motion(key, at: Vector2) -> Array:
+static func motion(key, at: Vector2, count := 4, ms := 140) -> Array:
 	var now := Time.get_ticks_msec()
 	var e: Array = last.get(key, [at, 2, -1000])
 	var move: Vector2 = at - e[0]
 	if move.length() > 0.05 and move.length() < 60: e = [at, dir_of(move), now]
 	else: e[0] = at
 	last[key] = e
-	return [e[1], int(now / 140) % 4 if now - e[2] < 150 else 0]
+	return [e[1], int(now / ms) % count if now - e[2] < 150 else 0]
 
 static func frame(c: CanvasItem, tex: Texture2D, p: Vector2, dir: int, f: int, size: Vector2, k: float, tint := Color.WHITE):
 	c.draw_texture_rect_region(tex, Rect2(p - size * k / 2, size * k), Rect2(Vector2(f, dir) * size, size), tint)
 
-static func human(c: CanvasItem, p: Vector2, dir: int, f: int, shirt: Color, hat = null, k := 2.0):
-	var at := p + Vector2(0, -3) * k
-	frame(c, HB, at, dir, f, Vector2(16, 20), k, Color(1, 1, 1, shirt.a))
-	frame(c, HS, at, dir, f, Vector2(16, 20), k, shirt)
-	if hat != null: frame(c, HH, at, dir, f, Vector2(16, 20), k, hat)
+# Bayangan lonjong di bawah kaki. Digambar sebagai
+# poligon karena draw_set_transform akan merusak offset lapisan y-sort.
+static func shadow(c: CanvasItem, p: Vector2, k: float, alpha := 1.0) -> void:
+	var points := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		points.append(p + Vector2(cos(a) * 5.5, 5.5 + sin(a) * 2.2) * k)
+	c.draw_colored_polygon(points, Color(0.04, 0.07, 0.05, 0.35 * alpha))
+
+# Manusia: sel 32x32, 8 frame jalan, kaki di baris 26 (tools/make_humans.py).
+const HUMAN_FRAMES := 8
+
+static func walk(key, at: Vector2) -> Array: return motion(key, at, HUMAN_FRAMES, 85)
+
+# k = skala dunia karakter; dipakai juga untuk lapisan tambahan (ciri NPC).
+static func person(c: CanvasItem, tex: Texture2D, p: Vector2, dir: int, f: int, k: float, tint := Color.WHITE) -> void:
+	frame(c, tex, p + Vector2(0, -3.75) * k, dir, f, Vector2(32, 32), k * 0.875, tint)
+
+static func human(c: CanvasItem, p: Vector2, dir: int, f: int, shirt: Color, hat = null, k := 2.0, grounded := true):
+	if grounded: shadow(c, p, k, shirt.a)
+	person(c, HB, p, dir, f, k, Color(1, 1, 1, shirt.a))
+	person(c, HS, p, dir, f, k, shirt)
+	if hat != null: person(c, HH, p, dir, f, k, hat)
 
 static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
 	var i := CELLS.find(id)

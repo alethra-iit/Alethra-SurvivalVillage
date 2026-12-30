@@ -3,50 +3,7 @@ import json, math, random, struct, wave
 from PIL import Image, ImageDraw
 random.seed(17)
 INK=(30,22,26,255); W=(255,255,255,255); SKIN=(240,192,144,255)
-def sheet(path,w,h,fn):
-    im=Image.new("RGBA",(w*4,h*8))
-    for d in range(8):
-        a=d*math.pi/4
-        for f in range(4):
-            c=Image.new("RGBA",(w,h)); fn(ImageDraw.Draw(c),round(math.cos(a)),round(math.sin(a)),f)
-            im.paste(c,(f*w,d*h))
-    im.save(f"assets/sprites/{path}.png")
-def base(g,dx,dy,f):
-    s=[0,1,0,-1][f]; side=dy==0
-    leg=(70,48,32,255); far=(48,32,22,255)
-    if dx:
-        # Samping dan serong: kaki melangkah depan-belakang, telapak tetap di y=18.
-        def baris(x0,x1,y,warna):
-            # Ditulis untuk hadap kanan, dicerminkan untuk hadap kiri.
-            if dx<0: x0,x1=15-x1,15-x0
-            g.line([x0,y,x1,y],fill=warna)
-        if s==0:
-            for y in (15,16,17,18): baris(5,7,y,far); baris(8,10,y,leg)
-            baris(11,11,18,leg)
-        else:
-            blk,dpn=(far,leg) if s>0 else (leg,far)
-            for y,m in ((15,0),(16,0),(17,1),(18,2 if side else 1)):
-                baris(6-m,8-m,y,blk); baris(8+m if m else 9,10+m,y,dpn)
-    else:
-        # Depan/belakang: kaki yang melangkah terangkat 1 px dan lebih gelap.
-        for x,naik in ((4,s<0),(9,s>0)):
-            g.rectangle([x,15,x+2,17 if naik else 18],fill=far if naik else leg)
-    for x,o in ((3,s),(12,-s)): g.rectangle([x,10+o,x,13+o],fill=SKIN)
-    g.ellipse([3,1,12,9],fill=SKIN,outline=INK)
-    hair=(92,56,30,255)
-    if dy<0: g.ellipse([4,1,11,8],fill=hair)
-    else:
-        g.rectangle([5,2,10,3],fill=hair)
-        if side: g.rectangle([4 if dx>0 else 10,3,5 if dx>0 else 11,7],fill=hair)
-    if dy>=0:
-        for x in ([8+2*dx] if side else [6+dx,9+dx]): g.point((x,5),fill=INK); g.point((x,6),fill=INK)
-def shirt(g,dx,dy,f):
-    g.rectangle([4,9,11,15],fill=W,outline=(120,120,120,255))
-    g.line([4,13,11,13],fill=(150,150,150,255))
-    if dx: g.line([7+2*dx,10,7+2*dx,12],fill=(190,190,190,255))
-def hat(g,dx,dy,f):
-    g.rectangle([4,0,11,2],fill=W); g.line([3+dx,3,12+dx,3],fill=(170,170,170,255))
-for n,fn in (("human_base",base),("human_shirt",shirt),("human_hat",hat)): sheet(n,16,20,fn)
+# Sprite manusia dan NPC: tools/make_humans.py.
 # Sprite monster: tools/make_monsters.py.
 # Atlas benda 32x40; titik (16,24) = posisi di dunia.
 atlas=Image.new("RGBA",(32*6,40*3)); idx=[0]

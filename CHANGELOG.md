@@ -1,5 +1,11 @@
 # Changelog
 
+## Sprite manusia bervolume
+- Pemain, penduduk, penjaga, dan 11 NPC digambar ulang (`tools/make_humans.py`): sel 32x32, 8 arah dari model 3D, 8 frame jalan, segaya monster.
+
+## Bayangan karakter
+- Pemain, NPC, penduduk, dan penjaga punya bayangan di bawah kaki. Potret dialog tidak.
+
 ## Tombol ikon
 - SERANG, HINDAR, AKSI, TEMPA, MAKAN, dan BANGUN memakai ikon pixel art 24x24 segaya sprite game (`tools/make_hud_icons.py`).
 

@@ -101,7 +101,7 @@ func draw_one(w: Node2D, i: int) -> void:
 		w.draw_rect(Rect2(at + Vector2(-11, -4), Vector2(22, 9)), Color("8a4a4a"))
 		w.draw_circle(at + Vector2(14, 0), 5, Color("e9bd8c"))
 		return
-	var m := Sprites.motion("guard%d" % i, at)
+	var m := Sprites.walk("guard%d" % i, at)
 	Sprites.human(w, at, m[0], m[1], Color("e65a5a"), Color("aab4c0"), 1.6)
 	w.draw_line(at + Vector2(9, 12), at + Vector2(9, -20), Color("a9713f"), 2)
 	w.draw_colored_polygon([at + Vector2(9, -27), at + Vector2(5, -19), at + Vector2(13, -19)], Color("dfe3ea"))
