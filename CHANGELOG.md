@@ -1,5 +1,9 @@
 # Changelog
 
+## Jalan baru (tahap 1B)
+- Jalan tanah dan batu digambar ulang (`tools/make_roads.py`, `scripts/world/road.gd`): tanpa ubin berulang, warna lebih hangat, tepi rumput bergerigi dengan bayangan lembut.
+- `ground_cobble.png` dihapus karena tidak dipakai lagi.
+
 ## Rumput baru (tahap 1A)
 - Rumput desa, hutan, danau, dan Tirta memakai rumpun dan bercak acak, tanpa ubin berulang; warna lebih hangat; tepi alun-alun tidak lagi lingkaran sempurna.
 

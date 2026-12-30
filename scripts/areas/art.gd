@@ -34,7 +34,7 @@ static func paint_ground(w: Node2D, view: Rect2) -> void:
 		Ground.ellipse(w, at, size, Ground.WATER, Color("2f6fb0"))
 		Ground.ellipse(w, at, size * 0.62, Ground.WATER, Color("275f9c"))
 	if d.has("settlement"): TownArt.ground(w)
-	Ground.roads(w)
+	Ground.roads(w, view, col)
 	for wall in d.get("walls", []): Areas.Cliffs.shadow(w, wall)
 	if d.has("boss"):
 		var at := Vector2(d.boss.x, d.boss.y)

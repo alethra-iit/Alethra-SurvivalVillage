@@ -46,6 +46,15 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   disebar dan diwarnai oleh `grass()` di `scripts/world/ground.gd`.
 - Warna dasar dari `ground`/`plaza` di `data/calendar.json` dan `data/areas.json`.
 
+## Jalan tanah dan batu (tahap 1B)
+- Bukan ubin berulang: `road_pieces.png` (`tools/make_roads.py`, abu-abu + alfa) disebar oleh
+  `scripts/world/road.gd` mengikuti lengkung jalan; susunannya tetap (dari hash).
+- Tanah: warna dasar rata, bercak, butiran, retakan, kerikil, batu pipih berkelompok.
+- Batu (Kota Raja, Retakan): batu satu per satu berselang-seling, dengan batu pinggir.
+- Tepi: rumpun sewarna tanah musim itu, bayangan di bibir atas/kiri, sorot di bibir lain.
+- Warna jalan per wilayah ada di `STYLE` di `scripts/world/ground.gd`.
+- `ground_dirt.png` masih dipakai untuk tepi kolam.
+
 ## Target ukuran (px art, perkiraan dari contoh)
 | Benda | Sekarang | Target |
 |---|---|---|

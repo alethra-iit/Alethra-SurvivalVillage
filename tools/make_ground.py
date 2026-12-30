@@ -31,20 +31,13 @@ def dirt(put, blob, at):
     for _ in range(600): x, y = at(); put(x, y, random.choice([190, 205, 255]))
     for _ in range(60): x, y = at(); blob(x + 1, y + 1, 1, 1, 175); blob(x, y, 1, 1, 255)
 
-def cobble(put, blob, at):
-    for x, y in [(i, j) for j in range(0, N, 1) for i in range(0, N, 1)]:
-        row = y // 10; cx = (x + (row % 2) * 8) % 16; cy = y % 10
-        edge = cx in (0, 15) and cy in (0, 1, 9) or cx == 0 or cy == 0
-        put(x, y, 165 if edge else 255 if cy == 1 or cx == 1 else 205 if cy == 9 or cx == 15 else 232 - (row * 7 + (x + (row % 2) * 8) // 16 * 13) % 3 * 10)
-
 def water(put, blob, at):
     for _ in range(50): x, y = at(); blob(x, y, random.randint(6, 14), random.randint(1, 3), 215)
     for _ in range(70):
         x, y = at()
         for i in range(random.randint(4, 11)): put(x + i, y - (1 if 2 < i < 7 else 0), 255)
 
-for args in (("rock", 222, rock, 2), ("dirt", 228, dirt, 3),
-             ("cobble", 230, cobble, 4), ("water", 232, water, 5)):
+for args in (("rock", 222, rock, 2), ("dirt", 228, dirt, 3), ("water", 232, water, 5)):
     tile(*args)
 
 # ---------- Potongan rumput (putih + alfa, warna diberikan game) ----------

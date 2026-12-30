@@ -3,22 +3,22 @@ extends RefCounted
 const Areas = preload("res://scripts/areas/areas.gd")
 const GRASS = preload("res://assets/sprites/ground_grass.png")
 const ROCK = preload("res://assets/sprites/ground_rock.png")
-const DIRT = preload("res://assets/sprites/ground_dirt.png")
-const COBBLE = preload("res://assets/sprites/ground_cobble.png")
+const DIRT = preload("res://assets/sprites/ground_dirt.png")  # tepi kolam
+const Road = preload("res://scripts/world/road.gd")
 const WATER = preload("res://assets/sprites/ground_water.png")
 const DECO = preload("res://assets/sprites/ground_deco.png")
 
-# Per wilayah: tekstur dasar, warna jalan, tekstur jalan, pilihan hiasan (indeks di ground_deco).
+# Per wilayah: tekstur dasar, warna jalan, jalan batu atau tanah, pilihan hiasan (indeks di ground_deco).
 const STYLE := {
-	"village": [GRASS, "b89466", DIRT, [0, 1, 0, 1, 2, 3, 5]],
-	"forest": [GRASS, "8a6a46", DIRT, [0, 1, 0, 1, 7, 8, 4]],
-	"lake": [GRASS, "c2a576", DIRT, [0, 1, 0, 2, 3, 6]],
-	"mountain": [ROCK, "a89c88", DIRT, [5, 6, 5, 6, 0]],
-	"cave": [ROCK, "6a6072", DIRT, [5, 6, 6, 9]],
-	"tirta": [GRASS, "c2a576", DIRT, [0, 1, 0, 2, 4, 6]],
-	"karang": [ROCK, "b59a72", DIRT, [5, 6, 0, 8]],
-	"kota": [ROCK, "c4bca8", COBBLE, [5, 0]],
-	"rift": [ROCK, "6c4c88", COBBLE, [9, 6, 9, 5]],
+	"village": [GRASS, "c6ad6c", false, [0, 1, 0, 1, 2, 3, 5]],
+	"forest": [GRASS, "9c8050", false, [0, 1, 0, 1, 7, 8, 4]],
+	"lake": [GRASS, "cbb474", false, [0, 1, 0, 2, 3, 6]],
+	"mountain": [ROCK, "aca080", false, [5, 6, 5, 6, 0]],
+	"cave": [ROCK, "645a68", false, [5, 6, 6, 9]],
+	"tirta": [GRASS, "cbb474", false, [0, 1, 0, 2, 4, 6]],
+	"karang": [ROCK, "bfa472", false, [5, 6, 0, 8]],
+	"kota": [ROCK, "bcb28e", true, [5, 0]],
+	"rift": [ROCK, "6c4c88", true, [9, 6, 9, 5]],
 }
 const ROAD_HALF := 32.0
 static var cache := {}  # kunci pintu terbuka -> {paths, shapes}: dihitung sekali saja
@@ -164,28 +164,33 @@ static func _roads() -> Dictionary:
 	var key := "%s:%d" % [Areas.current(), open.size()]
 	if not cache.has(key):
 		var neat := Areas.current() == "kota"  # jalan kerajaan tetap lurus dan rata
+		var cobble: bool = STYLE[Areas.current()][2]
 		var roads_made := open.map(func(e): return _shape(road_points(e), hash(Areas.current() + str(e.to)), neat))
 		cache[key] = {"roads":roads_made,
-			"edge":roads_made.map(func(r): return _mesh(r, 6.0)),
-			"fill":roads_made.map(func(r): return _mesh(r, 0.0))}
+			"edge":roads_made.map(func(r): return _mesh(r, 4.0)),
+			"fill":roads_made.map(func(r): return _mesh(r, 0.0)),
+			"pieces":Road.layout(roads_made, cobble, neat, hash(Areas.current()))}
 	return cache[key]
 
-static func _strip(w: CanvasItem, mesh: Dictionary, tex: Texture2D, col: Color) -> void:
-	RenderingServer.canvas_item_add_triangle_array(w.get_canvas_item(), mesh.index, mesh.verts,
-		PackedColorArray([_lit(col)]), mesh.uv, PackedInt32Array(), PackedFloat32Array(), tex.get_rid())
+static func _strip(w: CanvasItem, mesh: Dictionary, colors: PackedColorArray) -> void:
+	RenderingServer.canvas_item_add_triangle_array(w.get_canvas_item(), mesh.index, mesh.verts, colors)
 
-static func roads(w: CanvasItem) -> void:
+# "plaza" = warna alun-alun desa, supaya rumput di tepi jalan ikut warnanya.
+static func roads(w: CanvasItem, view: Rect2, ground: Color, plaza = null) -> void:
 	var style: Array = STYLE[Areas.current()]
 	var col := Color(str(style[1]))
+	var grassy: bool = style[0] == GRASS
+	# Tanah batu bertekstur sedikit lebih gelap daripada warna dasarnya.
+	var outer := ground if grassy else _lit(ground).darkened(0.11)
 	var made := _roads()
-	# Semua tepi dulu, baru isi, supaya persimpangan menyatu.
-	for mesh in made.edge: _strip(w, mesh, style[2], col.darkened(0.35))
-	for mesh in made.fill: _strip(w, mesh, style[2], col)
-	for road in made.roads:
-		var pts: PackedVector2Array = road.points
-		for i in range(5, pts.size() - 1, 6):
-			var side: Vector2 = (pts[i + 1] - pts[i]).normalized().orthogonal() * (road.widths[i] + 6) * (1 if i % 12 == 5 else -1)
-			deco(w, 5 + (i / 6) % 2, pts[i] + side)
+	# Semua tepi dulu, baru isi, supaya persimpangan menyatu. Tepi setengah tembus warna tanah.
+	for mesh in made.edge:
+		var colors := PackedColorArray()
+		for v in mesh.verts: colors.append(col.lerp(plaza if plaza != null and _in_plaza(v) else outer, 0.55))
+		_strip(w, mesh, colors)
+	for mesh in made.fill: _strip(w, mesh, PackedColorArray([col.darkened(0.38) if style[2] else col]))
+	var half := Areas.half()
+	Road.draw(w, made.pieces, col, outer, plaza, _in_plaza, grassy, view, Rect2(-half, half * 2))
 
 static func deco(w: CanvasItem, i: int, p: Vector2, tint := Color.WHITE) -> void:
 	w.draw_texture_rect_region(DECO, Rect2(p - Vector2(16, 24), Vector2(32, 32)), Rect2(i * 16, 0, 16, 16), tint)

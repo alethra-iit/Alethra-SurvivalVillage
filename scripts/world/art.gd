@@ -74,7 +74,7 @@ static func paint_ground(c: Node2D) -> void:
 		var grass := Color(str(season.ground))
 		Ground.base(c, Areas.half(), grass, view, Color(str(season.plaza)))
 		Ground.scatter(c, view, grass, season.id == "dingin")
-		Ground.roads(c)
+		Ground.roads(c, view, grass, Color(str(season.plaza)))
 		AreaArt.paint_exits(c)
 		campfire(c)
 		Defense.raid_marker(c)
