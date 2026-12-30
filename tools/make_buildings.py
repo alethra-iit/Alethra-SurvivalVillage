@@ -52,7 +52,7 @@ def wall_cell(mask, half, stone):
 for name,half,stone in (("wall_wood",5,False),("wall_stone",6,True)):
     sheet=Image.new("RGBA",(24*16,32))
     for m in range(16): sheet.paste(wall_cell(m,half,stone),(m*24,0))
-    sheet.save(f"assets/sprites/{name}.png")
+    pass  # lembar tembok kini dibuat tools/make_walls3d.py
 
 # ---------- Gerbang: sel 24x40, pusat tanah (12,26). 0 datar tutup, 1 datar buka, 2 tegak tutup, 3 tegak buka ----------
 def R(g,b,c): g.rectangle(b,fill=c,outline=INK)

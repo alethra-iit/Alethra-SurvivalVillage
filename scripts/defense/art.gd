@@ -10,11 +10,14 @@ const GATE = preload("res://assets/sprites/gate.png")
 static func _box(w, p: Vector2, size: Vector2, c: Color) -> void:
 	w.draw_rect(Rect2(p - size / 2, size), c)
 
-# Baris from..to dari sel 24x32 (pusat tanah 12,20), diperbesar 2x.
+# Baris from..to (koordinat alas, pusat tanah 12,20), diperbesar 2x.
+# Sel 24x40: 8 baris teratas untuk tiang/gerigi, ikut digambar bila from == 0.
 static func wall_piece(w, t: Dictionary, p: Vector2, mask: int, from: int, to: int) -> void:
 	var tex: Texture2D = WALL_STONE if t.k == "stone_wall" else WALL_WOOD
-	w.draw_texture_rect_region(tex, Rect2(p + Vector2(-24, -40 + from * 2), Vector2(48, (to - from) * 2)),
-		Rect2(mask * 24, from, 24, to - from))
+	var top := 0 if from == 0 else from + 8
+	var rows := to + 8 - top
+	w.draw_texture_rect_region(tex, Rect2(p + Vector2(-24, -56 + top * 2), Vector2(48, rows * 2)),
+		Rect2(mask * 24, top, 24, rows))
 	if from == 0: damage_cracks(w, t, p)
 
 # Sel 24x40 (pusat tanah 12,26).

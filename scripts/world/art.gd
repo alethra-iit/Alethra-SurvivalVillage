@@ -106,7 +106,7 @@ static func build(w: Node2D) -> void:
 				func(c): resource(c, t.k, p, Trees.stage(t) if t.k in Trees.KINDS else 3))
 			_fade(item, t.k, p, player)
 		elif Solid.is_wall(t.k):
-			_wall(w, t, p, Solid.arms(t, things))
+			_wall(w, t, p, Solid.arms(t, things), _wall_links(t, things))
 		elif t.k == "gate":
 			_gate(w, t, p, _someone_near(w, p))
 		else:
@@ -175,16 +175,30 @@ static func _fade(item: Node2D, k: String, p: Vector2, player: Vector2) -> void:
 	elif k == "town": cover = Rect2(p + Vector2(-42, -48), Vector2(84, 76))
 	if cover.intersects(Rect2(player + Vector2(-8, -20), Vector2(16, 34))): item.modulate.a = 0.45
 
-static func _wall(w: Node2D, t: Dictionary, p: Vector2, mask: int) -> void:
+# Arah yang benar-benar tersambung ke tembok/gerbang tetangga.
+static func _wall_links(t: Dictionary, things: Array) -> int:
+	var out := 0
+	for o in things:
+		if o.get("ruined", false) or not Game.buildings.get(o.k, {}).get("segment", false): continue
+		var diff := Vector2(o.x, o.y) - Vector2(t.x, t.y)
+		for bit in Solid.DIRS:
+			if diff.distance_to(Solid.DIRS[bit]) <= 4.0: out |= bit
+	return out
+
+static func _wall(w: Node2D, t: Dictionary, p: Vector2, mask: int, links: int) -> void:
+	# Ujung tegak tanpa tetangga memakai sel khusus (mask +16 utara, +32 selatan).
+	var cell := mask
+	if mask & Solid.N and not links & Solid.N: cell += 16
+	if mask & Solid.S and not links & Solid.S: cell += 32
 	var half := Solid.wall_half(t.k)
 	var front: float = p.y + half - Solid.FEET
 	if mask & Solid.S == 0:
-		w.place_item(p.x, front, func(c): Defense.wall_piece(c, t, p, mask, 0, 32))
+		w.place_item(p.x, front, func(c): Defense.wall_piece(c, t, p, cell, 0, 32))
 		return
 	# Lengan selatan diurutkan terpisah agar tidak menutupi pemain di sampingnya.
 	var cut := int(20 + half / 2)
-	w.place_item(p.x, front, func(c): Defense.wall_piece(c, t, p, mask, 0, cut))
-	w.place_item(p.x, p.y + 24 - Solid.FEET, func(c): Defense.wall_piece(c, t, p, mask, cut, 32))
+	w.place_item(p.x, front, func(c): Defense.wall_piece(c, t, p, cell, 0, cut))
+	w.place_item(p.x, p.y + 24 - Solid.FEET, func(c): Defense.wall_piece(c, t, p, cell, cut, 32))
 
 static func _gate(w: Node2D, t: Dictionary, p: Vector2, open: bool) -> void:
 	if not Solid.vertical(t):
