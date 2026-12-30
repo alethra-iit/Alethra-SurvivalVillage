@@ -132,9 +132,9 @@ func tick(delta, enemies):
 
 func _draw():
 	Art.paint(self)
-	if Areas.away(): return
-	_draw_residents()
-	guards.draw(self)
+	if not Areas.away():
+		_draw_residents()
+		guards.draw(self)
 	npcs.draw(self)
 
 # Penjaga digambar oleh defense/guards.gd.

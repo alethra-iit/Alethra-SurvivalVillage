@@ -7,6 +7,7 @@ const Relations = preload("res://scripts/npc/relations.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
 const Shop = preload("res://scripts/shop/shop.gd")
 const Weather = preload("res://scripts/time/weather.gd")
+const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 
 var main
 var id := ""
@@ -51,7 +52,7 @@ func refresh():
 	head.alignment = BoxContainer.ALIGNMENT_CENTER
 	head.add_child(Art.portrait(d))
 	head.add_child(W.label("%s · %s\nHubungan: %s (%d/%d) · %s" % [d.name, d.role, Relations.level_name(id),
-		Relations.points(id), int(Game.npcs.relations.max), Npcs.activity(id)], 15, 420))
+		Relations.points(id), int(Game.npcs.relations.max), Npcs.activity(id)] + _reputation(d), 15, 420))
 	add_child(head)
 	var line = W.label("“%s”" % say, 17, 760)
 	line.custom_minimum_size.y = 62
@@ -72,6 +73,22 @@ func refresh():
 	var close = btn("close", "Sampai jumpa", main.menu.close, 220)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(close)
+
+func _reputation(d: Dictionary) -> String:
+	if not d.has("area"): return ""
+	return "\nReputasi %s: %s (%d)" % [Diplomacy.data(d.area).name, Diplomacy.level_name(d.area), Diplomacy.rep(d.area)]
+
+func _service(list: VBoxContainer, d: Dictionary) -> void:
+	var town: String = d.area
+	var market: bool = d.service == "market"
+	if not Shop.is_open():
+		list.add_child(W.label("Pasar dan balai buka pagi sampai sore.", 14, 740))
+	elif not market:
+		list.add_child(btn("diplo", "Diplomasi", func(): main.menu.open_diplomacy(town)))
+	elif Diplomacy.hostile(town):
+		list.add_child(W.label("Mereka menolak berdagang denganmu. Perbaiki reputasi lewat upeti.", 14, 740))
+	else:
+		list.add_child(btn("market", "Buka Pasar", func(): main.menu.open_market(town)))
 
 func _quest_detail(list: VBoxContainer) -> void:
 	var q: Dictionary = Game.quests[focus]
@@ -106,6 +123,7 @@ func _menu(list: VBoxContainer, d: Dictionary) -> void:
 			list.add_child(btn("shop", "Buka Toko", func(): main.menu.open_shop()))
 		else:
 			list.add_child(W.label("Toko buka pagi sampai sore.", 14, 740))
+	if d.has("service"): _service(list, d)
 	for i in d.topics.size():
 		var topic: Dictionary = d.topics[i]
 		if Relations.level(id) >= int(topic.level):

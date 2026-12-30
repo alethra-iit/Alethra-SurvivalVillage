@@ -78,6 +78,19 @@
           -1070,
           0
         ]
+      },
+      {
+        "to": "kota",
+        "rect": [
+          -110,
+          635,
+          220,
+          60
+        ],
+        "arrive": [
+          0,
+          -480
+        ]
       }
     ],
     "nodes": {
@@ -132,6 +145,19 @@
         "arrive": [
           0,
           675
+        ]
+      },
+      {
+        "to": "tirta",
+        "rect": [
+          830,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          -680,
+          0
         ]
       }
     ],
@@ -199,6 +225,19 @@
         "arrive": [
           0,
           430
+        ]
+      },
+      {
+        "to": "karang",
+        "rect": [
+          -890,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          680,
+          0
         ]
       }
     ],
@@ -368,5 +407,111 @@
       "y": -330,
       "arena": 230
     }
+  },
+  "tirta": {
+    "name": "Desa Tirta",
+    "desc": "Desa nelayan. Pasar ikan; butuh kayu, batu, dan besi.",
+    "half": [
+      800,
+      550
+    ],
+    "map": [
+      540,
+      290
+    ],
+    "ground": "5f9a63",
+    "exits": [
+      {
+        "to": "lake",
+        "rect": [
+          -790,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          720,
+          0
+        ]
+      }
+    ],
+    "water": [
+      520,
+      300,
+      230,
+      160
+    ],
+    "nodes": {
+      "tree": 8,
+      "bush": 6
+    },
+    "max_wild": 0,
+    "settlement": "tirta"
+  },
+  "karang": {
+    "name": "Desa Karang",
+    "desc": "Desa tambang. Pasar bijih; butuh pangan.",
+    "half": [
+      800,
+      550
+    ],
+    "map": [
+      90,
+      40
+    ],
+    "ground": "8a7a63",
+    "exits": [
+      {
+        "to": "mountain",
+        "rect": [
+          730,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          -720,
+          0
+        ]
+      }
+    ],
+    "nodes": {
+      "rock": 10
+    },
+    "max_wild": 0,
+    "settlement": "karang"
+  },
+  "kota": {
+    "name": "Kota Raja Mandala",
+    "desc": "Kota kerajaan. Membeli barang mewah, menjual benih dan bahan langka.",
+    "half": [
+      900,
+      600
+    ],
+    "map": [
+      90,
+      290
+    ],
+    "ground": "8d8a78",
+    "exits": [
+      {
+        "to": "forest",
+        "rect": [
+          -110,
+          -595,
+          220,
+          60
+        ],
+        "arrive": [
+          0,
+          560
+        ]
+      }
+    ],
+    "nodes": {
+      "tree": 6
+    },
+    "max_wild": 0,
+    "settlement": "kota"
   }
 }

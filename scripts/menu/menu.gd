@@ -15,6 +15,8 @@ const SkillScreen = preload("res://scripts/skills/screen.gd")
 const CalendarScreen = preload("res://scripts/time/calendar_screen.gd")
 const SleepScreen = preload("res://scripts/time/sleep_screen.gd")
 const ShopScreen = preload("res://scripts/shop/screen.gd")
+const MarketScreen = preload("res://scripts/diplomacy/market_screen.gd")
+const DiplomacyScreen = preload("res://scripts/diplomacy/diplomacy_screen.gd")
 const WorldMapScreen = preload("res://scripts/map/world_map_screen.gd")
 
 var main
@@ -36,6 +38,8 @@ var shop_screen
 var skill_screen
 var calendar_screen
 var map_screen
+var market_screen
+var diplo_screen
 
 func _ready():
 	layer = 10
@@ -176,6 +180,18 @@ func open_quests():
 func open_shop():
 	Game.msg = ""
 	shop_screen = _panel("shop", "TOKO BU RATNA", ShopScreen.new())
+
+func open_market(id: String):
+	Game.msg = ""
+	var content = MarketScreen.new()
+	content.id = id
+	market_screen = _panel("market", "PASAR " + str(Game.settlements.list[id].name).to_upper(), content)
+
+func open_diplomacy(id: String):
+	Game.msg = ""
+	var content = DiplomacyScreen.new()
+	content.id = id
+	diplo_screen = _panel("diplo", "DIPLOMASI " + str(Game.settlements.list[id].name).to_upper(), content)
 
 func open_skills():
 	Game.msg = ""

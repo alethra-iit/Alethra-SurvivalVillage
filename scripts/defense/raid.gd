@@ -6,6 +6,7 @@ const Enemies = preload("res://scripts/enemies.gd")
 const Village = preload("res://scripts/village_system.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const DIRECTIONS = ["Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut", "Utara", "Timur Laut"]
 const RESULT_SECONDS = 9.0
 
@@ -67,7 +68,8 @@ static func spawn_wave(enemies) -> void:
 		var angle := float(r.dir) + randf_range(-spread, spread)
 		var at := Vector2.from_angle(angle) * (float(Game.raids.spawn_radius) + randf_range(-30, 30))
 		var e = enemies.spawn(Enemies.pick(p.mix, int(Game.s.day), randf()), at, true)
-		e.scale_power(float(p.hp), float(p.atk))
+		# Sekutu mengurangi kekuatan penyerang.
+		e.scale_power(float(p.hp) * Diplomacy.raid_mult(), float(p.atk))
 	Game.msg = "Monster menyerang desa! Gelombang %d/%d" % [r.wave, r.waves]
 
 static func tick(delta: float, enemies) -> void:

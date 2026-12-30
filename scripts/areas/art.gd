@@ -1,6 +1,7 @@
 extends RefCounted
 # Gambar wilayah di luar desa, pintu keluar, dan tali pancing.
 const Areas = preload("res://scripts/areas/areas.gd")
+const TownArt = preload("res://scripts/diplomacy/art.gd")
 
 static func paint_exits(w: Node2D) -> void:
 	for e in Areas.data().exits:
@@ -39,6 +40,7 @@ static func paint(w: Node2D, node_painter: Callable) -> void:
 		for i in 8:
 			var p := at + Vector2.from_angle(i * TAU / 8) * float(d.boss.arena)
 			w.draw_colored_polygon([p + Vector2(-9, 8), p + Vector2(0, -20), p + Vector2(9, 8)], Color("7fd8ff"))
+	if d.has("settlement"): TownArt.paint(w, d.settlement)
 	paint_exits(w)
 	for t in Areas.things():
 		node_painter.call(w, t.k, Vector2(t.x, t.y))

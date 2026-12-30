@@ -2,6 +2,7 @@ extends VBoxContainer
 # Peta dunia: hubungan antar wilayah, posisi pemain, dan rincian tiap wilayah.
 const W = preload("res://scripts/menu/widgets.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const NODE = Vector2(170, 62)
 
 var main
@@ -58,6 +59,9 @@ static func describe(id: String) -> String:
 	var out := "%s: %s" % [d.name, d.desc]
 	var links: Array = d.exits.map(func(e): return Game.areas[e.to].name)
 	out += "\nTersambung ke: " + ", ".join(links)
+	if d.has("settlement"):
+		var town: String = d.settlement
+		out += "\nReputasi: %s (%d) · %s" % [Diplomacy.level_name(town), Diplomacy.rep(town), Diplomacy.status(town)]
 	if d.has("boss"):
 		var left := int(Game.s.boss.ready_day) - int(Game.s.day)
 		out += "\nBoss: %s — %s (dikalahkan %d kali)" % [Game.monsters[d.boss.k].name,

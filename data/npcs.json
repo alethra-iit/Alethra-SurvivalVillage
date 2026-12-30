@@ -234,6 +234,216 @@
     "arrow": 30,
     "meat": 3
    }
+  },
+  "tirta_lead": {
+   "area": "tirta",
+   "service": "diplomacy",
+   "name": "Nyai Sekar",
+   "role": "Kepala Desa Tirta",
+   "color": "3f86b5",
+   "hat": "f2e8c9",
+   "shelter": [
+    0,
+    -90
+   ],
+   "likes": [
+    "herb",
+    "bread",
+    "wheat"
+   ],
+   "greet": [
+    "Tamu dari hulu? Silakan.",
+    "Kau lagi. Air kami tenang hari ini.",
+    "Tirta selalu punya tempat untukmu.",
+    "Kau saudara bagi desa air."
+   ],
+   "night": "Malam di tepi air dingin. Besok saja.",
+   "raid": "Berlindung!",
+   "topics": [
+    {
+     "ask": "Tentang Desa Karang",
+     "level": 0,
+     "say": "Orang Karang mencuci bijih di hulu. Air kami keruh. Sekutu dengan kami akan membuat mereka tersinggung."
+    }
+   ],
+   "friend_gift": {
+    "fish_carp": 5
+   }
+  },
+  "tirta_trade": {
+   "area": "tirta",
+   "service": "market",
+   "name": "Mang Jala",
+   "role": "Juragan Ikan",
+   "color": "4aa07a",
+   "hat": "8a6236",
+   "shelter": [
+    140,
+    50
+   ],
+   "likes": [
+    "wood",
+    "rod",
+    "bread"
+   ],
+   "greet": [
+    "Ikan segar! Lihat dulu.",
+    "Pelanggan hulu datang.",
+    "Untukmu kupilihkan yang gemuk.",
+    "Perahuku perahumu juga."
+   ],
+   "night": "Jala sudah digulung.",
+   "raid": "Berlindung!",
+   "topics": [
+    {
+     "ask": "Tentang dagang",
+     "level": 0,
+     "say": "Kami butuh kayu, batu, dan besi untuk perahu. Harga bergerak tiap hari, jangan asal jual."
+    }
+   ],
+   "friend_gift": {
+    "fish_catfish": 3
+   }
+  },
+  "karang_lead": {
+   "area": "karang",
+   "service": "diplomacy",
+   "name": "Ki Bara",
+   "role": "Kepala Desa Karang",
+   "color": "9a6a44",
+   "hat": "3a3633",
+   "shelter": [
+    0,
+    -90
+   ],
+   "likes": [
+    "meat",
+    "bread",
+    "tonic"
+   ],
+   "greet": [
+    "Hm. Apa maumu di tanah batu ini?",
+    "Langkahmu sudah kukenal.",
+    "Duduk. Makan bersama kami.",
+    "Batu boleh retak, janjiku tidak."
+   ],
+   "night": "Tambang tutup. Pergilah tidur.",
+   "raid": "Berlindung!",
+   "topics": [
+    {
+     "ask": "Tentang Desa Tirta",
+     "level": 0,
+     "say": "Orang Tirta menuduh kami mengotori sungai. Pilih kawanmu dengan hati-hati, atau damaikan kami."
+    }
+   ],
+   "friend_gift": {
+    "iron": 6
+   }
+  },
+  "karang_trade": {
+   "area": "karang",
+   "service": "market",
+   "name": "Mbok Tembaga",
+   "role": "Pedagang Bijih",
+   "color": "b5763f",
+   "hat": "c4453a",
+   "shelter": [
+    140,
+    50
+   ],
+   "likes": [
+    "carrot",
+    "food",
+    "fish_carp"
+   ],
+   "greet": [
+    "Bijih bagus, harga pas.",
+    "Datang lagi, ya.",
+    "Timbangan kulebihkan untukmu.",
+    "Kau sudah seperti anakku."
+   ],
+   "night": "Timbangan sudah kusimpan.",
+   "raid": "Berlindung!",
+   "topics": [
+    {
+     "ask": "Tentang dagang",
+     "level": 0,
+     "say": "Di sini susah bertani. Pangan kubeli mahal, bijih kujual murah."
+    }
+   ],
+   "friend_gift": {
+    "copper": 6
+   }
+  },
+  "kota_lead": {
+   "area": "kota",
+   "service": "diplomacy",
+   "name": "Adipati Wiranata",
+   "role": "Utusan Raja",
+   "color": "7a4fa0",
+   "hat": "ffd34e",
+   "shelter": [
+    0,
+    -90
+   ],
+   "likes": [
+    "pearl",
+    "stew",
+    "moonflower"
+   ],
+   "greet": [
+    "Sebutkan namamu di hadapan utusan raja.",
+    "Desamu mulai terdengar di istana.",
+    "Raja berkenan padamu.",
+    "Sahabat kerajaan, selamat datang."
+   ],
+   "night": "Balai sudah ditutup.",
+   "raid": "Berlindung!",
+   "topics": [
+    {
+     "ask": "Tentang aliansi",
+     "level": 0,
+     "say": "Kerajaan hanya bersekutu dengan desa yang maju: Village Level 3 dan nama baik."
+    }
+   ],
+   "friend_gift": {
+    "potion": 3
+   }
+  },
+  "kota_trade": {
+   "area": "kota",
+   "service": "market",
+   "name": "Saudagar Lim",
+   "role": "Saudagar Kota",
+   "color": "b5473f",
+   "hat": "2c2a28",
+   "shelter": [
+    140,
+    50
+   ],
+   "likes": [
+    "egg",
+    "milk",
+    "leather"
+   ],
+   "greet": [
+    "Kota ini membayar mahal untuk barang bagus.",
+    "Ah, pemasokku.",
+    "Ada stok khusus untukmu.",
+    "Mitra terbaikku."
+   ],
+   "night": "Gudang dikunci sampai pagi.",
+   "raid": "Berlindung!",
+   "topics": [
+    {
+     "ask": "Tentang barang mewah",
+     "level": 0,
+     "say": "Mutiara, ikan bulan, masakan, dan kayu purba laku keras di sini."
+    }
+   ],
+   "friend_gift": {
+    "tomato_seed": 10
+   }
   }
  },
  "weather_say": {
@@ -241,6 +451,12 @@
   "blacksmith": "Cuaca begini, bara harus dijaga baik-baik.",
   "merchant": "Aduh, daganganku jangan sampai basah.",
   "farmer": "Kalau hujan begini, ladang tersiram sendiri. Kalau salju, sabar saja.",
-  "captain": "Cuaca buruk bukan alasan lengah."
+  "captain": "Cuaca buruk bukan alasan lengah.",
+  "tirta_lead": "Hujan begini ikan senang, orangnya tidak.",
+  "tirta_trade": "Ombak besar, jala kusimpan.",
+  "karang_lead": "Cuaca buruk, lubang tambang licin.",
+  "karang_trade": "Debu jadi lumpur. Hati-hati.",
+  "kota_lead": "Kabar dari istana tertunda cuaca.",
+  "kota_trade": "Payung! Sutraku basah."
  }
 }

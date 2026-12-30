@@ -1,4 +1,4 @@
-# Survival Village (v1.14.0 - Tahap 14)
+# Survival Village (v1.15.0 - Tahap 15)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -67,6 +67,11 @@ seperti saat terakhir disimpan.
 - Kandang Ayam menghasilkan Telur dan Kandang Sapi menghasilkan Susu setiap pergantian hari.
 - Bangun Dapur; dekat Dapur tekan AKSI atau RESEP untuk membuat Sup Sayur dan Roti.
 - Data tanaman dan ternak ada di `data/crops.json` dan `data/animals.json`; resep tetap di `data/recipes.json`.
+
+## Desa lain, kota, dan diplomasi
+- Tirta: timur Danau. Karang: barat Gunung. Kota Raja: selatan Hutan.
+- BICARA dengan pedagang untuk Pasar, dengan kepala/utusan untuk Diplomasi (pagi sampai sore).
+- Harga, stok, syarat pakta/aliansi: `data/settlements.json`. Kode: `scripts/diplomacy/`.
 
 ## Panel debug
 Tombol DBG di atas (keyboard: F1). Untuk menghilangkan dari APK: set `debug/enabled=false` di `project.godot`.

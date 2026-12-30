@@ -1,0 +1,346 @@
+{
+ "settings": {
+  "fluctuation": 0.1,
+  "gift_cost": 50,
+  "gift_rep": 5,
+  "pact_cost": 100,
+  "pact_rep": 20,
+  "pact_price": 0.05,
+  "pact_stock": 1.5,
+  "ally_cost": 200,
+  "ally_rep": 55,
+  "ally_raid": 0.07,
+  "rival_penalty": 15,
+  "break_penalty": 20,
+  "trade_coins_per_rep": 40,
+  "trade_rep_per_day": 3,
+  "levels": [
+   {
+    "min": -100,
+    "name": "Dimusuhi",
+    "price": 0.0
+   },
+   {
+    "min": -30,
+    "name": "Curiga",
+    "price": -0.1
+   },
+   {
+    "min": -5,
+    "name": "Netral",
+    "price": 0.0
+   },
+   {
+    "min": 20,
+    "name": "Dipercaya",
+    "price": 0.05
+   },
+   {
+    "min": 55,
+    "name": "Sahabat",
+    "price": 0.1
+   }
+  ]
+ },
+ "list": {
+  "tirta": {
+   "name": "Desa Tirta",
+   "leader": "tirta_lead",
+   "trader": "tirta_trade",
+   "rival": "karang",
+   "village_level": 2,
+   "color": "3f86b5",
+   "houses": [
+    [
+     -260,
+     -180
+    ],
+    [
+     -90,
+     -240
+    ],
+    [
+     190,
+     -210
+    ],
+    [
+     -300,
+     150
+    ],
+    [
+     -100,
+     230
+    ]
+   ],
+   "stall": [
+    150,
+    50
+   ],
+   "sells": {
+    "fish_wader": [
+     5,
+     20
+    ],
+    "fish_carp": [
+     10,
+     10
+    ],
+    "fiber": [
+     3,
+     30
+    ],
+    "herb": [
+     4,
+     15
+    ],
+    "rod": [
+     32,
+     1
+    ]
+   },
+   "buys": {
+    "wood": [
+     3,
+     40
+    ],
+    "stone": [
+     2,
+     30
+    ],
+    "iron": [
+     17,
+     8
+    ],
+    "bread": [
+     11,
+     8
+    ],
+    "wheat": [
+     5,
+     15
+    ],
+    "potato": [
+     5,
+     15
+    ]
+   },
+   "supply": {
+    "fish_carp": 2,
+    "fiber": 4
+   }
+  },
+  "karang": {
+   "name": "Desa Karang",
+   "leader": "karang_lead",
+   "trader": "karang_trade",
+   "rival": "tirta",
+   "village_level": 2,
+   "color": "9a6a44",
+   "houses": [
+    [
+     -270,
+     -200
+    ],
+    [
+     20,
+     -250
+    ],
+    [
+     260,
+     -180
+    ],
+    [
+     -280,
+     190
+    ],
+    [
+     60,
+     240
+    ]
+   ],
+   "stall": [
+    150,
+    50
+   ],
+   "sells": {
+    "stone": [
+     2,
+     40
+    ],
+    "coal": [
+     5,
+     20
+    ],
+    "copper": [
+     8,
+     12
+    ],
+    "iron": [
+     13,
+     8
+    ],
+    "bone": [
+     6,
+     8
+    ]
+   },
+   "buys": {
+    "food": [
+     5,
+     20
+    ],
+    "bread": [
+     12,
+     10
+    ],
+    "meat": [
+     13,
+     8
+    ],
+    "fish_carp": [
+     15,
+     8
+    ],
+    "carrot": [
+     6,
+     15
+    ],
+    "tonic": [
+     15,
+     5
+    ]
+   },
+   "supply": {
+    "iron": 2,
+    "coal": 3
+   }
+  },
+  "kota": {
+   "name": "Kota Raja Mandala",
+   "leader": "kota_lead",
+   "trader": "kota_trade",
+   "rival": "",
+   "village_level": 3,
+   "color": "b5473f",
+   "houses": [
+    [
+     -420,
+     -240
+    ],
+    [
+     -220,
+     -240
+    ],
+    [
+     220,
+     -240
+    ],
+    [
+     420,
+     -240
+    ],
+    [
+     -420,
+     80
+    ],
+    [
+     420,
+     80
+    ],
+    [
+     -260,
+     300
+    ],
+    [
+     260,
+     300
+    ]
+   ],
+   "stall": [
+    150,
+    50
+   ],
+   "sells": {
+    "potion": [
+     26,
+     6
+    ],
+    "arrow": [
+     2,
+     60
+    ],
+    "fertilizer": [
+     4,
+     20
+    ],
+    "tomato_seed": [
+     5,
+     20
+    ],
+    "corn_seed": [
+     6,
+     20
+    ],
+    "mithril": [
+     60,
+     2
+    ],
+    "crystal": [
+     42,
+     3
+    ]
+   },
+   "buys": {
+    "pearl": [
+     58,
+     3
+    ],
+    "fish_moon": [
+     32,
+     4
+    ],
+    "heartwood": [
+     22,
+     6
+    ],
+    "moonflower": [
+     18,
+     6
+    ],
+    "stew": [
+     30,
+     6
+    ],
+    "fish_soup": [
+     40,
+     5
+    ],
+    "leather": [
+     8,
+     15
+    ],
+    "milk": [
+     11,
+     10
+    ],
+    "egg": [
+     6,
+     15
+    ],
+    "corn": [
+     6,
+     15
+    ],
+    "tomato": [
+     8,
+     15
+    ]
+   },
+   "supply": {
+    "potion": 1,
+    "arrow": 15,
+    "fertilizer": 2
+   }
+  }
+ }
+}

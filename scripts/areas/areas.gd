@@ -52,6 +52,8 @@ static func generate(id: String) -> Array:
 		for attempt in 800:
 			if left == 0: break
 			var p := Vector2(rng.randf_range(-limit.x, limit.x), rng.randf_range(-limit.y, limit.y))
+			# Pusat permukiman dibiarkan kosong untuk warga dan lapak.
+			if d.has("settlement") and p.length() < 280: continue
 			if terrain(p, 40.0, id) or near_passage(p, 130.0, id) or in_arena(p, id): continue
 			if out.any(func(t): return p.distance_to(Vector2(t.x, t.y)) < 62): continue
 			out.append(Gen.node(k, p, Game.resources[k].hp))
@@ -69,6 +71,10 @@ static func terrain(p: Vector2, grow := 0.0, id := "") -> bool:
 	if in_water(p, grow, id): return true
 	for w in data(id).get("walls", []):
 		if p.distance_to(Vector2(w[0], w[1])) < float(w[2]) + grow: return true
+	var town: String = data(id).get("settlement", "")
+	if town != "":
+		for h in Game.settlements.list[town].houses:
+			if Rect2(h[0] - 34, h[1] - 14, 68, 46).grow(grow + 10).has_point(p): return true
 	return false
 
 static func water_near(p: Vector2, reach: float) -> Vector2:
@@ -99,11 +105,18 @@ static func near_passage(p: Vector2, reach: float, id := "") -> bool:
 			if other.to == key and p.distance_to(Vector2(other.arrive[0], other.arrive[1])) < reach: return true
 	return false
 
-# Pintu pertama pada rute menuju desa (untuk panah pelacak misi).
-static func way_home() -> Vector2:
+# Pusat pintu pertama pada rute terpendek dari wilayah ini ke "to".
+static func way_to(to: String) -> Vector2:
 	var from := current()
-	for e in data(from).exits:
-		if e.to == HOME: return rect(e.rect).get_center()
-	for e in data(from).exits:
-		if data(e.to).exits.any(func(x): return x.to == HOME): return rect(e.rect).get_center()
-	return Vector2.ZERO
+	var first := {from: Vector2.ZERO}
+	var queue := [from]
+	while not queue.is_empty():
+		var at: String = queue.pop_front()
+		for e in data(at).exits:
+			if first.has(e.to): continue
+			first[e.to] = rect(e.rect).get_center() if at == from else first[at]
+			queue.append(e.to)
+	return first.get(to, Vector2.ZERO)
+
+static func way_home() -> Vector2:
+	return way_to(HOME)

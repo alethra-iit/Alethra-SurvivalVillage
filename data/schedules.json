@@ -265,6 +265,276 @@
     "y": 58,
     "act": "Menjaga keramaian"
    }
+  },
+  "tirta_lead": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 0,
+     "y": -90,
+     "act": "Menerima tamu"
+    },
+    {
+     "from": 12,
+     "x": 30,
+     "y": -60,
+     "act": "Makan siang"
+    },
+    {
+     "from": 13,
+     "x": 0,
+     "y": -90,
+     "act": "Menerima tamu"
+    },
+    {
+     "from": 18,
+     "x": -30,
+     "y": -80,
+     "act": "Beristirahat"
+    },
+    {
+     "from": 21,
+     "x": -90,
+     "y": -190,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 0,
+    "y": -70,
+    "act": "Berteduh"
+   },
+   "market": {
+    "x": 10,
+    "y": -80,
+    "act": "Menerima tamu (Hari Pasar)"
+   }
+  },
+  "tirta_trade": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 140,
+     "y": 50,
+     "act": "Berdagang"
+    },
+    {
+     "from": 12,
+     "x": 170,
+     "y": 80,
+     "act": "Makan siang"
+    },
+    {
+     "from": 13,
+     "x": 140,
+     "y": 50,
+     "act": "Berdagang"
+    },
+    {
+     "from": 18,
+     "x": 110,
+     "y": 60,
+     "act": "Beristirahat"
+    },
+    {
+     "from": 21,
+     "x": 190,
+     "y": -160,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 140,
+    "y": 70,
+    "act": "Berteduh"
+   },
+   "market": {
+    "x": 150,
+    "y": 60,
+    "act": "Berdagang (Hari Pasar)"
+   }
+  },
+  "karang_lead": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 0,
+     "y": -90,
+     "act": "Menerima tamu"
+    },
+    {
+     "from": 12,
+     "x": 30,
+     "y": -60,
+     "act": "Makan siang"
+    },
+    {
+     "from": 13,
+     "x": 0,
+     "y": -90,
+     "act": "Menerima tamu"
+    },
+    {
+     "from": 18,
+     "x": -30,
+     "y": -80,
+     "act": "Beristirahat"
+    },
+    {
+     "from": 21,
+     "x": 20,
+     "y": -200,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 0,
+    "y": -70,
+    "act": "Berteduh"
+   },
+   "market": {
+    "x": 10,
+    "y": -80,
+    "act": "Menerima tamu (Hari Pasar)"
+   }
+  },
+  "karang_trade": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 140,
+     "y": 50,
+     "act": "Berdagang"
+    },
+    {
+     "from": 12,
+     "x": 170,
+     "y": 80,
+     "act": "Makan siang"
+    },
+    {
+     "from": 13,
+     "x": 140,
+     "y": 50,
+     "act": "Berdagang"
+    },
+    {
+     "from": 18,
+     "x": 110,
+     "y": 60,
+     "act": "Beristirahat"
+    },
+    {
+     "from": 21,
+     "x": 230,
+     "y": -130,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 140,
+    "y": 70,
+    "act": "Berteduh"
+   },
+   "market": {
+    "x": 150,
+    "y": 60,
+    "act": "Berdagang (Hari Pasar)"
+   }
+  },
+  "kota_lead": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 0,
+     "y": -90,
+     "act": "Menerima tamu"
+    },
+    {
+     "from": 12,
+     "x": 30,
+     "y": -60,
+     "act": "Makan siang"
+    },
+    {
+     "from": 13,
+     "x": 0,
+     "y": -90,
+     "act": "Menerima tamu"
+    },
+    {
+     "from": 18,
+     "x": -30,
+     "y": -80,
+     "act": "Beristirahat"
+    },
+    {
+     "from": 21,
+     "x": -120,
+     "y": -190,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 0,
+    "y": -70,
+    "act": "Berteduh"
+   },
+   "market": {
+    "x": 10,
+    "y": -80,
+    "act": "Menerima tamu (Hari Pasar)"
+   }
+  },
+  "kota_trade": {
+   "routine": [
+    {
+     "from": 6,
+     "x": 140,
+     "y": 50,
+     "act": "Berdagang"
+    },
+    {
+     "from": 12,
+     "x": 170,
+     "y": 80,
+     "act": "Makan siang"
+    },
+    {
+     "from": 13,
+     "x": 140,
+     "y": 50,
+     "act": "Berdagang"
+    },
+    {
+     "from": 18,
+     "x": 110,
+     "y": 60,
+     "act": "Beristirahat"
+    },
+    {
+     "from": 21,
+     "x": 120,
+     "y": -190,
+     "act": "Tidur",
+     "sleep": true
+    }
+   ],
+   "wet": {
+    "x": 140,
+    "y": 70,
+    "act": "Berteduh"
+   },
+   "market": {
+    "x": 150,
+    "y": 60,
+    "act": "Berdagang (Hari Pasar)"
+   }
   }
  }
 }

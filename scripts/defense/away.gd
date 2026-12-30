@@ -5,6 +5,7 @@ const Areas = preload("res://scripts/areas/areas.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
 const Towers = preload("res://scripts/defense/towers.gd")
 const Guards = preload("res://scripts/defense/guards.gd")
+const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const HIT = 0.6  # bagian HP maksimal yang hilang per bangunan yang diserang
 const SECONDS = 60.0  # waktu pertahanan untuk menghabisi seluruh penyerang
@@ -33,7 +34,7 @@ static func threat(level: int) -> float:
 		if int(Game.s.day) < int(row.get("min_day", 1)): continue
 		hp += float(Game.monsters[row.k].hp) * float(row.weight)
 		weight += float(row.weight)
-	return int(p.waves) * int(p.per_wave) * hp / maxf(1.0, weight) * float(p.hp) / SECONDS
+	return int(p.waves) * int(p.per_wave) * hp / maxf(1.0, weight) * float(p.hp) * Diplomacy.raid_mult() / SECONDS
 
 # Dipanggil sebelum hari berganti.
 static func settle() -> void:

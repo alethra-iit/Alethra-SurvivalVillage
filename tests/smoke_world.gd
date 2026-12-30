@@ -120,7 +120,7 @@ func saving() -> void:
 	old.inv.wood = 77
 	Save.write(99, old)
 	check(main.load_slot(99), "muat v14")
-	check(int(Game.s.version) == 15 and Game.s.area == "village" and Game.count("rod") == 0 and Game.count("wood") == 77, "migrasi v14")
+	check(int(Game.s.version) == Save.VERSION and Game.s.area == "village" and Game.count("rod") == 0 and Game.count("wood") == 77, "migrasi v14")
 
 	var bad: Dictionary = Game.base_state()
 	bad.area = "bulan"

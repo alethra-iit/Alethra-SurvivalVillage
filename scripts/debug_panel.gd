@@ -9,13 +9,14 @@ const Defense = preload("res://scripts/defense/debug_defense.gd")
 const DebugQuest = preload("res://scripts/quest/debug_quest.gd")
 const DebugSkill = preload("res://scripts/skills/debug_skill.gd")
 const DebugTime = preload("res://scripts/time/debug_time.gd")
+const DebugDiplo = preload("res://scripts/diplomacy/debug_diplo.gd")
 const DebugWorld = preload("res://scripts/areas/debug_world.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Travel = preload("res://scripts/areas/travel.gd")
 # Alat yang bekerja pada desa: pulang dulu agar tidak menaruh apa pun di wilayah lain.
 const HOME_ONLY = ["night", "morning", "old", "old3", "old4", "old5", "old6", "old7", "animals", "warehouse",
 	"house", "readycrop", "stations", "finishbuild", "q_goto", "q_fill", "q_finish", "q_next", "q_old11",
-	"k_old12", "t_old13", "t_camp", "t_sleep", "w_old14"]
+	"k_old12", "t_old13", "t_camp", "t_sleep", "w_old14", "a_old15"]
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -25,14 +26,14 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
 	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
-	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"]]
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"],["diplopage","Antardesa >"]]
 var main
 var open = false
 var fps = false
-var page = 0  # 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia
+var page = 0  # 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia, 6 = antardesa
 
 func actions() -> Array:
-	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS][page]
+	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS, DebugDiplo.ACTIONS][page]
 
 func toggle_pos():
 	var v = get_viewport_rect().size
@@ -45,6 +46,9 @@ func rect(i):
 func run(id):
 	if Areas.away() and (id in HOME_ONLY or (id.begins_with("d_") and id != "d_back")):
 		Travel.go(main, Areas.HOME)
+	if id.begins_with("a_"):
+		DebugDiplo.run(self, id)
+		return
 	if id.begins_with("w_"):
 		DebugWorld.run(self, id)
 		return
@@ -62,6 +66,7 @@ func run(id):
 		return
 	match id:
 		"worldpage": page = 5
+		"diplopage": page = 6
 		"timepage": page = 4
 		"skillpage": page = 3
 		"defense": page = 1
@@ -227,8 +232,20 @@ func make_old_save(version):
 		# Kalender dan cuaca baru ada sejak v14.
 		if version < 14:
 			for key in ["cal_start", "weather", "forecast"]: old.erase(key)
+		# Diplomasi baru ada sejak v16.
+		old.erase("diplo")
 		# Wilayah dan boss baru ada sejak v15.
-		for key in ["area", "areas", "visited", "boss"]: old.erase(key)
+		if version < 15:
+			for key in ["area", "areas", "visited", "boss"]: old.erase(key)
+		elif Game.areas[old.area].has("settlement"):
+			# Permukiman belum ada di v15.
+			old.area = "village"
+			old.pos = [0, 60]
+			old.enemies = []
+		if version >= 15:
+			for town in Game.settlements.list:
+				old.areas.erase(town)
+				old.visited.erase(town)
 		# Data skill baru ada sejak v13.
 		if version < 13:
 			for key in ["skills", "skill_points", "mp", "cooldowns", "buffs"]: old.erase(key)

@@ -5,8 +5,9 @@ extends RefCounted
 # target "kejadian" (talk, kill, crop, sell, raid) dihitung sejak misi diterima.
 const Relations = preload("res://scripts/npc/relations.gd")
 const Village = preload("res://scripts/village_system.gd")
+const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
-const EVENTS = ["talk", "kill", "crop", "sell", "raid"]
+const EVENTS = ["talk", "kill", "crop", "sell", "raid", "trade"]
 
 static func entry(id: String) -> Dictionary:
 	return Game.s.quests.get(id, {})
@@ -23,6 +24,13 @@ static func is_available(id: String) -> bool:
 	if not e.is_empty():
 		if e.st == "active" or not q.repeat or int(Game.s.day) <= int(e.day): return false
 	if not q.requires.all(func(r): return finished(r)): return false
+	# Misi antardesa: reputasi, permusuhan, dan pilihan pihak.
+	var need: Dictionary = q.get("need_rep", {})
+	for town in need:
+		if Diplomacy.rep(town) < int(need[town]): return false
+	if q.has("region") and Diplomacy.hostile(q.region): return false
+	for other in q.get("excludes", []):
+		if is_active(other) or finished(other): return false
 	return Relations.level(q.giver) >= int(q.rel)
 
 static func accept(id: String) -> bool:
@@ -88,6 +96,9 @@ static func turn_in(id: String) -> bool:
 	# Hadiah misi tidak boleh hilang walau gudang penuh.
 	for k in r.items: Game.add(k, int(r.items[k]), true)
 	Relations.add(q.turn_in, int(r.rel))
+	var reps: Dictionary = r.get("rep", {})
+	for town in reps: Diplomacy.change_rep(town, int(reps[town]))
+	if q.get("sets_flag", "") == "peace": Game.s.diplo.peace = true
 	if int(r.village_xp) > 0: Village.add_xp(int(r.village_xp))
 	Game.gain(int(r.xp))
 	if Game.s.tracked == id: Game.s.tracked = ""
@@ -102,6 +113,8 @@ static func reward_text(id: String) -> String:
 	var r: Dictionary = Game.quests[id].reward
 	var out := ["%d koin" % int(r.coins), "%d XP" % int(r.xp)]
 	for k in r.items: out.append("%s %d" % [Game.items[k].name, int(r.items[k])])
+	var reps: Dictionary = r.get("rep", {})
+	for town in reps: out.append("reputasi %s %+d" % [Diplomacy.data(town).name, int(reps[town])])
 	return ", ".join(out)
 
 # Tanda di atas kepala NPC.

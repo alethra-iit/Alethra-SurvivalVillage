@@ -38,7 +38,7 @@ func check_data() -> void:
 				"kill":
 					var wild = (Game.spawns.west + Game.spawns.east).map(func(s): return s.k)
 					check(o.target == "any" or o.target in wild, id + ": monster tidak muncul liar")
-				_: check(o.type in ["recruit", "guard", "crop", "sell", "raid"], id + ": jenis target")
+				_: check(o.type in ["recruit", "guard", "crop", "sell", "raid", "trade"], id + ": jenis target")
 	for id in Game.npcs.people:
 		var d = Game.npcs.people[id]
 		check(Game.schedules.people.has(id) and d.greet.size() == Game.npcs.relations.levels.size(), id + ": jadwal/sapaan")

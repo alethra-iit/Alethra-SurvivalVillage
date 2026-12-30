@@ -2,6 +2,7 @@ extends VBoxContainer
 # Daftar misi: aktif (bisa dilacak), tersedia, dan selesai.
 const W = preload("res://scripts/menu/widgets.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
+const Npcs = preload("res://scripts/npc/npcs.gd")
 
 var main
 var buttons := {}
@@ -30,7 +31,7 @@ func refresh():
 		if not Quests.is_active(id): continue
 		any = true
 		var q: Dictionary = Game.quests[id]
-		var lines := ["%s%s · lapor ke %s" % [q.name, " (utama)" if q.type == "main" else "", Game.npcs.people[q.turn_in].name]]
+		var lines := ["%s%s · lapor ke %s" % [q.name, " (utama)" if q.type == "main" else (" (antardesa)" if q.has("region") else ""), Npcs.who(q.turn_in)]]
 		for i in q.objectives.size(): lines.append(Quests.objective_text(id, i))
 		var row := HBoxContainer.new()
 		row.add_child(W.label("\n".join(lines), 14, 590))
@@ -50,7 +51,7 @@ func refresh():
 	_header(list, "TERSEDIA")
 	for id in Game.quests:
 		if Quests.is_available(id):
-			list.add_child(W.label("%s — temui %s" % [Game.quests[id].name, Game.npcs.people[Game.quests[id].giver].name], 14, 780))
+			list.add_child(W.label("%s — temui %s" % [Game.quests[id].name, Npcs.who(Game.quests[id].giver)], 14, 780))
 	_header(list, "SELESAI")
 	for id in Game.quests:
 		if Quests.finished(id):

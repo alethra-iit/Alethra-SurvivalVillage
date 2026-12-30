@@ -15,6 +15,19 @@ static func phase() -> int:
 		if float(Game.s.t) >= float(Game.npcs.phases[i].from): out = i
 	return out
 
+# NPC tanpa "area" tinggal di desa pemain.
+static func area_of(id: String) -> String:
+	return str(Game.npcs.people[id].get("area", Areas.HOME))
+
+static func here(id: String) -> bool:
+	return area_of(id) == Areas.current()
+
+# Nama, ditambah tempat tinggalnya bila bukan warga desa sendiri.
+static func who(id: String) -> String:
+	var name := str(Game.npcs.people[id].name)
+	var home := area_of(id)
+	return name if home == Areas.HOME else "%s (%s)" % [name, Game.areas[home].name]
+
 static func raid_on() -> bool:
 	return Game.s.raid.get("phase", "") == "active"
 
@@ -65,9 +78,9 @@ func at(id: String) -> Vector2:
 # Id NPC terdekat dalam jangkauan bicara, atau "".
 func nearest(p: Vector2) -> String:
 	var best := ""
-	if Areas.away(): return best
 	var reach := float(Game.npcs.talk_range)
 	for id in Game.npcs.people:
+		if not here(id): continue
 		var d := p.distance_to(at(id))
 		if d < reach:
 			reach = d
@@ -76,6 +89,7 @@ func nearest(p: Vector2) -> String:
 
 func draw(w: Node2D) -> void:
 	for id in Game.npcs.people:
+		if not here(id): continue
 		var p := at(id)
 		Art.paint(w, Game.npcs.people[id], p, Quests.marker(id))
 		if asleep(id) and p.distance_to(target(id)) < 4.0:

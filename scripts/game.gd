@@ -4,6 +4,7 @@ const Gear = preload("res://scripts/character/gear.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
+const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
 var buildings = _json("buildings")
@@ -30,6 +31,7 @@ var weather = _json("weather")
 var schedules = _json("schedules")
 var areas = _json("areas")
 var fishing = _json("fishing")
+var settlements = _json("settlements")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -51,7 +53,8 @@ func base_state():
 		"coins":int(shop.start_coins),"npcs":{},"quests":{},"tracked":"",
 		"skills":{},"skill_points":0,"mp":-1.0,"cooldowns":{},"buffs":{},
 		"cal_start":1,"weather":"cerah","forecast":"cerah",
-		"area":"village","areas":{},"visited":{"village":true},"boss":{"kills":0,"ready_day":1}}
+		"area":"village","areas":{},"visited":{"village":true},"boss":{"kills":0,"ready_day":1},
+		"diplo":Diplomacy.blank()}
 
 func fresh():
 	s = base_state()

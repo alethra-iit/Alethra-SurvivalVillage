@@ -45,7 +45,7 @@ static func run(panel, id: String) -> void:
 		"q_back": panel.page = 0
 		"q_coins": Game.s.coins = int(Game.s.coins) + 100
 		"q_goto":
-			var ids: Array = Game.npcs.people.keys()
+			var ids: Array = Game.npcs.people.keys().filter(func(n): return Npcs.area_of(n) == "village")
 			var npc: String = ids[cursor % ids.size()]
 			cursor += 1
 			main.player.position = main.world.npcs.at(npc) + Vector2(0, 40)

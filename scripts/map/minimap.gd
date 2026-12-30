@@ -35,8 +35,11 @@ static func paint(hud: Node2D, view: Vector2, ins: Vector4, main) -> void:
 		var from: Vector2 = at.call(r.position)
 		var to: Vector2 = at.call(r.end)
 		hud.draw_rect(Rect2(from, (to - from).max(Vector2(3, 3))), Color("ffd34e"))
-	if not Areas.away():
-		for id in Game.npcs.people: hud.draw_circle(at.call(main.world.npcs.at(id)), 2.0, Color("8fd8ff"))
+	if d.has("settlement"):
+		for h in Game.settlements.list[d.settlement].houses:
+			hud.draw_rect(Rect2(at.call(Vector2(h[0], h[1])) - Vector2(3, 3), Vector2(6, 6)), Color("c9a06a"))
+	for id in Game.npcs.people:
+		if main.world.npcs.here(id): hud.draw_circle(at.call(main.world.npcs.at(id)), 2.0, Color("8fd8ff"))
 	for e in main.enemies.list:
 		if not e.active: continue
 		var boss: bool = e.d.has("boss")

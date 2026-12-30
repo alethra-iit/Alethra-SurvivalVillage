@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.15.0 (versionCode 16) - Tahap 15: desa lain, kota kerajaan, perdagangan, reputasi, diplomasi
+
+### Baru
+- Desa Tirta (nelayan, pintu timur Danau), Desa Karang (tambang, pintu barat Gunung), Kota Raja Mandala (pintu selatan Hutan). Masing-masing punya kepala/utusan, pedagang, rumah, dan jadwal.
+- Pasar: harga berbeda per tempat dan bergoyang ±10% tiap hari. Stok beli dan permintaan jual terbatas per hari.
+- Reputasi per tempat (-100..100): Dimusuhi, Curiga, Netral, Dipercaya, Sahabat. Memengaruhi harga; bila Dimusuhi, pasar dan misinya tertutup. Berdagang menambah reputasi (maks +3 per hari).
+- Diplomasi (bicara dengan kepala/utusan):
+  - Upeti: 50 koin, +5 reputasi, sekali sehari.
+  - Pakta Dagang (reputasi 20, 100 koin): harga 5% lebih baik, stok dan permintaan 1,5x.
+  - Aliansi (pakta, reputasi 55, Village Level 2; kota 3; 200 koin): kiriman harian, HP penyerang raid -7% per sekutu.
+  - Aliansi dengan Tirta atau Karang menurunkan reputasi saingannya 15, kecuali keduanya sudah damai.
+  - Membatalkan perjanjian: reputasi -20 (perlu dua ketukan). Perjanjian ditangguhkan bila reputasi turun di bawah syarat.
+- 11 misi antardesa, dibuka oleh "Surat untuk Tetangga" (Mbah Surya, setelah misi pertama). Termasuk pilihan memihak Tirta atau Karang (hanya satu) dan misi damai "Jembatan Damai".
+- Daftar misi, pelacak (panah antarwilayah), peta dunia, dan minimap mengenali tempat baru.
+- Panel debug: halaman "Antardesa". Tes `tests/smoke_diplo.gd`.
+- Data: `data/settlements.json` (pasar, harga, angka diplomasi), `data/npcs.json`, `schedules.json`, `quests.json`, `areas.json`. Kode: `scripts/diplomacy/`.
+
+### Diubah
+- Hutan, Danau, dan Gunung mendapat satu pintu baru.
+- NPC bisa tinggal di wilayah selain desa (`area` di `data/npcs.json`).
+- `tests/smoke_world.gd` memeriksa versi save terbaru, `tests/smoke_quest.gd` mengenal target misi `trade`.
+
+### Migrasi save v1-v15 -> v16
+Otomatis. Reputasi mulai 0 tanpa perjanjian. Misi, koin, hubungan NPC, dan bangunan tidak diubah. Sumber daya di Hutan/Danau/Gunung yang menutupi pintu baru dipindah ke tempat kosong.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.14.0 atau lebih lama.
+
 ## 1.14.0 (versionCode 15) - Tahap 14: wilayah, peta, memancing, bahan langka, boss
 ### Baru
 - 4 wilayah terpisah: Hutan (barat desa), Danau (selatan), Gunung (utara), Gua (lewat mulut gua di Gunung). Berjalan ke jalur di tepi peta untuk pindah; autosave saat pindah.
