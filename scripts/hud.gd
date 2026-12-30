@@ -13,6 +13,10 @@ const Sleep = preload("res://scripts/time/sleep.gd")
 const Tracker = preload("res://scripts/quest/tracker.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Minimap = preload("res://scripts/map/minimap.gd")
+const ICON_SHEET = preload("res://assets/sprites/hud.png")
+# Tombol bergambar (urutan sel hud.png); tombol lain tetap memakai label.
+const ICONS := {"attack": 0, "dodge": 1, "use": 2, "craft": 3, "eat": 4, "build": 5}
+const ICON_BITE := 6
 var stick = Vector2.ZERO
 var finger = -1
 var origin = Vector2.ZERO
@@ -88,7 +92,13 @@ func _draw():
 		var b = Layout.BTN[id]
 		var r := Layout.rect(id, v, ins)
 		UI.button(self, r, Settings.button_alpha(), Color("e0705a") if id == "attack" else Color(UI.BORDER, 0.8))
-		var label: String = "TARIK!" if id == "use" and m.fishing.state == "bite" else b[0]
+		if ICONS.has(id):
+			# Skala 2x bulat agar piksel tetap tajam dan seukuran di semua tombol.
+			var side := 48.0
+			var cell: int = ICON_BITE if id == "use" and m.fishing.state == "bite" else ICONS[id]
+			draw_texture_rect_region(ICON_SHEET, Rect2(r.get_center() - Vector2(side, side) / 2, Vector2(side, side)), Rect2(cell * 24, 0, 24, 24))
+			continue
+		var label: String = b[0]
 		var size := 17 if r.size.y > 50 else 13
 		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.get_center().y + size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size)
 	for i in Layout.QUICK_N: _draw_quick(i)

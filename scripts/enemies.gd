@@ -2,6 +2,7 @@ extends Node2D
 # Daftar monster aktif, pool, spawn liar, serta simpan/pulihkan.
 # Aturan raid ada di scripts/defense/raid.gd.
 const Enemy = preload("res://scripts/enemy.gd")
+const Nav = preload("res://scripts/enemies/nav.gd")
 const Boss = preload("res://scripts/enemies/boss.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Weather = preload("res://scripts/time/weather.gd")
@@ -93,12 +94,38 @@ func tick(delta, player, world):
 			for i in e.minion_request:
 				spawn(e.d.boss.minion, e.position + Vector2.from_angle(i * TAU / e.minion_request) * 70, false)
 			e.minion_request = 0
+	separate(delta)
+
+# Monster yang bertumpuk saling mendorong pelan; yang besar lebih sulit digeser.
+# Penerbang hanya berdesakan dengan sesama penerbang.
+func separate(delta: float) -> void:
+	for i in list.size():
+		var a = list[i]
+		if not a.active: continue
+		for j in range(i + 1, list.size()):
+			var b = list[j]
+			if not b.active or a.flies() != b.flies(): continue
+			var gap: float = (float(a.d.size) + float(b.d.size)) * 0.9
+			var diff: Vector2 = b.position - a.position
+			var dist := diff.length()
+			if dist >= gap: continue
+			var way := diff / dist if dist > 0.01 else Vector2.from_angle(i * 2.4)
+			var push := minf(gap - dist, 60.0 * delta)
+			var heavy: float = float(a.d.size) / (float(a.d.size) + float(b.d.size))
+			a.nudge(-way * push * (1.0 - heavy))
+			b.nudge(way * push * heavy)
 
 func _spawn_village(day: int):
 	Game.s.spawn_timer = float(Game.spawns.interval) * Weather.mod("spawn_interval")
 	var p = Vector2.from_angle(randf() * TAU) * randf_range(520, 750)
+	if blocked_by_nature(p):
+		Game.s.spawn_timer = 0.5  # coba lagi di tempat lain
+		return
 	var table: Array = Weather.spawn_table(Game.spawns.east if p.x > 0 else Game.spawns.west)
 	spawn(pick(table, day, randf()), p, false)
+
+func blocked_by_nature(p: Vector2) -> bool:
+	return Nav.bumps(Vector2.INF, p)
 
 # Muncul jauh dari pemain, pintu, medan, dan arena boss.
 func _spawn_area(area: Dictionary, player, day: int):
@@ -107,7 +134,7 @@ func _spawn_area(area: Dictionary, player, day: int):
 	var limit := Areas.half() - Vector2(60, 60)
 	for attempt in 20:
 		var p := Vector2(randf_range(-limit.x, limit.x), randf_range(-limit.y, limit.y))
-		if p.distance_to(player.position) < 420 or Areas.terrain(p, 30) or Areas.near_passage(p, 220) or Areas.in_arena(p): continue
+		if p.distance_to(player.position) < 420 or Areas.terrain(p, 30) or Areas.near_passage(p, 220) or Areas.in_arena(p) or blocked_by_nature(p): continue
 		var table: Array = area.spawns if indoor else Weather.spawn_table(area.spawns)
 		spawn(pick(table, day, randf()), p, false)
 		return

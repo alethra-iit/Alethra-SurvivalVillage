@@ -1,4 +1,5 @@
 extends Node
+const Trees = preload("res://scripts/world/trees.gd")
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Gen = preload("res://scripts/world/gen.gd")
@@ -63,6 +64,7 @@ func fresh():
 	s.inv.merge({"wood":15,"stone":8,"food":3}, true)
 	s.things = Gen.trees_and_rocks()
 	s.things.append_array(Gen.extra(resources, s.things))
+	Trees.mix(s.things, s.depleted)
 	s.mp = max_mp()
 
 func night(): return s.t > NIGHT

@@ -1,6 +1,7 @@
 extends Node2D
 # Satu monster. AI: patroli -> kejar -> serang -> kembali.
 const Art = preload("res://scripts/enemies/art.gd")
+const Nav = preload("res://scripts/enemies/nav.gd")
 const Loot = preload("res://scripts/enemies/loot.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Quests = preload("res://scripts/quest/quests.gd")
@@ -9,6 +10,7 @@ const Weather = preload("res://scripts/time/weather.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Arc = preload("res://scripts/story/arc.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
+var nav = Nav.new()
 var d
 var kind = ""
 var hp = 0.0
@@ -44,6 +46,7 @@ func setup(k, at, is_raid):
 	wait = 0.0
 	windup = 0.0
 	aggro = 0.0
+	nav.route = []
 	queue_redraw()
 
 func scale_power(health: float, attack: float):
@@ -134,7 +137,10 @@ func tick(delta, player, world):
 				state = "chase"
 		"return":
 			# Menembus bangunan agar tidak tersangkut, dan pulih perlahan.
-			position = position.move_toward(home, speed() * 1.2 * delta)
+			# Tetap memutari pohon dan batu; bila buntu, menembus agar pasti sampai.
+			var back := move_to(position.move_toward(home if flies() else nav.waypoint(position, home), speed() * 1.2 * delta))
+			if back.is_equal_approx(position): back = position.move_toward(home, speed() * 1.2 * delta)
+			position = back
 			heal(delta)
 			if position.distance_to(home) < 4: state = "patrol"
 	queue_redraw()
@@ -177,8 +183,7 @@ func obstacle(p: Vector2):
 
 # Bergerak; bangunan yang menghalangi diserang bila "smash". false = terhalang.
 func walk(goal, step, world, smash) -> bool:
-	var next = position.move_toward(goal, step)
-	if Areas.terrain(next) and not Areas.terrain(position): return false
+	var next = position.move_toward(goal if flies() else nav.waypoint(position, goal), step)
 	var wall = obstacle(next)
 	if wall != null:
 		if smash and cd <= 0:
@@ -186,8 +191,26 @@ func walk(goal, step, world, smash) -> bool:
 			if BuildingSystem.damage(wall, attack_power()) and Game.s.raid.get("phase", "") == "active":
 				Game.s.raid.destroyed = int(Game.s.raid.destroyed) + 1
 		return false
-	position = next
+	var moved := move_to(next)
+	if moved.is_equal_approx(position) and not next.is_equal_approx(position): return false
+	position = moved
 	return true
+
+func flies() -> bool:
+	return d.get("fly", false)
+
+# Posisi setelah mencoba ke "next": bila tertahan, menggeser menyusuri tepinya.
+# Penerbang hanya tertahan tebing dan air.
+func move_to(next: Vector2) -> Vector2:
+	for p in [next, Vector2(next.x, position.y), Vector2(position.x, next.y)]:
+		if Areas.terrain(p) and not Areas.terrain(position): continue
+		if flies() or not Nav.bumps(position, p): return p
+	return position
+
+# Didorong monster lain: tidak boleh sampai masuk benda atau bangunan.
+func nudge(offset: Vector2) -> void:
+	var next := position + offset
+	if obstacle(next) == null: position = move_to(next)
 
 func _draw():
 	if d != null: Art.paint(self)

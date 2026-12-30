@@ -5,6 +5,18 @@ const HS = preload("res://assets/sprites/human_shirt.png")
 const HH = preload("res://assets/sprites/human_hat.png")
 const PROPS = preload("res://assets/sprites/props.png")
 const CELLS = ["trunk","leaf","rock","bush","herb","ore","speck","crystal","moonflower","ancient_tree","house","workbench","blacksmith","tower","kitchen","warehouse","chicken_coop","cow_shed"]
+const NATURE_SHEET = preload("res://assets/sprites/nature.png")
+# Urutan sel nature.png (tools/make_nature.py). Tanaman ladang: <jenis>_<tahap 0-2>.
+const NATURE = ["trunk","leaf","rock","bush","herb","coal","copper","iron","mithril","crystal","moonflower","ancient_tree",
+	"carrot_0","carrot_1","carrot_2","potato_0","potato_1","potato_2","wheat_0","wheat_1","wheat_2",
+	"tomato_0","tomato_1","tomato_2","corn_0","corn_1","corn_2",
+	"pine_trunk","pine_leaf","wide_trunk","wide_leaf","slim_trunk","slim_leaf",
+	# Tahap tumbuh: 0 bibit, 1 kecil, 2 sedang.
+	"trunk_0","leaf_0","trunk_1","leaf_1","trunk_2","leaf_2",
+	"pine_trunk_0","pine_leaf_0","pine_trunk_1","pine_leaf_1","pine_trunk_2","pine_leaf_2",
+	"wide_trunk_0","wide_leaf_0","wide_trunk_1","wide_leaf_1","wide_trunk_2","wide_leaf_2",
+	"slim_trunk_0","slim_leaf_0","slim_trunk_1","slim_leaf_1","slim_trunk_2","slim_leaf_2",
+	"ancient_tree_0","ancient_tree_1","ancient_tree_2"]
 static var last := {}  # kunci -> [posisi, arah, waktu gerak]
 # Tekstur harus dipegang: perintah gambar tidak menahan resource, dan tekstur
 # yang terlepas tampil sebagai kotak putih serta dimuat ulang tiap frame.
@@ -45,5 +57,9 @@ static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
 	var i := CELLS.find(id)
 	c.draw_texture_rect_region(PROPS, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2((i % 6) * 32, (i / 6) * 40, 32, 40), tint)
 
+static func nature(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
+	var i := NATURE.find(id)
+	c.draw_texture_rect_region(NATURE_SHEET, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2((i % 8) * 32, (i / 8) * 40, 32, 40), tint)
+
 static func monster(c: CanvasItem, kind: String, size: float, dir: int, f: int, tint := Color.WHITE):
-	frame(c, monster_texture(kind), Vector2.ZERO, dir, f, Vector2(24, 24), maxf(1.75, size * 2.8 / 20.0), tint)
+	frame(c, monster_texture(kind), Vector2.ZERO, dir, f, Vector2(32, 32), maxf(1.75, size * 2.8 / 20.0), tint)

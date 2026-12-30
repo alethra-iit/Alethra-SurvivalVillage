@@ -69,6 +69,7 @@ func _ready():
 	Game.add("pickaxe", 1)
 	main.act("use")
 	check(Game.count("iron") == 1, "tambang besi")
+	mature()
 	var tree = kinds("tree")[0]
 	p.position = Vector2(tree.x, tree.y)
 	var wood = Game.count("wood")
@@ -164,6 +165,7 @@ func _ready():
 	wipe()
 	Game.fresh()
 	main.reset()
+	mature()
 	Game.s.things.remove_at(0)
 	Game.s.things.append({"k":"house", "x":100.0, "y":0.0, "hp":120, "g":-1})
 	var panel = main.hud.get_parent().get_child(1)
@@ -187,3 +189,14 @@ func _ready():
 	wipe()
 	print("SMOKE CRAFT OK" if fails == 0 else "SMOKE CRAFT GAGAL: %d" % fails)
 	get_tree().quit(0 if fails == 0 else 1)
+
+# Tes ini memeriksa pohon dewasa; campuran ukuran diuji di smoke_trees.
+func mature() -> void:
+	for d in Game.s.depleted:
+		Game.s.things.append(main.world.Gen.node(d.k, Vector2(d.x, d.y), 3))
+	Game.s.depleted = []
+	for t in Game.s.things:
+		if t.k == "tree":
+			t.erase("left")
+			t.erase("span")
+			t.hp = 3

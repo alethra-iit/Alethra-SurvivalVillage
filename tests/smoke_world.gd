@@ -59,7 +59,7 @@ func areas_and_travel() -> void:
 		check(Game.s.area == id and Game.s.visited.has(id), "area " + id)
 		var nodes: Dictionary = Game.areas[id].nodes
 		for k in nodes:
-			var n := Areas.things().filter(func(t): return t.k == k).size()
+			var n := (Areas.things() + Areas.depleted()).filter(func(t): return t.k == k).size()
 			check(n == int(nodes[k]), "jumlah %s di %s: %d" % [k, id, n])
 		check(not main.world.blocked(main.player.position), "datang tidak terjebak " + id)
 		check(not main.world.can_place(Vector2(100, 100), "house"), "tidak bisa membangun " + id)
@@ -88,10 +88,10 @@ func areas_and_travel() -> void:
 	check(Game.count("heartwood") == 0, "butuh kapak")
 	Game.add("axe", 1)
 	for i in 4: main.world.harvest(tree)
-	check(Game.count("heartwood") == 4 and tree not in Areas.things() and Areas.depleted().size() == 1, "panen pohon purba")
+	check(Game.count("heartwood") == 4 and tree not in Areas.things() and Areas.depleted().filter(func(t): return t.k == "ancient_tree").size() == 1, "panen pohon purba")
 	Travel.go(main, "village")
 	main.world.respawn(700.0, main.player.position)
-	check(Game.s.areas.forest.depleted.is_empty() and Game.s.areas.forest.things.has(tree) == false, "respawn saat pergi")
+	check(Game.s.areas.forest.depleted.filter(func(t): return t.k == "ancient_tree").is_empty() and Game.s.areas.forest.things.has(tree) == false, "respawn saat pergi")
 	check(Game.s.areas.forest.things.filter(func(t): return t.k == "ancient_tree").size() == 4, "pohon purba kembali")
 
 	# Monster wilayah muncul jauh dari pemain.

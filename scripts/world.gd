@@ -10,6 +10,7 @@ const Guards = preload("res://scripts/defense/guards.gd")
 const Npcs = preload("res://scripts/npc/npcs.gd")
 const Solid = preload("res://scripts/world/solid.gd")
 const DepthItem = preload("res://scripts/world/depth_item.gd")
+const Trees = preload("res://scripts/world/trees.gd")
 const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower"]
 var build = ""
 var build_rotation = 0
@@ -24,6 +25,7 @@ var used := 0
 func _ready():
 	y_sort_enabled = true
 	ground.z_index = -1
+	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	overlay.z_index = 2
 	ground.painter = Art.paint_ground
 	overlay.painter = Art.paint_overlay
@@ -34,6 +36,7 @@ func _ready():
 func place_item(x: float, sort_y: float, painter: Callable) -> Node2D:
 	if used == items.size():
 		var made = DepthItem.new()
+		made.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		items.append(made)
 		add_child(made)
 	var item = items[used]
@@ -154,12 +157,16 @@ func respawn(delta, player_pos):
 		_respawn_list(Game.s.areas[id].things, Game.s.areas[id].depleted, delta, player_pos if here == id else Vector2.INF)
 
 func _respawn_list(things: Array, waiting: Array, delta: float, player_pos: Vector2):
+	for t in things:
+		if t.k in Trees.KINDS and t.has("left"): Trees.grow(t, delta)
 	for i in range(waiting.size() - 1, -1, -1):
 		var d = waiting[i]
 		d.left -= delta
 		var p = pos(d)
-		if d.left <= 0 and p.distance_to(player_pos) > 60 and not things.any(func(t): return p.distance_to(pos(t)) < 40):
-			things.append(Gen.node(d.k, p, Game.resources[d.k].hp))
+		# Pohon sudah bisa ditebang sejak ukuran kecil; sumber daya lain setelah waktunya habis.
+		var ready: bool = d.left <= 0 or (d.k in Trees.KINDS and Trees.stage(d) >= 1)
+		if ready and p.distance_to(player_pos) > 60 and not things.any(func(t): return p.distance_to(pos(t)) < 40):
+			things.append(Trees.sprouted(Gen.node(d.k, p, Game.resources[d.k].hp), d))
 			waiting.remove_at(i)
 
 # Ada stasiun jenis "kind" di dekat p?

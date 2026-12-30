@@ -2,6 +2,8 @@ extends RefCounted
 # Bentuk dasar (yang menempel di tanah) tiap benda: dipakai collision dan urutan gambar.
 # Semua Rect2 relatif terhadap posisi benda, dalam piksel dunia.
 
+const Trees = preload("res://scripts/world/trees.gd")
+
 # Kaki pemain/warga: sprite 16x20 (x2) berakhir 14 px di bawah posisi.
 const FEET := 14.0
 const N := 1
@@ -18,6 +20,11 @@ const FOOT := {
 	"warehouse": Rect2(-29, -8, 58, 38), "chicken_coop": Rect2(-26, -6, 52, 30), "cow_shed": Rect2(-28, -6, 56, 34),
 }
 const DEFAULT := Rect2(-16, -4, 32, 22)
+# Pohon muda (kecil, sedang) lebih sempit; alasnya sejajar dengan pohon dewasa.
+const YOUNG := {
+	"tree": [Rect2(-5, 16, 10, 10), Rect2(-7, 11, 14, 15)],
+	"ancient_tree": [Rect2(-7, 18, 14, 12), Rect2(-10, 13, 20, 17)],
+}
 # Menara istana Kota Raja (hanya pemandangan, tetap padat).
 const PALACE := [Rect2(-168, -310, 56, 40), Rect2(112, -310, 56, 40)]
 
@@ -59,6 +66,7 @@ static func wall_half(k: String) -> float:
 	return 12.0 if k == "stone_wall" else 10.0
 
 static func rects(t: Dictionary, things: Array) -> Array:
+	if t.has("left") and YOUNG.has(t.k): return [YOUNG[t.k][clampi(Trees.stage(t), 1, 2) - 1]]
 	if not is_wall(t.k): return [FOOT.get(t.k, DEFAULT)]
 	var h := wall_half(t.k)
 	var mask := arms(t, things)

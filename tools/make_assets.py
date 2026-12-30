@@ -47,41 +47,7 @@ def shirt(g,dx,dy,f):
 def hat(g,dx,dy,f):
     g.rectangle([4,0,11,2],fill=W); g.line([3+dx,3,12+dx,3],fill=(170,170,170,255))
 for n,fn in (("human_base",base),("human_shirt",shirt),("human_hat",hat)): sheet(n,16,20,fn)
-mons=json.load(open("data/monsters.json"))
-def rgb(h,k=1.0):
-    h=h.lstrip("#"); return tuple(min(255,int(int(h[i:i+2],16)*k)) for i in (0,2,4))+(255,)
-for kind,d in mons.items():
-    col=d["col"]
-    def mon(g,dx,dy,f,kind=kind,col=col):
-        s=[0,1,0,-1][f]; c=rgb(col); dk=rgb(col,.65); lt=rgb(col,1.3)
-        if kind=="bat":
-            y=6+s*4
-            for p in ([(8,11),(0,y),(3,14),(7,15)],[(15,11),(23,y),(20,14),(16,15)]): g.polygon(p,fill=dk,outline=INK)
-            g.ellipse([7,7,16,17],fill=c,outline=INK); g.polygon([(8,9),(8,4),(11,8)],fill=c); g.polygon([(15,9),(15,4),(12,8)],fill=c)
-        elif kind=="spider":
-            for i,y in enumerate((7,12,17)):
-                o=s if i%2 else -s
-                g.line([8,13,3,y+o,1,y+4+o],fill=dk); g.line([15,13,20,y-o,22,y+4-o],fill=dk)
-            g.ellipse([6-dx*2,8-dy*2,17-dx*2,19-dy*2],fill=c,outline=INK); g.ellipse([8+dx*4,9+dy*4,15+dx*4,16+dy*4],fill=lt,outline=INK)
-        else:
-            big="golem" in kind or kind=="rift_lord"
-            g.rectangle([7,18,10,22+min(s,0)],fill=dk,outline=INK); g.rectangle([13,18,16,22-max(s,0)],fill=dk,outline=INK)
-            for x,o in ((2 if big else 4,s),(18 if big else 17,-s)): g.rectangle([x,10+o,x+(3 if big else 2),18+o],fill=dk,outline=INK)
-            g.rectangle([5 if big else 7,9,18 if big else 16,18],fill=c,outline=INK)
-            g.ellipse([7,1,16,11],fill=lt,outline=INK)
-            if kind=="skeleton":
-                for y in (11,13,15): g.line([8,y,15,y],fill=INK)
-            if kind=="orc": g.rectangle([7,15,16,17],fill=(90,58,34,255))
-            if kind=="crystal_golem":
-                for x in (4,11,18): g.polygon([(x-2,10),(x,3),(x+2,10)],fill=(170,235,255,255),outline=INK)
-            if kind=="rift_lord":
-                for p in ([(8,4),(2,0),(7,8)],[(15,4),(21,0),(16,8)]): g.polygon(p,fill=(232,220,245,255),outline=INK)
-                g.rectangle([10,12,13,15],fill=(127,255,224,255))
-        if dy>=0:
-            eye=(210,40,30,255)
-            for x in ([11+3*dx] if dy==0 else [10+dx,13+dx]): g.rectangle([x,5 if kind!="bat" else 10,x,6 if kind!="bat" else 11],fill=eye)
-            if kind=="orc": g.point((10+dx,9),fill=W); g.point((13+dx,9),fill=W)
-    sheet("mon_"+kind,24,24,mon)
+# Sprite monster: tools/make_monsters.py.
 # Atlas benda 32x40; titik (16,24) = posisi di dunia.
 atlas=Image.new("RGBA",(32*6,40*3)); idx=[0]
 def cell(fn):

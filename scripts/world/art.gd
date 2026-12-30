@@ -5,6 +5,7 @@ const Defense = preload("res://scripts/defense/art.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Calendar = preload("res://scripts/time/calendar.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Ground = preload("res://scripts/world/ground.gd")
 const AreaArt = preload("res://scripts/areas/art.gd")
 const TownArt = preload("res://scripts/diplomacy/art.gd")
 const Solid = preload("res://scripts/world/solid.gd")
@@ -12,6 +13,8 @@ const Village = preload("res://scripts/village_system.gd")
 const STRUCTURES = preload("res://assets/sprites/structures.png")
 
 # Bangunan yang digambar lewat kode; sisanya memakai sprite di props.png.
+const Trees = preload("res://scripts/world/trees.gd")
+const TREES = ["", "pine_", "wide_", "slim_"]
 const DRAWN = ["farm", "wall", "stone_wall", "gate", "archer_tower"]
 
 static func has_art(k: String) -> bool:
@@ -33,17 +36,26 @@ static func campfire(w):
 		w.draw_colored_polygon([p + Vector2(-7, 2), p + Vector2(0, -17), p + Vector2(7, 2)], Color("ff8a2a"))
 		w.draw_colored_polygon([p + Vector2(-4, 2), p + Vector2(0, -9), p + Vector2(4, 2)], Color("ffd34e"))
 
-static func resource(w, k: String, p: Vector2):
-	var ores = {"coal":"141418", "copper":"e0813c", "iron":"d9dde6", "mithril":"5affd8"}
-	if k == "tree":
-		Sprites.prop(w, "trunk", p)
-		Sprites.prop(w, "leaf", p, Color(str(Calendar.season().leaf)))
-	elif ores.has(k):
-		Sprites.prop(w, "ore", p)
-		Sprites.prop(w, "speck", p, Color(ores[k]))
+# stage: 0 bibit, 1 kecil, 2 sedang, 3 dewasa.
+static func tree(w, k: String, p: Vector2, stage := 3):
+	var suffix := "" if stage >= 3 else "_%d" % stage
+	if k == "ancient_tree":
+		Sprites.nature(w, k + suffix, p)
+		return
+	# Bentuk tetap per posisi: tidak berubah setelah tumbuh lagi atau dimuat.
+	var kind: String = TREES[absi(hash(Vector2i(p))) % TREES.size()]
+	var leaf := Color(str(Calendar.season().leaf))
+	if kind == "pine_": leaf = leaf.lerp(Color("17503f"), 0.5)  # cemara tetap kebiruan
+	elif kind == "slim_": leaf = leaf.lightened(0.22)
+	Sprites.nature(w, kind + "trunk" + suffix, p)
+	Sprites.nature(w, kind + "leaf" + suffix, p, leaf)
+
+static func resource(w, k: String, p: Vector2, stage := 3):
+	if k in Trees.KINDS:
+		tree(w, k, p, stage)
 	else:
 		if k in ["moonflower", "crystal"]: w.draw_circle(p, 24, Color(0.6, 0.85, 1.0, 0.2))
-		Sprites.prop(w, k, p)
+		Sprites.nature(w, k, p)
 
 static func structure(c: CanvasItem, i: int, p: Vector2, tint := Color.WHITE) -> void:
 	c.draw_texture_rect_region(STRUCTURES, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2(i * 32, 0, 32, 40), tint)
@@ -59,8 +71,11 @@ static func paint_ground(c: Node2D) -> void:
 		AreaArt.paint_ground(c, view)
 	else:
 		var season = Calendar.season()
-		box(c, Vector2.ZERO, 2400, 1600, Color(str(season.ground)))
-		c.draw_circle(Vector2.ZERO, 420, Color(str(season.plaza)))
+		var grass := Color(str(season.ground))
+		Ground.base(c, Areas.half(), grass)
+		Ground.ellipse(c, Vector2.ZERO, Vector2(420, 420), Ground.GRASS, Color(str(season.plaza)))
+		Ground.scatter(c, view, grass, season.id == "dingin")
+		Ground.roads(c)
 		AreaArt.paint_exits(c)
 		campfire(c)
 		Defense.raid_marker(c)
@@ -73,7 +88,7 @@ static func paint_ground(c: Node2D) -> void:
 			if not t.get("soil", false): box(c, p, 40, 40, Color(0.36, 0.55, 0.22, 0.6))
 			if t.get("crop", "") != "":
 				var growth := float(t.get("growth", 0.0))
-				structure(c, 6 if growth >= 1.0 else (5 if growth >= 0.4 else 4), p)
+				Sprites.nature(c, "%s_%d" % [t.crop, 2 if growth >= 1.0 else (1 if growth >= 0.4 else 0)], p)
 				if t.get("fertilized", false): c.draw_circle(p + Vector2(14, -14), 3, Color("e8d64a"))
 
 # Menyusun lapisan benda berdiri tiap frame; urutan depan/belakang diatur y-sort.
@@ -88,7 +103,7 @@ static func build(w: Node2D) -> void:
 		var p := Vector2(t.x, t.y)
 		if Game.resources.has(t.k):
 			var item = w.place_item(p.x, p.y + Solid.FOOT.get(t.k, Solid.DEFAULT).end.y - Solid.FEET,
-				func(c): resource(c, t.k, p))
+				func(c): resource(c, t.k, p, Trees.stage(t) if t.k in Trees.KINDS else 3))
 			_fade(item, t.k, p, player)
 		elif Solid.is_wall(t.k):
 			_wall(w, t, p, Solid.arms(t, things))
@@ -106,6 +121,20 @@ static func build(w: Node2D) -> void:
 				w.place_item(walk.x, walk.y, func(c):
 					var m := Sprites.motion("home%d" % int(p.x * 7 + p.y), walk)
 					Sprites.human(c, walk, m[0], m[1], Color("c9a070"), null, 1.3))
+	# Bibit (dan pohon yang belum bisa muncul karena tempatnya terisi). Tidak padat.
+	for d in Areas.depleted():
+		var p := Vector2(d.x, d.y)
+		if d.k not in Trees.KINDS or not view.has_point(p): continue
+		if things.any(func(t): return p.distance_to(Vector2(t.x, t.y)) < 40): continue
+		var stage := Trees.stage(d)
+		w.place_item(p.x, p.y + Solid.FOOT[d.k].end.y - Solid.FEET, func(c): tree(c, d.k, p, stage))
+	# Tebing ikut urutan depan/belakang; tembus pandang bila pemain di baliknya.
+	for wall in Areas.data().get("walls", []):
+		var p := Vector2(wall[0], wall[1])
+		var r := float(wall[2])
+		if not view.grow(r).has_point(p): continue
+		var rock: Node2D = w.place_item(p.x, p.y, func(c): Areas.Cliffs.paint(c, wall, Areas.indoor()))
+		if player.y < p.y and Rect2(p.x - r, p.y - r - 70, r * 2, r + 70).has_point(player): rock.modulate.a = 0.55
 	var town: String = Areas.data().get("settlement", "")
 	if town != "":
 		var d: Dictionary = Game.settlements.list[town]

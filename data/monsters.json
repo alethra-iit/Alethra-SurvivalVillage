@@ -95,7 +95,8 @@
     "windup": 0.25,
     "size": 11,
     "xp": 16,
-    "col": "6a5a80"
+    "col": "6a5a80",
+    "fly": true
   },
   "stone_golem": {
     "name": "Golem Batu",

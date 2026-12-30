@@ -121,7 +121,7 @@
       }
     ]
   },
-  "lake": {
+  "lake": { "hub": [0, -330],
     "name": "Danau",
     "desc": "Tempat memancing. Butuh Joran.",
     "half": [
@@ -148,7 +148,7 @@
         ]
       },
       {
-        "to": "tirta",
+        "to": "tirta", "via": [[450, -300], [660, 0]],
         "rect": [
           830,
           -110,
@@ -337,7 +337,7 @@
         ]
       },
       {
-        "to": "rift",
+        "to": "rift", "via": [[150, -95], [450, -95], [610, 0]],
         "rect": [
           730,
           -110,

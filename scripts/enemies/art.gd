@@ -2,6 +2,7 @@ extends RefCounted
 const Sprites = preload("res://scripts/art/sprites.gd")
 # Gambar monster lewat kode.
 const RiftArt = preload("res://scripts/story/rift_art.gd")
+const SHADOW := {"wolf": 9.0, "spider": 10.0, "stone_golem": 9.0, "crystal_golem": 9.0, "orc": 8.0, "slime": 7.0, "goblin": 6.0, "skeleton": 6.0}
 
 static func paint(e):
 	var d = e.d
@@ -19,11 +20,20 @@ static func paint(e):
 	elif e.kind == "rift_lord":
 		RiftArt.paint(e)
 		if e.enraged(): tint = Color("ff8098")
+	_shadow(e, r)
 	Sprites.monster(e, e.kind, r, m[0], m[1], tint)
 	e.draw_rect(Rect2(-14, -r - 9, 28.0 * max(e.hp, 0) / e.max_hp, 4), Color.RED)
 	if e.show_ai:
 		e.draw_string(ThemeDB.fallback_font, Vector2(-30, r + 14), e.state, HORIZONTAL_ALIGNMENT_CENTER, 60, 11)
 		e.draw_arc(Vector2.ZERO, e.sight(), 0, TAU, 48, Color(1, 1, 0, 0.25), 1)
+
+# Bayangan di tanah, di bawah kaki sprite (baris 26 dari sel 32). Penerbang: kecil dan pucat.
+static func _shadow(e, r: float) -> void:
+	var k := maxf(1.75, r * 2.8 / 20.0)
+	var wide: float = k * (5.0 if e.flies() else float(SHADOW.get(e.kind, 7.0)))
+	e.draw_set_transform(Vector2(0, 10.0 * k), 0.0, Vector2(1.0, 0.45))
+	e.draw_circle(Vector2.ZERO, wide, Color(0.04, 0.07, 0.05, 0.22 if e.flies() else 0.35))
+	e.draw_set_transform(Vector2.ZERO)
 
 static func _boss(e, _r: float):
 	if e.slam_t > 0.0:

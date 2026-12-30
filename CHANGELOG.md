@@ -1,5 +1,38 @@
 # Changelog
 
+## Tombol ikon
+- SERANG, HINDAR, AKSI, TEMPA, MAKAN, dan BANGUN memakai ikon pixel art 24x24 segaya sprite game (`tools/make_hud_icons.py`).
+
+## Bayangan dan tabrakan monster
+- Semua monster punya bayangan; bayangan kelelawar terpisah dari badannya.
+- Monster darat tertahan pohon, batu, dan bijih, lalu memutar. Kelelawar terbang melewatinya.
+- Monster yang bertumpuk saling mendorong pelan.
+
+## Sprite monster 8 arah
+- Sepuluh monster digambar ulang (`tools/make_monsters.py`): 8 arah hadap, 4 frame jalan, sel 32x32.
+
+## Tahap tumbuh pohon
+- Lima jenis pohon punya 4 ukuran: bibit, kecil, sedang, dewasa.
+- Pohon yang ditebang tumbuh bertahap selama waktu respawn (format save tetap v17).
+- Pohon kecil dan sedang bisa ditebang dengan hasil kayu lebih sedikit; bibit belum bisa.
+- Hutan baru (game baru atau wilayah yang belum dikunjungi) berisi campuran ukuran.
+
+## Variasi pohon
+- Empat bentuk pohon (bulat, cemara, rimbun, ramping).
+
+## Tebing batu
+- Batu besar di Gunung dan Gua berbentuk 3D tak beraturan (4 variasi); tabrakan mengikuti alasnya.
+
+## Tanah dan jalan
+- Tanah, air, dan batu bertekstur dengan hiasan; jalan menuju setiap wilayah dan papan penunjuk.
+- Jalan berkelok dengan lebar bervariasi, kecuali di Kota Raja.
+
+## Sprite alam baru
+- Pohon, semak, herbal, bunga, mineral bergaya 3D; lima tanaman ladang punya bentuk sendiri per tahap.
+
+## Ikon item baru
+- Semua 46 item memakai pixel art 32x32 sendiri (`assets/sprites/items.png`, `tools/make_icons.py`).
+
 ## 1.18.1 (versionCode 20) - urutan gambar, collision, dan tembok
 
 ### Bug diperbaiki

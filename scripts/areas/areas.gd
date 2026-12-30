@@ -2,8 +2,10 @@ extends RefCounted
 # Wilayah dunia. Data: data/areas.json.
 # s.things / s.depleted selalu milik desa (ladang, gudang, penduduk tetap jalan saat
 # pemain pergi). Wilayah lain disimpan di s.areas[id] = {"things", "depleted"}.
+const Cliffs = preload("res://scripts/world/cliffs.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const Arc = preload("res://scripts/story/arc.gd")
+const Trees = preload("res://scripts/world/trees.gd")
 const HOME = "village"
 
 static func current() -> String:
@@ -36,7 +38,9 @@ static func depleted() -> Array:
 # Isi wilayah dibuat saat pertama kali dikunjungi; hasilnya selalu sama.
 static func ensure(id: String) -> void:
 	if id == HOME or Game.s.areas.has(id): return
-	Game.s.areas[id] = {"things":generate(id), "depleted":[]}
+	var area := {"things":generate(id), "depleted":[]}
+	Trees.mix(area.things, area.depleted)
+	Game.s.areas[id] = area
 
 static func generate(id: String) -> Array:
 	var out := []
@@ -71,7 +75,7 @@ static func in_water(p: Vector2, grow := 0.0, id := "") -> bool:
 static func terrain(p: Vector2, grow := 0.0, id := "") -> bool:
 	if in_water(p, grow, id): return true
 	for w in data(id).get("walls", []):
-		if p.distance_to(Vector2(w[0], w[1])) < float(w[2]) + grow: return true
+		if Cliffs.hits(w, p, grow): return true
 	var town: String = data(id).get("settlement", "")
 	if town != "":
 		for h in Game.settlements.list[town].houses:

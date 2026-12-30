@@ -8,11 +8,14 @@ dari kode, tanpa sampel, gambar, atau font pihak ketiga.
 |---|---|
 | `sprites/human_base.png`, `human_shirt.png`, `human_hat.png` | Karakter 8 arah |
 | `sprites/mon_*.png` (10 berkas) | Monster 8 arah |
+| `sprites/items.png` | Ikon item (`tools/make_icons.py`) |
+| `sprites/nature.png` | Pohon, tumbuhan, tanaman, mineral (`tools/make_nature.py`) |
+| `sprites/ground_*.png` | Tekstur tanah, air, dan hiasan (`tools/make_ground.py`) |
 | `sprites/props.png` | Sumber daya, rumah, menara, stasiun |
 | `audio/day.wav`, `night.wav` | Musik siang dan malam |
 | `audio/attack.wav`, `hit.wav`, `hurt.wav`, `pickup.wav`, `level.wav`, `cast.wav`, `click.wav` | Efek suara |
 
-Gambar lain (medan, tembok, gerbang, menara pemanah, ladang, ikon item, senjata, HUD) digambar
+Gambar lain (medan, tembok, gerbang, menara pemanah, ladang, senjata, HUD) digambar
 langsung oleh kode di `scripts/`, tanpa berkas gambar.
 
 Membuat ulang aset (butuh Python 3 dan Pillow), dari akar proyek: `python3 tools/make_assets.py`
