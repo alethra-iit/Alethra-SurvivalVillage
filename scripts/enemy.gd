@@ -7,6 +7,7 @@ const Quests = preload("res://scripts/quest/quests.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Arc = preload("res://scripts/story/arc.gd")
 const STATES = ["patrol", "chase", "attack", "return"]
 var d
 var kind = ""
@@ -94,7 +95,7 @@ func hurt(n):
 	if hp <= 0:
 		active = false
 		visible = false
-		Game.gain(int(d.xp))
+		Game.gain(roundi(int(d.xp) * Arc.xp_mult()))
 		Loot.give(kind)
 		Quests.event("kill", kind)
 		return

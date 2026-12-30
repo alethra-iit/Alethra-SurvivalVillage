@@ -1,4 +1,5 @@
 extends RefCounted
+const Sprites = preload("res://scripts/art/sprites.gd")
 # Gambar peta, sumber daya, dan bangunan.
 const Defense = preload("res://scripts/defense/art.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
@@ -23,34 +24,16 @@ static func campfire(w):
 		w.draw_colored_polygon([p + Vector2(-4, 2), p + Vector2(0, -9), p + Vector2(4, 2)], Color("ffd34e"))
 
 static func resource(w, k: String, p: Vector2):
-	match k:
-		"tree":
-			box(w, p + Vector2(0,10), 8, 18, Color("6b4423"))
-			w.draw_circle(p - Vector2(0,8), 18, Color(str(Calendar.season().leaf)))
-		"ancient_tree":
-			box(w, p + Vector2(0,10), 16, 28, Color("4a2f1c"))
-			for o in [Vector2(-18,-10), Vector2(18,-10), Vector2(0,-24)]: w.draw_circle(p + o, 19, Color("2f6b4a"))
-			for o in [Vector2(-10,-14), Vector2(12,-22), Vector2(2,-6)]: w.draw_circle(p + o, 3, Color("ffd34e"))
-		"rock": w.draw_circle(p, 15, Color("8d8d96"))
-		"bush":
-			for o in [Vector2(-8,3), Vector2(8,3), Vector2(0,-5)]: w.draw_circle(p + o, 9, Color("9fbf4a"))
-		"herb":
-			for x in [-8, 0, 8]:
-				w.draw_line(p + Vector2(x, 9), p + Vector2(x, -4), Color("2f7a3a"), 2)
-				w.draw_circle(p + Vector2(x, -6), 4, Color("d98ae0"))
-		"moonflower":
-			w.draw_circle(p, 17, Color(0.8, 0.88, 1.0, 0.22))
-			w.draw_line(p + Vector2(0, 10), p, Color("2f7a3a"), 2)
-			for i in 5: w.draw_circle(p + Vector2.from_angle(i * TAU / 5) * 7, 5, Color("cfe0ff"))
-			w.draw_circle(p, 3, Color("ffd34e"))
-		"coal": ore(w, p, Color("141418"))
-		"copper": ore(w, p, Color("e0813c"))
-		"iron": ore(w, p, Color("d9dde6"))
-		"mithril": ore(w, p, Color("5affd8"))
-		"crystal":
-			w.draw_circle(p, 20, Color(0.5, 0.85, 1.0, 0.2))
-			for o in [Vector2(-9, 4), Vector2(9, 5), Vector2(0, -4)]:
-				w.draw_colored_polygon([p + o + Vector2(-7, 8), p + o + Vector2(0, -14), p + o + Vector2(7, 8)], Color("7fd8ff"))
+	var ores = {"coal":"141418", "copper":"e0813c", "iron":"d9dde6", "mithril":"5affd8"}
+	if k == "tree":
+		Sprites.prop(w, "trunk", p)
+		Sprites.prop(w, "leaf", p, Color(str(Calendar.season().leaf)))
+	elif ores.has(k):
+		Sprites.prop(w, "ore", p)
+		Sprites.prop(w, "speck", p, Color(ores[k]))
+	else:
+		if k in ["moonflower", "crystal"]: w.draw_circle(p, 24, Color(0.6, 0.85, 1.0, 0.2))
+		Sprites.prop(w, k, p)
 
 static func paint(w):
 	if Areas.away():
@@ -82,42 +65,16 @@ static func paint(w):
 						w.draw_line(p + Vector2(x, 10), p + Vector2(x, 10 - 18 * growth), crop_col, 3)
 					if t.get("fertilized", false): w.draw_circle(p + Vector2(14,-14), 3, Color("e8d64a"))
 			"house":
-				box(w, p + Vector2(0,6), 40, 28, Color("b98a5a"))
-				w.draw_colored_polygon([p+Vector2(-26,-8), p+Vector2(0,-30), p+Vector2(26,-8)], Color("a33b32"))
-				var walk = Vector2(sin(Game.s.t * 40 + p.x) * 34, 34)
-				w.draw_circle(p + walk, 7, Color("e8b48c"))
-			"tower":
-				box(w, p, 24, 44, Color("77716a"))
-				box(w, p - Vector2(0,24), 34, 10, Color("4d4842"))
+				Sprites.prop(w, "house", p)
+				var walk = p + Vector2(sin(Game.s.t * 40 + p.x) * 34, 34)
+				var m := Sprites.motion("home%d" % int(p.x * 7 + p.y), walk)
+				Sprites.human(w, walk, m[0], m[1], Color("c9a070"), null, 1.3)
 			"wall": Defense.wall(w, t, p)
 			"stone_wall": Defense.stone_wall(w, t, p)
 			"gate": Defense.gate(w, t, p, _someone_near(w, p))
 			"archer_tower": Defense.archer_tower(w, p)
-			"workbench":
-				box(w, p, 42, 14, Color("c39255"))
-				for x in [-16, 16]: box(w, p + Vector2(x, 14), 6, 16, Color("7a5230"))
-				w.draw_line(p + Vector2(-8,-12), p + Vector2(8,-12), Color("c8ccd4"), 4)
-			"blacksmith":
-				box(w, p + Vector2(0,4), 46, 36, Color("55504c"))
-				box(w, p + Vector2(0,10), 20, 16, Color("ff8a2a"))
-				box(w, p + Vector2(14,-22), 10, 18, Color("3a3633"))
-			"chicken_coop":
-				box(w, p, 44, 30, Color("b98a5a"))
-				w.draw_colored_polygon([p+Vector2(-26,-10),p+Vector2(0,-32),p+Vector2(26,-10)],Color("a33b32"))
-				w.draw_circle(p+Vector2(10,12),6,Color("f2e7c9"))
-			"cow_shed":
-				box(w, p, 52, 34, Color("b98a5a"))
-				w.draw_colored_polygon([p+Vector2(-30,-12),p+Vector2(0,-34),p+Vector2(30,-12)],Color("6b4434"))
-				w.draw_circle(p+Vector2(0,5),11,Color("eee9df"))
-				w.draw_circle(p+Vector2(-5,2),4,Color("51443d"))
-			"kitchen":
-				box(w,p,48,34,Color("9a7652"))
-				box(w,p+Vector2(0,12),24,10,Color("ff8a2a"))
-				box(w,p+Vector2(14,-22),8,16,Color("55504c"))
-			"warehouse":
-				box(w,p,58,42,Color("9b754b"))
-				w.draw_colored_polygon([p+Vector2(-34,-16),p+Vector2(0,-40),p+Vector2(34,-16)],Color("6d4933"))
-				box(w,p+Vector2(0,10),16,22,Color("4a3527"))
+			"workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse":
+				Sprites.prop(w, t.k, p)
 	Defense.raid_marker(w)
 	for t in Game.s.things:
 		if Game.buildings.has(t.k) and not t.get("ruined", false): Defense.damage(w, t, w.pos(t))

@@ -8,6 +8,8 @@ const Quests = preload("res://scripts/quest/quests.gd")
 const Shop = preload("res://scripts/shop/shop.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
+const Arc = preload("res://scripts/story/arc.gd")
+const ChoiceList = preload("res://scripts/story/choice_list.gd")
 
 var main
 var id := ""
@@ -96,12 +98,19 @@ func _quest_detail(list: VBoxContainer) -> void:
 	for i in q.objectives.size():
 		lines.append(Quests.objective_text(focus, i))
 	lines.append("Hadiah: " + Quests.reward_text(focus))
-	list.add_child(W.label("\n".join(lines), 15, 740))
+	var chapter := Arc.chapter_of(focus)
+	if not chapter.is_empty(): lines.insert(1, "%s · saran Level %d (kamu %d)" % [chapter.title, int(chapter.level), int(Game.s.lvl)])
 	var quest := focus
+	# Saat memilih, rincian diringkas agar semua pilihan terlihat.
+	if Quests.is_ready(quest) and q.turn_in == id and not Arc.choices_of(quest).is_empty():
+		lines = [str(q.name) + " · hadiah: " + Quests.reward_text(quest)]
+	list.add_child(W.label("\n".join(lines), 15, 740))
 	if Quests.is_available(quest) and q.giver == id:
 		list.add_child(btn("accept", "Terima misi", func():
 			Quests.accept(quest)
 			show_text("Baik. Kutunggu kabarnya.")))
+	elif Quests.is_ready(quest) and q.turn_in == id and not Arc.choices_of(quest).is_empty():
+		ChoiceList.add(self, list, quest)
 	elif Quests.is_ready(quest) and q.turn_in == id:
 		list.add_child(btn("turn_in", "Serahkan / selesaikan", func():
 			if Quests.turn_in(quest): show_text(q.done)

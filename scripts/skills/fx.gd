@@ -55,5 +55,9 @@ func _draw() -> void:
 				for k in 10:
 					var drop: Vector2 = e.at + Vector2(-27 + k * 6, -52 + fmod(e.t * 110.0 + k * 17, 62))
 					draw_line(drop, drop + Vector2(-2, 8), Color(0.55, 0.8, 1, minf(1.0, fade * 2)), 2)
+			"spark":
+				for k in 8:
+					var at: Vector2 = e.at + Vector2.from_angle(k * TAU / 8 + 0.3) * e.size * (0.3 + f)
+					draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(e.color, fade))
 			"ring":
 				draw_arc(e.at, e.size * f, 0, TAU, 64, Color(e.color, fade), 5)

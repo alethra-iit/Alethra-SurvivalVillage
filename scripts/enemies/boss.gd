@@ -38,7 +38,7 @@ func tick(delta, player, world):
 		slam_cd = float(d.boss.slam_cd) * (0.65 if enraged() else 1.0)
 	if enraged() and not summoned:
 		summoned = true
-		minion_request = int(d.boss.minions)
+		minion_request = minion_count()
 		Game.msg = "%s mengamuk dan memanggil bantuan!" % d.name
 	elif hp >= max_hp:
 		summoned = false
@@ -47,7 +47,13 @@ func hurt(n):
 	var was_alive: bool = active and hp > 0
 	super.hurt(n)
 	if was_alive and hp <= 0:
-		Game.s.boss.kills = int(Game.s.boss.kills) + 1
-		Game.s.boss.ready_day = int(Game.s.day) + int(d.boss.respawn_days)
-		Game.s.coins = int(Game.s.coins) + 100
-		Game.msg = "%s dikalahkan! +100 koin dan Jantung Kristal" % d.name
+		_defeated()
+
+func minion_count() -> int:
+	return int(d.boss.minions)
+
+func _defeated():
+	Game.s.boss.kills = int(Game.s.boss.kills) + 1
+	Game.s.boss.ready_day = int(Game.s.day) + int(d.boss.respawn_days)
+	Game.s.coins = int(Game.s.coins) + 100
+	Game.msg = "%s dikalahkan! +100 koin dan Jantung Kristal" % d.name

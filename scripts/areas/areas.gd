@@ -3,6 +3,7 @@ extends RefCounted
 # s.things / s.depleted selalu milik desa (ladang, gudang, penduduk tetap jalan saat
 # pemain pergi). Wilayah lain disimpan di s.areas[id] = {"things", "depleted"}.
 const Gen = preload("res://scripts/world/gen.gd")
+const Arc = preload("res://scripts/story/arc.gd")
 const HOME = "village"
 
 static func current() -> String:
@@ -93,7 +94,7 @@ static func rect(row: Array) -> Rect2:
 
 static func exit_at(p: Vector2):
 	for e in data().exits:
-		if rect(e.rect).has_point(p): return e
+		if Arc.exit_open(e) and rect(e.rect).has_point(p): return e
 	return null
 
 # Dekat pintu keluar atau titik datang (tidak diisi sumber daya atau monster).
@@ -113,7 +114,7 @@ static func way_to(to: String) -> Vector2:
 	while not queue.is_empty():
 		var at: String = queue.pop_front()
 		for e in data(at).exits:
-			if first.has(e.to): continue
+			if first.has(e.to) or not Arc.exit_open(e): continue
 			first[e.to] = rect(e.rect).get_center() if at == from else first[at]
 			queue.append(e.to)
 	return first.get(to, Vector2.ZERO)

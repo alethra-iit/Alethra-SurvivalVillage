@@ -38,7 +38,7 @@ func check_data() -> void:
 				"kill":
 					var wild = (Game.spawns.west + Game.spawns.east).map(func(s): return s.k)
 					check(o.target == "any" or o.target in wild, id + ": monster tidak muncul liar")
-				_: check(o.type in ["recruit", "guard", "crop", "sell", "raid", "trade"], id + ": jenis target")
+				_: check(o.type in ["recruit", "guard", "crop", "sell", "raid", "trade", "slain", "vlevel"], id + ": jenis target")
 	for id in Game.npcs.people:
 		var d = Game.npcs.people[id]
 		check(Game.schedules.people.has(id) and d.greet.size() == Game.npcs.relations.levels.size(), id + ": jadwal/sapaan")
@@ -162,7 +162,7 @@ func _ready():
 	preload("res://scripts/defense/raid.gd").start(main.enemies)
 	preload("res://scripts/defense/raid.gd").finish(main.enemies, "menang")
 	check(Quests.turn_in("m6"), "m6 selesai")
-	check(Quests.next_main() == "", "misi utama awal tamat")
+	check(Quests.next_main() == "m7", "cerita berlanjut ke m7")
 	Game.s.t = 0.1
 
 	# Misi panen dan misi harian

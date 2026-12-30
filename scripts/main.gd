@@ -19,6 +19,8 @@ const SkyFx = preload("res://scripts/time/sky.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Travel = preload("res://scripts/areas/travel.gd")
 const Fishing = preload("res://scripts/fishing/fishing.gd")
+const Audio = preload("res://scripts/audio/audio.gd")
+var audio = Audio.new()
 var world = World.new()
 var player = Player.new()
 var hud = Hud.new()
@@ -56,6 +58,8 @@ func _ready():
 	add_child(menu)
 	Game.active = 0
 	reset()
+	audio.main = self
+	add_child(audio)
 	menu.open_main()
 
 func reset():

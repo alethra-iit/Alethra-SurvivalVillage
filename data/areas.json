@@ -335,6 +335,20 @@
           0,
           -450
         ]
+      },
+      {
+        "to": "rift",
+        "rect": [
+          730,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          -540,
+          0
+        ],
+        "story": "rift"
       }
     ],
     "walls": [
@@ -513,5 +527,66 @@
     },
     "max_wild": 0,
     "settlement": "kota"
+  },
+  "rift": {
+    "name": "Retakan",
+    "desc": "Dunia di balik urat kristal. Sarang Penguasa Retakan.",
+    "half": [
+      700,
+      500
+    ],
+    "map": [
+      540,
+      165
+    ],
+    "ground": "2b1f38",
+    "nodes": {
+      "rock": 5,
+      "crystal": 5
+    },
+    "max_wild": 4,
+    "spawn_interval": 7.0,
+    "spawns": [
+      {
+        "k": "skeleton",
+        "weight": 3,
+        "min_day": 1
+      },
+      {
+        "k": "spider",
+        "weight": 3,
+        "min_day": 1
+      },
+      {
+        "k": "bat",
+        "weight": 2,
+        "min_day": 1
+      }
+    ],
+    "indoor": true,
+    "tint": "9a7ab8",
+    "hidden": true,
+    "boss": {
+      "k": "rift_lord",
+      "x": 260,
+      "y": 0,
+      "arena": 250,
+      "story": true
+    },
+    "exits": [
+      {
+        "to": "cave",
+        "rect": [
+          -690,
+          -110,
+          60,
+          220
+        ],
+        "arrive": [
+          640,
+          0
+        ]
+      }
+    ]
   }
 }

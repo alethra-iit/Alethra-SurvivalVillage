@@ -17,6 +17,7 @@ const SleepScreen = preload("res://scripts/time/sleep_screen.gd")
 const ShopScreen = preload("res://scripts/shop/screen.gd")
 const MarketScreen = preload("res://scripts/diplomacy/market_screen.gd")
 const DiplomacyScreen = preload("res://scripts/diplomacy/diplomacy_screen.gd")
+const JournalScreen = preload("res://scripts/story/journal_screen.gd")
 const WorldMapScreen = preload("res://scripts/map/world_map_screen.gd")
 
 var main
@@ -40,6 +41,7 @@ var calendar_screen
 var map_screen
 var market_screen
 var diplo_screen
+var journal_screen
 
 func _ready():
 	layer = 10
@@ -192,6 +194,11 @@ func open_diplomacy(id: String):
 	var content = DiplomacyScreen.new()
 	content.id = id
 	diplo_screen = _panel("diplo", "DIPLOMASI " + str(Game.settlements.list[id].name).to_upper(), content)
+
+# Jurnal cerita; setelah tamat juga menampilkan epilog.
+func open_journal():
+	Game.msg = ""
+	journal_screen = _panel("journal", "JURNAL CERITA", JournalScreen.new())
 
 func open_skills():
 	Game.msg = ""

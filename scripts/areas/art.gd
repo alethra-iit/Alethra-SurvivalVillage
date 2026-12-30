@@ -5,8 +5,9 @@ const TownArt = preload("res://scripts/diplomacy/art.gd")
 
 static func paint_exits(w: Node2D) -> void:
 	for e in Areas.data().exits:
+		if not Areas.Arc.exit_open(e): continue
 		var r := Areas.rect(e.rect)
-		var cave: bool = e.to == "cave"
+		var cave: bool = e.to in ["cave", "rift"]
 		w.draw_rect(r, Color(0.05, 0.03, 0.08, 0.95) if cave else Color(0.82, 0.68, 0.42, 0.75))
 		var c := r.get_center()
 		# Tulisan digeser ke arah dalam wilayah agar tidak terpotong kamera.

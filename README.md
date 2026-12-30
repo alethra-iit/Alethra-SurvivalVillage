@@ -1,4 +1,4 @@
-# Survival Village (v1.15.0 - Tahap 15)
+# Survival Village (v1.16.0 - Tahap 16)
 ## Menjalankan
 Buka `project.godot` dengan Godot 4.4.1, tekan F5.
 ## Build APK
@@ -118,6 +118,11 @@ hud, layout (posisi tombol), settings, debug_panel, main.
 - Memancing di Danau dengan Joran. Boss di Gua. Aturan raid saat pergi ada di CHANGELOG.
 - Data: `data/areas.json`, `data/fishing.json`; boss di `data/monsters.json` (`boss`).
 - Kode: `scripts/areas/`, `scripts/map/`, `scripts/fishing/`, `scripts/enemies/boss.gd`, `scripts/defense/away.gd`.
+
+## Tahap 16 — Cerita dan boss terakhir
+- 6 bab, misi utama m1-m12. MISI > Jurnal Cerita menampilkan bab, pilihan, dampak, dan akhir cerita.
+- Data: `data/story.json` (bab, level saran, bonus XP, pilihan, efek, epilog), `data/quests.json`, `data/monsters.json` (`rift_lord`).
+- Kode: `scripts/story/`, `scripts/enemies/rift_lord.gd`. Panel debug: halaman "Cerita". Tes `tests/smoke_story.gd`.
 
 ## Belum ada
 Kerajaan, perdagangan antarwilayah, audio, sprite pixel art.

@@ -6,6 +6,8 @@ const Boss = preload("res://scripts/enemies/boss.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Weather = preload("res://scripts/time/weather.gd")
 const Pool = preload("res://scripts/pool.gd")
+const RiftLord = preload("res://scripts/enemies/rift_lord.gd")
+const Arc = preload("res://scripts/story/arc.gd")
 var list = []
 var pool = Pool.new(self, func(): return Enemy.new())
 var show_ai = false  # panel debug
@@ -28,7 +30,7 @@ func alive():
 func spawn(kind, p, raid):
 	var e
 	if Game.monsters[kind].has("boss"):
-		e = Boss.new()
+		e = RiftLord.new() if Game.monsters[kind].boss.get("final", false) else Boss.new()
 		add_child(e)
 	else:
 		e = pool.take()
@@ -77,7 +79,7 @@ func tick(delta, player, world):
 	sweep()
 	var day = int(Game.s.day)
 	var area := Areas.data()
-	if area.has("boss") and day >= int(Game.s.boss.ready_day) and boss() == null:
+	if area.has("boss") and boss() == null and (Arc.boss_waiting() if area.boss.get("story", false) else day >= int(Game.s.boss.ready_day)):
 		spawn(area.boss.k, Vector2(area.boss.x, area.boss.y), false)
 	Game.s.spawn_timer -= delta
 	var limit: int = int(area.max_wild) if Areas.away() else int(Game.spawns.max_wild)

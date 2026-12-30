@@ -61,7 +61,14 @@ func refresh():
 	close.custom_minimum_size = Vector2(200, 44)
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	buttons["close"] = close
-	add_child(close)
+	var journal = W.button("Jurnal Cerita", func(): main.menu.open_journal())
+	journal.custom_minimum_size = Vector2(200, 44)
+	buttons["journal"] = journal
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_child(journal)
+	foot.add_child(close)
+	add_child(foot)
 
 func _header(list: VBoxContainer, text: String) -> void:
 	var l = W.label(text, 17, 780)

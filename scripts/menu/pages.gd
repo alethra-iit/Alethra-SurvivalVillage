@@ -35,11 +35,13 @@ static func settings(m):
 	m.add("Autosave tiap: %d detik" % Settings.interval, func(): change.call(Settings.next_interval))
 	m.add("Latar tombol: %s" % Settings.ALPHAS[Settings.alpha][0], func(): change.call(Settings.next_alpha))
 	m.add("Layar tetap menyala: %s" % ("Ya" if Settings.keep_on else "Tidak"), func(): change.call(Settings.toggle_keep_on))
+	m.add("Volume musik: %d%%" % Settings.music, func(): change.call(Settings.next_music))
+	m.add("Volume efek: %d%%" % Settings.sfx, func(): change.call(Settings.next_sfx))
 	m.add("Kembali", m.home)
 
 static func credits(m):
 	m.show_screen("credits", "Kredit", m.home)
-	var text = "Survival Village v%s\nSemua grafis digambar lewat kode proyek ini.\n\nDibuat dengan Godot Engine.\n\n%s" % [
+	var text = "Survival Village v%s\nSprite, musik, dan efek suara dibuat sendiri untuk proyek ini (CC0 1.0).\n\nDibuat dengan Godot Engine.\n\n%s" % [
 		ProjectSettings.get_setting("application/config/version"), Engine.get_license_text()]
 	m.box.add_child(W.scroll_text(text))
 	m.add("Kembali", m.home)

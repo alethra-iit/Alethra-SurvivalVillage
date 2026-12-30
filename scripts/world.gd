@@ -1,4 +1,5 @@
 extends Node2D
+const Sprites = preload("res://scripts/art/sprites.gd")
 const Art = preload("res://scripts/world/art.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Gen = preload("res://scripts/world/gen.gd")
@@ -145,7 +146,6 @@ func _draw_residents():
 		var resident: Dictionary = Game.s.residents[i]
 		if str(resident.get("profession", "farmer")) == "guard": continue
 		var at: Vector2 = Village.activity_target(resident, i, player_pos)
-		draw_line(at + Vector2(-9, 0), at + Vector2(9, 0), Color("28221c"), 3.0)
-		draw_circle(at + Vector2(0, -8), 5.0, Color("e9bd8c"))
-		draw_rect(Rect2(at + Vector2(-5, -3), Vector2(10, 13)), colors.get(str(resident.get("profession", "farmer")), Color.WHITE))
+		var m := Sprites.motion("res%d" % i, at)
+		Sprites.human(self, at, m[0], m[1], colors.get(str(resident.get("profession", "farmer")), Color.WHITE), null, 1.5)
 		draw_string(ThemeDB.fallback_font, at + Vector2(9, 2), str(resident.get("name", "Penduduk")), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)

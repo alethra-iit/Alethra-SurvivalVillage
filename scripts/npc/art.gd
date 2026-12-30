@@ -1,15 +1,14 @@
 extends RefCounted
+const Sprites = preload("res://scripts/art/sprites.gd")
 # Gambar NPC di dunia dan potretnya di layar dialog.
 
-static func body(c: CanvasItem, d: Dictionary, p: Vector2, k := 1.0) -> void:
-	c.draw_rect(Rect2(p + Vector2(-8, -4) * k, Vector2(16, 18) * k), Color(d.color))
-	c.draw_circle(p + Vector2(0, -11) * k, 8.0 * k, Color("e9bd8c"))
-	c.draw_rect(Rect2(p + Vector2(-10, -20) * k, Vector2(20, 6) * k), Color(d.hat))
-	for x in [-3, 3]: c.draw_circle(p + Vector2(x, -10) * k, 1.4 * k, Color.BLACK)
+static func body(c: CanvasItem, d: Dictionary, p: Vector2, k := 1.0, dir := 2, f := 0) -> void:
+	Sprites.human(c, p, dir, f, Color(d.color), Color(d.hat), 1.8 * k)
 
 # mark: "?" siap dilaporkan, "!" ada misi baru, "" tidak ada.
 static func paint(w: Node2D, d: Dictionary, p: Vector2, mark: String) -> void:
-	body(w, d, p)
+	var m := Sprites.motion("npc" + str(d.name), p)
+	body(w, d, p, 1.0, m[0], m[1])
 	var font := ThemeDB.fallback_font
 	w.draw_string(font, p + Vector2(-60, 28), str(d.name), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color("fff1c0"))
 	if mark != "":

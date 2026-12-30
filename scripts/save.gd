@@ -15,7 +15,8 @@ extends RefCounted
 # v14 = awal kalender, cuaca hari ini, dan prakiraan besok. Data v13 tidak diubah.
 # v15 = wilayah aktif, isi wilayah, wilayah yang dikunjungi, dan boss. Data v14 tidak diubah.
 # v16 = reputasi, perjanjian, pasar desa lain. Sumber daya yang menutupi pintu baru dipindah.
-const VERSION = 16
+# v17 = pilihan cerita dan boss terakhir. Sumber daya yang menutupi pintu Retakan dipindah.
+const VERSION = 17
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
 const Story = preload("res://scripts/quest/story_save.gd")
@@ -23,6 +24,7 @@ const SkillSave = preload("res://scripts/skills/skill_save.gd")
 const TimeSave = preload("res://scripts/time/time_save.gd")
 const AreaSave = preload("res://scripts/areas/area_save.gd")
 const DiploSave = preload("res://scripts/diplomacy/diplo_save.gd")
+const ArcSave = preload("res://scripts/story/arc_save.gd")
 const STARTER_ARROWS = 50
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -91,6 +93,7 @@ static func migrate(d, defaults) -> Dictionary:
 	if version < 14: TimeSave.reset(d)
 	if version < 15: AreaSave.reset(d)
 	if version < 16: DiploSave.reset(d)
+	if version < 17: ArcSave.reset(d)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
@@ -105,6 +108,7 @@ static func migrate(d, defaults) -> Dictionary:
 	TimeSave.clean(d)
 	AreaSave.clean(d)
 	DiploSave.clean(d)
+	ArcSave.clean(d)
 	return d
 
 static func _number(value, fallback: int) -> int:

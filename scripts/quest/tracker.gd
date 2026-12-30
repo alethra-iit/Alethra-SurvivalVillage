@@ -17,12 +17,14 @@ static func info() -> Dictionary:
 		return {"title":q.name, "lines":["Selesai! Lapor ke " + Npcs.who(q.turn_in)], "npc":q.turn_in}
 	var lines := []
 	var npc := ""
+	var area := ""
 	for i in q.objectives.size():
 		var o: Dictionary = q.objectives[i]
 		if Quests.value(id, i) >= int(o.n): continue
 		lines.append(Quests.objective_text(id, i))
 		if npc == "" and o.type == "talk": npc = o.target
-	return {"title":q.name, "lines":lines.slice(0, 3), "npc":npc}
+		if o.type == "slain": area = "rift" if o.target == "rift_lord" else "cave"
+	return {"title":q.name, "lines":lines.slice(0, 3), "npc":npc, "area":area}
 
 static func paint(hud: Node2D, origin: Vector2, main) -> void:
 	var data := info()
@@ -34,8 +36,11 @@ static func paint(hud: Node2D, origin: Vector2, main) -> void:
 	for i in data.lines.size():
 		hud.draw_string(font, rect.position + Vector2(8, 36 + 18 * i), data.lines[i], HORIZONTAL_ALIGNMENT_LEFT, 232, 13)
 	# Panah menuju NPC yang dicari.
-	if data.npc != "":
-		var goal: Vector2 = main.world.npcs.at(data.npc) if Npcs.here(data.npc) else Areas.way_to(Npcs.area_of(data.npc))
+	var area: String = data.get("area", "")
+	if data.npc != "" or (area != "" and area != Areas.current()):
+		var goal: Vector2 = Areas.way_to(area)
+		if data.npc != "":
+			goal = main.world.npcs.at(data.npc) if Npcs.here(data.npc) else Areas.way_to(Npcs.area_of(data.npc))
 		var dir: Vector2 = (goal - main.player.position).normalized()
 		var at := rect.position + Vector2(230, 13)
 		if dir != Vector2.ZERO:

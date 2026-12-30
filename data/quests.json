@@ -1,908 +1,1129 @@
 {
- "m1": {
-  "name": "Salam Warga",
-  "type": "main",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "talk",
-    "target": "blacksmith",
-    "n": 1,
-    "text": "Sapa Pak Wiro"
-   },
-   {
-    "type": "talk",
-    "target": "merchant",
-    "n": 1,
-    "text": "Sapa Bu Ratna"
-   },
-   {
-    "type": "talk",
-    "target": "farmer",
-    "n": 1,
-    "text": "Sapa Pak Darmo"
-   },
-   {
-    "type": "talk",
-    "target": "captain",
-    "n": 1,
-    "text": "Sapa Kapten Jaya"
-   }
-  ],
-  "reward": {
-   "coins": 30,
-   "xp": 30,
-   "rel": 10,
-   "village_xp": 0,
-   "items": {}
+  "m1": {
+    "name": "Salam Warga",
+    "type": "main",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "talk",
+        "target": "blacksmith",
+        "n": 1,
+        "text": "Sapa Pak Wiro"
+      },
+      {
+        "type": "talk",
+        "target": "merchant",
+        "n": 1,
+        "text": "Sapa Bu Ratna"
+      },
+      {
+        "type": "talk",
+        "target": "farmer",
+        "n": 1,
+        "text": "Sapa Pak Darmo"
+      },
+      {
+        "type": "talk",
+        "target": "captain",
+        "n": 1,
+        "text": "Sapa Kapten Jaya"
+      }
+    ],
+    "reward": {
+      "coins": 30,
+      "xp": 30,
+      "rel": 10,
+      "village_xp": 0,
+      "items": {}
+    },
+    "offer": "Kau baru di sini. Kenalkan dirimu pada keempat warga penting desa.",
+    "progress": "Sudah menyapa semuanya?",
+    "done": "Bagus. Sekarang mereka tahu wajahmu."
   },
-  "offer": "Kau baru di sini. Kenalkan dirimu pada keempat warga penting desa.",
-  "progress": "Sudah menyapa semuanya?",
-  "done": "Bagus. Sekarang mereka tahu wajahmu."
- },
- "m2": {
-  "name": "Bekal Pertama",
-  "type": "main",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [
-   "m1"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "wood",
-    "n": 10,
-    "text": "Serahkan Kayu"
-   },
-   {
-    "type": "give",
-    "target": "stone",
-    "n": 5,
-    "text": "Serahkan Batu"
-   }
-  ],
-  "reward": {
-   "coins": 25,
-   "xp": 40,
-   "rel": 10,
-   "village_xp": 20,
-   "items": {}
+  "m2": {
+    "name": "Bekal Pertama",
+    "type": "main",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m1"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "wood",
+        "n": 10,
+        "text": "Serahkan Kayu"
+      },
+      {
+        "type": "give",
+        "target": "stone",
+        "n": 5,
+        "text": "Serahkan Batu"
+      }
+    ],
+    "reward": {
+      "coins": 25,
+      "xp": 40,
+      "rel": 10,
+      "village_xp": 20,
+      "items": {}
+    },
+    "offer": "Balai desa lapuk. Bawakan sedikit kayu dan batu.",
+    "progress": "Kayu dari pohon, batu dari batu besar. Tekan AKSI di dekatnya.",
+    "done": "Cukup untuk menambal atap. Terima kasih."
   },
-  "offer": "Balai desa lapuk. Bawakan sedikit kayu dan batu.",
-  "progress": "Kayu dari pohon, batu dari batu besar. Tekan AKSI di dekatnya.",
-  "done": "Cukup untuk menambal atap. Terima kasih."
- },
- "m3": {
-  "name": "Meja Kerja",
-  "type": "main",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [
-   "m2"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "build",
-    "target": "workbench",
-    "n": 1,
-    "text": "Bangun Workbench"
-   }
-  ],
-  "reward": {
-   "coins": 30,
-   "xp": 50,
-   "rel": 10,
-   "village_xp": 20,
-   "items": {
-    "fiber": 6
-   }
+  "m3": {
+    "name": "Meja Kerja",
+    "type": "main",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m2"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "build",
+        "target": "workbench",
+        "n": 1,
+        "text": "Bangun Workbench"
+      }
+    ],
+    "reward": {
+      "coins": 30,
+      "xp": 50,
+      "rel": 10,
+      "village_xp": 20,
+      "items": {
+        "fiber": 6
+      }
+    },
+    "offer": "Desa yang maju butuh meja kerja. Bangun Workbench.",
+    "progress": "Buka BANGUN, pilih Workbench, lalu tekan AKSI.",
+    "done": "Dari meja itu lahir alat-alat kita."
   },
-  "offer": "Desa yang maju butuh meja kerja. Bangun Workbench.",
-  "progress": "Buka BANGUN, pilih Workbench, lalu tekan AKSI.",
-  "done": "Dari meja itu lahir alat-alat kita."
- },
- "m4": {
-  "name": "Atap untuk Warga",
-  "type": "main",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [
-   "m3"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "build",
-    "target": "house",
-    "n": 1,
-    "text": "Bangun Rumah"
-   },
-   {
-    "type": "recruit",
-    "target": "",
-    "n": 1,
-    "text": "Miliki penduduk"
-   }
-  ],
-  "reward": {
-   "coins": 40,
-   "xp": 70,
-   "rel": 10,
-   "village_xp": 30,
-   "items": {
-    "food": 5
-   }
+  "m4": {
+    "name": "Atap untuk Warga",
+    "type": "main",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m3"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "build",
+        "target": "house",
+        "n": 1,
+        "text": "Bangun Rumah"
+      },
+      {
+        "type": "recruit",
+        "target": "",
+        "n": 1,
+        "text": "Miliki penduduk"
+      }
+    ],
+    "reward": {
+      "coins": 40,
+      "xp": 70,
+      "rel": 10,
+      "village_xp": 30,
+      "items": {
+        "food": 5
+      }
+    },
+    "offer": "Ada pengungsi di hutan. Beri mereka atap, lalu ajak bergabung.",
+    "progress": "Bangun Rumah, lalu rekrut lewat DESA (5 Makanan, 3 Kayu). Bu Ratna menjual Makanan.",
+    "done": "Satu jiwa lagi selamat."
   },
-  "offer": "Ada pengungsi di hutan. Beri mereka atap, lalu ajak bergabung.",
-  "progress": "Bangun Rumah, lalu rekrut lewat DESA (5 Makanan, 3 Kayu). Bu Ratna menjual Makanan.",
-  "done": "Satu jiwa lagi selamat."
- },
- "m5": {
-  "name": "Penjaga Gerbang",
-  "type": "main",
-  "giver": "captain",
-  "turn_in": "captain",
-  "requires": [
-   "m4"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "kill",
-    "target": "any",
-    "n": 5,
-    "text": "Kalahkan monster"
-   },
-   {
-    "type": "build",
-    "target": "segment",
-    "n": 3,
-    "text": "Bangun tembok/gerbang"
-   }
-  ],
-  "reward": {
-   "coins": 50,
-   "xp": 90,
-   "rel": 15,
-   "village_xp": 30,
-   "items": {
-    "arrow": 20
-   }
+  "m5": {
+    "name": "Penjaga Gerbang",
+    "type": "main",
+    "giver": "captain",
+    "turn_in": "captain",
+    "requires": [
+      "m4"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "kill",
+        "target": "any",
+        "n": 5,
+        "text": "Kalahkan monster"
+      },
+      {
+        "type": "build",
+        "target": "segment",
+        "n": 3,
+        "text": "Bangun tembok/gerbang"
+      }
+    ],
+    "reward": {
+      "coins": 50,
+      "xp": 90,
+      "rel": 15,
+      "village_xp": 30,
+      "items": {
+        "arrow": 20
+      }
+    },
+    "offer": "Tetua bilang kau bisa diandalkan. Buktikan: basmi monster dan pasang pertahanan.",
+    "progress": "Tembok, Tembok Batu, atau Gerbang, semuanya dihitung.",
+    "done": "Lumayan. Malam nanti kita lihat nyalimu."
   },
-  "offer": "Tetua bilang kau bisa diandalkan. Buktikan: basmi monster dan pasang pertahanan.",
-  "progress": "Tembok, Tembok Batu, atau Gerbang, semuanya dihitung.",
-  "done": "Lumayan. Malam nanti kita lihat nyalimu."
- },
- "m6": {
-  "name": "Malam yang Panjang",
-  "type": "main",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [
-   "m5"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "raid",
-    "target": "",
-    "n": 1,
-    "text": "Menangkan serangan malam"
-   }
-  ],
-  "reward": {
-   "coins": 120,
-   "xp": 150,
-   "rel": 20,
-   "village_xp": 60,
-   "items": {
-    "potion": 3
-   }
+  "m6": {
+    "name": "Malam yang Panjang",
+    "type": "main",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m5"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "raid",
+        "target": "",
+        "n": 1,
+        "text": "Menangkan serangan malam"
+      }
+    ],
+    "reward": {
+      "coins": 120,
+      "xp": 150,
+      "rel": 20,
+      "village_xp": 60,
+      "items": {
+        "potion": 3
+      }
+    },
+    "offer": "Pengintai melihat gerombolan. Tahan satu serangan malam sampai habis.",
+    "progress": "Kalahkan semua penyerang sebelum waktu raid habis.",
+    "done": "Desa selamat karena kau. Bab pertama kisah kita selesai."
   },
-  "offer": "Pengintai melihat gerombolan. Tahan satu serangan malam sampai habis.",
-  "progress": "Kalahkan semua penyerang sebelum waktu raid habis.",
-  "done": "Desa selamat karena kau. Bab pertama kisah kita selesai."
- },
- "s_harvest": {
-  "name": "Panen Pertama",
-  "type": "side",
-  "giver": "farmer",
-  "turn_in": "farmer",
-  "requires": [],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "crop",
-    "target": "any",
-    "n": 1,
-    "text": "Panen tanaman"
-   }
-  ],
-  "reward": {
-   "coins": 20,
-   "xp": 30,
-   "rel": 15,
-   "village_xp": 0,
-   "items": {
-    "carrot_seed": 8,
-    "wheat_seed": 8
-   }
+  "m7": {
+    "type": "main",
+    "name": "Kabar dari Timur",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m6"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "talk",
+        "target": "tirta_lead",
+        "n": 1,
+        "text": "Temui Nyai Sekar di Desa Tirta"
+      },
+      {
+        "type": "talk",
+        "target": "karang_lead",
+        "n": 1,
+        "text": "Temui Ki Bara di Desa Karang"
+      }
+    ],
+    "reward": {
+      "coins": 60,
+      "xp": 200,
+      "rel": 12,
+      "village_xp": 40,
+      "items": {
+        "bread": 4
+      }
+    },
+    "offer": "Serangan itu bukan kebetulan. Tanyakan pada tetangga kita: Tirta di timur Danau, Karang di barat Gunung.",
+    "progress": "Sudah bertemu keduanya?",
+    "done": "Jadi mereka juga diserang. Dan keduanya saling menyalahkan..."
   },
-  "offer": "Coba tanam sesuatu. Panen sekali saja, nanti kuberi benih.",
-  "progress": "Butuh Ladang dan Cangkul (Workbench). Benih bisa dibuat atau dibeli.",
-  "done": "Nah, rasanya beda kalau hasil sendiri."
- },
- "s_veg": {
-  "name": "Pesanan Sayur",
-  "type": "side",
-  "giver": "farmer",
-  "turn_in": "farmer",
-  "requires": [
-   "s_harvest"
-  ],
-  "rel": 1,
-  "repeat": true,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "carrot",
-    "n": 5,
-    "text": "Serahkan Wortel"
-   }
-  ],
-  "reward": {
-   "coins": 24,
-   "xp": 20,
-   "rel": 8,
-   "village_xp": 0,
-   "items": {}
+  "m8": {
+    "type": "main",
+    "name": "Sungai yang Keruh",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m7"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "talk",
+        "target": "tirta_trade",
+        "n": 1,
+        "text": "Dengar keluhan Mang Jala (Tirta)"
+      },
+      {
+        "type": "talk",
+        "target": "karang_trade",
+        "n": 1,
+        "text": "Dengar alasan Mbok Tembaga (Karang)"
+      },
+      {
+        "type": "kill",
+        "target": "any",
+        "n": 6,
+        "text": "Kalahkan monster di jalan"
+      }
+    ],
+    "reward": {
+      "coins": 80,
+      "xp": 250,
+      "rel": 12,
+      "village_xp": 60,
+      "items": {
+        "tonic": 2
+      }
+    },
+    "offer": "Ikan di Tirta mati, katanya karena galian Karang. Dengar kedua pihak. Kau yang akan memutuskan.",
+    "progress": "Jangan memutuskan sebelum mendengar keduanya.",
+    "done": "Keputusanmu akan diingat lama."
   },
-  "offer": "Lumbungku kosong. Bisa bawakan wortel?",
-  "progress": "Lima wortel saja.",
-  "done": "Segar! Besok aku mungkin butuh lagi."
- },
- "s_tools": {
-  "name": "Alat Tajam",
-  "type": "side",
-  "giver": "blacksmith",
-  "turn_in": "blacksmith",
-  "requires": [],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "have",
-    "target": "axe",
-    "n": 1,
-    "text": "Miliki Kapak"
-   },
-   {
-    "type": "have",
-    "target": "pickaxe",
-    "n": 1,
-    "text": "Miliki Beliung"
-   }
-  ],
-  "reward": {
-   "coins": 25,
-   "xp": 40,
-   "rel": 12,
-   "village_xp": 0,
-   "items": {
-    "coal": 4
-   }
+  "m9": {
+    "type": "main",
+    "name": "Jantung Gunung",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m8"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "slain",
+        "target": "crystal_golem",
+        "n": 1,
+        "text": "Kalahkan Golem Kristal di Gua"
+      }
+    ],
+    "reward": {
+      "coins": 100,
+      "xp": 350,
+      "rel": 12,
+      "village_xp": 60,
+      "items": {
+        "potion": 3
+      }
+    },
+    "offer": "Sungai keruh berasal dari Gua di Gunung. Sesuatu yang besar menjaga urat kristal di sana. Bawa ramuan.",
+    "progress": "Gua ada di utara Gunung.",
+    "done": "Di balik golem itu ada urat kristal yang berdenyut, seperti napas."
   },
-  "offer": "Kerja dengan tangan kosong? Buat Kapak dan Beliung dulu, tunjukkan padaku.",
-  "progress": "Keduanya dibuat di Workbench.",
-  "done": "Itu baru pekerja."
- },
- "s_ore": {
-  "name": "Bara untuk Tungku",
-  "type": "side",
-  "giver": "blacksmith",
-  "turn_in": "blacksmith",
-  "requires": [
-   "s_tools"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "coal",
-    "n": 6,
-    "text": "Serahkan Batu Bara"
-   },
-   {
-    "type": "give",
-    "target": "copper",
-    "n": 4,
-    "text": "Serahkan Tembaga"
-   }
-  ],
-  "reward": {
-   "coins": 60,
-   "xp": 60,
-   "rel": 15,
-   "village_xp": 0,
-   "items": {
-    "iron": 3
-   }
+  "m10": {
+    "type": "main",
+    "name": "Panji Kerajaan",
+    "giver": "kota_lead",
+    "turn_in": "kota_lead",
+    "requires": [
+      "m9"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "iron",
+        "n": 8,
+        "text": "Serahkan 8 Besi"
+      },
+      {
+        "type": "vlevel",
+        "target": "",
+        "n": 3,
+        "text": "Capai Village Level 3"
+      }
+    ],
+    "reward": {
+      "coins": 150,
+      "xp": 300,
+      "rel": 12,
+      "village_xp": 60,
+      "items": {
+        "arrow": 30
+      }
+    },
+    "offer": "Kabar Retakan sudah sampai istana. Buktikan desamu layak didengar: besi, dan desa yang berkembang.",
+    "progress": "Istana menunggu bukti.",
+    "done": "Sekarang jawab: di bawah panji siapa desamu berdiri?"
   },
-  "offer": "Tungkuku lapar. Bawakan batu bara dan tembaga.",
-  "progress": "Bijih ada jauh dari desa. Pakai Beliung.",
-  "done": "Tungku menyala lagi!"
- },
- "s_leather": {
-  "name": "Stok Kulit",
-  "type": "side",
-  "giver": "merchant",
-  "turn_in": "merchant",
-  "requires": [],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "leather",
-    "n": 3,
-    "text": "Serahkan Kulit"
-   }
-  ],
-  "reward": {
-   "coins": 40,
-   "xp": 40,
-   "rel": 15,
-   "village_xp": 0,
-   "items": {}
+  "m11": {
+    "type": "main",
+    "name": "Benteng Terakhir",
+    "giver": "captain",
+    "turn_in": "captain",
+    "requires": [
+      "m10"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "guard",
+        "target": "",
+        "n": 2,
+        "text": "Tugaskan 2 Penjaga"
+      },
+      {
+        "type": "build",
+        "target": "segment",
+        "n": 6,
+        "text": "6 tembok atau gerbang berdiri"
+      },
+      {
+        "type": "give",
+        "target": "potion",
+        "n": 3,
+        "text": "Serahkan 3 Ramuan untuk pos jaga"
+      }
+    ],
+    "reward": {
+      "coins": 120,
+      "xp": 300,
+      "rel": 15,
+      "village_xp": 80,
+      "items": {
+        "potion": 5,
+        "arrow": 40
+      }
+    },
+    "offer": "Sebelum kau masuk ke Retakan, desa harus sanggup bertahan tanpamu.",
+    "progress": "Penjaga, tembok, dan obat. Jangan ada yang kurang.",
+    "done": "Desa siap. Sekarang giliranmu."
   },
-  "offer": "Pembeliku mencari kulit. Serigala di timur punya.",
-  "progress": "Tiga lembar kulit.",
-  "done": "Mulus sekali. Ini bagianmu."
- },
- "s_trade": {
-  "name": "Dagang Pertama",
-  "type": "side",
-  "giver": "merchant",
-  "turn_in": "merchant",
-  "requires": [],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "sell",
-    "target": "",
-    "n": 20,
-    "text": "Koin dari menjual"
-   }
-  ],
-  "reward": {
-   "coins": 15,
-   "xp": 20,
-   "rel": 10,
-   "village_xp": 0,
-   "items": {
-    "bread": 2
-   }
+  "m12": {
+    "type": "main",
+    "name": "Penguasa Retakan",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m11"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "slain",
+        "target": "rift_lord",
+        "n": 1,
+        "text": "Kalahkan Penguasa Retakan"
+      }
+    ],
+    "reward": {
+      "coins": 300,
+      "xp": 500,
+      "rel": 20,
+      "village_xp": 100,
+      "items": {}
+    },
+    "offer": "Retakan terbuka di sisi timur Gua. Penguasanya ada di sana. Hindari lingkaran merah muda; saat cincin menyala, merapatlah padanya.",
+    "progress": "Jalannya lewat Gua, ke arah timur.",
+    "done": "Sudah selesai. Tinggal satu hal: mau diapakan Retakan itu?"
   },
-  "offer": "Coba jual barangmu di lapakku sampai terkumpul 20 koin.",
-  "progress": "Buka Toko, tab Jual. Lapak buka pagi sampai sore.",
-  "done": "Kau berbakat berdagang."
- },
- "s_slime": {
-  "name": "Bersih-bersih Slime",
-  "type": "side",
-  "giver": "captain",
-  "turn_in": "captain",
-  "requires": [],
-  "rel": 0,
-  "repeat": true,
-  "objectives": [
-   {
-    "type": "kill",
-    "target": "slime",
-    "n": 4,
-    "text": "Kalahkan Slime"
-   }
-  ],
-  "reward": {
-   "coins": 14,
-   "xp": 20,
-   "rel": 6,
-   "village_xp": 0,
-   "items": {}
+  "s_harvest": {
+    "name": "Panen Pertama",
+    "type": "side",
+    "giver": "farmer",
+    "turn_in": "farmer",
+    "requires": [],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "crop",
+        "target": "any",
+        "n": 1,
+        "text": "Panen tanaman"
+      }
+    ],
+    "reward": {
+      "coins": 20,
+      "xp": 30,
+      "rel": 15,
+      "village_xp": 0,
+      "items": {
+        "carrot_seed": 8,
+        "wheat_seed": 8
+      }
+    },
+    "offer": "Coba tanam sesuatu. Panen sekali saja, nanti kuberi benih.",
+    "progress": "Butuh Ladang dan Cangkul (Workbench). Benih bisa dibuat atau dibeli.",
+    "done": "Nah, rasanya beda kalau hasil sendiri."
   },
-  "offer": "Slime di barat mengotori jalur patroli.",
-  "progress": "Empat slime. Cari di sisi barat.",
-  "done": "Jalur bersih. Besok pasti datang lagi."
- },
- "s_guard": {
-  "name": "Regu Jaga",
-  "type": "side",
-  "giver": "captain",
-  "turn_in": "captain",
-  "requires": [
-   "m4"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "guard",
-    "target": "",
-    "n": 1,
-    "text": "Tugaskan Penjaga"
-   }
-  ],
-  "reward": {
-   "coins": 30,
-   "xp": 40,
-   "rel": 12,
-   "village_xp": 20,
-   "items": {}
+  "s_veg": {
+    "name": "Pesanan Sayur",
+    "type": "side",
+    "giver": "farmer",
+    "turn_in": "farmer",
+    "requires": [
+      "s_harvest"
+    ],
+    "rel": 1,
+    "repeat": true,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "carrot",
+        "n": 5,
+        "text": "Serahkan Wortel"
+      }
+    ],
+    "reward": {
+      "coins": 24,
+      "xp": 20,
+      "rel": 8,
+      "village_xp": 0,
+      "items": {}
+    },
+    "offer": "Lumbungku kosong. Bisa bawakan wortel?",
+    "progress": "Lima wortel saja.",
+    "done": "Segar! Besok aku mungkin butuh lagi."
   },
-  "offer": "Aku tak bisa berjaga sendirian. Tugaskan seorang penduduk jadi Penjaga.",
-  "progress": "Lewat layar DESA.",
-  "done": "Kulatih dia baik-baik."
- },
- "s_herb": {
-  "name": "Obat Herbal",
-  "type": "side",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [
-   "m3"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "potion",
-    "n": 2,
-    "text": "Serahkan Ramuan Herbal"
-   }
-  ],
-  "reward": {
-   "coins": 45,
-   "xp": 40,
-   "rel": 15,
-   "village_xp": 20,
-   "items": {}
+  "s_tools": {
+    "name": "Alat Tajam",
+    "type": "side",
+    "giver": "blacksmith",
+    "turn_in": "blacksmith",
+    "requires": [],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "have",
+        "target": "axe",
+        "n": 1,
+        "text": "Miliki Kapak"
+      },
+      {
+        "type": "have",
+        "target": "pickaxe",
+        "n": 1,
+        "text": "Miliki Beliung"
+      }
+    ],
+    "reward": {
+      "coins": 25,
+      "xp": 40,
+      "rel": 12,
+      "village_xp": 0,
+      "items": {
+        "coal": 4
+      }
+    },
+    "offer": "Kerja dengan tangan kosong? Buat Kapak dan Beliung dulu, tunjukkan padaku.",
+    "progress": "Keduanya dibuat di Workbench.",
+    "done": "Itu baru pekerja."
   },
-  "offer": "Persediaan obatku menipis. Bisa bawakan ramuan?",
-  "progress": "Racik di Workbench, atau beli di lapak.",
-  "done": "Lututku berterima kasih."
- },
- "r_letters": {
-  "name": "Surat untuk Tetangga",
-  "type": "side",
-  "region": "tirta",
-  "giver": "elder",
-  "turn_in": "elder",
-  "requires": [
-   "m1"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "talk",
-    "target": "tirta_lead",
-    "n": 1,
-    "text": "Temui Nyai Sekar (timur Danau)"
-   },
-   {
-    "type": "talk",
-    "target": "karang_lead",
-    "n": 1,
-    "text": "Temui Ki Bara (barat Gunung)"
-   }
-  ],
-  "reward": {
-   "coins": 30,
-   "xp": 40,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "tirta": 8,
-    "karang": 8
-   }
+  "s_ore": {
+    "name": "Bara untuk Tungku",
+    "type": "side",
+    "giver": "blacksmith",
+    "turn_in": "blacksmith",
+    "requires": [
+      "s_tools"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "coal",
+        "n": 6,
+        "text": "Serahkan Batu Bara"
+      },
+      {
+        "type": "give",
+        "target": "copper",
+        "n": 4,
+        "text": "Serahkan Tembaga"
+      }
+    ],
+    "reward": {
+      "coins": 60,
+      "xp": 60,
+      "rel": 15,
+      "village_xp": 0,
+      "items": {
+        "iron": 3
+      }
+    },
+    "offer": "Tungkuku lapar. Bawakan batu bara dan tembaga.",
+    "progress": "Bijih ada jauh dari desa. Pakai Beliung.",
+    "done": "Tungku menyala lagi!"
   },
-  "offer": "Desa kita tidak sendirian. Kenalkan diri ke Tirta dan Karang.",
-  "progress": "Tirta di timur Danau, Karang di barat Gunung.",
-  "done": "Bagus. Jalur lama terbuka lagi."
- },
- "r_tirta_net": {
-  "name": "Jala Baru",
-  "type": "side",
-  "region": "tirta",
-  "giver": "tirta_lead",
-  "turn_in": "tirta_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "fiber",
-    "n": 12,
-    "text": "Serahkan Serat"
-   },
-   {
-    "type": "give",
-    "target": "wood",
-    "n": 10,
-    "text": "Serahkan Kayu"
-   }
-  ],
-  "reward": {
-   "coins": 35,
-   "xp": 40,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "tirta": 15
-   }
+  "s_leather": {
+    "name": "Stok Kulit",
+    "type": "side",
+    "giver": "merchant",
+    "turn_in": "merchant",
+    "requires": [],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "leather",
+        "n": 3,
+        "text": "Serahkan Kulit"
+      }
+    ],
+    "reward": {
+      "coins": 40,
+      "xp": 40,
+      "rel": 15,
+      "village_xp": 0,
+      "items": {}
+    },
+    "offer": "Pembeliku mencari kulit. Serigala di timur punya.",
+    "progress": "Tiga lembar kulit.",
+    "done": "Mulus sekali. Ini bagianmu."
   },
-  "offer": "Jala kami robek semua. Bisa bantu?",
-  "progress": "Serat dari semak, kayu dari pohon.",
-  "done": "Perahu kami bisa melaut lagi."
- },
- "r_karang_food": {
-  "name": "Perut Penambang",
-  "type": "side",
-  "region": "karang",
-  "giver": "karang_lead",
-  "turn_in": "karang_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "food",
-    "n": 8,
-    "text": "Serahkan Makanan"
-   }
-  ],
-  "reward": {
-   "coins": 40,
-   "xp": 40,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "karang": 15
-   }
+  "s_trade": {
+    "name": "Dagang Pertama",
+    "type": "side",
+    "giver": "merchant",
+    "turn_in": "merchant",
+    "requires": [],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "sell",
+        "target": "",
+        "n": 20,
+        "text": "Koin dari menjual"
+      }
+    ],
+    "reward": {
+      "coins": 15,
+      "xp": 20,
+      "rel": 10,
+      "village_xp": 0,
+      "items": {
+        "bread": 2
+      }
+    },
+    "offer": "Coba jual barangmu di lapakku sampai terkumpul 20 koin.",
+    "progress": "Buka Toko, tab Jual. Lapak buka pagi sampai sore.",
+    "done": "Kau berbakat berdagang."
   },
-  "offer": "Penambang tidak bisa bekerja lapar.",
-  "progress": "Delapan makanan saja.",
-  "done": "Palu kami berdentang lagi."
- },
- "r_fish_run": {
-  "name": "Kiriman Ikan",
-  "type": "side",
-  "region": "karang",
-  "giver": "tirta_trade",
-  "turn_in": "karang_trade",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "fish_carp",
-    "n": 3,
-    "text": "Antar Ikan Mas ke Mbok Tembaga"
-   }
-  ],
-  "reward": {
-   "coins": 50,
-   "xp": 50,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "tirta": 8,
-    "karang": 8
-   }
+  "s_slime": {
+    "name": "Bersih-bersih Slime",
+    "type": "side",
+    "giver": "captain",
+    "turn_in": "captain",
+    "requires": [],
+    "rel": 0,
+    "repeat": true,
+    "objectives": [
+      {
+        "type": "kill",
+        "target": "slime",
+        "n": 4,
+        "text": "Kalahkan Slime"
+      }
+    ],
+    "reward": {
+      "coins": 14,
+      "xp": 20,
+      "rel": 6,
+      "village_xp": 0,
+      "items": {}
+    },
+    "offer": "Slime di barat mengotori jalur patroli.",
+    "progress": "Empat slime. Cari di sisi barat.",
+    "done": "Jalur bersih. Besok pasti datang lagi."
   },
-  "offer": "Antar ikan ini ke Karang. Beli dari lapakku atau pancing sendiri.",
-  "progress": "Mbok Tembaga menunggu di Karang.",
-  "done": "Segar! Sampaikan salamku ke Tirta."
- },
- "r_iron_city": {
-  "name": "Besi untuk Istana",
-  "type": "side",
-  "region": "kota",
-  "giver": "karang_lead",
-  "turn_in": "kota_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "iron",
-    "n": 8,
-    "text": "Antar Besi ke Adipati"
-   }
-  ],
-  "reward": {
-   "coins": 90,
-   "xp": 60,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "karang": 10,
-    "kota": 12
-   }
+  "s_guard": {
+    "name": "Regu Jaga",
+    "type": "side",
+    "giver": "captain",
+    "turn_in": "captain",
+    "requires": [
+      "m4"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "guard",
+        "target": "",
+        "n": 1,
+        "text": "Tugaskan Penjaga"
+      }
+    ],
+    "reward": {
+      "coins": 30,
+      "xp": 40,
+      "rel": 12,
+      "village_xp": 20,
+      "items": {}
+    },
+    "offer": "Aku tak bisa berjaga sendirian. Tugaskan seorang penduduk jadi Penjaga.",
+    "progress": "Lewat layar DESA.",
+    "done": "Kulatih dia baik-baik."
   },
-  "offer": "Pesanan istana. Antar ke Adipati di Kota Raja.",
-  "progress": "Kota Raja di selatan Hutan.",
-  "done": "Besi Karang memang terbaik."
- },
- "r_kota_tribute": {
-  "name": "Jamuan Istana",
-  "type": "side",
-  "region": "kota",
-  "giver": "kota_lead",
-  "turn_in": "kota_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "wheat",
-    "n": 10,
-    "text": "Serahkan Gandum"
-   },
-   {
-    "type": "give",
-    "target": "milk",
-    "n": 3,
-    "text": "Serahkan Susu"
-   }
-  ],
-  "reward": {
-   "coins": 80,
-   "xp": 60,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "kota": 15
-   }
+  "s_herb": {
+    "name": "Obat Herbal",
+    "type": "side",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m3"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "potion",
+        "n": 2,
+        "text": "Serahkan Ramuan Herbal"
+      }
+    ],
+    "reward": {
+      "coins": 45,
+      "xp": 40,
+      "rel": 15,
+      "village_xp": 20,
+      "items": {}
+    },
+    "offer": "Persediaan obatku menipis. Bisa bawakan ramuan?",
+    "progress": "Racik di Workbench, atau beli di lapak.",
+    "done": "Lututku berterima kasih."
   },
-  "offer": "Istana mengadakan jamuan.",
-  "progress": "Gandum dan susu segar.",
-  "done": "Raja akan mendengar namamu."
- },
- "r_patrol": {
-  "name": "Jalan Raja Aman",
-  "type": "side",
-  "region": "kota",
-  "giver": "kota_lead",
-  "turn_in": "kota_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": true,
-  "objectives": [
-   {
-    "type": "kill",
-    "target": "any",
-    "n": 8,
-    "text": "Kalahkan monster"
-   }
-  ],
-  "reward": {
-   "coins": 45,
-   "xp": 40,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "kota": 5
-   }
+  "r_letters": {
+    "name": "Surat untuk Tetangga",
+    "type": "side",
+    "region": "tirta",
+    "giver": "elder",
+    "turn_in": "elder",
+    "requires": [
+      "m1"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "talk",
+        "target": "tirta_lead",
+        "n": 1,
+        "text": "Temui Nyai Sekar (timur Danau)"
+      },
+      {
+        "type": "talk",
+        "target": "karang_lead",
+        "n": 1,
+        "text": "Temui Ki Bara (barat Gunung)"
+      }
+    ],
+    "reward": {
+      "coins": 30,
+      "xp": 40,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "tirta": 8,
+        "karang": 8
+      }
+    },
+    "offer": "Desa kita tidak sendirian. Kenalkan diri ke Tirta dan Karang.",
+    "progress": "Tirta di timur Danau, Karang di barat Gunung.",
+    "done": "Bagus. Jalur lama terbuka lagi."
   },
-  "offer": "Jalur dagang diganggu monster.",
-  "progress": "Delapan monster, di mana saja.",
-  "done": "Jalan aman untuk kereta dagang."
- },
- "r_market_run": {
-  "name": "Dagang Keliling",
-  "type": "side",
-  "region": "tirta",
-  "giver": "tirta_trade",
-  "turn_in": "tirta_trade",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": true,
-  "objectives": [
-   {
-    "type": "trade",
-    "target": "karang",
-    "n": 40,
-    "text": "Jual barang di Karang (koin)"
-   }
-  ],
-  "reward": {
-   "coins": 20,
-   "xp": 30,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "tirta": 3,
-    "karang": 3
-   }
+  "r_tirta_net": {
+    "name": "Jala Baru",
+    "type": "side",
+    "region": "tirta",
+    "giver": "tirta_lead",
+    "turn_in": "tirta_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "fiber",
+        "n": 12,
+        "text": "Serahkan Serat"
+      },
+      {
+        "type": "give",
+        "target": "wood",
+        "n": 10,
+        "text": "Serahkan Kayu"
+      }
+    ],
+    "reward": {
+      "coins": 35,
+      "xp": 40,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "tirta": 15
+      }
+    },
+    "offer": "Jala kami robek semua. Bisa bantu?",
+    "progress": "Serat dari semak, kayu dari pohon.",
+    "done": "Perahu kami bisa melaut lagi."
   },
-  "offer": "Bawa dagangan ke Karang, biar jalur ramai.",
-  "progress": "Jual apa saja di pasar Karang, 40 koin.",
-  "done": "Jalur dagang hidup."
- },
- "r_side_water": {
-  "name": "Bela Tirta",
-  "type": "side",
-  "region": "tirta",
-  "giver": "tirta_lead",
-  "turn_in": "tirta_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "stone",
-    "n": 25,
-    "text": "Serahkan Batu untuk tanggul"
-   }
-  ],
-  "reward": {
-   "coins": 60,
-   "xp": 60,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "tirta": 20,
-    "karang": -12
-   }
+  "r_karang_food": {
+    "name": "Perut Penambang",
+    "type": "side",
+    "region": "karang",
+    "giver": "karang_lead",
+    "turn_in": "karang_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "food",
+        "n": 8,
+        "text": "Serahkan Makanan"
+      }
+    ],
+    "reward": {
+      "coins": 40,
+      "xp": 40,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "karang": 15
+      }
+    },
+    "offer": "Penambang tidak bisa bekerja lapar.",
+    "progress": "Delapan makanan saja.",
+    "done": "Palu kami berdentang lagi."
   },
-  "offer": "Bantu kami membendung lumpur dari Karang. Mereka tidak akan suka.",
-  "progress": "Batu untuk tanggul.",
-  "done": "Tirta berutang padamu.",
-  "excludes": [
-   "r_side_mine"
-  ]
- },
- "r_side_mine": {
-  "name": "Bela Karang",
-  "type": "side",
-  "region": "karang",
-  "giver": "karang_lead",
-  "turn_in": "karang_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "give",
-    "target": "wood",
-    "n": 30,
-    "text": "Serahkan Kayu penyangga"
-   }
-  ],
-  "reward": {
-   "coins": 60,
-   "xp": 60,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "karang": 20,
-    "tirta": -12
-   }
+  "r_fish_run": {
+    "name": "Kiriman Ikan",
+    "type": "side",
+    "region": "karang",
+    "giver": "tirta_trade",
+    "turn_in": "karang_trade",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "fish_carp",
+        "n": 3,
+        "text": "Antar Ikan Mas ke Mbok Tembaga"
+      }
+    ],
+    "reward": {
+      "coins": 50,
+      "xp": 50,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "tirta": 8,
+        "karang": 8
+      }
+    },
+    "offer": "Antar ikan ini ke Karang. Beli dari lapakku atau pancing sendiri.",
+    "progress": "Mbok Tembaga menunggu di Karang.",
+    "done": "Segar! Sampaikan salamku ke Tirta."
   },
-  "offer": "Bantu perluas tambang. Tirta pasti mengomel.",
-  "progress": "Kayu untuk penyangga lubang.",
-  "done": "Karang tidak lupa budi.",
-  "excludes": [
-   "r_side_water"
-  ]
- },
- "r_peace": {
-  "name": "Jembatan Damai",
-  "type": "side",
-  "region": "kota",
-  "giver": "kota_lead",
-  "turn_in": "kota_lead",
-  "requires": [
-   "r_letters"
-  ],
-  "rel": 0,
-  "repeat": false,
-  "objectives": [
-   {
-    "type": "talk",
-    "target": "tirta_lead",
-    "n": 1,
-    "text": "Bicara dengan Nyai Sekar"
-   },
-   {
-    "type": "talk",
-    "target": "karang_lead",
-    "n": 1,
-    "text": "Bicara dengan Ki Bara"
-   },
-   {
-    "type": "give",
-    "target": "wood",
-    "n": 20,
-    "text": "Serahkan Kayu jembatan"
-   },
-   {
-    "type": "give",
-    "target": "stone",
-    "n": 20,
-    "text": "Serahkan Batu jembatan"
-   }
-  ],
-  "reward": {
-   "coins": 150,
-   "xp": 120,
-   "rel": 8,
-   "village_xp": 20,
-   "items": {},
-   "rep": {
-    "tirta": 10,
-    "karang": 10,
-    "kota": 10
-   }
+  "r_iron_city": {
+    "name": "Besi untuk Istana",
+    "type": "side",
+    "region": "kota",
+    "giver": "karang_lead",
+    "turn_in": "kota_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "iron",
+        "n": 8,
+        "text": "Antar Besi ke Adipati"
+      }
+    ],
+    "reward": {
+      "coins": 90,
+      "xp": 60,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "karang": 10,
+        "kota": 12
+      }
+    },
+    "offer": "Pesanan istana. Antar ke Adipati di Kota Raja.",
+    "progress": "Kota Raja di selatan Hutan.",
+    "done": "Besi Karang memang terbaik."
   },
-  "offer": "Damaikan Tirta dan Karang, dengan restu istana.",
-  "progress": "Dengar keduanya, lalu bawa bahan jembatan.",
-  "done": "Perdamaian ditandatangani. Bersekutu dengan satu tidak lagi menyinggung yang lain.",
-  "need_rep": {
-   "tirta": 20,
-   "karang": 20
+  "r_kota_tribute": {
+    "name": "Jamuan Istana",
+    "type": "side",
+    "region": "kota",
+    "giver": "kota_lead",
+    "turn_in": "kota_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "wheat",
+        "n": 10,
+        "text": "Serahkan Gandum"
+      },
+      {
+        "type": "give",
+        "target": "milk",
+        "n": 3,
+        "text": "Serahkan Susu"
+      }
+    ],
+    "reward": {
+      "coins": 80,
+      "xp": 60,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "kota": 15
+      }
+    },
+    "offer": "Istana mengadakan jamuan.",
+    "progress": "Gandum dan susu segar.",
+    "done": "Raja akan mendengar namamu."
   },
-  "sets_flag": "peace"
- }
+  "r_patrol": {
+    "name": "Jalan Raja Aman",
+    "type": "side",
+    "region": "kota",
+    "giver": "kota_lead",
+    "turn_in": "kota_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": true,
+    "objectives": [
+      {
+        "type": "kill",
+        "target": "any",
+        "n": 8,
+        "text": "Kalahkan monster"
+      }
+    ],
+    "reward": {
+      "coins": 45,
+      "xp": 40,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "kota": 5
+      }
+    },
+    "offer": "Jalur dagang diganggu monster.",
+    "progress": "Delapan monster, di mana saja.",
+    "done": "Jalan aman untuk kereta dagang."
+  },
+  "r_market_run": {
+    "name": "Dagang Keliling",
+    "type": "side",
+    "region": "tirta",
+    "giver": "tirta_trade",
+    "turn_in": "tirta_trade",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": true,
+    "objectives": [
+      {
+        "type": "trade",
+        "target": "karang",
+        "n": 40,
+        "text": "Jual barang di Karang (koin)"
+      }
+    ],
+    "reward": {
+      "coins": 20,
+      "xp": 30,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "tirta": 3,
+        "karang": 3
+      }
+    },
+    "offer": "Bawa dagangan ke Karang, biar jalur ramai.",
+    "progress": "Jual apa saja di pasar Karang, 40 koin.",
+    "done": "Jalur dagang hidup."
+  },
+  "r_side_water": {
+    "name": "Bela Tirta",
+    "type": "side",
+    "region": "tirta",
+    "giver": "tirta_lead",
+    "turn_in": "tirta_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "stone",
+        "n": 25,
+        "text": "Serahkan Batu untuk tanggul"
+      }
+    ],
+    "reward": {
+      "coins": 60,
+      "xp": 60,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "tirta": 20,
+        "karang": -12
+      }
+    },
+    "offer": "Bantu kami membendung lumpur dari Karang. Mereka tidak akan suka.",
+    "progress": "Batu untuk tanggul.",
+    "done": "Tirta berutang padamu.",
+    "excludes": [
+      "r_side_mine"
+    ]
+  },
+  "r_side_mine": {
+    "name": "Bela Karang",
+    "type": "side",
+    "region": "karang",
+    "giver": "karang_lead",
+    "turn_in": "karang_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "give",
+        "target": "wood",
+        "n": 30,
+        "text": "Serahkan Kayu penyangga"
+      }
+    ],
+    "reward": {
+      "coins": 60,
+      "xp": 60,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "karang": 20,
+        "tirta": -12
+      }
+    },
+    "offer": "Bantu perluas tambang. Tirta pasti mengomel.",
+    "progress": "Kayu untuk penyangga lubang.",
+    "done": "Karang tidak lupa budi.",
+    "excludes": [
+      "r_side_water"
+    ]
+  },
+  "r_peace": {
+    "name": "Jembatan Damai",
+    "type": "side",
+    "region": "kota",
+    "giver": "kota_lead",
+    "turn_in": "kota_lead",
+    "requires": [
+      "r_letters"
+    ],
+    "rel": 0,
+    "repeat": false,
+    "objectives": [
+      {
+        "type": "talk",
+        "target": "tirta_lead",
+        "n": 1,
+        "text": "Bicara dengan Nyai Sekar"
+      },
+      {
+        "type": "talk",
+        "target": "karang_lead",
+        "n": 1,
+        "text": "Bicara dengan Ki Bara"
+      },
+      {
+        "type": "give",
+        "target": "wood",
+        "n": 20,
+        "text": "Serahkan Kayu jembatan"
+      },
+      {
+        "type": "give",
+        "target": "stone",
+        "n": 20,
+        "text": "Serahkan Batu jembatan"
+      }
+    ],
+    "reward": {
+      "coins": 150,
+      "xp": 120,
+      "rel": 8,
+      "village_xp": 20,
+      "items": {},
+      "rep": {
+        "tirta": 10,
+        "karang": 10,
+        "kota": 10
+      }
+    },
+    "offer": "Damaikan Tirta dan Karang, dengan restu istana.",
+    "progress": "Dengar keduanya, lalu bawa bahan jembatan.",
+    "done": "Perdamaian ditandatangani. Bersekutu dengan satu tidak lagi menyinggung yang lain.",
+    "need_rep": {
+      "tirta": 20,
+      "karang": 20
+    },
+    "sets_flag": "peace"
+  }
 }

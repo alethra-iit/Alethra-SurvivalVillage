@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.17.0 (versionCode 18) - Tahap 17: pixel art, animasi 8 arah, efek, audio
+- Sprite 8 arah (4 frame jalan) untuk pemain, NPC, penduduk, penjaga, dan monster.
+- Sprite pohon, batu, semak, tanaman, bijih, kristal, rumah, menara, dan stasiun.
+- Masih digambar lewat kode: tembok, gerbang, menara panah, ladang, reruntuhan, peta/medan, ikon item, senjata.
+- Efek percikan saat kena, memungut, naik level, dan monster mati.
+- Musik siang/malam dan 7 efek suara. Semua buatan sendiri (`tools/make_assets.py`), dirilis CC0 1.0.
+- Pengaturan volume musik dan efek (0-100%), disimpan di settings.cfg.
+- Panel debug: halaman "Media". Tes `tests/smoke_media.gd`.
+- Aturan gameplay tidak diubah. Format save tetap v17, tidak perlu migrasi.
+
+## 1.16.0 (versionCode 17) - Tahap 16: alur cerita, pilihan, boss terakhir, penyeimbangan
+
+### Baru
+- Cerita 6 bab dari desa kecil sampai tamat. Misi utama baru m7-m12, melanjutkan m6.
+- 4 pilihan permanen (ketuk dua kali untuk memastikan):
+  - Sungai: bela Tirta, bela Karang, atau damaikan (150 koin, 40 Kayu, 30 Batu).
+  - Urat Kristal: segel (raid lebih lemah, pertahanan naik) atau tempa (serangan naik, raid lebih kuat).
+  - Panji: Raja (boss melemah, kiriman ramuan) atau merdeka (penjaga dan HP lebih kuat).
+  - Akhir: tutup Retakan atau jaga Retakan.
+- Wilayah Retakan (pintu timur Gua), terbuka saat misi "Penguasa Retakan" diterima.
+- Boss terakhir Penguasa Retakan: hantaman, cincin (aman bila menempel atau di luar), mengamuk dan memanggil Laba-laba.
+- Layar Jurnal Cerita dengan epilog sesuai pilihan. Permainan bisa diteruskan setelah tamat.
+- Pelacak misi menunjuk arah Gua / Retakan untuk misi boss.
+- Panel debug: halaman "Cerita". Tes `tests/smoke_story.gd`.
+
+### Penyeimbangan
+- XP misi m7-m12: 200, 250, 350, 300, 300, 500, ditambah bahan bekal (ramuan, panah).
+- Tiap bab punya level saran (tampil di dialog misi dan jurnal). Bukan penghalang.
+- Bila level di bawah saran: XP dari monster +35% (bab 3), +50% (bab 4-5), +60% (bab 6). Bab 1-2 tidak berubah.
+- XP desa dari misi utama saja sudah cukup untuk syarat Village Level 3 di bab 5.
+- Misi m1-m6, harga, resep, dan kekuatan dasar raid tidak diubah.
+
+### Diubah
+- Tombol di panel debug sedikit lebih rapat agar halaman umum tetap muat.
+- `tests/smoke_quest.gd`: setelah m6 cerita berlanjut ke m7.
+- File JSON di `data/` yang diubah ditulis ulang dengan indentasi seragam.
+
+### Migrasi save v1-v16 -> v17
+Otomatis. Misi, koin, reputasi, dan bangunan tidak diubah. Bila m6 sudah selesai, m7 langsung tersedia.
+Kemenangan atas Golem Kristal sebelumnya tetap dihitung. Sumber daya di Gua yang menutupi pintu Retakan dipindah.
+Setelah tersimpan ulang, save tidak bisa dibaca APK 1.15.0 atau lebih lama.
+
 ## 1.15.0 (versionCode 16) - Tahap 15: desa lain, kota kerajaan, perdagangan, reputasi, diplomasi
 
 ### Baru

@@ -2,6 +2,7 @@ extends RefCounted
 # Peralatan dan atribut. s.equip = {slot: {id, lv} atau null}, s.gear = yang belum dipasang.
 # Data: data/equipment.json, data/attributes.json, biaya di data/recipes.json.
 const Skills = preload("res://scripts/skills/skills.gd")
+const Arc = preload("res://scripts/story/arc.gd")
 const SLOTS = {"head":"Kepala","body":"Badan","legs":"Kaki","feet":"Telapak","main_hand":"Tangan Utama",
 	"off_hand":"Tangan Kedua","acc1":"Aksesori 1","acc2":"Aksesori 2","acc3":"Aksesori 3"}
 const STAT_NAMES = {"atk":"Serangan","def":"Pertahanan"}
@@ -42,7 +43,7 @@ static func attribute(a) -> int:
 
 # Bonus turunan (atk, def, max_hp, ...) dari peralatan, atribut, dan skill pasif.
 static func bonus(key) -> float:
-	var sum = worn(key) + Skills.bonus(key)
+	var sum = worn(key) + Skills.bonus(key) + Arc.bonus(key)
 	for a in Game.attributes: sum += attribute(a) * Game.attributes[a].per.get(key, 0)
 	return sum
 

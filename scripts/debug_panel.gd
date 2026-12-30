@@ -12,10 +12,12 @@ const DebugTime = preload("res://scripts/time/debug_time.gd")
 const DebugDiplo = preload("res://scripts/diplomacy/debug_diplo.gd")
 const DebugWorld = preload("res://scripts/areas/debug_world.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const DebugArc = preload("res://scripts/story/debug_arc.gd")
 const Travel = preload("res://scripts/areas/travel.gd")
 # Alat yang bekerja pada desa: pulang dulu agar tidak menaruh apa pun di wilayah lain.
 const HOME_ONLY = ["night", "morning", "old", "old3", "old4", "old5", "old6", "old7", "animals", "warehouse",
 	"house", "readycrop", "stations", "finishbuild", "q_goto", "q_fill", "q_finish", "q_next", "q_old11",
+	"s_ch3", "s_ch4", "s_ch5", "s_ch6", "s_ready", "s_rift", "s_old16",
 	"k_old12", "t_old13", "t_camp", "t_sleep", "w_old14", "a_old15"]
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
@@ -26,14 +28,15 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
 	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
-	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"],["diplopage","Antardesa >"]]
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"],["defense","Pertahanan >"],["story","Misi & NPC >"],["skillpage","Skill >"],["timepage","Waktu >"],["worldpage","Dunia >"],["diplopage","Antardesa >"],["arcpage","Cerita >"],["mediapage","Media >"]]
 var main
+const DebugMedia = preload("res://scripts/audio/debug_media.gd")
 var open = false
 var fps = false
-var page = 0  # 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia, 6 = antardesa
+var page = 0  # 7 = cerita; 0 = umum, 1 = pertahanan, 2 = misi & NPC, 3 = skill, 4 = waktu, 5 = dunia, 6 = antardesa
 
 func actions() -> Array:
-	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS, DebugDiplo.ACTIONS][page]
+	return [ACTIONS, Defense.ACTIONS, DebugQuest.ACTIONS, DebugSkill.ACTIONS, DebugTime.ACTIONS, DebugWorld.ACTIONS, DebugDiplo.ACTIONS, DebugArc.ACTIONS, DebugMedia.ACTIONS][page]
 
 func toggle_pos():
 	var v = get_viewport_rect().size
@@ -41,11 +44,17 @@ func toggle_pos():
 
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 95 + (i / 5) * 48, 150, 44)
+	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 95 + (i / 5) * 44, 150, 40)
 
 func run(id):
 	if Areas.away() and (id in HOME_ONLY or (id.begins_with("d_") and id != "d_back")):
 		Travel.go(main, Areas.HOME)
+	if id.begins_with("s_") and id.length() > 2 and DebugArc.has(id):
+		DebugArc.run(self, id)
+		return
+	if id.begins_with("m_"):
+		DebugMedia.run(self, id)
+		return
 	if id.begins_with("a_"):
 		DebugDiplo.run(self, id)
 		return
@@ -65,6 +74,8 @@ func run(id):
 		DebugTime.run(self, id)
 		return
 	match id:
+		"arcpage": page = 7
+		"mediapage": page = 8
 		"worldpage": page = 5
 		"diplopage": page = 6
 		"timepage": page = 4
@@ -232,8 +243,15 @@ func make_old_save(version):
 		# Kalender dan cuaca baru ada sejak v14.
 		if version < 14:
 			for key in ["cal_start", "weather", "forecast"]: old.erase(key)
-		# Diplomasi baru ada sejak v16.
-		old.erase("diplo")
+		# Pilihan cerita baru ada sejak v17, diplomasi sejak v16.
+		old.erase("arc")
+		if old.area == "rift":
+			old.area = "village"
+			old.pos = [0, 60]
+			old.enemies = []
+		old.areas.erase("rift")
+		old.visited.erase("rift")
+		if version < 16: old.erase("diplo")
 		# Wilayah dan boss baru ada sejak v15.
 		if version < 15:
 			for key in ["area", "areas", "visited", "boss"]: old.erase(key)
@@ -314,4 +332,4 @@ func _draw():
 	for i in actions().size():
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
-		draw_string(font, r.position + Vector2(0,29), actions()[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)
+		draw_string(font, r.position + Vector2(0,26), actions()[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)

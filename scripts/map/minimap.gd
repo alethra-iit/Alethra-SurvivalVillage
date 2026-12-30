@@ -31,6 +31,7 @@ static func paint(hud: Node2D, view: Vector2, ins: Vector4, main) -> void:
 		elif Game.buildings.has(t.k): hud.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color("c9a06a"))
 		else: hud.draw_rect(Rect2(p, Vector2(1.5, 1.5)), Color(0, 0, 0, 0.45))
 	for e in d.exits:
+		if not Areas.Arc.exit_open(e): continue
 		var r := Areas.rect(e.rect)
 		var from: Vector2 = at.call(r.position)
 		var to: Vector2 = at.call(r.end)

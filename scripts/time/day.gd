@@ -7,6 +7,7 @@ const Village = preload("res://scripts/village_system.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
+const Arc = preload("res://scripts/story/arc.gd")
 const AwayRaid = preload("res://scripts/defense/away.gd")
 
 static func next() -> void:
@@ -21,6 +22,7 @@ static func next() -> void:
 	Farming.daily_produce()
 	Village.daily_update()
 	Diplomacy.daily()
+	Arc.daily()
 	if Calendar.season_index() != old_season:
 		Game.msg = "Musim %s tiba. %s" % [Calendar.season().name, Calendar.season().desc]
 

@@ -19,7 +19,7 @@ func _ready():
 	board.draw.connect(func():
 		for id in Game.areas:
 			for e in Game.areas[id].exits:
-				board.draw_line(_center(id), _center(e.to), Color("c9a86a"), 5))
+				if shown(id) and shown(e.to): board.draw_line(_center(id), _center(e.to), Color("c9a86a"), 5))
 	for id in Game.areas:
 		var d: Dictionary = Game.areas[id]
 		var label := str(d.name)
@@ -36,6 +36,7 @@ func _ready():
 		style.set_corner_radius_all(8)
 		for state in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(state, style)
 		b.position = _center(id) - NODE / 2
+		b.visible = shown(id)
 		buttons[id] = b
 		board.add_child(b)
 	info = W.label("", 14, 760)
@@ -47,6 +48,10 @@ func _ready():
 	add_child(close)
 	pick(picked)
 
+# Wilayah tersembunyi (Retakan) baru tampil setelah terbuka atau pernah dikunjungi.
+static func shown(id: String) -> bool:
+	return not Game.areas[id].get("hidden", false) or Areas.Arc.rift_open() or Game.s.visited.get(id, false)
+
 func _center(id: String) -> Vector2:
 	return Vector2(Game.areas[id].map[0], Game.areas[id].map[1])
 
@@ -57,12 +62,14 @@ func pick(id: String) -> void:
 static func describe(id: String) -> String:
 	var d: Dictionary = Game.areas[id]
 	var out := "%s: %s" % [d.name, d.desc]
-	var links: Array = d.exits.map(func(e): return Game.areas[e.to].name)
+	var links: Array = d.exits.filter(Areas.Arc.exit_open).map(func(e): return Game.areas[e.to].name)
 	out += "\nTersambung ke: " + ", ".join(links)
 	if d.has("settlement"):
 		var town: String = d.settlement
 		out += "\nReputasi: %s (%d) · %s" % [Diplomacy.level_name(town), Diplomacy.rep(town), Diplomacy.status(town)]
-	if d.has("boss"):
+	if d.has("boss") and d.boss.get("story", false):
+		out += "\nBoss terakhir: %s — %s" % [Game.monsters[d.boss.k].name, "sudah runtuh" if Areas.Arc.slain() else "menunggu"]
+	elif d.has("boss"):
 		var left := int(Game.s.boss.ready_day) - int(Game.s.day)
 		out += "\nBoss: %s — %s (dikalahkan %d kali)" % [Game.monsters[d.boss.k].name,
 			"siap dilawan" if left <= 0 else "muncul lagi dalam %d hari" % left, int(Game.s.boss.kills)]

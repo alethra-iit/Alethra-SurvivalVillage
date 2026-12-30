@@ -1,7 +1,9 @@
 extends RefCounted
+const Sprites = preload("res://scripts/art/sprites.gd")
 # Penduduk berprofesi Penjaga: berjaga di gerbang/menara dan menyerang monster.
 # Monster tidak sengaja mengincar penjaga, tetapi melukai penjaga yang menempel.
 # Posisi hanya saat berjalan; HP dan status terluka disimpan pada data penduduk.
+const Arc = preload("res://scripts/story/arc.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 var spots := {}  # indeks penduduk -> Vector2
 var cooldown := {}
@@ -17,7 +19,7 @@ static func damage(resident: Dictionary) -> float:
 	var base := float(Game.guards.damage) + float(Game.guards.damage_per_village_level) * (int(Game.s.village_level) - 1)
 	# Happiness 75 = kekuatan normal.
 	return base * (0.5 + float(resident.get("happiness", 75)) / 150.0) \
-		* (1.0 + Skills.bonus("guard_dmg")) * Skills.rally_power()
+		* (1.0 + Skills.bonus("guard_dmg") + Arc.total("guard_dmg")) * Skills.rally_power()
 
 static func indices() -> Array:
 	return range(Game.s.residents.size()).filter(func(i): return Game.s.residents[i].get("profession", "") == "guard")
@@ -98,9 +100,8 @@ func draw(w: Node2D) -> void:
 			w.draw_circle(at + Vector2(14, 0), 5, Color("e9bd8c"))
 			w.draw_string(font, at + Vector2(-20, -10), "%s (terluka)" % resident.name, HORIZONTAL_ALIGNMENT_LEFT, 120, 10, Color("ffb0a0"))
 			continue
-		w.draw_rect(Rect2(at + Vector2(-6, -3), Vector2(12, 14)), Color("e65a5a"))
-		w.draw_circle(at + Vector2(0, -9), 6.0, Color("e9bd8c"))
-		w.draw_rect(Rect2(at + Vector2(-7, -17), Vector2(14, 6)), Color("aab4c0"))
+		var m := Sprites.motion("guard%d" % i, at)
+		Sprites.human(w, at, m[0], m[1], Color("e65a5a"), Color("aab4c0"), 1.6)
 		w.draw_line(at + Vector2(9, 12), at + Vector2(9, -20), Color("a9713f"), 2)
 		w.draw_colored_polygon([at + Vector2(9, -27), at + Vector2(5, -19), at + Vector2(13, -19)], Color("dfe3ea"))
 		var hp := float(resident.get("hp", max_hp()))

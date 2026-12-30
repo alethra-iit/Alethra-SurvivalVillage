@@ -27,6 +27,10 @@ static func fill(main, id: String) -> void:
 						_place(main, "house")
 					Game.s.residents.append({"id":Time.get_ticks_msec() + k, "name":Game.villagers.names[Game.s.residents.size() % Game.villagers.names.size()],
 						"profession":"guard" if o.type == "guard" else "farmer", "happiness":75, "activity":"idle"})
+			"slain":
+				if o.target == "rift_lord": Game.s.arc.slain = true
+				else: Game.s.boss.kills = maxi(int(Game.s.boss.kills), int(o.n))
+			"vlevel": Game.s.village_level = maxi(int(Game.s.village_level), int(o.n))
 			_: Game.s.quests[id].p[i] = int(o.n)
 
 static func _place(main, kind: String) -> void:

@@ -7,6 +7,7 @@ const Relations = preload("res://scripts/npc/relations.gd")
 const Village = preload("res://scripts/village_system.gd")
 const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
+const Arc = preload("res://scripts/story/arc.gd")
 const EVENTS = ["talk", "kill", "crop", "sell", "raid", "trade"]
 
 static func entry(id: String) -> Dictionary:
@@ -54,6 +55,12 @@ static func value(id: String, i: int) -> int:
 			for t in Game.s.things:
 				if not Game.buildings.has(t.k) or not BuildingSystem.working(t): continue
 				if t.k == o.target or (o.target == "segment" and BuildingSystem.is_segment(t.k)): n += 1
+		"slain":
+			# Dibaca dari keadaan, jadi kemenangan sebelum misi diterima tetap dihitung.
+			if o.target == "rift_lord": n = 1 if Arc.slain() else 0
+			else: n = int(Game.s.boss.kills)
+		"vlevel":
+			n = int(Game.s.village_level)
 		"recruit":
 			n = Game.s.residents.size()
 		"guard":
@@ -81,9 +88,12 @@ static func event(type: String, target := "", amount := 1) -> void:
 		if not was and is_ready(id):
 			Game.msg = "Misi siap dilaporkan: " + Game.quests[id].name
 
-static func turn_in(id: String) -> bool:
+# Misi dengan pilihan (data/story.json) hanya bisa diserahkan bersama "choice".
+static func turn_in(id: String, choice := "") -> bool:
 	if not is_ready(id): return false
 	var q: Dictionary = Game.quests[id]
+	var option := Arc.option(id, choice)
+	if not Arc.choices_of(id).is_empty() and (option.is_empty() or Arc.choice_problem(option) != ""): return false
 	for o in q.objectives:
 		if o.type == "give": Game.add(o.target, -int(o.n))
 	var e: Dictionary = Game.s.quests[id]
@@ -98,6 +108,11 @@ static func turn_in(id: String) -> bool:
 	Relations.add(q.turn_in, int(r.rel))
 	var reps: Dictionary = r.get("rep", {})
 	for town in reps: Diplomacy.change_rep(town, int(reps[town]))
+	if not option.is_empty():
+		Arc.choose(id, choice)
+		var swing: Dictionary = option.get("rep", {})
+		for town in swing: Diplomacy.change_rep(town, int(swing[town]))
+		if option.get("peace", false): Game.s.diplo.peace = true
 	if q.get("sets_flag", "") == "peace": Game.s.diplo.peace = true
 	if int(r.village_xp) > 0: Village.add_xp(int(r.village_xp))
 	Game.gain(int(r.xp))

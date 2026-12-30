@@ -32,6 +32,7 @@ var schedules = _json("schedules")
 var areas = _json("areas")
 var fishing = _json("fishing")
 var settlements = _json("settlements")
+var story = _json("story")
 var s = {}
 var slot = 1  # slot pilihan untuk SIMPAN/MUAT
 var active = 0  # slot milik permainan berjalan (tujuan autosave), 0 = tidak ada
@@ -54,7 +55,7 @@ func base_state():
 		"skills":{},"skill_points":0,"mp":-1.0,"cooldowns":{},"buffs":{},
 		"cal_start":1,"weather":"cerah","forecast":"cerah",
 		"area":"village","areas":{},"visited":{"village":true},"boss":{"kills":0,"ready_day":1},
-		"diplo":Diplomacy.blank()}
+		"diplo":Diplomacy.blank(),"arc":{"choices":{}, "slain":false}}
 
 func fresh():
 	s = base_state()

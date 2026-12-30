@@ -1,6 +1,7 @@
 extends RefCounted
 # Raid saat pemain berada di wilayah lain sampai pagi: menara dan penjaga bertahan
 # sendiri. Tanpa hadiah; bila pertahanan kurang, beberapa bangunan rusak.
+const Arc = preload("res://scripts/story/arc.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
 const Towers = preload("res://scripts/defense/towers.gd")
@@ -34,7 +35,7 @@ static func threat(level: int) -> float:
 		if int(Game.s.day) < int(row.get("min_day", 1)): continue
 		hp += float(Game.monsters[row.k].hp) * float(row.weight)
 		weight += float(row.weight)
-	return int(p.waves) * int(p.per_wave) * hp / maxf(1.0, weight) * float(p.hp) * Diplomacy.raid_mult() / SECONDS
+	return int(p.waves) * int(p.per_wave) * hp / maxf(1.0, weight) * float(p.hp) * Diplomacy.raid_mult() * Arc.raid_mult() / SECONDS
 
 # Dipanggil sebelum hari berganti.
 static func settle() -> void:
