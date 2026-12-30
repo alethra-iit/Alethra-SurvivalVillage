@@ -16,9 +16,10 @@ extends RefCounted
 # v15 = wilayah aktif, isi wilayah, wilayah yang dikunjungi, dan boss. Data v14 tidak diubah.
 # v16 = reputasi, perjanjian, pasar desa lain. Sumber daya yang menutupi pintu baru dipindah.
 # v17 = pilihan cerita dan boss terakhir. Sumber daya yang menutupi pintu Retakan dipindah.
-const VERSION = 17
+const VERSION = 18
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
+const Drops = preload("res://scripts/drops.gd")
 const Story = preload("res://scripts/quest/story_save.gd")
 const SkillSave = preload("res://scripts/skills/skill_save.gd")
 const TimeSave = preload("res://scripts/time/time_save.gd")
@@ -94,9 +95,12 @@ static func migrate(d, defaults) -> Dictionary:
 	if version < 15: AreaSave.reset(d)
 	if version < 16: DiploSave.reset(d)
 	if version < 17: ArcSave.reset(d)
+	if version < 18: d.drops = []
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
+	_drop_legs(d)
+	Drops.clean(d, defaults.inv)
 	if not d.get("residents") is Array: d.residents = []
 	# JSON membaca semua angka sebagai float; dulu nilai ini ikut ter-reset tiap dimuat.
 	d.village_level = maxi(1, _number(d.get("village_level"), 1))
@@ -110,6 +114,15 @@ static func migrate(d, defaults) -> Dictionary:
 	DiploSave.clean(d)
 	ArcSave.clean(d)
 	return d
+
+# Slot celana sudah dihapus: celana milik save lama dibuang, bahannya dikembalikan.
+static func _drop_legs(d):
+	var refund = {"leather_pants":{"leather":5}, "stone_greaves":{"stone":14, "leather":2}}
+	for item in d.equip.values() + d.gear:
+		if item is Dictionary and refund.has(item.get("id")):
+			for k in refund[item.id]: d.inv[k] = int(d.inv.get(k, 0)) + refund[item.id][k]
+	d.equip.erase("legs")
+	d.gear = d.gear.filter(func(i): return not (i is Dictionary and refund.has(i.get("id"))))
 
 static func _number(value, fallback: int) -> int:
 	return int(value) if value is float or value is int else fallback

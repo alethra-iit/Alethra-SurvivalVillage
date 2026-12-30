@@ -99,7 +99,7 @@ func hurt(n):
 		active = false
 		visible = false
 		Game.gain(roundi(int(d.xp) * Arc.xp_mult()))
-		Loot.give(kind)
+		Loot.give(kind, position)
 		Quests.event("kill", kind)
 		return
 	aggro = 4.0

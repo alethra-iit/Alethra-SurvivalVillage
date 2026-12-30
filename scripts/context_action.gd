@@ -8,7 +8,7 @@ const Fishing = preload("res://scripts/fishing/fishing.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const HAND := 2
 const HAMMER := 3
-const BUILD := 5
+const PLACE := 15  # palu saja
 const BITE := 6
 const CHAT := 10
 const WATER := 11
@@ -24,7 +24,7 @@ static func plan(main) -> Dictionary:
 	# Memancing dan memasang bangunan yang sedang berjalan selalu didahulukan.
 	if main.fishing.state != "":
 		return _cell(BITE, main.use) if main.fishing.state == "bite" else _item(Game.fishing.rod, main.use)
-	if main.world.selected_build_id() != "": return _cell(BUILD, main.use)
+	if main.world.selected_build_id() != "": return _cell(PLACE, main.use)
 	var sel: String = main.selected_item()
 	if sel == "": return _auto(main)
 	# Makanan/minuman: AKSI selalu memakannya.
@@ -77,9 +77,9 @@ static func _farm(main, plot: Dictionary, sel: String) -> Dictionary:
 # Tanpa slot disorot: perilaku AKSI yang lama, ikonnya menyesuaikan sasaran.
 static func _auto(main) -> Dictionary:
 	var at: Vector2 = main.player.position
+	if main.talk_first(): return _cell(CHAT, main.use)
 	var t = main.world.nearest(at, REACH)
 	if t == null:
-		if main.world.npcs.nearest(at) != "": return _cell(CHAT, main.use)
 		if Fishing.available(at): return _item(Game.fishing.rod, main.use)
 	elif t.get("ruined", false):
 		return _cell(HAMMER, main.use)

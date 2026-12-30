@@ -37,6 +37,12 @@ func swing():
 func think(e, sec):
 	for i in int(sec * 20): e.tick(0.05, p, main.world)
 
+func loot():
+	for i in 3:
+		for d in main.Drops.here():
+			main.player.position = Vector2(d.x, d.y)
+			main.Drops.tick(main, 1.0)
+
 func _ready():
 	Save.dir = "user://smoke/"
 	DirAccess.make_dir_recursive_absolute(Save.dir)
@@ -155,12 +161,28 @@ func _ready():
 	# Tabel jatuhan
 	main.enemies.clear()
 	Game.s.inv.bone = 0
+	Game.s.drops = []
 	foe("skeleton", Vector2(900, 0)).hurt(999)
+	check(Game.s.inv.bone == 0 and not Game.s.drops.is_empty(), "jatuhan ada di tanah dulu")
+	loot()
 	check(Game.s.inv.bone >= 1 and Game.s.inv.bone <= 2, "tulang")
 	var leather = Items.count("leather")
 	var orc = foe("orc", Vector2(900, 0))
 	orc.hurt(999)
 	orc.hurt(999)
+	loot()
+	check(Game.s.drops.is_empty(), "jatuhan terambil")
+	Game.s.drops = []
+	var room: int = Game.inventory_used()
+	Game.s.inv.wood += Game.storage_capacity() - room
+	main.Drops.add("stone", 3, main.player.position)
+	loot()
+	check(main.Drops.here().size() == 1, "gudang penuh: tetap di tanah")
+	Game.s.inv.wood -= Game.storage_capacity() - room
+	loot()
+	check(main.Drops.here().is_empty(), "terambil setelah ada ruang")
+	var saved = load("res://scripts/save.gd").migrate({"version":17, "inv":{}, "things":[]}, Game.base_state())
+	check(int(saved.version) == 18 and saved.drops.is_empty(), "migrasi v17")
 	check(Items.count("leather") - leather in [2, 3], "jatuhan orc sekali")
 
 	# Senjata bertingkat

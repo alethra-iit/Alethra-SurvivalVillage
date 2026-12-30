@@ -13,8 +13,6 @@
 "stone_helm":{"name":"Helm Batu","slot":"head","rarity":"tidak_biasa","desc":"Melindungi kepala.","stats":{"def":3}},
 "leather_armor":{"name":"Baju Kulit","slot":"body","rarity":"biasa","desc":"Lentur, mudah bergerak.","stats":{"def":3,"dex":2}},
 "stone_armor":{"name":"Zirah Batu","slot":"body","rarity":"langka","desc":"Pertahanan tertinggi.","stats":{"def":6,"vit":1}},
-"leather_pants":{"name":"Celana Kulit","slot":"legs","rarity":"biasa","desc":"Celana tebal.","stats":{"def":2,"end":1}},
-"stone_greaves":{"name":"Pelindung Kaki","slot":"legs","rarity":"tidak_biasa","desc":"Lempeng batu.","stats":{"def":3}},
 "leather_boots":{"name":"Sepatu Kulit","slot":"feet","rarity":"biasa","desc":"Langkah lebih ringan.","stats":{"def":1,"dex":2}},
 "wood_clogs":{"name":"Bakiak Kayu","slot":"feet","rarity":"biasa","desc":"Kuat dipakai lama.","stats":{"def":1,"end":2}},
 "wood_charm":{"name":"Jimat Kayu","slot":"accessory","rarity":"tidak_biasa","desc":"Konon membawa untung.","stats":{"luk":3}},

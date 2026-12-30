@@ -1,4 +1,4 @@
-# Survival Village (v1.18.1)
+# Survival Village (v1.19.3)
 Game bertahan hidup dan membangun desa untuk Android (landscape), Godot 4.4.1, GDScript.
 Berbahasa Indonesia. Tanpa internet, iklan, atau pembelian.
 
@@ -37,8 +37,8 @@ Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, M Desa, 1-4 quick slot, L 
   bongkar (refund 50%), atau AKSI untuk memperbaiki. Puing bisa dibangun ulang.
 - **Gudang**: kapasitas dasar 500, Gudang +200 per level. Item lama yang melebihi tidak dihapus.
 - **Ladang dan ternak**: Cangkul, tanam, siram; pupuk untuk kualitas Unggul. Kandang panen harian.
-- **Crafting**: Workbench, Pandai Besi, Dapur (tombol RESEP). Perlengkapan lain di KARAKTER > Tempa.
-- **Karakter**: 9 slot, 3 poin atribut per level. Skill: 1 poin per level, tombol ability di atas quick slot.
+- **Crafting**: Workbench, Pandai Besi, Dapur (tombol RESEP). Perlengkapan lain di KARAKTER > Skill > Tempa.
+- **Karakter**: 8 slot, 3 poin atribut per level. Skill: 1 poin per level, tombol ability di atas quick slot.
 - **Senjata**: pedang (cepat, lebar), tombak (panjang, menembus), busur (butuh Panah).
 - **Desa** (DESA): rekrut penduduk (butuh Rumah), tugaskan profesi. Makanan habis harian.
 - **Raid**: malam hari, didahului peringatan arah. Tembok, gerbang, menara, dan penjaga membantu.
@@ -97,4 +97,4 @@ Lihat `assets/LICENSES.md`.
 - AKSI memakai isi slot yang disorot (makan, tebang, tambang, cangkul, tanam, pupuk, pancing); tanpa sorotan, mengikuti benda di dekat pemain.
 - Ikon SERANG mengikuti senjata di Tangan Utama: kepalan, pedang, tombak, atau busur.
 - Pedang pertama ditempa di Workbench atau Pandai Besi; peningkatannya hanya di Pandai Besi (`forge_at`/`upgrade_at` di `data/recipes.json`).
-- TAS ada di kiri quick slot. Slot abu-abu di kanan khusus senjata: tekan untuk ganti senjata; bila tidak ada cadangan, membuka KARAKTER.
+- TAS ada di kiri quick slot. Slot abu-abu di kanan khusus senjata: tekan untuk menukar Tangan Utama dengan senjata di Tangan Kedua (tidak berfungsi bila kosong atau berisi perisai).

@@ -16,7 +16,7 @@ const Minimap = preload("res://scripts/map/minimap.gd")
 const ContextAction = preload("res://scripts/context_action.gd")
 const ICON_SHEET = preload("res://assets/sprites/hud.png")
 # Tombol bergambar (urutan sel hud.png); tombol lain tetap memakai label.
-const ICONS := {"attack": 0, "dodge": 1, "use": 2, "build": 5, "bag": 12}
+const ICONS := {"attack": 0, "dodge": 1, "use": 2, "build": 5, "bag": 12, "rotate": 14}
 # Ikon SERANG mengikuti senjata di Tangan Utama.
 const WEAPON_ICONS := {"fist": 7, "sword": 0, "spear": 8, "bow": 9}
 var stick = Vector2.ZERO
@@ -29,12 +29,11 @@ func at(id): return Layout.pos(id, get_viewport_rect().size, ins)
 
 func quick_at(i): return Layout.quick_pos(i, get_viewport_rect().size, ins)
 
-# PUTAR hanya saat memasang bangunan; BICARA di dekat NPC; TIDUR sore di dekat tempat tidur.
+# PUTAR hanya saat memasang bangunan; TIDUR sore di dekat tempat tidur.
 func shown(id) -> bool:
 	var m = get_parent().get_parent()
 	if id == "build": return not Areas.away()
 	if id == "rotate": return m.world.selected_build_id() != ""
-	if id == "talk": return m.world.npcs.nearest(m.player.position) != ""
 	if id == "sleep": return Sleep.offered(m.player.position)
 	return true
 
@@ -103,6 +102,7 @@ func _draw():
 			var side := 48.0
 			var cell: int = ICONS[id]
 			if id == "attack": cell = WEAPON_ICONS.get(Game.Gear.weapon_type(), 7)
+			elif id == "build" and m.world.selected_build_id() != "": cell = 13  # X: batal
 			elif id == "use":
 				var plan := ContextAction.plan(m)
 				if plan.has("item"):
@@ -113,18 +113,18 @@ func _draw():
 			continue
 		var label: String = b[0]
 		var size := 17 if r.size.y > 50 else 13
+		if id == "char": size = 12  # tombol sempit
 		draw_string(ThemeDB.fallback_font, Vector2(r.position.x, r.get_center().y + size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, size)
 	for i in Layout.QUICK_N: _draw_quick(i)
 	_draw_weapon()
 	# Tanda kuning di sudut: ada poin skill atau atribut yang belum dipakai.
-	for mark in [["skills", Game.s.skill_points], ["char", Game.s.points]]:
+	for mark in [["char", Game.s.points + Game.s.skill_points]]:
 		if int(mark[1]) > 0:
 			var corner := Layout.rect(mark[0], v, ins)
 			UI.panel(self, Layout.square(Vector2(corner.end.x - 3, corner.position.y + 3), 6), Color("ffd94a"))
 	var o = Vector2(ins.x + 10, ins.y)
-	# Status di kanan peta: tepi atas dan bawahnya sejajar dengan peta, tanpa latar.
-	var map := Layout.map_rect(v, ins)
-	var st := Vector2(map.end.x + 6, map.position.y)
+	# Status di kanan tombol KARAKTER, tanpa latar.
+	var st := Vector2(Layout.rect("char", v, ins).end.x + 6, ins.y + 8)
 	_bar(st, 16, Game.s.hp / float(Game.max_hp()), Color("c93c3c"), "HP %d/%d" % [int(Game.s.hp), Game.max_hp()])
 	_bar(st + Vector2(0, 18), 13, m.player.stamina / Game.max_stamina(), Color("3f9e4a"), "Tenaga %d" % int(m.player.stamina))
 	_bar(st + Vector2(0, 33), 13, Game.s.mp / float(Game.max_mp()), Color("3f7fd6"), "MP %d/%d" % [int(Game.s.mp), int(Game.max_mp())])

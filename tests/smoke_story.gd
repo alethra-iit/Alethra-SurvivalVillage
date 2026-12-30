@@ -171,7 +171,7 @@ func migration() -> void:
 	old.version = 16
 	old.erase("arc")
 	var d := Save.migrate(JSON.parse_string(JSON.stringify(old)), Game.base_state())
-	check(d.version == 17 and d.arc.choices.is_empty() and not d.arc.slain, "migrasi v16")
+	check(d.version == Save.VERSION and d.arc.choices.is_empty() and not d.arc.slain, "migrasi v16")
 	check(d.areas.cave.things.size() == count and not Areas.near_passage(Vector2(d.areas.cave.things[0].x, d.areas.cave.things[0].y), 100.0, "cave"), "pintu Gua bersih")
 	var bad: Dictionary = Game.base_state()
 	bad.arc = {"choices":{"water":"api", "heart":"segel", "x":1}, "slain":"ya"}

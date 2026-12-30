@@ -9,10 +9,10 @@ const Character = preload("res://scripts/character/screen.gd")
 const CraftScreen = preload("res://scripts/crafting/screen.gd")
 const FarmScreen = preload("res://scripts/farm_screen.gd")
 const BuildingScreen = preload("res://scripts/building_screen.gd")
+const BuildPicker = preload("res://scripts/build_picker.gd")
 const VillageScreen = preload("res://scripts/village_screen.gd")
 const DialogScreen = preload("res://scripts/npc/dialog_screen.gd")
 const QuestScreen = preload("res://scripts/quest/screen.gd")
-const SkillScreen = preload("res://scripts/skills/screen.gd")
 const CalendarScreen = preload("res://scripts/time/calendar_screen.gd")
 const SleepScreen = preload("res://scripts/time/sleep_screen.gd")
 const ShopScreen = preload("res://scripts/shop/screen.gd")
@@ -40,6 +40,7 @@ var shop_screen
 var skill_screen
 var calendar_screen
 var map_screen
+var build_picker
 var market_screen
 var diplo_screen
 var journal_screen
@@ -104,7 +105,8 @@ func open_bag():
 func open_character():
 	from_pause = false
 	show_screen("char", "KARAKTER", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Color("12161c")
+	box.get_child(0).add_theme_color_override("font_color", Character.Style.GOLD)
 	Game.msg = ""
 	character = Character.new()
 	character.main = main
@@ -135,12 +137,14 @@ func open_farm(plot: Dictionary):
 func open_build_menu():
 	Game.msg = ""
 	from_pause = false
-	show_screen("buildings", "BANGUNAN", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
-	building_screen = BuildingScreen.new()
-	building_screen.main = main
-	building_screen.mode = "build"
-	box.add_child(building_screen)
+	show_screen("buildings", "", close, false)
+	for c in box.get_children():  # popup punya judul sendiri
+		box.remove_child(c)
+		c.queue_free()
+	shade.color = Color(0, 0, 0, 0.35)
+	build_picker = BuildPicker.new()
+	build_picker.main = main
+	box.add_child(build_picker)
 
 func open_village():
 	Game.msg = ""
@@ -158,7 +162,6 @@ func open_building(thing: Dictionary):
 	shade.color = Color(0.04, 0.08, 0.05, 0.97)
 	building_screen = BuildingScreen.new()
 	building_screen.main = main
-	building_screen.mode = "manage"
 	building_screen.building = thing
 	box.add_child(building_screen)
 
@@ -203,9 +206,10 @@ func open_journal():
 	Game.msg = ""
 	journal_screen = _panel("journal", "JURNAL CERITA", JournalScreen.new())
 
+# Skill kini tab di layar Karakter.
 func open_skills():
-	Game.msg = ""
-	skill_screen = _panel("skills", "SKILL", SkillScreen.new())
+	Character.tab = "skill"
+	open_character()
 
 func open_calendar():
 	Game.msg = ""
@@ -254,6 +258,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "skills" or e.keycode == KEY_N and screen == "calendar" or e.keycode == KEY_G and screen == "map"):
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "char" and Character.tab == "skill" or e.keycode == KEY_N and screen == "calendar" or e.keycode == KEY_G and screen == "map"):
 		get_viewport().set_input_as_handled()
 		close()

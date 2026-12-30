@@ -51,7 +51,7 @@ func base_state():
 	var stats = {}
 	for k in attributes: stats[k] = 0
 	return {"version":Save.VERSION,"pos":[0,60],"hp":100,"lvl":1,"xp":0,"equip":equip,"gear":[],"depleted":[],"stats":stats,"points":0,"day":1,"t":0.1,
-		"inv":inv,"quick":["food","","",""],"things":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"},
+		"inv":inv,"quick":["food","","",""],"things":[],"drops":[],"enemies":[],"raid_day":0,"spawn_timer":0.0,"saved_at":0,"residents":[],"village_level":1,"village_xp":0,"raid":{"phase":"none"},
 		"coins":int(shop.start_coins),"npcs":{},"quests":{},"tracked":"",
 		"skills":{},"skill_points":0,"mp":-1.0,"cooldowns":{},"buffs":{},
 		"cal_start":1,"weather":"cerah","forecast":"cerah",

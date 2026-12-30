@@ -188,6 +188,7 @@ func boss() -> void:
 	Game.s.inv.wood = Game.storage_capacity()
 	var coins := int(Game.s.coins)
 	main.enemies.boss().hurt(99999)
+	loot()
 	await frames(3)
 	check(Game.count("crystal_heart") == 1 and int(Game.s.coins) == coins + 100 and int(Game.s.boss.kills) == 1, "hadiah boss")
 	check(main.enemies.boss() == null, "boss tidak langsung muncul lagi")
@@ -253,6 +254,12 @@ func ui() -> void:
 	for id in ["forest", "lake", "cave", "mountain", "village"]:
 		Travel.go(main, id)
 		await frames(5)
+
+func loot():
+	for i in 3:
+		for d in main.Drops.here():
+			main.player.position = Vector2(d.x, d.y)
+			main.Drops.tick(main, 1.0)
 
 func _ready():
 	Save.dir = "user://smoke_world/"

@@ -52,5 +52,24 @@ func _ready():
     check(int(migrated.version) == Save.VERSION and int(migrated.inv.wood) == 500, "migrasi v8 dan item lama terjaga")
     check(not migrated.things[0].get("under_construction", true), "bangunan lama langsung selesai")
     check(main.menu != null, "menu tetap aktif")
+    main.menu.open_build_menu()
+    await get_tree().process_frame
+    var picker = main.menu.build_picker
+    check(picker.cells.size() == Game.buildings.size(), "semua bangunan ada di popup")
+    check(picker.get_global_rect().size.x <= 960 and picker.cells.house.get_parent().get_child_count() <= picker.cells.house.get_parent().columns * 2, "popup 2 baris muat di layar")
+    for id in Game.buildings:
+        var cost: Dictionary = Game.buildings[id].cost
+        var enough = cost.keys().all(func(k): return Game.count(k) >= int(cost[k]))
+        check((picker.cells[id].modulate == Color.WHITE) == enough, "redup sesuai bahan: " + id)
+    picker.cells.house.pressed.emit()
+    check(main.world.selected_build_id() == "house" and not main.menu.visible, "ketuk kotak memilih bangunan")
+    main.menu.open_build_menu()
+    main.menu.build_picker.cancel()
+    check(main.world.selected_build_id() == "" and not main.menu.visible, "batal popup")
+    BuildingSystem.begin_build(main.world, "house")
+    check(main.ContextAction.plan(main).cell == 15, "AKSI berikon palu saat membangun")
+    main.act("build")
+    check(main.world.selected_build_id() == "" and not main.menu.visible, "tombol X membatalkan")
+    main.act("build")
     print("SMOKE BUILDINGS OK" if fails == 0 else "SMOKE BUILDINGS GAGAL: %d" % fails)
     get_tree().quit(0 if fails == 0 else 1)

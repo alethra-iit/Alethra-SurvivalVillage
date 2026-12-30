@@ -10,6 +10,7 @@ const AreaArt = preload("res://scripts/areas/art.gd")
 const TownArt = preload("res://scripts/diplomacy/art.gd")
 const Solid = preload("res://scripts/world/solid.gd")
 const Village = preload("res://scripts/village_system.gd")
+const Drops = preload("res://scripts/drops.gd")
 const STRUCTURES = preload("res://assets/sprites/structures.png")
 
 # Bangunan yang digambar lewat kode; sisanya memakai sprite di props.png.
@@ -123,6 +124,9 @@ static func build(w: Node2D) -> void:
 				w.place_item(walk.x, walk.y, func(c):
 					var m := Sprites.walk("home%d" % int(p.x * 7 + p.y), walk)
 					Sprites.human(c, walk, m[0], m[1], Color("c9a070"), null, 1.3))
+	for d in Drops.here():
+		if view.has_point(Vector2(d.x, d.y)):
+			w.place_item(d.x, d.y, func(c): Drops.paint(c, d))
 	# Bibit (dan pohon yang belum bisa muncul karena tempatnya terisi). Tidak padat.
 	for d in Areas.depleted():
 		var p := Vector2(d.x, d.y)

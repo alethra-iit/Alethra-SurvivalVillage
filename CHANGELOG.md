@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.19.3 - Tombol KARAKTER tegak
+- KARAKTER kini tegak (66x106), mengisi setengah kiri bekas kotak peta.
+
+## 1.19.2 - Tata letak HUD
+- Peta pindah ke pojok kanan atas; tombol menu bergeser ke kirinya.
+- KARAKTER mengisi setengah atas bekas kotak peta.
+
+## 1.19.1 - Item jatuh lebih kecil
+- Sprite item jatuh dan bayangannya diperkecil 25% (32 -> 24 piksel).
+
+## 1.19.0 - Item jatuh
+- Jatuhan monster kini muncul di tanah dan diambil dengan mendekatinya; tidak lagi langsung masuk tas.
+- Sprite jatuh untuk semua item (`tools/make_drops.py`, `assets/sprites/drops.png`).
+- Gudang penuh: item tetap di tanah (jatuhan boss tetap bisa diambil).
+- Save versi 18 (menyimpan item di tanah); save lama dimigrasi otomatis.
+- Debug: "Jatuhkan semua item".
+
+## 1.18.6 - Ikon tombol saat membangun
+- AKSI berikon palu saat memasang bangunan.
+- BANGUN menjadi X untuk membatalkan; PUTAR berikon panah putar.
+
+## 1.18.5 - Kotak bangunan diredupkan
+- Di popup BANGUN, bangunan yang bahannya kurang ditampilkan redup.
+
+## 1.18.4 - Popup pilih bangunan
+- BANGUN membuka popup grid 2 baris bergambar dengan biaya (merah bila bahan kurang), menggantikan daftar layar penuh.
+- Ketuk bangunan untuk memilih; ketuk di luar popup atau X untuk batal.
+
+## 1.18.3 - Tombol BICARA dihapus
+- Bicara lewat AKSI. Bila NPC dan bangunan/sumber daya sama-sama dekat, yang terdekat didahulukan.
+- Tombol TIDUR pindah ke bekas tempat BICARA.
+
+## 1.18.2 - Pemain hidup di menu Perlengkapan
+- Gambar ksatria diganti sprite pemain (`tools/make_doll.py`): diam di tempat, bernapas, berkedip,
+  dan acak menengok, melambai, meregang, atau menggaruk kepala.
+- Perlengkapan yang dipakai belum mengubah tampilan sprite. Data save tidak diubah.
+
+## Senjata cadangan di Tangan Kedua
+- Tangan Kedua bisa diisi perisai atau senjata; Tangan Utama hanya senjata.
+- Tombol senjata di game menukar Tangan Utama dan Tangan Kedua, hanya bila Tangan Kedua berisi senjata.
+- Bonus senjata cadangan tidak dihitung sampai dipakai di Tangan Utama.
+
+## Menu Karakter baru
+- Tampilan mengikuti `referensi/acuan_menu_karakter.png`: ksatria dengan 8 kotak slot (aset: `tools/make_char_ui.py`).
+- Tab Tempa diganti tab Skill. Tempa menjadi kategori Skill, di antara Crafting dan Village.
+- Tombol SKILL di layar game dihapus (tombol L tetap membuka tab Skill).
+
+## Slot celana dihapus
+- Menu Karakter kini 8 slot; slot Kaki (celana) dihapus, slot Telapak (sepatu) tetap.
+- Celana Kulit dan Pelindung Kaki tidak bisa ditempa lagi. Milik save lama dibuang dan bahannya dikembalikan.
+
 ## Art tahap 2D: tanaman ladang
 - Lima tanaman ladang digambar ulang dalam 3 tahap dan 2 variasi per petak (`tools/make_crops.py`).
 - Hanya tampilan yang berubah; aturan tanam dan data save tidak disentuh.

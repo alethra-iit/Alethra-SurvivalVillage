@@ -10,6 +10,7 @@ const Settings = preload("res://scripts/settings.gd")
 const Items = preload("res://scripts/inventory/items.gd")
 const Combat = preload("res://scripts/combat/combat.gd")
 const Farming = preload("res://scripts/farming.gd")
+const Drops = preload("res://scripts/drops.gd")
 const ContextAction = preload("res://scripts/context_action.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
@@ -152,18 +153,27 @@ func _notification(what):
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		autosave()
 
-# AKSI: memancing yang berjalan, lalu bangunan/sumber daya, NPC, atau air.
+# AKSI: memancing yang berjalan, lalu yang terdekat (NPC atau bangunan/sumber daya), atau air.
 func use():
 	if fishing.state != "":
 		fishing.press(self)
 		return
 	var empty: bool = world.selected_build_id() == "" and world.nearest(player.position, 60) == null
-	if empty and talk(): return
+	if world.selected_build_id() == "" and talk_first():
+		talk()
+		return
 	if empty and Fishing.available(player.position):
 		fishing.start(self)
 		return
 	var station = world.interact(player.position, player.position + player.face * 56)
 	if station != "": menu.open_crafting(station)
+
+# Ada NPC dalam jangkauan yang tidak kalah dekat dari bangunan/sumber daya.
+func talk_first() -> bool:
+	var id = world.npcs.nearest(player.position)
+	if id == "": return false
+	var t = world.nearest(player.position, 60)
+	return t == null or player.position.distance_to(world.npcs.at(id)) <= player.position.distance_to(world.pos(t))
 
 func talk() -> bool:
 	var id = world.npcs.nearest(player.position)
@@ -181,12 +191,11 @@ func selected_item() -> String:
 
 # Ganti ke senjata berikutnya; yang lama masuk ke belakang daftar.
 func next_weapon():
-	var others: Array = Game.Gear.for_slot("main_hand")
-	if others.is_empty():
-		menu.open_character()
+	if not Game.Gear.swap_weapons():
+		Game.msg = "Pasang senjata di Tangan Kedua untuk berganti"
 		return
-	Game.Gear.equip(others[0], "main_hand")
-	Game.msg = "Senjata: " + Game.Gear.title(others[0])
+	player.stamina = minf(player.stamina, Game.max_stamina())
+	Game.msg = "Senjata: " + Game.Gear.title(Game.s.equip.main_hand)
 
 # Tekan slot: sorot; tekan lagi: lepas. Mengisi slot dilakukan di layar TAS.
 func use_quick(i):
@@ -216,7 +225,11 @@ func act(id):
 		"recipes": menu.open_crafting()
 		"village": menu.open_village()
 		"build":
-			if Areas.away(): Game.msg = "Hanya bisa membangun di Desa"
+			if world.selected_build_id() != "":  # tombolnya sedang berikon X
+				world.build = ""
+				Game.msg = "Batal membangun"
+				hud.queue_redraw()
+			elif Areas.away(): Game.msg = "Hanya bisa membangun di Desa"
 			else: menu.open_build_menu()
 		"rotate": world.rotate_build()
 		"craft":
@@ -243,6 +256,7 @@ func _process(delta):
 	Game.s.t += delta / float(Game.calendar.day_seconds)
 	enemies.tick(delta, player, world)
 	combat.tick(delta, enemies)
+	Drops.tick(self, delta)
 	Raid.tick(delta, enemies)
 	# Malam diperpanjang selama raid belum selesai.
 	if Game.s.t >= 1 and Raid.active():

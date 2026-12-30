@@ -1,24 +1,25 @@
 extends RefCounted
 # Posisi dan ukuran tombol kotak. "ins" = Vector4(kiri, atas, kanan, bawah) area aman.
 # id: [label, x tengah dari tepi kanan, y tengah (positif: dari atas, negatif: dari bawah), lebar, tinggi]
-# Kanan atas: menu 6 kolom x 2 baris. Kanan bawah: aksi 3 kolom.
+# Pojok kanan atas: peta; menu 2 baris di kirinya. Kiri atas: KARAKTER. Kanan bawah: aksi 3 kolom.
 const BTN = {
-	"pause":["JEDA",-46,30,76,40], "calendar":["JAM",-128,30,76,40],
+	"pause":["JEDA",-186,30,76,40], "calendar":["JAM",-268,30,76,40],
 	# TAS menempel di kiri quick slot pertama; posisinya dihitung di pos().
-	"bag":["TAS",0,0,54,54], "char":["KARAKTER",-46,76,76,40], "skills":["SKILL",-128,76,76,40],
-	"village":["DESA",-210,76,76,40], "quests":["MISI",-292,76,76,40], "recipes":["RESEP",-374,76,76,40],
+	"bag":["TAS",0,0,54,54], # KARAKTER mengisi setengah kiri bekas kotak peta (tegak); posisinya dihitung di pos().
+	"char":["KARAKTER",0,0,66,106],
+	"village":["DESA",-186,76,76,40], "quests":["MISI",-268,76,76,40], "recipes":["RESEP",-350,76,76,40],
 	"attack":["SERANG",-56,-76,96,136], "dodge":["HINDAR",-160,-40,96,64], "use":["AKSI",-160,-112,96,64],
 	"build":["BANGUN",-56,-184,96,64], "rotate":["PUTAR",-160,-184,96,64],
-	"talk":["BICARA",-264,-184,96,64], "sleep":["TIDUR",-368,-184,96,64]}
+	"sleep":["TIDUR",-264,-184,96,64]}
 # Tombol panel debug, di kolom kosong baris atas.
-const DEBUG_BTN = [-210,30,76,40]
+const DEBUG_BTN = [-350,30,76,40]
 const QUICK_N = 4
 const WEAPON_SLOT = 4  # posisi slot senjata, di kanan quick slot terakhir
 const QUICK_R = 27
 
 # Minimap (juga tombol peta dunia).
 static func map_rect(view: Vector2, ins: Vector4) -> Rect2:
-	return Rect2(ins.x + 8, ins.y + 8, 132, 106)
+	return Rect2(view.x - ins.z - 140, ins.y + 8, 132, 106)
 
 # Baris bawah di antara joystick dan tombol aksi: TAS (i=-1), quick slot 0..3, senjata (i=4).
 static func quick_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:
@@ -31,6 +32,7 @@ static func ability_pos(i: int, view: Vector2, ins: Vector4) -> Vector2:
 
 static func pos(id, view: Vector2, ins: Vector4) -> Vector2:
 	if id == "bag": return quick_pos(-1, view, ins)
+	if id == "char": return Vector2(ins.x + 8 + 33, ins.y + 8 + 53)
 	var b = BTN[id]
 	return Vector2(view.x - ins.z + b[1], ins.y + b[2] if b[2] > 0 else view.y - ins.w + b[2])
 

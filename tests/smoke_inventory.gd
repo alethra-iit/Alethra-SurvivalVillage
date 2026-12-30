@@ -39,6 +39,12 @@ func total(list, id):
 func wipe():
 	for f in DirAccess.get_files_at(Save.dir): DirAccess.remove_absolute(Save.dir + f)
 
+func loot():
+	for i in 3:
+		for d in main.Drops.here():
+			main.player.position = Vector2(d.x, d.y)
+			main.Drops.tick(main, 1.0)
+
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Save.dir = "user://smoke/"
@@ -162,6 +168,7 @@ func _ready():
 	var meat = Items.count("meat")
 	var leather = Items.count("leather")
 	main.enemies.spawn("wolf", Vector2(900, 0), false).hurt(999)
+	loot()
 	check(Items.count("meat") == meat + 1 and Items.count("leather") == leather + 1, "jatuhan")
 	Game.loot.wolf[1].chance = chance
 

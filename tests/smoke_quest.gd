@@ -62,7 +62,7 @@ func check_layout() -> void:
 	for view in [Vector2(960, 540), Vector2(1200, 540)]:
 		for i in ids.size():
 			for j in range(i + 1, ids.size()):
-				if not (ids[i] in ["quests", "talk"] or ids[j] in ["quests", "talk"]): continue
+				if not (ids[i] in ["quests", "sleep"] or ids[j] in ["quests", "sleep"]): continue
 				check(not Layout.rect(ids[i], view, Vector4.ZERO).intersects(Layout.rect(ids[j], view, Vector4.ZERO)), "tombol bertumpuk %s/%s" % [ids[i], ids[j]])
 
 func _ready():
@@ -97,10 +97,14 @@ func _ready():
 
 	# Bicara lewat tombol dan AKSI; M1
 	main.player.position = Vector2(-900, -600)
-	check(not main.hud.shown("talk") and not main.talk(), "tidak ada NPC")
+	check(not Layout.BTN.has("talk") and not main.talk(), "tidak ada NPC")
 	main.player.position = main.world.npcs.at("elder") + Vector2(0, 30)
 	Game.s.things = []
-	check(main.hud.shown("talk"), "tombol BICARA muncul")
+	Game.s.things = [{"k":"workbench", "x":main.player.position.x + 50, "y":main.player.position.y}]
+	check(main.talk_first(), "NPC lebih dekat dari bangunan")
+	Game.s.things[0].x = main.player.position.x + 5
+	check(not main.talk_first(), "bangunan lebih dekat dari NPC")
+	Game.s.things = []
 	check(Quests.next_main() == "m1" and Quests.marker("elder") == "!", "misi pertama tersedia")
 	check(not Tracker.info().is_empty(), "pelacak menunjuk tetua")
 	main.act("use")
@@ -212,14 +216,14 @@ func _ready():
 	check(Shop.buy_price("potion") < price, "potongan harga")
 
 	# Layar
-	# Sentuhan asli pada tombol BICARA.
+	# Sentuhan asli pada tombol AKSI.
 	main.player.position = main.world.npcs.at("farmer") + Vector2(0, 30)
 	var touch = InputEventScreenTouch.new()
-	touch.position = main.hud.at("talk")
+	touch.position = main.hud.at("use")
 	touch.pressed = true
 	get_viewport().push_input(touch, true)
 	await frames()
-	check(main.menu.screen == "npc" and main.menu.dialog.id == "farmer", "sentuh BICARA")
+	check(main.menu.screen == "npc" and main.menu.dialog.id == "farmer", "sentuh AKSI")
 	main.menu.close()
 	main.menu.open_shop()
 	await frames()

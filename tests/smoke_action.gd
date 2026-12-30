@@ -66,12 +66,28 @@ func _ready():
 	Game.s.inv.stone = 50
 	check(Crafting.craft("sword", true, "workbench"), "tempa pedang dari Resep")
 	check("sword" not in Crafting.ids("workbench") and "sword" in Crafting.ids("blacksmith"), "tingkatkan hanya di Pandai Besi")
-	Game.s.equip.main_hand = null
-	Game.s.gear = [{"id":"spear", "lv":1}, {"id":"bow", "lv":1}]
+	var G = Game.Gear
+	var spear = {"id":"spear", "lv":1}
+	var bow = {"id":"bow", "lv":1}
+	var shield = {"id":"iron_shield", "lv":1}
+	for k in G.SLOTS: Game.s.equip[k] = null
+	Game.s.gear = [spear, bow, shield]
+	G.equip(shield, "main_hand")
+	check(Game.s.equip.main_hand == null, "Tangan Utama hanya senjata")
+	G.equip(spear, "main_hand")
 	main.next_weapon()
-	check(Game.Gear.weapon_type() == "spear", "slot senjata memasang tombak")
+	check(G.weapon_type() == "spear", "tanpa cadangan tidak berganti")
+	G.equip(shield, "off_hand")
 	main.next_weapon()
+	check(G.weapon_type() == "spear" and Game.s.equip.off_hand == shield and main.menu.screen == "", "perisai tidak bisa ditukar")
+	var atk = Game.atk()
+	var def = G.bonus("def")
+	G.equip(bow, "off_hand")
+	check(Game.s.equip.off_hand == bow and Game.s.gear == [shield], "senjata masuk Tangan Kedua")
+	check(Game.atk() == atk and G.bonus("def") < def, "bonus cadangan tidak dihitung")
 	main.next_weapon()
-	check(Game.Gear.weapon_type() == "spear" and Game.s.gear.size() == 1, "slot senjata berputar")
+	check(Game.s.equip.main_hand == bow and Game.s.equip.off_hand == spear, "tukar ke cadangan")
+	main.next_weapon()
+	check(Game.s.equip.main_hand == spear and Game.s.equip.off_hand == bow and Game.s.gear == [shield], "tukar kembali")
 	if fails == 0: print("SMOKE ACTION OK")
 	get_tree().quit(1 if fails else 0)

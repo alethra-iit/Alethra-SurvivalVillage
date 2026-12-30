@@ -91,7 +91,21 @@ def bag(d):  # tas ransel
     d.rounded_rectangle((4,6,19,12), 3, fill=shade(WOOD,.22))
     R(d, (7,15,16,19), shade(WOOD,-.25)); R(d, (11,11,12,14), GOLD)
 
-ICONS = [attack, dodge, use, craft, eat, build, bite, punch, spear, bow, chat, water, bag]
+def close(d):  # X: batal membangun
+    for a, b in (((6,6),(17,17)), ((17,6),(6,17))):
+        L(d, [a,b], RED, 5)
+    L(d, [(6,5),(10,9)], shade(RED,.35), 2); L(d, [(17,5),(13,9)], shade(RED,.35), 2)
+
+def rotate(d):  # panah melingkar
+    d.arc((3,3,20,20), 20, 300, fill=CREAM, width=4)
+    P(d, [(13,1),(22,6),(14,11)], CREAM)
+
+def hammer(d):  # palu saja: memasang bangunan
+    L(d, [(4,20),(14,10)], WOOD, 4); L(d, [(4,19),(12,11)], shade(WOOD,.3))
+    P(d, [(10,5),(14,1),(23,10),(19,14)], METAL); L(d, [(14,3),(21,10)], shade(METAL,.45), 2)
+    P(d, [(10,5),(12,3),(21,12),(19,14)], shade(METAL,-.22))
+
+ICONS = [attack, dodge, use, craft, eat, build, bite, punch, spear, bow, chat, water, bag, close, rotate, hammer]
 
 def outline(im):
     a, out = im.getchannel("A").load(), im.copy()

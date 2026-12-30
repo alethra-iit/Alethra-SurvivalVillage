@@ -169,12 +169,13 @@ func _ready():
 	Village.add_xp(100)
 	check(Game.s.village_xp == 130, "gotong royong")
 
-	# UI: tombol SKILL, pelajari, tombol ability lewat sentuhan asli
+	# UI: tab Skill di Karakter, pelajari, tombol ability lewat sentuhan asli
 	Skills.reset_all()
 	Game.s.skill_points = 2
-	touch(main.hud.at("skills"))
+	check(not main.hud.Layout.BTN.has("skills"), "tombol SKILL di HUD dihapus")
+	main.act("skills")
 	await frames()
-	check(main.menu.screen == "skills" and get_tree().paused, "tombol SKILL")
+	check(main.menu.screen == "char" and get_tree().paused, "buka tab Skill")
 	for key in ["learn_c_power", "learn_c_whirl"]:
 		main.menu.skill_screen.buttons[key].pressed.emit()
 		await frames()
@@ -182,7 +183,7 @@ func _ready():
 	for branch in Game.skills.branches:
 		main.menu.skill_screen.buttons["tab_" + branch].pressed.emit()
 		await frames()
-	main.menu.skill_screen.buttons["close"].pressed.emit()
+	main.menu.character.buttons["close"].pressed.emit()
 	await frames()
 	check(not get_tree().paused and Abilities.learned() == ["whirl"], "tutup")
 	Game.s.cooldowns = {}

@@ -23,7 +23,7 @@ const HOME_ONLY = ["night", "morning", "old", "old3", "old4", "old5", "old6", "o
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
-	["all","+Semua Item"],["stack","+250 Kayu"],["weak","HP & Tenaga Turun"],["old3","Buat Save v3"],
+	["all","+Semua Item"],["dropall","Jatuhkan semua item"],["stack","+250 Kayu"],["weak","HP & Tenaga Turun"],["old3","Buat Save v3"],
 	["level","+1 Level"],["gear","+Semua Alat"],["respec","Reset Atribut"],["old4","Buat Save v4"],
 	["weapon","Ganti Senjata"],["skeleton","+Skeleton"],["orc","+Orc"],["swarm","+30 Monster"],["ai","Lihat AI"],["old5","Buat Save v5"],
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
@@ -124,6 +124,12 @@ func run(id):
 		"old5": make_old_save(5)
 		"old6": make_old_save(6)
 		"old7": make_old_save(7)
+		"dropall":
+			var i := 0
+			for k in Game.items:
+				var at: Vector2 = main.player.position + Vector2(-190 + (i % 9) * 48, 70 + i / 9 * 36)
+				Game.s.drops.append({"id":k, "n":1, "x":at.x, "y":at.y, "area":Areas.current(), "keep":false, "wait":0.7})
+				i += 1
 		"farmkit":
 			for k in ["hoe","fertilizer","carrot_seed","potato_seed","wheat_seed","tomato_seed","corn_seed"]: Game.add(k, 20)
 			Game.msg = "Paket pertanian ditambahkan"

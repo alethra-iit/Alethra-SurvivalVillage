@@ -1,0 +1,117 @@
+extends PanelContainer
+# Popup BANGUN: grid 2 baris bergambar. Ketuk kotak = bangunan terpilih (pratinjau di depan pemain).
+# Ketuk di luar popup atau X = batal.
+const W = preload("res://scripts/menu/widgets.gd")
+const Art = preload("res://scripts/world/art.gd")
+const Sprites = preload("res://scripts/art/sprites.gd")
+const Solid = preload("res://scripts/world/solid.gd")
+const Icon = preload("res://scripts/inventory/icon.gd")
+const BuildingSystem = preload("res://scripts/building_system.gd")
+const CELL := Vector2(100, 116)
+
+var main
+var cells := {}  # id -> Button
+var opened := 0
+var armed := false
+
+func _ready():
+	opened = Time.get_ticks_msec()
+	add_theme_stylebox_override("panel", box(Color("2b3240"), Color("c9a86a"), 10))
+	var v := VBoxContainer.new()
+	add_child(v)
+	var head := HBoxContainer.new()
+	v.add_child(head)
+	var title := W.label("Pilih bangunan", 18, 0)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var x := W.button("X", cancel)
+	x.custom_minimum_size = Vector2(52, 40)
+	head.add_child(x)
+	var grid := GridContainer.new()
+	grid.columns = ceili(Game.buildings.size() / 2.0)
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
+	for id in Game.buildings:
+		var b := cell(id)
+		cells[id] = b
+		grid.add_child(b)
+	main.menu.shade.gui_input.connect(outside)
+
+func box(fill: Color, edge: Color, margin := 0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.border_color = edge
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(6)
+	s.set_content_margin_all(margin)
+	return s
+
+func cell(id: String) -> Button:
+	var data: Dictionary = Game.buildings[id]
+	var b := Button.new()
+	b.custom_minimum_size = CELL
+	b.focus_mode = Control.FOCUS_NONE
+	b.clip_contents = true
+	for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, box(Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.25)))
+	b.add_theme_stylebox_override("pressed", box(Color(1, 1, 1, 0.2), Color("ffd94a")))
+	var art := Control.new()
+	art.size = Vector2(CELL.x, 76)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.draw.connect(func(): paint(art, id))
+	b.add_child(art)
+	var name_label := W.label(str(data.name), 11, int(CELL.x))
+	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name_label.position = Vector2(0, 76)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(name_label)
+	var costs := HBoxContainer.new()
+	costs.alignment = BoxContainer.ALIGNMENT_CENTER
+	costs.position = Vector2(0, 94)
+	costs.size = Vector2(CELL.x, 18)
+	costs.add_theme_constant_override("separation", 1)
+	costs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for k in data.cost:
+		var icon = Icon.make(k, 18)
+		icon.custom_minimum_size = Vector2(18, 18)
+		costs.add_child(icon)
+		var n := Label.new()
+		n.text = str(int(data.cost[k]))
+		n.add_theme_font_size_override("font_size", 11)
+		if Game.count(k) < int(data.cost[k]): n.add_theme_color_override("font_color", Color("ff6b5a"))
+		costs.add_child(n)
+	b.add_child(costs)
+	# Bahan kurang: seluruh kotak diredupkan (masih bisa dipilih untuk pratinjau).
+	if data.cost.keys().any(func(k): return Game.count(k) < int(data.cost[k])):
+		b.modulate = Color(0.55, 0.55, 0.6, 0.6)
+	b.pressed.connect(func(): choose(id))
+	return b
+
+func paint(c: Control, id: String) -> void:
+	var p := Vector2(CELL.x / 2, 50)
+	var t := {"k": id, "level": 1, "hp": Game.buildings[id].hp, "rotation": 0}
+	if id == "farm":
+		c.draw_rect(Rect2(p - Vector2(24, 24), Vector2(48, 48)), Color("6b4a2c"))
+		for i in 4: c.draw_rect(Rect2(p + Vector2(-22, -20 + i * 12), Vector2(44, 4)), Color("4a3220"))
+		Sprites.crop(c, "wheat", 2, p)
+	elif Solid.is_wall(id): Art.Defense.wall_piece(c, t, p, Solid.E | Solid.W, 0, 32)
+	elif id == "gate": Art.Defense.gate_piece(c, t, p, false, 0, 40)
+	elif id == "archer_tower": Art.structure(c, 0, p)
+	else: Sprites.prop(c, id, p)
+
+func choose(id: String) -> void:
+	BuildingSystem.begin_build(main.world, id)
+	main.menu.close()
+	main.hud.queue_redraw()
+
+func cancel() -> void:
+	main.world.build = ""
+	main.menu.close()
+	main.hud.queue_redraw()
+
+# Jeda 250 ms: sentuhan yang membuka popup tidak boleh langsung menutupnya.
+func outside(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
+	if e.pressed: armed = Time.get_ticks_msec() - opened > 250
+	elif armed and main.menu.screen == "buildings": cancel()

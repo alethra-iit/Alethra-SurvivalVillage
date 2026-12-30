@@ -1,10 +1,9 @@
 extends VBoxContainer
-# Layar pilih bangunan dan pengelolaan bangunan terpilih.
+# Layar pengelolaan bangunan terpilih (memilih bangunan baru: build_picker.gd).
 const W = preload("res://scripts/menu/widgets.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Towers = preload("res://scripts/defense/towers.gd")
 var main
-var mode = "build"
 var building: Dictionary = {}
 
 func _ready():
@@ -24,27 +23,7 @@ func refresh():
     for c in get_children():
         remove_child(c)
         c.queue_free()
-    if mode == "build":
-        add_child(label_line("PILIH BANGUNAN — GHOST PREVIEW MUNCUL DI DEPAN KARAKTER", 820, 18))
-        var scroll = ScrollContainer.new()
-        scroll.custom_minimum_size = Vector2(820, 340)
-        scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-        add_child(scroll)
-        var list = VBoxContainer.new()
-        list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        scroll.add_child(list)
-        for id in Game.buildings:
-            var d = Game.buildings[id]
-            var cost = ", ".join(d.cost.keys().map(func(k): return "%s %d" % [Game.items[k].name, d.cost[k]]))
-            var h = HBoxContainer.new()
-            h.add_child(label_line("%s\n%s · %d dtk" % [d.name, cost, int(d.get("build_time", 0))], 510, 14))
-            var b = button_line("Pilih", func():
-                BuildingSystem.begin_build(main.world, id)
-                main.menu.close()
-                main.hud.queue_redraw(), 150)
-            h.add_child(b)
-            list.add_child(h)
-    elif building.get("ruined", false):
+    if building.get("ruined", false):
         var d = Game.buildings[building.k]
         add_child(label_line("PUING " + str(d.name), 800, 20))
         add_child(label_line("Hancur diserang monster. Level %d disimpan bila dibangun ulang." % int(building.get("level", 1)), 800, 15))
@@ -102,7 +81,6 @@ func refresh():
         )
         add_child(remove)
     var close = button_line("Batal / Tutup", func():
-        if mode == "build": main.world.build = ""
         main.menu.close()
     )
     close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

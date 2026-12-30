@@ -151,17 +151,6 @@
       "leather": 5
     }
   },
-  "leather_pants": {
-    "cost": {
-      "leather": 5
-    }
-  },
-  "stone_greaves": {
-    "cost": {
-      "stone": 14,
-      "leather": 2
-    }
-  },
   "leather_boots": {
     "cost": {
       "leather": 4

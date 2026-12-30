@@ -50,7 +50,7 @@ func _ready():
 		check(Game.recipes.has(id) and Game.meta.rarities.has(d.rarity), "data " + id)
 		for k in d.get("stats", d.get("per_level", {})):
 			check(k in ["atk", "def"] or Game.attributes.has(k), "stat %s %s" % [id, k])
-	check(slots.size() == 7 and Gear.SLOTS.size() == 9 and Game.attributes.size() == 6, "slot dan atribut")
+	check(slots.size() == 6 and Gear.SLOTS.size() == 8 and Game.attributes.size() == 6, "slot dan atribut")
 
 	main = load("res://main.tscn").instantiate()
 	main.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -152,12 +152,19 @@ func _ready():
 	await frames(2)
 	check(menu.screen == "char" and get_tree().paused, "tombol KARAKTER")
 	var view = get_viewport().get_visible_rect()
-	for tab in ["gear", "stats", "forge"]:
+	for tab in ["gear", "stats", "skill"]:
 		await click("tab_" + tab)
 		await frames(2)
 		var c = menu.character
 		check(view.encloses(c.get_global_rect()) and view.encloses(c.buttons.close.get_global_rect()), "muat di layar %s %s" % [tab, c.get_global_rect()])
 	await click("tab_gear")
+	var Doll = load("res://scripts/character/doll.gd")
+	Doll.row = 0
+	Doll.wait = 0.0
+	await frames(5)
+	check(Doll.row > 0, "pemain di menu bergerak acak saat game dijeda")
+	Doll.advance(2.0)
+	check(Doll.row == 0 and Doll.wait > 0, "kembali diam")
 	await click("main_hand")
 	await click("equip")
 	check(Gear.valid(Game.s.equip.main_hand), "tombol Pasang")
@@ -168,8 +175,13 @@ func _ready():
 	await click("add_str")
 	check(Gear.attribute("str") == str_before + 1 and Game.s.points == 0 and menu.character.buttons.add_str.disabled, "tombol +")
 	Game.s.things.append(forge)
-	await click("tab_forge")
-	await click("forge_sword")
+	await click("tab_skill")
+	menu.skill_screen.buttons.tab_forge.pressed.emit()
+	await frames(2)
+	var order = menu.skill_screen.buttons.keys().filter(func(k): return k.begins_with("tab_"))
+	check(order == ["tab_combat", "tab_survival", "tab_farming", "tab_crafting", "tab_forge", "tab_village"], "urutan kategori %s" % [order])
+	menu.skill_screen.buttons.forge_sword.pressed.emit()
+	await frames(2)
 	check(Gear.sword_level() == 3, "tombol Tingkatkan")
 	Game.s.things.erase(forge)
 	menu.go_back()
@@ -197,6 +209,13 @@ func _ready():
 	check(Gear.sword_level() == 3 and Gear.owned().size() == 1 and Game.s.points == 12, "tidak dobel")
 	var old = Save.migrate({"inv":{}, "things":[], "sword":0.0}, Game.base_state())
 	check(old.equip.main_hand == null and old.points == 0 and old.gear.is_empty(), "v1 tanpa pedang")
+	var legs = Game.base_state()
+	legs.equip.legs = {"id":"leather_pants", "lv":1}
+	legs.equip.feet = {"id":"leather_boots", "lv":1}
+	legs.gear = [{"id":"stone_greaves", "lv":1}]
+	legs = Save.migrate(JSON.parse_string(JSON.stringify(legs)), Game.base_state())
+	check(not legs.equip.has("legs") and legs.equip.feet.id == "leather_boots" and legs.gear.is_empty(), "celana lama dibuang")
+	check(legs.inv.leather == 7 and legs.inv.stone == 14, "bahan celana kembali")
 
 	for a in ["level", "gear", "respec"]: panel.run(a)
 	check(Game.s.lvl == 6 and Game.s.points == 15 and Gear.owned().size() == Game.gear.size(), "alat debug")

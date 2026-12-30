@@ -4,7 +4,7 @@ const Areas = preload("res://scripts/areas/areas.gd")
 const Layout = preload("res://scripts/layout.gd")
 const RARE = ["ancient_tree", "moonflower", "crystal", "mithril"]
 
-# Di pojok kiri atas, jadi tetap tampil saat spanduk raid muncul.
+# Di pojok kanan atas, jadi tetap tampil saat spanduk raid muncul.
 static func visible() -> bool:
 	return true
 
