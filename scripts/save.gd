@@ -8,7 +8,8 @@ extends RefCounted
 # v7 = tambah "depleted" (sumber daya menunggu muncul), sumber daya baru, panah untuk pemilik busur.
 # v8 = data lahan, tanaman, ternak dan hasil harian; item baru otomatis diisi 0.
 # v9 = metadata konstruksi, level, rotasi, biaya refund dan gudang; inventaris lama tidak dipotong.
-const VERSION = 9
+# v10 = penduduk, profesi, happiness, village level dan XP; save lama mendapat desa kosong.
+const VERSION = 10
 const SLOTS = 3
 const Gen = preload("res://scripts/world/gen.gd")
 const STARTER_ARROWS = 50
@@ -68,6 +69,7 @@ static func migrate(d, defaults) -> Dictionary:
 	if version < 7: _add_resources(d)
 	if version < 8: _add_farming(d)
 	if version < 9: _add_building_metadata(d)
+	if version < 10: _add_village(d)
 	for thing in d.things:
 		if thing is Dictionary and thing.get("k", "") == "farm":
 			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
@@ -76,7 +78,16 @@ static func migrate(d, defaults) -> Dictionary:
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
+	if not d.get("residents") is Array: d.residents = []
+	if not d.get("village_level") is int: d.village_level = 1
+	if not d.get("village_xp") is int: d.village_xp = 0
 	return d
+
+static func _add_village(d):
+	# Tidak mengubah inventaris atau bangunan lama; penduduk dimulai kosong.
+	d.residents = []
+	d.village_level = 1
+	d.village_xp = 0
 
 static func _add_building_metadata(d):
 	# Bangunan lama langsung dianggap selesai; tidak dikenakan biaya atau dihapus.

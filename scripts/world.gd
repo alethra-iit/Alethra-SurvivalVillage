@@ -2,6 +2,7 @@ extends Node2D
 const Art = preload("res://scripts/world/art.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
+const Village = preload("res://scripts/village_system.gd")
 const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse"]
 var build = ""
 var build_rotation = 0
@@ -115,3 +116,15 @@ func tick(delta, enemies):
 
 func _draw():
 	Art.paint(self)
+	_draw_residents()
+
+func _draw_residents():
+	var player_pos: Vector2 = get_parent().player.position
+	var colors = {"farmer":Color("64c96b"),"woodcutter":Color("b9854c"),"miner":Color("aab4c0"),"guard":Color("e65a5a")}
+	for i in Game.s.residents.size():
+		var resident: Dictionary = Game.s.residents[i]
+		var at: Vector2 = Village.activity_target(resident, i, player_pos)
+		draw_line(at + Vector2(-9, 0), at + Vector2(9, 0), Color("28221c"), 3.0)
+		draw_circle(at + Vector2(0, -8), 5.0, Color("e9bd8c"))
+		draw_rect(Rect2(at + Vector2(-5, -3), Vector2(10, 13)), colors.get(str(resident.get("profession", "farmer")), Color.WHITE))
+		draw_string(ThemeDB.fallback_font, at + Vector2(9, 2), str(resident.get("name", "Penduduk")), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)

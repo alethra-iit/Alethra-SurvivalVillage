@@ -49,7 +49,7 @@ func _ready():
     check(Game.count("wood") >= paid_before, "refund material diterima")
     check(Game.storage_capacity() == 500, "kapasitas gudang kembali normal")
     var migrated = Save.migrate({"version":8,"inv":{"wood":500},"things":[{"k":"house","x":0,"y":0,"hp":120,"g":0.0}]}, Game.base_state())
-    check(int(migrated.version) == 9 and int(migrated.inv.wood) == 500, "migrasi v8 dan item lama terjaga")
+    check(int(migrated.version) == 10 and int(migrated.inv.wood) == 500, "migrasi v8 dan item lama terjaga")
     check(not migrated.things[0].get("under_construction", true), "bangunan lama langsung selesai")
     check(main.menu != null, "menu tetap aktif")
     print("SMOKE BUILDINGS OK" if fails == 0 else "SMOKE BUILDINGS GAGAL: %d" % fails)

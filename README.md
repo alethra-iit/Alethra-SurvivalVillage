@@ -94,3 +94,7 @@ Semua grafis digambar lewat kode proyek ini; tidak ada aset pihak ketiga.
 - Bangunan dapat dibongkar dengan refund 50% bahan yang tercatat.
 - Gudang menambah kapasitas inventaris; kapasitas dasar 120 dan gudang menambah 200 per level.
 - Item dari save lama yang melebihi kapasitas tidak dihapus. Penambahan item baru dibatasi sampai ruang tersedia.
+
+
+## Tahap 9 — Village Management
+Buka layar **DESA** di HUD atau tekan **M**. Rumah yang sudah selesai menyediakan dua tempat penduduk per level. Rekrutmen memakai 5 makanan dan 3 kayu. Tetapkan penduduk sebagai petani, penebang, penambang, atau penjaga. Hasil kerja dan konsumsi makanan diproses setiap hari game. Penduduk dan level desa disimpan di save v10.

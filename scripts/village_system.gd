@@ -1,0 +1,80 @@
+extends RefCounted
+# Rekrutmen, profesi, kebutuhan pangan, dan perkembangan desa.
+const PROFESSIONS = ["farmer", "woodcutter", "miner", "guard"]
+
+static func housing_capacity() -> int:
+	var total := 0
+	for b in Game.s.things:
+		if b.get("k", "") == "house" and not b.get("under_construction", false):
+			total += int(Game.villagers.housing_per_house) * int(b.get("level", 1))
+	return total
+
+static func recruit() -> bool:
+	if Game.s.residents.size() >= housing_capacity():
+		Game.msg = "Rumah tidak cukup. Bangun atau upgrade rumah."
+		return false
+	if not Game.pay(Game.villagers.recruit_cost):
+		return false
+	var index := Game.s.residents.size()
+	var name := str(Game.villagers.names[index % Game.villagers.names.size()])
+	var resident := {"id": int(Time.get_ticks_msec()) + index, "name": name,
+		"profession":"farmer", "happiness":75, "activity":"idle"}
+	Game.s.residents.append(resident)
+	add_xp(int(Game.villagers.xp_per_resident))
+	Game.msg = "%s bergabung sebagai petani" % name
+	return true
+
+static func assign(resident: Dictionary, profession: String) -> bool:
+	if not PROFESSIONS.has(profession) or not Game.s.residents.has(resident):
+		return false
+	resident["profession"] = profession
+	resident["activity"] = profession
+	Game.msg = "%s ditugaskan: %s" % [resident.name, Game.villagers.professions[profession].name]
+	return true
+
+static func add_xp(amount: int) -> void:
+	Game.s.village_xp = int(Game.s.get("village_xp", 0)) + amount
+	while Game.s.village_xp >= int(Game.s.village_level) * 100:
+		Game.s.village_xp -= int(Game.s.village_level) * 100
+		Game.s.village_level = int(Game.s.village_level) + 1
+		Game.msg = "Village Level naik ke %d!" % int(Game.s.village_level)
+
+static func daily_update() -> void:
+	var residents: Array = Game.s.residents
+	if residents.is_empty():
+		return
+	var food_need := int(Game.villagers.food_per_resident) * residents.size()
+	var available := Game.count("food")
+	var consumed := mini(food_need, available)
+	if consumed > 0:
+		Game.add("food", -consumed, true)
+	var fed := consumed == food_need
+	for r in residents:
+		r["happiness"] = clampi(int(r.get("happiness", 70)) + (3 if fed else -12), 0, 100)
+	if not fed:
+		Game.msg = "Makanan kurang! Penduduk kehilangan happiness."
+	else:
+		Game.msg = "Kebutuhan makanan penduduk terpenuhi (%d)" % food_need
+	for profession in PROFESSIONS:
+		var workers: Array = residents.filter(func(r): return r.get("profession", "farmer") == profession)
+		if workers.is_empty():
+			continue
+		var cfg: Dictionary = Game.villagers.professions[profession]
+		var amount := int(cfg.daily) * workers.size()
+		if amount > 0:
+			Game.add(str(cfg.resource), amount)
+	add_xp(int(Game.villagers.xp_per_day))
+
+static func activity_target(resident: Dictionary, index: int, player: Vector2) -> Vector2:
+	var offset = Vector2(34 + (index % 3) * 15, -38 - (index / 3) * 14)
+	var profession = str(resident.get("profession", "farmer"))
+	for thing in Game.s.things:
+		if profession == "farmer" and thing.get("k", "") == "farm":
+			return Vector2(thing.x, thing.y) + offset
+		if profession == "guard" and thing.get("k", "") == "tower":
+			return Vector2(thing.x, thing.y) + offset
+		if profession == "woodcutter" and thing.get("k", "") == "tree":
+			return Vector2(thing.x, thing.y) + offset
+		if profession == "miner" and thing.get("k", "") == "rock":
+			return Vector2(thing.x, thing.y) + offset
+	return player + offset

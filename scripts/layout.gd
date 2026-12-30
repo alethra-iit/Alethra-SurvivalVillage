@@ -5,7 +5,7 @@ const BTN = {"attack":["SERANG",-90,-95,60],"dodge":["HINDAR",-220,-62,44],"use"
 	"build":["BANGUN",-85,-218,46],"rotate":["PUTAR",-85,-320,36],"craft":["TEMPA",-322,-55,40],"eat":["MAKAN",-322,-145,40],
 	"save":["SIMPAN",-240,40,34],"load":["MUAT",-160,40,34],"slot":["SLOT",-80,40,34],
 	"pause":["JEDA",-400,40,34],"bag":["TAS",-80,118,36],
-	"char":["KARAKTER",-170,118,40],"recipes":["RESEP",-262,118,36]}
+	"char":["KARAKTER",-170,118,40],"recipes":["RESEP",-262,118,36],"village":["DESA",-400,118,36]}
 const QUICK_N = 4
 const QUICK_R = 27
 

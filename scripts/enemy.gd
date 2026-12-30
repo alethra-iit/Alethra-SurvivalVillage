@@ -87,7 +87,9 @@ func tick(delta, player, world):
 			windup -= delta
 			if windup <= 0:
 				if dist <= d.range + 8 and player.dodge <= 0:
-					Game.s.hp -= Game.damage_taken(d.atk)
+					var guards = Game.s.residents.filter(func(r): return r.get("profession", "") == "guard")
+					var protection = minf(0.4, guards.size() * 0.1)
+					Game.s.hp -= Game.damage_taken(d.atk) * (1.0 - protection)
 				cd = 1.0
 				state = "chase"
 		"return":

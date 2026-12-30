@@ -159,3 +159,15 @@ dan sejak itu tidak bisa dibaca APK 1.1.0 atau lebih lama.
 ### Migrasi save v1 -> v2
 Otomatis saat MUAT; file baru berubah setelah SIMPAN. Save v1 tidak pernah menyimpan monster,
 jadi save yang dibuat saat malam akan memunculkan raid malam itu lagi (penuh).
+
+
+## v1.9.0 — Tahap 9
+- Menambahkan rekrutmen penduduk dengan nama, profesi, dan happiness.
+- Menambahkan penugasan petani, penebang, penambang, dan penjaga.
+- Aktivitas penduduk divisualisasikan pada peta dekat area kerja yang relevan.
+- Menambahkan produksi sumber daya harian berdasarkan profesi dan konsumsi makanan harian.
+- Menambahkan Village Level dan XP desa.
+- Menambahkan layar Village Management dan tombol DESA / pintasan M.
+- Menambahkan data konfigurasi penduduk di `data/villagers.json`.
+- Save v10: migrasi v1–v9 menambahkan state desa kosong tanpa menghapus item, bangunan, atau data lama.
+- Menambahkan smoke test `smoke_village` dan alat debug rumah/rekrut/profesi/kelaparan.

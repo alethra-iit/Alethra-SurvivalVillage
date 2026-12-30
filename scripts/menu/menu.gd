@@ -8,6 +8,7 @@ const Character = preload("res://scripts/character/screen.gd")
 const CraftScreen = preload("res://scripts/crafting/screen.gd")
 const FarmScreen = preload("res://scripts/farm_screen.gd")
 const BuildingScreen = preload("res://scripts/building_screen.gd")
+const VillageScreen = preload("res://scripts/village_screen.gd")
 
 var main
 var screen = ""
@@ -21,6 +22,7 @@ var character  # isi layar Karakter, hanya valid saat screen == "char"
 var crafting  # isi layar Resep, hanya valid saat screen == "craft"
 var farm_screen
 var building_screen
+var village_screen
 
 func _ready():
 	layer = 10
@@ -118,6 +120,15 @@ func open_build_menu():
 	building_screen.mode = "build"
 	box.add_child(building_screen)
 
+func open_village():
+	Game.msg = ""
+	from_pause = false
+	show_screen("village", "VILLAGE MANAGEMENT", close, false)
+	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	village_screen = VillageScreen.new()
+	village_screen.main = main
+	box.add_child(village_screen)
+
 func open_building(thing: Dictionary):
 	Game.msg = ""
 	from_pause = false
@@ -143,7 +154,8 @@ func ask(title, text, yes_label, yes: Callable, no: Callable, opaque):
 func ask_overwrite(n, yes: Callable, no: Callable, extra = "Isi lama akan hilang."):
 	# Dari tombol SIMPAN di HUD, menu belum terbuka.
 	if not visible: from_pause = true
-	ask("Timpa slot %d?" % n, "%s\n%s" % [Slots.describe(n), extra], "Ya, timpa", yes, no, not from_pause)
+	ask("Timpa slot %d?" % n, "%s
+%s" % [Slots.describe(n), extra], "Ya, timpa", yes, no, not from_pause)
 
 func quit_to_main():
 	var leave = func():

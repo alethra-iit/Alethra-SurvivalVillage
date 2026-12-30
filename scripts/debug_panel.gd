@@ -4,6 +4,7 @@ const Layout = preload("res://scripts/layout.gd")
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
+const VillageSystem = preload("res://scripts/village_system.gd")
 const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["morning","Ke Pagi"],
 	["clear","Hapus Monster"],["fps","FPS"],
 	["auto","Autosave Kini"],["fast","Autosave 5 dtk"],["minimize","Tes Minimize"],["old","Buat Save v2"],
@@ -12,7 +13,8 @@ const ACTIONS = [["items","+Bahan"],["heal","Isi HP"],["night","Ke Malam"],["mor
 	["weapon","Ganti Senjata"],["skeleton","+Skeleton"],["orc","+Orc"],["swarm","+30 Monster"],["ai","Lihat AI"],["old5","Buat Save v5"],
 	["mats","+Bahan Baru"],["regrow","Respawn Kini"],["stations","Buat Stasiun"],["old6","Buat Save v6"],
 	["farmkit","+Paket Tani"],["animals","Buat Kandang"],["readycrop","Panen Siap"],["old7","Buat Save v7"],
-	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"]]
+	["warehouse","Buat Gudang"],["finishbuild","Selesaikan Bangunan"],["overflow","Tes Kapasitas"],
+	["house","Buat Rumah"],["recruit","Rekrut Penduduk"],["workers","Isi Profesi"],["foodtest","Tes Lapar"]]
 var main
 var open = false
 var fps = false
@@ -23,7 +25,7 @@ func toggle_pos():
 
 func rect(i):
 	var v = get_viewport_rect().size
-	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 125 + (i / 5) * 55, 150, 50)
+	return Rect2(v.x / 2 - 391 + (i % 5) * 158, 95 + (i / 5) * 48, 150, 44)
 
 func run(id):
 	match id:
@@ -82,6 +84,22 @@ func run(id):
 		"overflow":
 			Game.add("wood", Game.storage_capacity() * 2)
 			Game.msg = "Tes overflow: item lama tidak dihapus"
+		"house":
+			var at = main.player.position + Vector2(100, -80)
+			var h = main.world.Gen.node("house", at, Game.buildings.house.hp)
+			h.merge({"level":1,"under_construction":false}, true)
+			Game.s.things.append(h)
+			Game.msg = "Rumah debug dibuat"
+		"recruit":
+			Game.add("food", 100, true)
+			Game.add("wood", 100, true)
+			for i in 3: VillageSystem.recruit()
+		"workers":
+			for i in Game.s.residents.size():
+				VillageSystem.assign(Game.s.residents[i], VillageSystem.PROFESSIONS[i % VillageSystem.PROFESSIONS.size()])
+		"foodtest":
+			Game.s.inv.food = 0
+			VillageSystem.daily_update()
 		"readycrop":
 			var plots = Game.s.things.filter(func(t): return t.k == "farm")
 			if plots.is_empty():
@@ -204,4 +222,4 @@ func _draw():
 	for i in ACTIONS.size():
 		var r = rect(i)
 		draw_rect(r, Color(0.15,0.05,0.2,0.9))
-		draw_string(font, r.position + Vector2(0,33), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)
+		draw_string(font, r.position + Vector2(0,29), ACTIONS[i][1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 15)

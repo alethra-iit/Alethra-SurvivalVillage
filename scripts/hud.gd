@@ -72,7 +72,7 @@ func _draw():
 		if Game.items[k].get("hud", false): inv.append("%s %d" % [Game.items[k].name, Game.s.inv[k]])
 	text(o + Vector2(0,80), "  ".join(inv))
 	var ammo = "  Panah %d" % Game.count("arrow") if Game.Gear.weapon_type() == "bow" else ""
-	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.population(), ammo])
+	text(o + Vector2(0,102), "Hari %d %s  Penduduk %d%s" % [Game.s.day, "MALAM - RAID!" if Game.night() else "Siang", Game.s.residents.size(), ammo])
 	var k = m.world.selected_build_id()
 	if k != "":
 		text(o + Vector2(0,124), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90])

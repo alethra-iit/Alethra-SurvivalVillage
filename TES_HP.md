@@ -55,3 +55,17 @@ Pasang APK v1.8.0 di atas versi lama (jangan uninstall) agar migrasi save v1-v8 
 17. Uji pertanian, panen, ternak, crafting, combat, Tas, Karakter, save, load, dan autosave.
 18. Buka DBG/F1. Gunakan Buat Gudang, Selesaikan Bangunan, dan Tes Kapasitas.
 19. Tutup/minimalkan aplikasi ketika konstruksi berjalan, buka kembali, dan pastikan timer berlanjut dari save terakhir.
+
+
+## Tahap 9 — Penduduk dan Village Management
+1. Buka menu BANGUN dan bangun Rumah; tunggu konstruksi selesai.
+2. Buka tombol DESA (atau tekan M) dan periksa kapasitas penduduk.
+3. Rekrut penduduk; pastikan nama, profesi awal Petani, dan Happiness tampil.
+4. Rekrut sampai kapasitas rumah penuh; rekrut berikutnya harus ditolak.
+5. Ubah profesi ke Penebang, Penambang, dan Penjaga. Pastikan hanya satu profesi aktif per penduduk.
+6. Tunggu satu hari game. Pastikan penebang menambah kayu, penambang menambah batu, petani menambah makanan, dan kebutuhan makanan dikonsumsi.
+7. Kosongkan makanan melalui panel debug; lewati satu hari dan pastikan Happiness turun.
+8. Periksa karakter penduduk tergambar di peta, berpindah titik visual sesuai profesi/area kerja.
+9. Naikkan XP desa dan pastikan Village Level bertambah.
+10. Simpan, tutup game, muat ulang, lalu pastikan nama, profesi, Happiness, dan Village Level tetap ada.
+11. Muat save Tahap 8; pastikan bangunan, item, inventory overflow, pertanian, ternak, crafting, dan combat tetap tersedia.
