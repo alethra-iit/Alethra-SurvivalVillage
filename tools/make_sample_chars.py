@@ -27,7 +27,8 @@ NPC = {}
 def unit(v):
     n = math.hypot(*v); return tuple(c/n for c in v)
 
-def render(d, fr, look, atk=None):
+def render(d, fr, look, atk=None, info=None, menu=None):
+    # info: bila diisi dict, diberi {(x,y): (kedalaman, warna, bagian, ramp)} untuk tools/make_chars_game.py.
     pad = 0 if atk is None else PAD
     W = N + 2*pad
     kf = None if atk is None else ATK[atk]
@@ -44,6 +45,7 @@ def render(d, fr, look, atk=None):
             k = i/(n-1); ball(*(u+(v-u)*k for u, v in zip(p, q)), r0+(r1-r0)*k, t, part)
     ph = fr/8*math.tau; s = math.sin(ph); c = math.cos(ph)
     bob = abs(s)*1.1
+    if menu: bob = menu['bob']   # pose diam untuk boneka menu (make_villagers_doll.py)
     spec = NPC.get(look, {})
     base = spec.get('base', look)
     guard, woman = base == 'penjaga', base == 'wanita'
@@ -66,7 +68,8 @@ def render(d, fr, look, atk=None):
         if kf and side == 1:
             hand = kf[0]
             el = ((sh[0]+hand[0])/2 - 1, (sh[1]+hand[1])/2 + 1.8, (sh[2]+hand[2])/2 - 1.5)
-        limb(sh, el, 2.7*wide, 2.2*wide, RED if guard else top if not woman else SKIN, 'arm%d' % side)
+        if menu: el, hand = menu['arm'](side, el, hand)
+        limb(sh, el, 2.7*wide, 2.2*wide, RED if guard else top if not woman or spec.get('lengan') else SKIN, 'arm%d' % side)
         limb(el, hand, 2.1*wide, 1.8*wide, SKIN, 'arm%d' % side)
         hf, hr_, hz = hands[side] = hand
         nm = 'hand%d' % side
@@ -75,7 +78,7 @@ def render(d, fr, look, atk=None):
         for n_, dz_ in enumerate((.5, -.8, -2.1)):              # jari terlipat
             limb((hf+1.1, hr_-1.2*wide, hz+dz_), (hf+1.1, hr_+1.2*wide, hz+dz_), .75*wide, .75*wide, SKIN, nm+'jari%d' % n_)
         limb((hf+.6, hr_-side*1.3*wide, hz+1.1), (hf+2.2, hr_-side*.2*wide, hz-.3), .8*wide, .7*wide, SKIN, nm+'jempol')
-        if kf and side == 1:   # pedang
+        if kf and side == 1 and not (menu and menu.get('polos')):   # pedang
             u = unit(kf[1]); at = lambda k: tuple(h_ + c_*k for h_, c_ in zip(hand, u))
             limb(at(-2.6), at(1.8), .8, .8, LEATHER, 'grip')
             ball(*at(-3), 1.2, GOLD, 'pommel')
@@ -122,7 +125,8 @@ def render(d, fr, look, atk=None):
             tz = (34.6, 36.2, 35, 36.6)[n_ % 4] - (1.4 if abs(r) > 4 else 0)
             lock((crown, (4.6, r*.85, 38+bob), (6.6, r + (-.7 if r < 0 else .7), tz+bob)), 1.25)
         # samping dan belakang
-        for n_, deg in enumerate(range(55, 310, 13)):
+        # Versi game (info terisi): rambut samping lebih ke belakang agar wajah tampak dari samping.
+        for n_, deg in enumerate(range(55, 310, 13) if info is None else range(86, 278, 13)):
             t = math.radians(deg); cf, sr = math.cos(t), math.sin(t); j = (0, 2, 1, 3)[n_ % 4]
             low = (20+j*1.6) if woman else (27.5+j*1.1)
             out = 7.5 + j*.35
@@ -139,6 +143,11 @@ def render(d, fr, look, atk=None):
         balls[before_hair:] = []
     if 'extra' in spec: spec['extra'](ball, limb, bob, hands)
 
+    def turn(f, r):   # kepala menengok
+        y_ = menu['yaw'] if menu else 0
+        return f*math.cos(y_) - r*math.sin(y_), f*math.sin(y_) + r*math.cos(y_)
+    balls = [(*turn(b_[0], b_[1]), *b_[2:]) if b_[5] == 'head' or b_[5].startswith('hair') else b_ for b_ in balls]
+
     px = {}   # (i,j) -> (kedalaman, warna, bagian)
     for f, r, z, rad, tones, part in balls:
         x, y = f*ca - r*sa, f*sa + r*ca
@@ -153,6 +162,7 @@ def render(d, fr, look, atk=None):
                 lit = nx*L[0] + ny*L[1] + math.sqrt(q)*L[2]
                 k = 4 if lit > .92 else 3 if lit > .7 else 2 if lit > .3 else 1 if lit > -.05 else 0
                 px[i, j] = (near, tones[k], part, tones)
+    if info is not None: info.update(px)
     im = Image.new('RGBA', (W, W))
     near4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
     for (i, j), (near, col, part, tones) in px.items():
@@ -178,6 +188,7 @@ def render(d, fr, look, atk=None):
     # wajah: hanya digambar bila titiknya menghadap kamera dan tidak tertutup
     def face(f, r, z, cols):
         f += lean*max(0, z-12)/12
+        f, r = turn(f, r)
         x, y = f*ca - r*sa, f*sa + r*ca
         if y < 1: return
         i, j = int(round(47.5+pad+2*x-.01)), int(round(FOOT + pad + 2*y*.45 - 2*z*.9))
@@ -186,10 +197,10 @@ def render(d, fr, look, atk=None):
                 for b_ in (0, 1):
                     q_ = (i+2*u+a_, j+2*v+b_)
                     if q_ in px and px[q_][2] == 'head': im.putpixel(q_, col)
-    for r in (-2.5, 2.5):
+    for r in () if menu and menu['blink'] else (-2.5, 2.5):
         face(6.6, r, 30.8+bob, ((0, -2, SKIN[0]), (-1 if r*sa > 0 else 1, -2, SKIN[0]), (0, -1, INK), (0, 0, INK), (-1 if r*sa > 0 else 1, -1, SKIN[4]), (-1 if r*sa > 0 else 1, 0, SKIN[4])))
     face(6.8, 0, 27+bob, ((0, 0, SKIN[0]), (1, 0, SKIN[0])))
-    if atk in (3, 4):   # jejak tebasan di belakang karakter
+    if atk in (3, 4) and not (menu and menu.get('polos')):   # jejak tebasan di belakang karakter
         (h0, u0, l0), (h1, u1, l1) = ATK[atk-1], ATK[atk]
         def pt(t, k):
             h_ = [a_+(b_-a_)*t for a_, b_ in zip(h0, h1)]

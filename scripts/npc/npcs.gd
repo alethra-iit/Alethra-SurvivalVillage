@@ -122,4 +122,4 @@ func draw_label(w: Node2D, id: String) -> void:
 	var p := at(id)
 	Art.label(w, Game.npcs.people[id], p, mark(id))
 	if asleep(id) and p.distance_to(target(id)) < 40.0:
-		w.draw_string(ThemeDB.fallback_font, p + Vector2(10, -20), "Zzz", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("cfe0ff"))
+		w.draw_string(ThemeDB.fallback_font, p + Vector2(14, -40), "Zzz", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("cfe0ff"))

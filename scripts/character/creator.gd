@@ -61,7 +61,7 @@ func preview(v: VBoxContainer) -> void:
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(256, 232)
 	v.add_child(holder)
-	doll.position = Vector2(0, -10)
+	doll.position = Vector2.ZERO
 	holder.add_child(doll)
 	walker.custom_minimum_size = Vector2(256, 80)
 	walker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

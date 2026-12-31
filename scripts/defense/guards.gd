@@ -109,9 +109,7 @@ func draw_one(w: Node2D, i: int) -> void:
 		w.draw_circle(at + Vector2(14, 0), 5, Color("e9bd8c"))
 		return
 	var m := Sprites.walk("guard%d" % i, at)
-	Sprites.human(w, at, m[0], m[1], Color("e65a5a"), Color("aab4c0"), 1.6)
-	w.draw_line(at + Vector2(9, 12), at + Vector2(9, -20), Color("a9713f"), 2)
-	w.draw_colored_polygon([at + Vector2(9, -27), at + Vector2(5, -19), at + Vector2(13, -19)], Color("dfe3ea"))
+	Sprites.guard(w, at, m[0], m[1])
 
 func draw_label(w: Node2D, i: int) -> void:
 	var resident: Dictionary = Game.s.residents[i]
@@ -122,5 +120,5 @@ func draw_label(w: Node2D, i: int) -> void:
 		return
 	var hp := float(resident.get("hp", max_hp()))
 	if hp < max_hp():
-		w.draw_rect(Rect2(at + Vector2(-12, -28), Vector2(24.0 * hp / max_hp(), 3)), Color("5fd17a"))
-	w.draw_string(font, at + Vector2(-50, -31), str(resident.name), HORIZONTAL_ALIGNMENT_CENTER, 100, 10, Color.WHITE)
+		w.draw_rect(Rect2(at + Vector2(-12, -41), Vector2(24.0 * hp / max_hp(), 3)), Color("5fd17a"))
+	w.draw_string(font, at + Vector2(-50, -44), str(resident.name), HORIZONTAL_ALIGNMENT_CENTER, 100, 10, Color.WHITE)

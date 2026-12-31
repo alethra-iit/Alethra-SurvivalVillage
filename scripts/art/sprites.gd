@@ -1,8 +1,5 @@
 extends RefCounted
 # Menggambar sprite pixel art. Arah: 0=timur, 2=selatan, 6=utara (8 arah).
-const HB = preload("res://assets/sprites/human_base.png")
-const HS = preload("res://assets/sprites/human_shirt.png")
-const HH = preload("res://assets/sprites/human_hat.png")
 const PROPS = preload("res://assets/sprites/props.png")
 const CELLS = ["trunk","leaf","rock","bush","herb","ore","speck","crystal","moonflower","ancient_tree","house","workbench","blacksmith","tower","kitchen","warehouse","chicken_coop","cow_shed"]
 const NATURE_SHEET = preload("res://assets/sprites/nature.png")
@@ -38,7 +35,7 @@ static func monster_texture(kind: String) -> Texture2D:
 static var looks := {}
 
 static func look_texture(id: String) -> Texture2D:
-	if not looks.has(id): looks[id] = load("res://assets/sprites/npc_%s.png" % id)
+	if not looks.has(id): looks[id] = load("res://assets/sprites/chars/npc_%s.png" % id)
 	return looks[id]
 
 static func dir_of(v: Vector2) -> int: return wrapi(roundi(v.angle() / (PI / 4)), 0, 8)
@@ -65,33 +62,58 @@ static func shadow(c: CanvasItem, p: Vector2, k: float, alpha := 1.0) -> void:
 		points.append(p + Vector2(cos(a) * 5.5, 5.5 + sin(a) * 2.2) * k)
 	c.draw_colored_polygon(points, Color(0.04, 0.07, 0.05, 0.35 * alpha))
 
-# Manusia: sel 32x32, 8 frame jalan, kaki di baris 26 (tools/make_humans.py).
 const HUMAN_FRAMES := 8
 
 static func walk(key, at: Vector2) -> Array: return motion(key, at, HUMAN_FRAMES, 85)
 
-# k = skala dunia karakter; dipakai juga untuk lapisan tambahan (ciri NPC).
-static func person(c: CanvasItem, tex: Texture2D, p: Vector2, dir: int, f: int, k: float, tint := Color.WHITE) -> void:
-	frame(c, tex, p + Vector2(0, -3.75) * k, dir, f, Vector2(32, 32), k * 0.875, tint)
-
-static func human(c: CanvasItem, p: Vector2, dir: int, f: int, shirt: Color, hat = null, k := 2.0, grounded := true):
-	if grounded: shadow(c, p, k, shirt.a)
-	person(c, HB, p, dir, f, k, Color(1, 1, 1, shirt.a))
-	person(c, HS, p, dir, f, k, shirt)
-	if hat != null: person(c, HH, p, dir, f, k, hat)
-
-# Pemain: lapisan berwarna sesuai pilihan karakter (tools/make_hero.py).
-const HERO_BASE = preload("res://assets/sprites/hero_base.png")
-const HERO_SKIN = preload("res://assets/sprites/hero_skin.png")
-const HERO_PANTS = preload("res://assets/sprites/hero_pants.png")
-const HERO_SHIRT = preload("res://assets/sprites/hero_shirt.png")
-const HERO_HAIR = [preload("res://assets/sprites/hero_hair0.png"), preload("res://assets/sprites/hero_hair1.png"),
-	preload("res://assets/sprites/hero_hair2.png"), preload("res://assets/sprites/hero_hair3.png"), preload("res://assets/sprites/hero_hair4.png")]
+# Pemain: lapisan berwarna sesuai pilihan karakter (tools/make_chars_game.py).
+# Sel 60x60, 1 piksel = 1 px dunia pada k = 2; titik (30,45) = posisi.
+const CHAR_CELL := Vector2(60, 60)
+const CHAR_PIVOT := Vector2(30, 45)
+const HERO_BASE = preload("res://assets/sprites/chars/hero_base.png")
+const HERO_SKIN = preload("res://assets/sprites/chars/hero_skin.png")
+const HERO_PANTS = preload("res://assets/sprites/chars/hero_pants.png")
+const HERO_SHIRT = preload("res://assets/sprites/chars/hero_shirt.png")
+const HERO_HAIR = [preload("res://assets/sprites/chars/hero_hair0.png"), preload("res://assets/sprites/chars/hero_hair1.png"),
+	preload("res://assets/sprites/chars/hero_hair2.png"), preload("res://assets/sprites/chars/hero_hair3.png"), preload("res://assets/sprites/chars/hero_hair4.png")]
 const Hero = preload("res://scripts/character/hero.gd")
+
+static func character(c: CanvasItem, tex: Texture2D, p: Vector2, dir: int, f: int, s: float, tint := Color.WHITE) -> void:
+	c.draw_texture_rect_region(tex, Rect2(p - CHAR_PIVOT * s, CHAR_CELL * s), Rect2(Vector2(f, dir) * CHAR_CELL, CHAR_CELL), tint)
 
 static func hero(c: CanvasItem, p: Vector2, dir: int, f: int, look: Dictionary, alpha := 1.0, k := 2.0):
 	shadow(c, p, k, alpha)
-	for l in hero_layers(look): person(c, l[0], p, dir, f, k, Color(l[1], alpha))
+	for l in hero_layers(look): character(c, l[0], p, dir, f, k / 2.0, Color(l[1], alpha))
+
+# Pemain bersenjata (tools/make_weapons.py). Sel jalan sama dengan CHAR_CELL.
+const ARMED := ["sword", "spear", "bow"]
+const ATTACK_CELL := Vector2(90, 90)
+const ATTACK_PIVOT := Vector2(45, 60)
+# Batas akhir tiap frame serangan (bagian dari jeda serangan). Frame kena tampil lebih
+# dulu karena damage terjadi saat tombol ditekan.
+const ATTACK_FRAMES := [0.1, 0.22, 0.36, 0.55, 0.75, 1.0]
+static var armed_cache := {}  # tekstur dipegang agar tidak terlepas
+
+static func armed_texture(path: String) -> Texture2D:
+	if not armed_cache.has(path): armed_cache[path] = load("res://assets/sprites/chars/%s.png" % path)
+	return armed_cache[path]
+
+# t: 0..1 selama serangan; 1 = tidak menyerang (pakai frame jalan f).
+static func hero_armed(c: CanvasItem, p: Vector2, dir: int, f: int, look: Dictionary, weapon: String, t: float, alpha := 1.0, k := 2.0) -> void:
+	shadow(c, p, k, alpha)
+	var attack := t < 1.0
+	var cell := ATTACK_CELL if attack else CHAR_CELL
+	var pivot := ATTACK_PIVOT if attack else CHAR_PIVOT
+	if attack:
+		f = 0
+		while f < ATTACK_FRAMES.size() - 1 and t >= ATTACK_FRAMES[f]: f += 1
+	var prefix := "%s_%s_" % [weapon, "serang" if attack else "jalan"]
+	var layers := [["base", Color.WHITE], ["skin", Hero.color(look, "skin")],
+		["pants", Hero.color(look, "pants")], ["shirt", Hero.color(look, "shirt")]]
+	if int(look.style) < HERO_HAIR.size(): layers.append(["hair%d" % int(look.style), Hero.color(look, "hair")])
+	for l in layers:
+		c.draw_texture_rect_region(armed_texture(prefix + l[0]), Rect2(p - pivot * k / 2.0, cell * k / 2.0),
+			Rect2(Vector2(f, dir) * cell, cell), Color(l[1], alpha))
 
 # Pasangan [tekstur, warna], dari bawah ke atas (dipakai juga potret HUD).
 static func hero_layers(look: Dictionary) -> Array:
@@ -99,6 +121,23 @@ static func hero_layers(look: Dictionary) -> Array:
 		[HERO_PANTS, Hero.color(look, "pants")], [HERO_SHIRT, Hero.color(look, "shirt")]]
 	if int(look.style) < HERO_HAIR.size(): layers.append([HERO_HAIR[int(look.style)], Hero.color(look, "hair")])
 	return layers
+
+# Penduduk (tools/make_villagers_doll.py): badan + lapisan baju yang diwarnai per profesi.
+const VILLAGERS = [
+	[preload("res://assets/sprites/chars/villager0_base.png"), preload("res://assets/sprites/chars/villager0_shirt.png")],
+	[preload("res://assets/sprites/chars/villager1_base.png"), preload("res://assets/sprites/chars/villager1_shirt.png")]]
+const GUARD = preload("res://assets/sprites/chars/guard.png")
+
+# variant: nomor tetap per orang (genap = pria, ganjil = wanita).
+static func villager(c: CanvasItem, p: Vector2, dir: int, f: int, shirt: Color, variant: int, s := 1.0) -> void:
+	var layers: Array = VILLAGERS[posmod(variant, VILLAGERS.size())]
+	shadow(c, p, 2.0 * s)
+	character(c, layers[0], p, dir, f, s)
+	character(c, layers[1], p, dir, f, s, shirt)
+
+static func guard(c: CanvasItem, p: Vector2, dir: int, f: int) -> void:
+	shadow(c, p, 2.0)
+	character(c, GUARD, p, dir, f, 1.0)
 
 # Rumah (tools/make_house.py): sel 96x96, titik (48,72) = posisi bangunan.
 const HOUSE = preload("res://assets/sprites/house.png")

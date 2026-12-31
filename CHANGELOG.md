@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.39 - Karakter baru (Tahap 5A)
+- Pemain dan 11 NPC memakai gaya contoh yang diperkecil (`tools/make_chars_game.py`), lebih besar dan setara bangunan baru.
+- Warna kulit, celana, baju, rambut, dan 6 gaya rambut tetap bisa dipilih. Save tidak berubah.
+- Label nama NPC dan potret HUD disesuaikan. Penduduk, penjaga, dan boneka di menu karakter belum diubah.
+
 ## Peti penyimpanan
 - Tas: pindah ke peti (Tas kiri, peti kanan) dan hapus item.
 - Sprite peti 3D (3/4) dan Peti Besar 6x6.
@@ -9,6 +14,15 @@
 - Gerigi tembok tegak dan mendatar kini berbentuk kubus setinggi sama dengan jarak sama.
 - Tembok tegak sedikit lebih lebar (gambar saja), tiang sudut dirapikan, garis putus antar petak dihilangkan.
 - Collision, biaya, dan HP tidak berubah.
+
+## 1.19.38 - Kincir air dan obor (Tahap 4E)
+- Kincir air berkolam batu dan enam obor di Desa (`tools/make_mill.py`). Roda berputar, air beriak, api bergoyang.
+- Hiasan saja: kolam bukan air untuk memancing, dan obor belum menerangi (Tahap 7A).
+- Alasnya padat, di luar jalan, jadwal NPC, dan pos penjaga. Tidak masuk save dan mengalah pada bangunan, ladang, tembok, sumber daya, dan bibit.
+
+## 1.19.37 - Panji dan patung (Tahap 4D)
+- Desa dihiasi Patung Penjaga Desa, sepasang patung ayam jago, dan lima panji berkibar (`tools/make_monuments.py`).
+- Alasnya padat, di luar jalan, jadwal NPC, dan pos penjaga. Tidak masuk save dan mengalah pada bangunan, ladang, tembok, sumber daya, dan bibit.
 
 ## 1.19.36 - Peti, tong, dan lapak pasar (Tahap 4C)
 - Dua lapak pasar, peti, dan tong menghiasi Desa (`tools/make_market.py`). Lapak sayur berada di tempat dagang Bu Ratna.
@@ -670,3 +684,10 @@ jadi save yang dibuat saat malam akan memunculkan raid malam itu lagi (penuh).
 - Menambahkan data konfigurasi penduduk di `data/villagers.json`.
 - Save v10: migrasi v1–v9 menambahkan state desa kosong tanpa menghapus item, bangunan, atau data lama.
 - Menambahkan smoke test `smoke_village` dan alat debug rumah/rekrut/profesi/kelaparan.
+
+## Pemain memegang senjata
+- Sprite jalan dan serang untuk pedang, tombak, busur (`tools/make_weapons.py`).
+
+## Sprite karakter baru: penduduk, penjaga, boneka menu
+- `tools/make_villagers_doll.py` menghasilkan sprite di `assets/sprites/chars/`.
+- `human_*.png` dan `doll_*.png` di `assets/sprites/` tidak dipakai lagi.

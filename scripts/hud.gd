@@ -176,7 +176,7 @@ func _draw():
 		# KARAKTER tanpa teks: pemain tampak depan (arah 2 = selatan), skala 3x bulat.
 		if id == "char":
 			for layer in Sprites.hero_layers(Game.s.hero):
-				Sprites.frame(self, layer[0], r.get_center(), 2, 0, Vector2(32, 32), 3.0, layer[1])
+				draw_texture_rect_region(layer[0], Rect2(r.get_center() - Vector2(32, 44), Vector2(64, 88)), Rect2(14, 2 * 60 + 2, 32, 44), layer[1])
 			continue
 		# JEDA: dua balok kayu pixel art (piksel 2x), sesuai referensi/acuan_gaya.png.
 		if id == "pause":

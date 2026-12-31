@@ -127,7 +127,7 @@ static func build(w: Node2D) -> void:
 				var walk: Vector2 = p + Vector2(sin(Game.s.t * 40 + p.x) * 34, 34)
 				w.place_item(walk.x, walk.y, func(c):
 					var m := Sprites.walk("home%d" % int(p.x * 7 + p.y), walk)
-					Sprites.human(c, walk, m[0], m[1], Color("c9a070"), null, 1.3))
+					Sprites.villager(c, walk, m[0], m[1], Color("c9a070"), int(p.x + p.y), 0.9))
 	_palisade(w, view, player)
 	_decor(w, view, player)
 	for d in Drops.here():
@@ -172,7 +172,7 @@ static func build(w: Node2D) -> void:
 			var at: Vector2 = w.npcs.residents.get(i, Village.activity_target(resident, i, player))
 			w.place_item(at.x, at.y, func(c):
 				var m := Sprites.walk("res%d" % i, at)
-				Sprites.human(c, at, m[0], m[1], colors.get(job, Color.WHITE), null, 1.5))
+				Sprites.villager(c, at, m[0], m[1], colors.get(job, Color.WHITE), i))
 		for i in w.guards.indices():
 			if w.guards.spots.has(i):
 				var at: Vector2 = w.guards.spots[i]

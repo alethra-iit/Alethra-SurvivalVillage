@@ -1,14 +1,17 @@
 extends Control
 # Pemain di menu Perlengkapan: diam di tempat, sesekali melakukan gerakan acak.
-# Aset: tools/make_doll.py (baris 0 = napas, baris lain = gerakan sekali jalan).
-const BASE = preload("res://assets/sprites/doll_base.png")
-const SKIN = preload("res://assets/sprites/doll_skin.png")
-const PANTS = preload("res://assets/sprites/doll_pants.png")
-const SHIRT = preload("res://assets/sprites/doll_shirt.png")
-const HAIR = [preload("res://assets/sprites/doll_hair0.png"), preload("res://assets/sprites/doll_hair1.png"),
-	preload("res://assets/sprites/doll_hair2.png"), preload("res://assets/sprites/doll_hair3.png"), preload("res://assets/sprites/doll_hair4.png")]
+# Aset: tools/make_villagers_doll.py (baris 0 = napas, baris lain = gerakan sekali jalan).
+const BASE = preload("res://assets/sprites/chars/doll_base.png")
+const SKIN = preload("res://assets/sprites/chars/doll_skin.png")
+const PANTS = preload("res://assets/sprites/chars/doll_pants.png")
+const SHIRT = preload("res://assets/sprites/chars/doll_shirt.png")
+const HAIR = [preload("res://assets/sprites/chars/doll_hair0.png"), preload("res://assets/sprites/chars/doll_hair1.png"),
+	preload("res://assets/sprites/chars/doll_hair2.png"), preload("res://assets/sprites/chars/doll_hair3.png"), preload("res://assets/sprites/chars/doll_hair4.png")]
 const Hero = preload("res://scripts/character/hero.gd")
-const CELL = 128
+const CELL = 96
+const SCALE = 3
+# Titik telapak di sel (47.5, 88) jatuh di tengah bayangan (128, 222).
+const ORIGIN = Vector2(-15, -42)
 const FRAMES = 8
 const ACTIONS = 5
 const FRAME_TIME = 0.16
@@ -24,7 +27,7 @@ var look := {}  # pratinjau di Buat Karakter; kosong = penampilan permainan berj
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	size = Vector2(CELL, CELL) * 2
+	size = Vector2(256, 256)
 
 func _process(delta):
 	advance(delta)
@@ -55,7 +58,7 @@ func _draw():
 		var a := TAU * i / 24.0
 		points.append(Vector2(128 + cos(a) * 52, 222 + sin(a) * 12))
 	draw_colored_polygon(points, Color(0.03, 0.05, 0.05, 0.4))
-	var dst = Rect2(Vector2.ZERO, size)
+	var dst = Rect2(ORIGIN, Vector2(CELL, CELL) * SCALE)
 	draw_texture_rect_region(BASE, dst, src)
 	var worn: Dictionary = Game.s.hero if look.is_empty() else look
 	draw_texture_rect_region(SKIN, dst, src, Hero.color(worn, "skin"))

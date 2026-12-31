@@ -222,3 +222,23 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   jadi aturan membangun tidak berubah.
 - Lapak dan tumpukan tembus pandang bila pemain di baliknya.
 - Menambah atau memindah benda: jalankan `tests/smoke_market.tscn`.
+
+## Panji dan patung (Tahap 4D, sudah dipakai game)
+- `python3 tools/make_monuments.py` -> `banner.png` (sel 32x64, dasar 60; 4 frame kibaran; baris merah, biru)
+  dan `statue.png` (sel 48x72, dasar 68; Patung Penjaga Desa, ayam jago batu); perlu Pillow, memakai `make_market.py`.
+- Lambang panji: atap rumah di atas bulir padi. Marmer krem hangat, sulur dan petak bunga di kaki patung.
+- Penataan dan aturan sama dengan benda pasar: `world/decor.gd` (`PIECES`). Cek dengan `tests/smoke_market.tscn`.
+
+## Kincir air dan obor (Tahap 4E, sudah dipakai game)
+- `python3 tools/make_mill.py` -> `mill.png` (4 frame 96x88, dasar 84) dan `torch.png` (4 frame 16x40, dasar 36);
+  perlu Pillow, memakai `make_market.py`.
+- Kolam kincir bagian dari sprite, bukan wilayah air (`areas.json` tidak berubah).
+- Tahap 7A: cahaya obor bisa dipasang pada entri `torch` di `world/decor.gd` (`PIECES`); ujung api sekitar 56 px dunia di atas posisinya.
+
+## Karakter pemain dan NPC (Tahap 5A, sudah dipakai game)
+- `python3 tools/make_chars_game.py` (sekitar 2 menit, perlu Pillow) -> `assets/sprites/chars/`.
+  Sumber gambar: `make_sample_chars.py` dan `make_sample_npc.py`, diperkecil 96 -> 60 lalu dirapikan.
+- Sel 60x60, titik (30,45), 8 arah x 8 frame. 1 piksel = 1 px dunia (khusus karakter; bangunan 2 px).
+- Lapisan pemain: base, skin, pants, shirt, hair0..4. Digambar `Sprites.character()`.
+- `human_*.png` (penduduk, penjaga) dan `doll_*.png` (menu) masih gaya lama. `hero_*.png` dan
+  `npc_*.png` lama di `assets/sprites/` tidak lagi digambar.

@@ -28,3 +28,14 @@ Pasang di atas versi lama (jangan hapus aplikasi). Cadangkan dulu bila save pent
 ## Cek cepat fitur lama
 16. Kumpulkan kayu, bangun, rekrut, tanam, memancing, bicara NPC, berdagang, lawan boss, tidur.
 17. Tombol Kembali Android: jeda, lalu lanjut. Simpan dan muat di slot lain.
+
+## Tahap 4D - panji dan patung
+- Panji berkibar, tidak patah-patah atau berkedip.
+- Berjalan di balik patung dan panji: gambarnya tembus pandang.
+- Tidak bisa menembus alas patung atau tiang panji; jalan utara, barat, dan selatan tetap lancar.
+- Muat save lama: tidak terjebak; hiasan dekat bangunan atau sumber daya boleh tidak muncul.
+
+## Tahap 4E - kincir air dan obor
+- Roda kincir berputar halus, air beriak, api obor bergoyang.
+- Tidak bisa menembus kincir, kolam, atau tiang obor; jalan dan pedagang tetap bisa dicapai.
+- Di balik kincir, gambarnya tembus pandang. Perhatikan apakah game tetap lancar.
