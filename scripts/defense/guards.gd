@@ -1,4 +1,5 @@
 extends RefCounted
+const Solid = preload("res://scripts/world/solid.gd")
 const Sprites = preload("res://scripts/art/sprites.gd")
 # Penduduk berprofesi Penjaga: berjaga di gerbang/menara dan menyerang monster.
 # Monster tidak sengaja mengincar penjaga, tetapi melukai penjaga yang menempel.
@@ -46,6 +47,12 @@ static func post_of(order: int, list: Array) -> Vector2:
 		return Vector2.from_angle(order * TAU / 6.0) * 70.0
 	var at: Vector2 = list[order % list.size()]
 	# Berdiri di sisi desa dari titik jaga; regu berikutnya bergeser.
+	# Menara beralas lebar dan tinggi: penjaga berdiri di sampingnya (atau di depan pintunya
+	# bila desa ada di selatan), supaya tidak di dalam alas atau tersembunyi di belakangnya.
+	if Game.s.things.any(func(t): return t.k in Solid.TOWERS and Vector2(t.x, t.y) == at):
+		var rank := order / list.size()
+		if -at.normalized().y > 0.7: return at + Vector2(0, 44.0 + 18.0 * rank)
+		return at + Vector2((-1.0 if at.x > 0.0 else 1.0) * (62.0 + 18.0 * rank), 14.0)
 	return at - at.normalized() * (34.0 + 18.0 * (order / list.size()))
 
 func tick(delta: float, enemies: Array) -> void:

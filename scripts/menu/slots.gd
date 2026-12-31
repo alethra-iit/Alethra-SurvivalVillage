@@ -1,6 +1,7 @@
 extends RefCounted
 # Layar pilih slot. mode: "new", "load", "save".
 const Save = preload("res://scripts/save.gd")
+const W = preload("res://scripts/menu/widgets.gd")
 const TITLES = {"new":"Game Baru: pilih slot", "load":"Muat Game", "save":"Simpan ke slot"}
 
 static func describe(n) -> String:
@@ -15,9 +16,38 @@ static func describe(n) -> String:
 static func open(m, mode):
 	m.show_screen("slots_" + mode, TITLES[mode], m.home)
 	for n in range(1, Save.SLOTS + 1):
-		var b = m.add(describe(n), func(): pick(m, mode, n))
+		var action := func(): pick(m, mode, n)
+		var b: Button
+		if mode == "load" and FileAccess.file_exists(Save.path(n)): b = _add_with_delete(m, n, action)
+		else: b = m.add(describe(n), action)
 		b.disabled = mode == "load" and Save.info(n, Game.base_state()).status != "ok"
 	m.add("Kembali", m.home)
+
+# Slot terisi (juga yang rusak) di layar Muat Game: tombol slot dan "Hapus" sebaris.
+# Slot yang sedang dimainkan tidak bisa dihapus, karena autosave akan langsung menulisnya lagi.
+static func _add_with_delete(m, n: int, action: Callable) -> Button:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	m.box.add_child(row)
+	var text := describe(n)
+	var slot := W.button(text, action)
+	row.add_child(slot)
+	m.buttons[text] = slot
+	var erase := W.button("Hapus", func(): ask_delete(m, n))
+	erase.custom_minimum_size.x = 110
+	erase.disabled = n == Game.active
+	row.add_child(erase)
+	m.buttons["Hapus slot %d" % n] = erase
+	return slot
+
+static func ask_delete(m, n: int) -> void:
+	var again = func(): open(m, "load")
+	m.ask("Hapus slot %d?" % n, "%s\nSave ini akan hilang dan tidak bisa dikembalikan." % describe(n), "Ya, hapus",
+		func():
+			Save.remove(n)
+			again.call(),
+		again, not m.from_pause)
 
 static func pick(m, mode, n):
 	var again = func(): open(m, mode)

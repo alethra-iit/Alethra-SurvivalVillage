@@ -72,7 +72,7 @@ func _input(e):
 				return
 			# Ketuk gambar Barak Pekerja untuk membuka Village Management.
 			var world = get_parent().get_parent().world
-			if world.selected_build_id() == "":
+			if not world.building_mode():
 				var at: Vector2 = world.get_global_transform_with_canvas().affine_inverse() * e.position
 				if not world.barracks_at(at).is_empty():
 					pressed.emit("village")
@@ -164,7 +164,7 @@ func _draw():
 			var side := 48.0
 			var cell: int = ICONS[id]
 			if id == "attack": cell = WEAPON_ICONS.get(Game.Gear.weapon_type(), 7)
-			elif id == "build" and m.world.selected_build_id() != "": cell = 13  # X: batal
+			elif id == "build" and m.world.building_mode(): cell = 13  # X: batal
 			elif id == "use":
 				var plan := ContextAction.plan(m)
 				if plan.has("item"):
@@ -225,8 +225,11 @@ func _draw():
 		Calendar.season().name, Calendar.day_of_season(), Weather.data().name], 13)
 	text(st + Vector2(0, 105), "Gudang %d/%d  Koin %d  Penduduk %d" % [Game.inventory_used(), Game.storage_capacity(), Game.s.coins, Game.s.residents.size()], 13)
 	var k = m.world.selected_build_id()
-	if k != "":
-		text(o + Vector2(0, 148), "Ghost %s · rotasi %d° · tekan AKSI" % [Game.buildings[k].name, m.world.build_rotation * 90], 14)
+	if m.world.picking:
+		text(o + Vector2(0, 148), "Pindah bangunan · dekati, lalu tekan AKSI", 14)
+	elif k != "":
+		var verb := "Ghost" if m.world.moving.is_empty() else "Pindah"
+		text(o + Vector2(0, 148), "%s %s · rotasi %d° · tekan AKSI" % [verb, Game.buildings[k].name, m.world.build_rotation * 90], 14)
 	# Nama tempat pemain sekarang, di tengah atas.
 	draw_string_outline(ThemeDB.fallback_font, Vector2(v.x / 2 - 90, ins.y + 26), str(Areas.data().name), HORIZONTAL_ALIGNMENT_CENTER, 180, 18, 5, Color(0, 0, 0, 0.85))
 	draw_string(ThemeDB.fallback_font, Vector2(v.x / 2 - 90, ins.y + 26), str(Areas.data().name), HORIZONTAL_ALIGNMENT_CENTER, 180, 18, Color("fff1c0"))

@@ -92,7 +92,7 @@ func _ready():
 	Game.s.things = []
 	Game.s.inv.wood = 200
 	Game.s.inv.stone = 200
-	p.position = Vector2.ZERO
+	p.position = Vector2(200, 0)  # menjauh dari api unggun: bengkel besar tidak boleh menutupnya
 	p.face = Vector2.RIGHT
 	main.world.build = main.world.KINDS.find("workbench")
 	main.act("use")
@@ -117,7 +117,8 @@ func _ready():
 	check(not Crafting.craft("copper_helm", false), "tanpa stasiun ditolak")
 
 	Game.s.inv.merge({"copper":8, "coal":3}, true)
-	Game.s.things.append(Gen.node("blacksmith", Vector2(0, -60), 150))
+	# Di samping bengkel: stasiun besar tidak bisa saling menimpa.
+	Game.s.things.append(Gen.node("blacksmith", p.position + Vector2(-100, 0), 150))
 	check(Crafting.craft("copper_helm", main.world.near_station(p.position, "blacksmith")), "tempa tembaga")
 	check(Gear.find("copper_helm") != null and Game.count("copper") == 0 and Game.s.equip.head.id == "copper_helm", "helm dipasang")
 

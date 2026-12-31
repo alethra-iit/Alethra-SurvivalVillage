@@ -159,8 +159,8 @@ func use():
 	if fishing.state != "":
 		fishing.press(self)
 		return
-	var empty: bool = world.selected_build_id() == "" and world.nearest(player.position, 60) == null
-	if world.selected_build_id() == "" and talk_first():
+	var empty: bool = not world.building_mode() and world.nearest(player.position, 60) == null
+	if not world.building_mode() and talk_first():
 		talk()
 		return
 	if empty and Fishing.available(player.position):
@@ -174,7 +174,7 @@ func talk_first() -> bool:
 	var id = world.npcs.nearest(player.position)
 	if id == "": return false
 	var t = world.nearest(player.position, 60)
-	return t == null or player.position.distance_to(world.npcs.at(id)) <= player.position.distance_to(world.pos(t))
+	return t == null or player.position.distance_to(world.npcs.at(id)) <= world.Solid.reach(t, player.position)
 
 func talk() -> bool:
 	var id = world.npcs.nearest(player.position)
@@ -231,9 +231,9 @@ func act(id):
 			if found.is_empty(): Game.msg = "Bangun Barak Pekerja di Desa dulu"
 			else: menu.open_village(found[0])
 		"build":
-			if world.selected_build_id() != "":  # tombolnya sedang berikon X
+			if world.building_mode():  # tombolnya sedang berikon X
+				Game.msg = "Batal memindah" if world.picking or not world.moving.is_empty() else "Batal membangun"
 				world.build = ""
-				Game.msg = "Batal membangun"
 				hud.queue_redraw()
 			elif Areas.away(): Game.msg = "Hanya bisa membangun di Desa"
 			else: menu.open_build_menu()

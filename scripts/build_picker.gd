@@ -25,6 +25,10 @@ func _ready():
 	var title := W.label("Pilih bangunan", 18, 0)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
+	var move := W.button("Pindah Bangunan", pick_move)
+	move.custom_minimum_size = Vector2(170, 40)
+	move.disabled = not Game.s.things.any(func(t): return Game.buildings.has(t.k) and not t.get("ruined", false))
+	head.add_child(move)
 	var x := W.button("X", cancel)
 	x.custom_minimum_size = Vector2(52, 40)
 	head.add_child(x)
@@ -98,11 +102,19 @@ func paint(c: Control, id: String) -> void:
 		Sprites.crop(c, "wheat", 2, p)
 	elif Solid.is_wall(id): Art.Defense.wall_piece(c, t, p, Solid.E | Solid.W, 0, 32)
 	elif id == "gate": Art.Defense.gate_piece(c, t, p, false, 0, 40)
-	elif id == "archer_tower": Art.structure(c, 0, p)
+	elif Sprites.BIG.has(id):
+		var cell: Vector2 = Sprites.BIG[id].get_size()
+		var wide := 78.0 * cell.x / cell.y
+		c.draw_texture_rect(Sprites.BIG[id], Rect2(p.x - wide / 2.0, -1, wide, 78), false)
 	else: Sprites.prop(c, id, p)
 
 func choose(id: String) -> void:
 	BuildingSystem.begin_build(main.world, id)
+	main.menu.close()
+	main.hud.queue_redraw()
+
+func pick_move() -> void:
+	main.world.begin_pick()
 	main.menu.close()
 	main.hud.queue_redraw()
 

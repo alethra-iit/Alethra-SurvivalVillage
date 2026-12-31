@@ -347,12 +347,12 @@
    ],
    "wet": {
     "x": 140,
-    "y": 70,
+    "y": 50,
     "act": "Berteduh"
    },
    "market": {
     "x": 150,
-    "y": 60,
+    "y": 50,
     "act": "Berdagang (Hari Pasar)"
    }
   },
@@ -437,12 +437,12 @@
    ],
    "wet": {
     "x": 140,
-    "y": 70,
+    "y": 50,
     "act": "Berteduh"
    },
    "market": {
     "x": 150,
-    "y": 60,
+    "y": 50,
     "act": "Berdagang (Hari Pasar)"
    }
   },
@@ -527,12 +527,12 @@
    ],
    "wet": {
     "x": 140,
-    "y": 70,
+    "y": 50,
     "act": "Berteduh"
    },
    "market": {
     "x": 150,
-    "y": 60,
+    "y": 50,
     "act": "Berdagang (Hari Pasar)"
    }
   }

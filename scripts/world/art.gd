@@ -14,6 +14,7 @@ const Drops = preload("res://scripts/drops.gd")
 const STRUCTURES = preload("res://assets/sprites/structures.png")
 
 # Bangunan yang digambar lewat kode; sisanya memakai sprite di props.png.
+const Lots = preload("res://scripts/world/lots.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 # Kotak tajuk (relatif posisi pohon) untuk tembus pandang: [kecil, sedang, dewasa].
 const CROWN := [
@@ -115,8 +116,7 @@ static func build(w: Node2D) -> void:
 		else:
 			var foot: Rect2 = Solid.FOOT.get(t.k, Solid.DEFAULT)
 			var item = w.place_item(p.x, p.y + foot.end.y - Solid.FEET, func(c):
-				if t.k == "archer_tower": structure(c, 0, p)
-				elif has_art(t.k): Sprites.prop(c, t.k, p)
+				if has_art(t.k): Sprites.prop(c, t.k, p)
 				if Game.buildings.has(t.k): Defense.damage_cracks(c, t, p))
 			_fade(item, t.k, p, player)
 			if t.k == "house":
@@ -131,7 +131,7 @@ static func build(w: Node2D) -> void:
 	for d in Areas.depleted():
 		var p := Vector2(d.x, d.y)
 		if d.k not in Trees.KINDS or not view.has_point(p): continue
-		if things.any(func(t): return p.distance_to(Vector2(t.x, t.y)) < 40): continue
+		if things.any(func(t): return p.distance_to(Vector2(t.x, t.y)) < 40) or Lots.covered(p, things): continue
 		var stage := Trees.stage(d)
 		w.place_item(p.x, p.y + Solid.FOOT[d.k].end.y - Solid.FEET, func(c): tree(c, d.k, p, stage))
 	# Tebing ikut urutan depan/belakang; tembus pandang bila pemain di baliknya.
@@ -151,7 +151,8 @@ static func build(w: Node2D) -> void:
 		var d: Dictionary = Game.settlements.list[town]
 		for h in d.houses:
 			var p := Vector2(h[0], h[1])
-			_fade(w.place_item(p.x, p.y + 32 - Solid.FEET, func(c): TownArt.house(c, town, p)), "town", p, player)
+			_fade(w.place_item(p.x, p.y + Solid.town_foot(town).end.y - Solid.FEET, func(c): TownArt.house(c, town, p)),
+					"town_big" if Solid.TOWN_HOUSE.has(town) else "town", p, player)
 		w.place_item(d.stall[0], d.stall[1] + 28 - Solid.FEET, func(c): TownArt.stall(c, town))
 		if town == "kota":
 			for x in [-140.0, 140.0]:
@@ -182,7 +183,18 @@ static func build(w: Node2D) -> void:
 static func _fade(item: Node2D, k: String, p: Vector2, player: Vector2) -> void:
 	if player.y >= item.position.y or k in ["rock", "coal", "copper", "iron", "mithril", "herb", "fiber"]: return
 	var cover := Rect2(p + Vector2(-28, -40), Vector2(56, 66))
-	if k == "bush": cover = Rect2(p + Vector2(-26, -24), Vector2(52, 42))
+	if k == "house": cover = Rect2(p + Vector2(-74, -128), Vector2(146, 118))
+	elif k == "barracks": cover = Rect2(p + Vector2(-84, -112), Vector2(168, 102))
+	elif k == "warehouse": cover = Rect2(p + Vector2(-88, -122), Vector2(180, 114))
+	elif k == "workbench": cover = Rect2(p + Vector2(-84, -112), Vector2(172, 104))
+	elif k == "blacksmith": cover = Rect2(p + Vector2(-86, -134), Vector2(174, 124))
+	elif k == "kitchen": cover = Rect2(p + Vector2(-86, -120), Vector2(174, 112))
+	elif k == "chicken_coop": cover = Rect2(p + Vector2(-76, -124), Vector2(154, 114))
+	elif k == "cow_shed": cover = Rect2(p + Vector2(-88, -120), Vector2(172, 110))
+	elif k == "tower": cover = Rect2(p + Vector2(-46, -180), Vector2(92, 170))
+	elif k == "archer_tower": cover = Rect2(p + Vector2(-50, -198), Vector2(104, 188))
+	elif k == "town_big": cover = Rect2(p + Vector2(-80, -124), Vector2(162, 114))
+	elif k == "bush": cover = Rect2(p + Vector2(-26, -24), Vector2(52, 42))
 	elif k == "town": cover = Rect2(p + Vector2(-42, -48), Vector2(84, 76))
 	_fade_cover(item, cover, player)
 
@@ -241,11 +253,13 @@ static func paint_overlay(c: Node2D) -> void:
 			continue
 		# Darah bangunan hanya tampil bila pemain di dekatnya atau sedang diserang.
 		if Game.buildings.has(t.k) and (main.player.position.distance_to(p) < 100.0 or BuildingSystem.under_attack(t)): Defense.damage_bar(c, t, p)
+		# Tulisan bangunan besar diletakkan di atas atapnya.
+		var top := Vector2(0, (-184 if t.k == "archer_tower" else -160) if t.k in Solid.TOWERS else (-112 if Lots.big(t.k) else 0))
 		if t.get("under_construction", false):
 			c.draw_arc(p, 29, 0, TAU, 32, Color("ffd34e"), 3)
-			c.draw_string(font, p + Vector2(-24, -34), "%ds" % ceili(float(t.get("construction_left", 0.0))), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
+			c.draw_string(font, p + top + Vector2(-24, -34), "%ds" % ceili(float(t.get("construction_left", 0.0))), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
 		elif Game.buildings.has(t.k) and int(t.get("level", 1)) > 1:
-			c.draw_string(font, p + Vector2(-10, -25), "Lv%d" % int(t.level), HORIZONTAL_ALIGNMENT_CENTER, 30, 11, Color.WHITE)
+			c.draw_string(font, p + top + Vector2(-10, -25), "Lv%d" % int(t.level), HORIZONTAL_ALIGNMENT_CENTER, 30, 11, Color.WHITE)
 	if not Areas.away():
 		for i in Game.s.residents.size():
 			var resident: Dictionary = Game.s.residents[i]
@@ -256,17 +270,28 @@ static func paint_overlay(c: Node2D) -> void:
 			c.draw_string(font, at + Vector2(-50, -28), str(resident.get("name", "Penduduk")), HORIZONTAL_ALIGNMENT_CENTER, 100, 10, Color.WHITE)
 	for id in Game.npcs.people:
 		if w.npcs.here(id): w.npcs.draw_label(c, id)
+	# Bingkai kuning: bangunan yang akan atau sedang dipindah.
+	if w.picking or not w.moving.is_empty():
+		var chosen: Dictionary = w.movable(main.player.position) if w.picking else w.moving
+		if not chosen.is_empty():
+			for r in Solid.rects(chosen, Game.s.things):
+				c.draw_rect(Rect2(r.position + Vector2(chosen.x, chosen.y), r.size).grow(3), Color("ffd34e"), false, 3)
 	if Areas.away():
 		AreaArt.fishing_line(c, main)
 	elif w.selected_build_id() != "":
 		var pl = main.player
 		var id = w.selected_build_id()
-		var f = BuildingSystem.snap(id, pl.position + pl.face * 56)
+		var f = BuildingSystem.snap(id, BuildingSystem.target(id, pl.position, pl.position + pl.face * 56))
 		if Game.buildings[id].has("attack"):
 			c.draw_arc(f, float(Game.buildings[id].attack.range), 0, TAU, 64, Color(1, 1, 1, 0.3), 2)
 		var tint = Color(0,1,0,0.4) if w.can_place(f) else Color(1,0,0,0.4)
-		box(c, f, 48, 48, tint)
-		c.draw_arc(f, 30, 0, TAU, 32, Color.WHITE, 2)
+		if Lots.big(id):
+			Sprites.prop(c, id, f, Color(1, 1, 1, 0.55))
+			c.draw_rect(Lots.lot(f, id), tint)
+			c.draw_rect(Lots.lot(f, id), Color.WHITE, false, 2)
+		else:
+			box(c, f, 48, 48, tint)
+			c.draw_arc(f, 30, 0, TAU, 32, Color.WHITE, 2)
 		var facing = Vector2.RIGHT.rotated(float(w.build_rotation) * PI / 2.0)
 		c.draw_line(f, f + facing * 24.0, Color.WHITE, 4)
 		c.draw_string(font, f + Vector2(-24,-34), "%d°" % (w.build_rotation * 90), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
@@ -276,7 +301,7 @@ static func paint_overlay(c: Node2D) -> void:
 static func visible_rect(w: Node2D) -> Rect2:
 	var size: Vector2 = w.get_viewport_rect().size
 	var center: Vector2 = w.get_parent().player.camera.get_screen_center_position()
-	return Rect2(center - size / 2.0, size).grow(128.0)
+	return Rect2(center - size / 2.0, size).grow(224.0)  # menara menjulang 208 px
 
 static func _someone_near(w, p: Vector2) -> bool:
 	if w.get_parent().player.position.distance_to(p) < 52: return true

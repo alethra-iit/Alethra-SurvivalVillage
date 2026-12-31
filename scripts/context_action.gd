@@ -24,7 +24,7 @@ static func plan(main) -> Dictionary:
 	# Memancing dan memasang bangunan yang sedang berjalan selalu didahulukan.
 	if main.fishing.state != "":
 		return _cell(BITE, main.use) if main.fishing.state == "bite" else _item(Game.fishing.rod, main.use)
-	if main.world.selected_build_id() != "": return _cell(PLACE, main.use)
+	if main.world.building_mode(): return _cell(PLACE, main.use)
 	var sel: String = main.selected_item()
 	if sel == "": return _auto(main)
 	# Makanan/minuman: AKSI selalu memakannya.

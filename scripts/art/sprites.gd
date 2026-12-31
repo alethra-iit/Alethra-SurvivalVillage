@@ -100,13 +100,38 @@ static func hero_layers(look: Dictionary) -> Array:
 	if int(look.style) < HERO_HAIR.size(): layers.append([HERO_HAIR[int(look.style)], Hero.color(look, "hair")])
 	return layers
 
+# Rumah (tools/make_house.py): sel 96x96, titik (48,72) = posisi bangunan.
+const HOUSE = preload("res://assets/sprites/house.png")
+
+# Barak (tools/make_houses.py): ukuran sel dan titik sama dengan Rumah.
+const BARRACKS := preload("res://assets/sprites/house_barracks.png")
+# Bengkel / Workbench (tools/make_workshop.py): ukuran sel dan titik sama dengan Rumah.
+const WORKSHOP := preload("res://assets/sprites/workshop.png")
+# Menara (tools/make_towers.py): sel 96x128, titik (48,104).
+const TOWER := preload("res://assets/sprites/tower.png")
+const TOWER_ARCHER := preload("res://assets/sprites/tower_archer.png")
+# Kandang (tools/make_pens.py): ukuran sel dan titik sama dengan Rumah.
+const COOP := preload("res://assets/sprites/coop.png")
+const COW_SHED := preload("res://assets/sprites/cow_shed.png")
+# Pandai Besi dan Dapur (tools/make_stations.py): ukuran sel dan titik sama dengan Rumah.
+const BLACKSMITH := preload("res://assets/sprites/blacksmith.png")
+const KITCHEN := preload("res://assets/sprites/kitchen.png")
+# Gudang (tools/make_warehouse.py): ukuran sel dan titik sama dengan Rumah.
+const WAREHOUSE := preload("res://assets/sprites/warehouse.png")
+const BIG := {"warehouse": WAREHOUSE, "house": HOUSE, "barracks": BARRACKS, "workbench": WORKSHOP,
+	"chicken_coop": COOP, "cow_shed": COW_SHED,
+	"tower": TOWER, "archer_tower": TOWER_ARCHER,
+	"blacksmith": BLACKSMITH, "kitchen": KITCHEN}
+
 static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
-	# Barak: gambar rumah beratap kebiruan ditambah bendera.
-	if id == "barracks":
-		prop(c, "house", p, tint * Color(0.7, 0.82, 1.0))
-		c.draw_rect(Rect2(p + Vector2(20, -52), Vector2(2, 30)), Color("4a3220") * tint)
-		c.draw_rect(Rect2(p + Vector2(22, -52), Vector2(14, 10)), Color("d9483b") * tint)
+	if BIG.has(id):
+		# Titik bangunan selalu 24 px art di atas tepi bawah sel.
+		var cell: Vector2 = BIG[id].get_size()
+		c.draw_texture_rect(BIG[id], Rect2(p - Vector2(cell.x, (cell.y - 24.0) * 2.0), cell * 2.0), false, tint)
 		return
+	_prop_cell(c, id, p, tint)
+
+static func _prop_cell(c: CanvasItem, id: String, p: Vector2, tint: Color) -> void:
 	var i := CELLS.find(id)
 	c.draw_texture_rect_region(PROPS, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2((i % 6) * 32, (i / 6) * 40, 32, 40), tint)
 

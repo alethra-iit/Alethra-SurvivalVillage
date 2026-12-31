@@ -9,10 +9,18 @@ const Towers = preload("res://scripts/defense/towers.gd")
 const Guards = preload("res://scripts/defense/guards.gd")
 const Npcs = preload("res://scripts/npc/npcs.gd")
 const Solid = preload("res://scripts/world/solid.gd")
+const Lots = preload("res://scripts/world/lots.gd")
 const DepthItem = preload("res://scripts/world/depth_item.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower", "barracks"]
-var build = ""
+# Mengisi "build" (termasuk mengosongkannya) selalu mengakhiri mode pindah.
+var build = "":
+	set(value):
+		build = value
+		moving = {}
+		picking = false
+var picking := false  # memilih bangunan yang akan dipindah
+var moving := {}  # bangunan yang sedang dipindah; tetap di tempatnya sampai dikonfirmasi
 var build_rotation = 0
 var shots = []
 var guards = Guards.new()
@@ -57,13 +65,14 @@ func barracks() -> Array:
 # Barak yang gambarnya kena ketukan pada titik dunia "at"; {} bila tidak ada.
 func barracks_at(at: Vector2) -> Dictionary:
 	for t in barracks():
-		if Rect2(t.x - 32, t.y - 48, 64, 80).has_point(at): return t
+		# Badan barak saja, supaya sentuhan joystick di sekitarnya tidak ikut kena.
+		if Rect2(t.x - 64, t.y - 100, 128, 126).has_point(at): return t
 	return {}
 
 func nearest(p, reach):
 	var best = null
 	for t in Areas.things():
-		var d = p.distance_to(pos(t))
+		var d = Solid.reach(t, p)
 		if d < reach:
 			reach = d
 			best = t
@@ -103,11 +112,85 @@ func can_move(from: Vector2, to: Vector2) -> bool:
 
 func can_place(p, id := ""):
 	if Areas.away() or maxf(absf(p.x), absf(p.y)) >= Village.build_half(): return false
-	var segment = BuildingSystem.is_segment(id if id != "" else selected_build_id())
+	if id == "": id = selected_build_id()
+	var segment = BuildingSystem.is_segment(id)
+	if Lots.big(id) and (Lots.campfire_clash(p, id) or Areas.sign_hit(Lots.lot(p, id))): return false
 	for t in Game.s.things:
+		if is_same(t, moving): continue  # boleh menimpa tempat lamanya sendiri
+		if Lots.big(id):
+			if Lots.clash(p, t, id): return false
+			continue
+		if Lots.big(t.k):
+			# Aturan yang sama dilihat dari sisi benda yang akan diletakkan.
+			if Lots.clash(pos(t), {"k":id, "x":p.x, "y":p.y}, t.k): return false
+			continue
 		# Sesama tembok/gerbang boleh berdampingan di kisi.
 		var reach = 44.0 if segment and BuildingSystem.is_segment(t.k) else 52.0
 		if p.distance_to(pos(t)) < reach: return false
+	return not Lots.on_campfire(p, id)
+
+# --- Pindah bangunan (gratis) ---
+func building_mode() -> bool:
+	return picking or selected_build_id() != ""
+
+func _move_problem() -> String:
+	if Areas.away(): return "Hanya bisa memindah di Desa"
+	if Game.s.raid.get("phase", "") == "active": return "Tidak bisa memindah saat raid"
+	return ""
+
+func begin_pick() -> bool:
+	var why := _move_problem()
+	if why != "":
+		Game.msg = why
+		return false
+	build = ""
+	picking = true
+	Game.msg = "Dekati bangunan, lalu tekan AKSI"
+	return true
+
+# Bangunan utuh yang alasnya paling dekat dengan p, dari sisi mana pun; {} bila tidak ada.
+func movable(p: Vector2) -> Dictionary:
+	var best := {}
+	var reach := 48.0
+	for t in Game.s.things:
+		if not Game.buildings.has(t.k) or t.get("ruined", false): continue
+		for r in Solid.rects(t, Game.s.things):
+			var area := Rect2(r.position + pos(t), r.size)
+			var d: float = p.distance_to(p.clamp(area.position, area.end))
+			if d < reach:
+				reach = d
+				best = t
+	return best
+
+func start_move(t: Dictionary) -> bool:
+	var why := _move_problem()
+	if why == "" and t.get("ruined", false): why = "Bangun ulang puing terlebih dahulu"
+	if why != "":
+		Game.msg = why
+		return false
+	build = str(t.k)
+	moving = t
+	build_rotation = int(t.get("rotation", 0))
+	Game.msg = "Pilih tempat baru %s, lalu tekan AKSI" % Game.buildings[t.k].name
+	return true
+
+func finish_move(at: Vector2) -> bool:
+	var why := _move_problem()
+	# Bisa hancur atau dibongkar selagi dipindah.
+	if why == "" and (not Game.s.things.any(func(t): return is_same(t, moving)) or moving.get("ruined", false)):
+		why = "Bangunan sudah hancur"
+	if why != "":
+		build = ""
+		Game.msg = why
+		return false
+	if not can_place(at, str(moving.k)):
+		Game.msg = "Lokasi tidak valid atau terlalu dekat bangunan lain"
+		return false
+	moving.x = at.x
+	moving.y = at.y
+	moving["rotation"] = build_rotation
+	Game.msg = "%s dipindah" % Game.buildings[moving.k].name
+	build = ""
 	return true
 
 func selected_build_id() -> String:
@@ -122,8 +205,13 @@ func rotate_build():
 
 # Mengembalikan jenis stasiun bila AKSI harus membuka layar crafting, selain itu "".
 func interact(p, front) -> String:
+	if picking:
+		var found := movable(p)
+		if found.is_empty(): Game.msg = "Dekati bangunan yang mau dipindah"
+		else: start_move(found)
+		return ""
 	if selected_build_id() != "":
-		BuildingSystem.place(self, front)
+		BuildingSystem.place(self, BuildingSystem.target(selected_build_id(), p, front))
 		return ""
 	var t = nearest(p, 60)
 	if t == null: return ""
@@ -181,13 +269,13 @@ func _respawn_list(things: Array, waiting: Array, delta: float, player_pos: Vect
 		var p = pos(d)
 		# Pohon sudah bisa ditebang sejak ukuran kecil; sumber daya lain setelah waktunya habis.
 		var ready: bool = d.left <= 0 or (d.k in Trees.KINDS and Trees.stage(d) >= 1)
-		if ready and p.distance_to(player_pos) > 60 and not things.any(func(t): return p.distance_to(pos(t)) < 40):
+		if ready and p.distance_to(player_pos) > 60 and not things.any(func(t): return p.distance_to(pos(t)) < 40) and not Lots.covered(p, things):
 			things.append(Trees.sprouted(Gen.node(d.k, p, Game.resources[d.k].hp), d))
 			waiting.remove_at(i)
 
 # Ada stasiun jenis "kind" di dekat p?
 func near_station(p, kind) -> bool:
-	return not Areas.away() and Game.s.things.any(func(t): return t.k == kind and BuildingSystem.working(t) and p.distance_to(pos(t)) < 90)
+	return not Areas.away() and Game.s.things.any(func(t): return t.k == kind and BuildingSystem.working(t) and Solid.reach(t, p) < 90)
 
 func tick(delta, enemies):
 	BuildingSystem.tick(delta)

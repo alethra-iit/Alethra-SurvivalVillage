@@ -1,6 +1,7 @@
 extends RefCounted
 # Logika pembangunan dipisah dari world agar mudah diuji dan dirawat.
 const Gen = preload("res://scripts/world/gen.gd")
+const Solid = preload("res://scripts/world/solid.gd")
 const REFUND_RATE = 0.5
 
 static func begin_build(world, id: String) -> bool:
@@ -10,10 +11,22 @@ static func begin_build(world, id: String) -> bool:
     Game.msg = "Pilih lokasi %s, lalu tekan AKSI" % Game.buildings[id].name
     return true
 
+# Titik pasang dari posisi pemain dan titik di depannya. Bangunan besar diletakkan lebih jauh
+# supaya alasnya tidak menimpa pemain.
+static func target(id: String, from: Vector2, front: Vector2) -> Vector2:
+    if not Solid.BIG_ART.has(id) or from.is_equal_approx(front): return front
+    var face = (front - from).normalized()
+    var out = Vector2.ZERO
+    if absf(face.x) > 0.3: out.x = signf(face.x) * 92.0
+    if face.y > 0.3: out.y = 70.0
+    elif face.y < -0.3: out.y = -56.0
+    return from + out
+
 static func place(world, at: Vector2) -> bool:
     var id = world.selected_build_id()
     if id == "": return false
     at = snap(id, at)
+    if not world.moving.is_empty(): return world.finish_move(at)
     if not world.can_place(at, id):
         Game.msg = "Lokasi tidak valid atau terlalu dekat bangunan lain"
         return false

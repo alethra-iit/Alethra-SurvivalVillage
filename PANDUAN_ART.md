@@ -108,3 +108,74 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   tomat buah merah dengan ajir, jagung tinggi bertongkol dan berbunga jantan.
 - Tanaman tetap digambar di lapisan tanah (selalu di belakang karakter).
 - Sel tanaman lama di `nature.png` tidak lagi digambar.
+
+## Rumah besar (Tahap 3A, contoh sudah disetujui)
+- `python3 tools/make_house.py` -> `house.png` (perlu Pillow; memakai `outline` dari make_tree.py).
+- Sel 96x96, titik (48,72) = posisi bangunan, dasar dinding di baris 85. Sekitar 81x84 px art.
+- Atap genteng pelana, muka segitiga berjendela bundar, plester berangka kayu, fondasi batu,
+  sayap kayu bakar beratap papan, cerobong, kanopi pintu, lentera, kotak bunga, tong air.
+- Di kode: `Solid.FOOT.house`, `HOUSE_ART`, `HOUSE_DOOR` (samakan bila gambar diubah).
+  Jarak bangun dan penataan save lama ada di `scripts/world/lots.gd`.
+
+## Rumah lain (Tahap 3B)
+- `python3 tools/make_houses.py` -> `house_barracks.png`, `house_tirta.png`, `house_karang.png`.
+  Fungsi gambar bersama ada di `tools/house_parts.py`. Sel dan titik sama dengan Rumah.
+- Ciri: Barak beratap jerami, pintu ganda, panji merah, alat kerja; Tirta bergenteng biru
+  dengan jemuran ikan; Karang berdinding batu, beratap papan, dengan tungku dan peti bijih.
+- Di kode (`solid.gd`): `FOOT.barracks`, `BARRACKS_ART`, `BARRACKS_DOOR`, `TOWN_HOUSE`.
+  Lebar alas Barak jangan melebihi 140 (tests/smoke_depth.gd mulai berjalan 80 px dari tengah).
+- Belum digambar ulang: rumah Kota Raja (`town.png`), Istana, dan lapak.
+
+## Bengkel / Workbench (Tahap 3C)
+- `python3 tools/make_workshop.py` -> `workshop.png` (perlu Pillow; memakai `house_parts.py`). Sel dan titik sama dengan Rumah.
+- Ciri: ruang kayu berpelana beratap sirap, papan nama palu-gergaji, teras beratap papan dengan
+  gergaji, palu, kapak, meja kerja beragum, batu asah, tumpukan papan, dan kuda-kuda. Tanpa tungku
+  (itu ciri Pandai Besi).
+- Di kode (`solid.gd`): `FOOT.workbench`, `WORKSHOP_ART`, `WORKSHOP_DOOR`, `DOOR_SPAN` (titik depan
+  berupa garis). Sel `workbench` lama di `props.png` tidak lagi digambar, tetapi dibiarkan.
+
+## Kandang Ayam dan Kandang Sapi (Tahap 3D)
+- `python3 tools/make_pens.py` -> `coop.png`, `cow_shed.png` (perlu Pillow; memakai `house_parts.py`). Sel dan titik sama dengan Rumah.
+- Ciri Ayam: gubuk panggung beratap genteng, tangga ayam, kotak telur, penunjuk angin ayam jago,
+  halaman berpagar, karung pakan, tempat minum.
+- Ciri Sapi: lumbung beratap jerami, loteng pakan, sapi di bilik berpintu setengah, sayap jerami
+  beratap papan, bejana susu, palung.
+- Hewan di gambar ini hiasan diam, bukan makhluk yang bergerak. Bila kelak dibuat bergerak,
+  berlaku aturan 8 arah dan hewan di sprite harus dihapus.
+- Di kode (`solid.gd`): `FOOT.chicken_coop`, `FOOT.cow_shed`, `COOP_ART`, `SHED_ART`, `COOP_DOOR`,
+  `SHED_DOOR`, `DOOR_SPAN`. Sel kandang lama di `props.png` tidak lagi digambar, tetapi dibiarkan.
+
+## Menara dan Menara Pemanah (Tahap 3E)
+- `python3 tools/make_towers.py` -> `tower.png`, `tower_archer.png` (perlu Pillow; memakai `house_parts.py`).
+- Sel 96x128, titik (48,104), dasar di baris 117. Tinggi sekitar 120 px art; pintu setinggi pemain.
+- Menara: batu, gerigi, tungku api besar terbuka (tanpa atap), panji dinding. Menara Pemanah: kaki kayu
+  bersilang, tangga, dek berpagar, pemanah (hiasan diam, seukuran pemain), atap sirap, sasaran.
+- Di kode (`solid.gd`): `FOOT.tower`, `FOOT.archer_tower`, `TOWER_ART`, `ARCHER_ART`, `TOWER_DOOR`,
+  `SHOT` (titik keluar tembakan), `TOWER_WALL_GAP` (tembok boleh sedekat aturan lama).
+  Pos penjaga di sekitar menara diatur `post_of` di `defense/guards.gd`.
+- Bila menambah gambar yang lebih tinggi dari 208 px dunia, perbesar tepi `visible_rect` di `art.gd`.
+- Sel `tower` di `props.png` dan sel 0 `structures.png` tidak lagi digambar, tetapi dibiarkan.
+
+## Pandai Besi dan Dapur (Tahap 3F)
+- `python3 tools/make_stations.py` -> `blacksmith.png`, `kitchen.png` (perlu Pillow; memakai `house_parts.py`). Sel dan titik sama dengan Rumah.
+- Ciri Pandai Besi: tungku batu bercerobong tinggi, puputan, arang, landasan dengan besi membara, palu,
+  tong celup, rak senjata, perisai, atap sirap batu gelap berlambang landasan.
+- Ciri Dapur: pondok genteng berjendela saji bertenda merah, oven kubah berisi roti, kuali di atas api,
+  meja roti-ikan-wortel, peti sayur, kayu bakar, untaian bawang dan cabai, lambang panci.
+- Benda depan digambar berlapis (`layer`) supaya tiap perabot punya outline sendiri.
+- Di kode (`solid.gd`): `FOOT.blacksmith`, `FOOT.kitchen` (lebar tetap 140), `STATION_EXTRA` (perabot di
+  samping), `BLACKSMITH_ART`, `KITCHEN_ART`, `STATION_DOOR`, `DOOR_SPAN`. Sel lama di `props.png` tidak lagi
+  digambar, tetapi dibiarkan.
+
+## Aturan collision dan penempatan (Tahap 3G)
+- Alas utama bangunan besar tetap selebar 140; perabot yang menonjol masuk `Solid.SIDE_EXTRA`, mulai dari y 4.
+  Jangan sampai dua bangunan yang dipasang serapat mungkin menyisakan celah di bawah 16 px.
+- Gambar bangunan baru: cek AKSI dari sepanjang muka depan (`DOORS`, `DOOR_SPAN`) dan jalankan `tests/smoke_placement.tscn`.
+- Meja lapak: `Solid.STALL`. Jadwal pedagang tidak boleh berada di dalamnya.
+
+## Gudang (Tahap 3H, sudah dipakai game)
+- `python3 tools/make_warehouse.py` -> `warehouse.png` (perlu Pillow; memakai `house_parts.py`). Sel dan titik sama dengan Rumah.
+- Ciri: atap genteng perisai berbubungan mendatar, loteng muat berkatrol dengan peti tergantung,
+  pintu ganda berpalang besi, tong, peti, dan karung.
+- Di kode (`solid.gd`): `FOOT.warehouse`, `WAREHOUSE_ART`, `STATION_DOOR`, `DOOR_SPAN`, `SIDE_EXTRA`.
+  Sel `warehouse` lama di `props.png` tidak lagi digambar, tetapi dibiarkan.

@@ -5,7 +5,14 @@ const TOWN = preload("res://assets/sprites/town.png")
 static func cell(w: Node2D, i: int, p: Vector2, tint := Color.WHITE) -> void:
 	w.draw_texture_rect_region(TOWN, Rect2(p - Vector2(44, 64), Vector2(88, 96)), Rect2(i * 44, 0, 44, 48), tint)
 
+# Rumah besar (tools/make_houses.py): sel 96x96, titik (48,72).
+const HOUSES := {"tirta": preload("res://assets/sprites/house_tirta.png"),
+	"karang": preload("res://assets/sprites/house_karang.png")}
+
 static func house(w: Node2D, id: String, p: Vector2) -> void:
+	if HOUSES.has(id):
+		w.draw_texture_rect(HOUSES[id], Rect2(p - Vector2(96, 144), Vector2(192, 192)), false)
+		return
 	cell(w, 0, p)
 	cell(w, 1, p, Color(str(Game.settlements.list[id].color)))
 

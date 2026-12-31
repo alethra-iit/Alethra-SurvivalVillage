@@ -6,6 +6,7 @@ const Cliffs = preload("res://scripts/world/cliffs.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const Arc = preload("res://scripts/story/arc.gd")
 const Trees = preload("res://scripts/world/trees.gd")
+const Solid = preload("res://scripts/world/solid.gd")
 const HOME = "village"
 
 static func current() -> String:
@@ -114,8 +115,16 @@ static func terrain(p: Vector2, grow := 0.0, id := "") -> bool:
 		if Cliffs.hits(w, p, grow): return true
 	var town: String = data(id).get("settlement", "")
 	if town != "":
+		var stall: Array = Game.settlements.list[town].stall
+		var counter := Rect2(Solid.STALL.position + Vector2(stall[0], stall[1]), Solid.STALL.size)
+		if Solid.body(p).intersects(counter) if grow <= 0.0 else counter.grow(grow + 10).has_point(p): return true
+		var foot: Rect2 = Solid.town_foot(town)
 		for h in Game.settlements.list[town].houses:
-			if Rect2(h[0] - 34, h[1] - 14, 68, 46).grow(grow + 10).has_point(p): return true
+			if Rect2(foot.position + Vector2(h[0], h[1]), foot.size).grow(grow + 10).has_point(p): return true
+			# Benda tipis diuji dengan kotak kaki, supaya tetap pipih (grow > 0 = mencari tempat kosong).
+			for thin in Solid.TOWN_EXTRA.get(town, []):
+				var r := Rect2(thin.position + Vector2(h[0], h[1]), thin.size)
+				if Solid.body(p).intersects(r) if grow <= 0.0 else r.grow(grow + 10).has_point(p): return true
 	return false
 
 static func water_near(p: Vector2, reach: float) -> Vector2:
@@ -147,7 +156,7 @@ static func signs() -> Array:
 		var c := r.get_center()
 		var inward := Vector2.ZERO
 		if r.size.x > r.size.y: inward = Vector2(140, 62 if c.y < 0 else -50)
-		else: inward = Vector2(95 if c.x < 0 else -95, -56)
+		else: inward = Vector2(95 if c.x < 0 else -95, -96)
 		out.append({"at":c + inward, "text":"Ke %s" % Game.areas[e.to].name})
 	return out
 

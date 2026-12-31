@@ -214,6 +214,30 @@ func _ready():
 	press("Kembali")
 	check(menu.screen == "main", "kredit kembali")
 
+	# Hapus slot dari Muat Game: konfirmasi, batal, lalu kosong. Slot rusak juga bisa.
+	Game.active = 0
+	Save.write(2, Game.base_state().merged({"day":7, "saved_at":100}, true))
+	menu.open_main()
+	press("Muat Game")
+	check(menu.buttons.has("Hapus slot 1") and menu.buttons.has("Hapus slot 2"), "tombol hapus di slot terisi")
+	await click("Hapus slot 2")
+	check(menu.screen == "confirm" and day_in(2) == 7, "hapus minta konfirmasi")
+	menu.go_back()
+	check(menu.screen == "slots_load" and day_in(2) == 7, "batal hapus")
+	press("Hapus slot 2")
+	press("Ya, hapus")
+	check(menu.screen == "slots_load" and not FileAccess.file_exists(Save.path(2)), "slot terhapus")
+	check(not menu.buttons.has("Hapus slot 2") and menu.buttons.keys().has("Slot 2: kosong"), "slot jadi kosong")
+	press("Hapus slot 1")
+	press("Ya, hapus")
+	check(not FileAccess.file_exists(Save.path(1)), "slot rusak terhapus")
+	# Slot yang sedang dimainkan tidak bisa dihapus dari menu jeda.
+	main.new_game(2)
+	menu.close()
+	menu.open_pause()
+	press("Muat")
+	check(menu.buttons.has("Hapus slot 2") and menu.buttons["Hapus slot 2"].disabled, "slot aktif terlindungi")
+
 	for file in DirAccess.get_files_at(Save.dir): DirAccess.remove_absolute(Save.dir + file)
 	print("SMOKE MENU OK" if fails == 0 else "SMOKE MENU GAGAL: %d" % fails)
 	get_tree().quit(0 if fails == 0 else 1)

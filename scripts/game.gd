@@ -3,6 +3,7 @@ const Trees = preload("res://scripts/world/trees.gd")
 const Save = preload("res://scripts/save.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Gen = preload("res://scripts/world/gen.gd")
+const Lots = preload("res://scripts/world/lots.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const Hero = preload("res://scripts/character/hero.gd")
@@ -145,4 +146,5 @@ func load_game():
 	s.mp = max_mp() if s.mp < 0 else minf(s.mp, max_mp())
 	active = slot
 	msg = "Slot %d dimuat" % slot
+	if Lots.tidy(s) > 0: msg += ". Bangunan digeser agar tidak tumpang tindih"
 	return true

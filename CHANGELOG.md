@@ -1,5 +1,78 @@
 # Changelog
 
+## 1.19.34 - Hapus slot save
+- Layar Muat Game punya tombol "Hapus" di tiap slot terisi (juga slot rusak), dengan konfirmasi.
+- Slot yang sedang dimainkan tidak bisa dihapus.
+
+## 1.19.33 - Gudang besar (Tahap 3H)
+- Gudang digambar ulang sebagai lumbung besar (`tools/make_warehouse.py`).
+- Collision baru. AKSI bisa dari sepanjang muka depan; dipasang lebih jauh dari pemain, dengan pratinjau gambar.
+- Gudang tidak bisa menumpuk bangunan lain atau api unggun.
+- Save lama: gudang yang tumpang tindih digeser (level, HP, dan kapasitas tetap), sumber daya di bawahnya disisihkan, dan pemain yang tersimpan di dalamnya dikeluarkan.
+
+## 1.19.32 - Pemeriksaan bangunan (Tahap 3G)
+- Meja lapak di Desa Tirta, Desa Karang, dan Kota Raja kini padat; pedagang berdiri di belakangnya.
+- Perabot samping Barak, Bengkel, Kandang Sapi, Menara Pemanah, Pandai Besi, dan Dapur ikut padat.
+- AKSI/TIDUR Rumah dan AKSI Barak bisa dari sepanjang muka depan.
+- Bangunan kecil dan tembok tidak bisa di atas api unggun.
+- Papan penunjuk di pintu kiri/kanan digeser agar tidak menutup jalan.
+- Save lama: pemain yang tersimpan di dalam perabot yang baru padat dikeluarkan. Bangunan tidak dipindah.
+- Tes baru `tests/smoke_placement.tscn`.
+
+## 1.19.31 - Stasiun kerja besar (Tahap 3F)
+- Pandai Besi dan Dapur digambar ulang lebih besar (`tools/make_stations.py`).
+- Collision baru. AKSI bisa dari sepanjang muka depan; dipasang lebih jauh dari pemain, dengan pratinjau gambar.
+- Keduanya tidak bisa menumpuk bangunan lain atau api unggun.
+- Save lama: stasiun yang tumpang tindih digeser (level dan HP tetap), sumber daya di bawahnya disisihkan, dan pemain yang tersimpan di dalamnya dikeluarkan.
+- Menara: atap, tong, dan peti dihapus; kini menara batu dengan api besar di puncaknya.
+- Menara Pemanah: ruang di bawah atap dan sela kaki kayu kini tembus pandang (silang belakang dihapus).
+- Menara Pemanah: tepi bawah atap dibuat lurus dan tipis, tanpa juntaian.
+- Menara Pemanah: tiang belakang menyambung ke dek; tiang depan yang miring dihaluskan.
+- Tombol debug "Buat Stasiun" menaruh stasiun lebih renggang.
+- Tes baru `tests/smoke_stations.tscn`; `smoke_craft` menaruh Pandai Besi di samping bengkel (bukan menimpanya).
+
+## 1.19.30 - Menara besar (Tahap 3E)
+- Menara dan Menara Pemanah digambar ulang lebih tinggi (`tools/make_towers.py`), dengan collision dan urutan kedalaman baru.
+- Tembakan keluar dari tungku api atau busur; jangkauan dan kekuatan tidak berubah.
+- AKSI bisa dari depan menara. Dipasang dengan pratinjau gambar; tembok boleh berdampingan seperti sebelumnya.
+- Penjaga berdiri di samping atau depan menara, di luar alasnya.
+- Save lama: menara yang menimpa bangunan lain atau ladang digeser (level dan HP tetap).
+
+## 1.19.29 - Kandang besar (Tahap 3D)
+- Kandang Ayam dan Kandang Sapi digambar ulang lebih besar (`tools/make_pens.py`).
+- Collision baru. AKSI bisa dari sepanjang pagar depan; dipasang lebih jauh dari pemain, dengan pratinjau gambar.
+- Kandang tidak bisa menumpuk bangunan lain atau api unggun.
+- Save lama: kandang yang tumpang tindih digeser (level dan HP tetap), sumber daya di bawahnya disisihkan, dan pemain yang tersimpan di dalamnya dikeluarkan.
+- Tombol debug "Buat Kandang" menaruh kandang lebih renggang.
+
+## 1.19.28 - Bengkel (Tahap 3C)
+- Workbench digambar ulang sebagai bengkel kayu besar (`tools/make_workshop.py`): papan nama palu-gergaji, dinding perkakas, meja kerja beragum, batu asah, tumpukan papan, dan kuda-kuda.
+- Collision seukuran Rumah. AKSI bisa dari sepanjang muka depan; dipasang lebih jauh dari pemain, dengan pratinjau gambar.
+- Bengkel tidak bisa menumpuk bangunan lain atau api unggun.
+- Save lama: bengkel yang tumpang tindih digeser (level dan HP tetap), sumber daya di bawahnya disisihkan, dan pemain yang tersimpan di dalamnya dikeluarkan.
+
+## Sprite baru rumah Desa Karang
+- Memakai gambar pilihan (`referensi/house_karang_art.png`), tungku di kiri dengan collision.
+
+## 1.19.27 - Rumah lain (Tahap 3B)
+- Barak Pekerja, rumah Desa Tirta, dan rumah Desa Karang digambar ulang mengikuti rumah contoh.
+- Barak: alas lebih besar, bisa dipakai dari depan pintu, dipasang lebih jauh dengan pratinjau gambar.
+- Save lama: barak yang tumpang tindih digeser; pohon/batu di bawah barak atau rumah desa dipindah/disisihkan.
+- Jemuran ikan di rumah Desa Tirta hanya padat di kaki tiangnya.
+- Satu rumah Desa Tirta digeser sedikit agar tidak berdempetan.
+
+## 1.19.26 - Pindah bangunan
+- Tombol "Pindah Bangunan" di layar BANGUN, dan "Pindahkan" di layar Kelola.
+- Gratis; level, HP, isi ladang, dan konstruksi tetap. Tombol X membatalkan.
+- Tidak bisa memindah puing atau saat raid.
+
+## 1.19.25 - Rumah besar (Tahap 3A)
+- Rumah digambar ulang lebih besar (`tools/make_house.py`), dengan collision baru.
+- AKSI dan TIDUR bisa dari depan pintu. Rumah dipasang lebih jauh dari pemain, dengan pratinjau gambar.
+- Rumah tidak bisa menumpuk bangunan lain atau api unggun.
+- Save lama: rumah yang tumpang tindih digeser ke tempat kosong; sumber daya yang tertimpa disisihkan.
+- Monster berhenti dan menyerang di tepi rumah.
+
 ## 1.19.24 - Buat Karakter
 - Game Baru kini membuka layar Buat Karakter: nama, 6 gaya rambut, warna kulit, rambut, baju, dan celana, tombol Acak, dan pratinjau.
 - Pilihan tersimpan di save. Save lama memakai penampilan bawaan.

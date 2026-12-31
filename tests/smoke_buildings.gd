@@ -27,7 +27,7 @@ func _ready():
     check(Game.count("wood") == before, "lokasi tidak valid tidak memotong bahan")
     main.world.rotate_build()
     check(main.world.build_rotation == 1, "rotasi 90 derajat")
-    check(BuildingSystem.place(main.world, Vector2(80, 0)), "tempatkan gudang")
+    check(BuildingSystem.place(main.world, Vector2(150, 0)), "tempatkan gudang")
     check(Game.count("wood") == before - 30, "biaya gudang dibayar")
     var warehouse = Game.s.things[0]
     check(int(warehouse.rotation) == 1, "orientasi tersimpan pada bangunan")

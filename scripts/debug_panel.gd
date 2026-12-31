@@ -135,11 +135,12 @@ func run(id):
 			Game.msg = "Paket pertanian ditambahkan"
 		"animals":
 			for k in ["chicken_coop","cow_shed"]:
-				var at = main.player.position + Vector2(-70 if k == "chicken_coop" else 70, -60)
+				# Kandang besar: cukup jauh supaya tidak saling menimpa dan tidak menimpa pemain.
+				var at = main.player.position + Vector2(-110 if k == "chicken_coop" else 110, -80)
 				Game.s.things.append(main.world.Gen.node(k, at, Game.buildings[k].hp))
 			Game.msg = "Kandang ayam dan sapi dibuat"
 		"warehouse":
-			var at = main.player.position + Vector2(0, -80)
+			var at = main.player.position + Vector2(0, -150)
 			var t = main.world.Gen.node("warehouse", at, Game.buildings.warehouse.hp)
 			t.merge({"level":1,"paid":{"wood":30,"stone":20},"rotation":0,"under_construction":false,"construction_left":0.0}, true)
 			Game.s.things.append(t)
@@ -182,11 +183,11 @@ func run(id):
 		"regrow":
 			for d in Game.s.depleted: d.left = 0.0
 		"stations":
-			var x = -60
-			for k in ["workbench", "blacksmith"]:
-				var at = main.player.position + Vector2(x, -55)
+			# Stasiun besar: diberi jarak supaya tidak saling menimpa.
+			var spots = {"workbench": Vector2(-130, -55), "blacksmith": Vector2(80, -55)}
+			for k in spots:
+				var at = main.player.position + spots[k]
 				Game.s.things.append(main.world.Gen.node(k, at, Game.buildings[k].hp))
-				x += 120
 		"weapon": next_weapon()
 		"skeleton", "orc":
 			main.enemies.spawn(id, main.player.position + main.player.face * 120, false)

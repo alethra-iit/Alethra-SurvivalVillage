@@ -74,6 +74,11 @@ func refresh():
             add_child(up)
         else:
             add_child(label_line("Tunggu konstruksi selesai sebelum upgrade.", 800, 14))
+        add_child(button_line("Pindahkan (gratis)", func():
+            main.world.start_move(building)
+            main.menu.close()
+            main.hud.queue_redraw()
+        ))
         var remove = button_line("Bongkar (refund 50%)", func():
             BuildingSystem.demolish(building)
             main.menu.close()

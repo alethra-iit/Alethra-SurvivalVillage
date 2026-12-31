@@ -1,5 +1,6 @@
 extends Node2D
 # Satu monster. AI: patroli -> kejar -> serang -> kembali.
+const Solid = preload("res://scripts/world/solid.gd")
 const Art = preload("res://scripts/enemies/art.gd")
 const Nav = preload("res://scripts/enemies/nav.gd")
 const Loot = preload("res://scripts/enemies/loot.gd")
@@ -176,6 +177,8 @@ func obstacle(p: Vector2):
 	for t in Areas.things():
 		if not Game.buildings.has(t.k) or t.get("ruined", false): continue
 		var d = p.distance_to(Vector2(t.x, t.y))
+		# Rumah besar menghalangi di seluruh alasnya, bukan hanya di tengah.
+		if Solid.DOORS.has(t.k) and Solid.hits(t, Solid.body(p).grow(2), []): d = 0.0
 		if d < reach:
 			reach = d
 			found = t

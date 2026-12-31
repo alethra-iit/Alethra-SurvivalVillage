@@ -44,6 +44,12 @@ static func write(slot, state) -> bool:
 	f.close()
 	return ok and DirAccess.rename_absolute(tmp, path(slot)) == OK
 
+# Mengosongkan slot (termasuk sisa file sementara). true bila slot kini kosong.
+static func remove(slot) -> bool:
+	for file in [path(slot), path(slot) + ".tmp"]:
+		if FileAccess.file_exists(file): DirAccess.remove_absolute(file)
+	return not FileAccess.file_exists(path(slot))
+
 # Mengembalikan state versi terbaru, atau {} bila tidak bisa dibaca.
 static func read(slot, defaults) -> Dictionary:
 	if not FileAccess.file_exists(path(slot)): return {}
