@@ -16,6 +16,7 @@ const STRUCTURES = preload("res://assets/sprites/structures.png")
 # Bangunan yang digambar lewat kode; sisanya memakai sprite di props.png.
 const Lots = preload("res://scripts/world/lots.gd")
 const Trees = preload("res://scripts/world/trees.gd")
+const Palisade = preload("res://scripts/world/palisade.gd")
 # Kotak tajuk (relatif posisi pohon) untuk tembus pandang: [kecil, sedang, dewasa].
 const CROWN := [
 	[Rect2(-20, -38, 40, 48), Rect2(-26, -62, 52, 70), Rect2(-36, -84, 72, 90)],   # rimbun
@@ -110,7 +111,7 @@ static func build(w: Node2D) -> void:
 			if t.k in Trees.KINDS: _fade_tree(item, t, p, player)
 			else: _fade(item, t.k, p, player)
 		elif Solid.is_wall(t.k):
-			_wall(w, t, p, Solid.arms(t, things), _wall_links(t, things))
+			_wall(w, t, p, Solid.arms(t, things), _wall_links(t, things), player)
 		elif t.k == "gate":
 			_gate(w, t, p, _someone_near(w, p))
 		else:
@@ -124,6 +125,7 @@ static func build(w: Node2D) -> void:
 				w.place_item(walk.x, walk.y, func(c):
 					var m := Sprites.walk("home%d" % int(p.x * 7 + p.y), walk)
 					Sprites.human(c, walk, m[0], m[1], Color("c9a070"), null, 1.3))
+	_palisade(w, view, player)
 	for d in Drops.here():
 		if view.has_point(Vector2(d.x, d.y)):
 			w.place_item(d.x, d.y, func(c): Drops.paint(c, d))
@@ -217,20 +219,51 @@ static func _wall_links(t: Dictionary, things: Array) -> int:
 			if diff.distance_to(Solid.DIRS[bit]) <= 4.0: out |= bit
 	return out
 
-static func _wall(w: Node2D, t: Dictionary, p: Vector2, mask: int, links: int) -> void:
+static func _wall(w: Node2D, t: Dictionary, p: Vector2, mask: int, links: int, player: Vector2) -> void:
 	# Ujung tegak tanpa tetangga memakai sel khusus (mask +16 utara, +32 selatan).
 	var cell := mask
 	if mask & Solid.N and not links & Solid.N: cell += 16
 	if mask & Solid.S and not links & Solid.S: cell += 32
+	if t.get("mirror", false): cell += 64  # gerigi cermin (pengapit gerbang desa sebelah kiri)
 	var half := Solid.wall_half(t.k)
 	var front: float = p.y + half - Solid.FEET
 	if mask & Solid.S == 0:
-		w.place_item(p.x, front, func(c): Defense.wall_piece(c, t, p, cell, 0, 32))
+		var item: Node2D = w.place_item(p.x, front, func(c):
+			Defense.wall_piece(c, t, p, cell, 0, 32)
+			if t.k == "stone_wall": Defense.stone_ends(c, p, mask, links, t.get("mirror", false)))
+		# Tembok setinggi pemain: deret mendatar jadi tembus pandang bila pemain di baliknya.
+		if mask & (Solid.E | Solid.W) and player.y < p.y:
+			_fade_cover(item, Rect2(p + Vector2(-24, -38), Vector2(48, 44)), player)
 		return
 	# Lengan selatan diurutkan terpisah agar tidak menutupi pemain di sampingnya.
 	var cut := int(20 + half / 2)
 	w.place_item(p.x, front, func(c): Defense.wall_piece(c, t, p, cell, 0, cut))
 	w.place_item(p.x, p.y + 24 - Solid.FEET, func(c): Defense.wall_piece(c, t, p, cell, cut, 32))
+
+# Pagar hiasan memakai gambar dan urutan kedalaman yang sama dengan tembok kayu.
+static func _palisade(w: Node2D, view: Rect2, player: Vector2) -> void:
+	for f in Palisade.standing():
+		var p: Vector2 = f.at
+		if not view.has_point(p): continue
+		if f.has("gate"):
+			_village_gate(w, f, p, player)
+			continue
+		var t := {"k":"stone_wall" if f.stone else "wall", "x":p.x, "y":p.y, "level":1}
+		t["hp"] = BuildingSystem.max_hp(t)
+		t["mirror"] = f.stone and not f.vertical and p.x < 0.0
+		var mask := Solid.N | Solid.S if f.vertical else Solid.E | Solid.W
+		var links := mask
+		if f.vertical and f.start: links &= ~Solid.N
+		if f.vertical and f.finish: links &= ~Solid.S
+		_wall(w, t, p, mask, links, player)
+
+# Pilar dan daun gerbang desa diurutkan sendiri-sendiri menurut tepi depan alasnya.
+static func _village_gate(w: Node2D, f: Dictionary, p: Vector2, player: Vector2) -> void:
+	var cell: int = f.gate
+	# Pilar selalu di depan tembok pengapitnya (tepi depan tembok = STONE_HALF).
+	var front: float = maxf(f.box.end.y, Palisade.STONE_HALF + 1.0) if cell == 0 else f.box.end.y
+	var item: Node2D = w.place_item(p.x, p.y + front - Solid.FEET, func(c): Defense.village_gate(c, p, cell))
+	if cell == 0 and player.y < p.y: _fade_cover(item, Rect2(p + Vector2(-20, -94), Vector2(40, 104)), player)
 
 static func _gate(w: Node2D, t: Dictionary, p: Vector2, open: bool) -> void:
 	if not Solid.vertical(t):

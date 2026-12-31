@@ -2,6 +2,7 @@ extends RefCounted
 # Pencarian jalur untuk NPC, penjaga, dan warga: memutari benda padat, lewat gerbang.
 const Solid = preload("res://scripts/world/solid.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Palisade = preload("res://scripts/world/palisade.gd")
 const CELL := 16.0
 const CHECK_MS := 200
 
@@ -31,6 +32,8 @@ static func refresh() -> void:
 	var solids := things.filter(func(t): return Solid.blocks(t))
 	var key := [Areas.current()]
 	for t in solids: key.append([t.k, t.x, t.y, t.get("rotation", 0)])
+	var fence := Palisade.standing()
+	for f in fence: key.append(f.at)
 	if key.hash() == signature: return
 	signature = key.hash()
 	version += 1
@@ -47,6 +50,12 @@ static func refresh() -> void:
 			var body := Solid.body(p)
 			if Areas.terrain(p) or Areas.sign_hit(body) or (palace and Solid.PALACE.any(func(r): return r.intersects(body))):
 				grid.set_point_solid(Vector2i(x, y), true)
+	for f in fence:
+		var area := Palisade.rect(f)
+		for y in range(cell(area.position).y - 1, cell(area.end).y + 1):
+			for x in range(cell(area.position).x - 1, cell(area.end).x + 1):
+				var c := Vector2i(x, y)
+				if grid.is_in_boundsv(c) and area.intersects(Solid.body(center(c))): grid.set_point_solid(c, true)
 	for t in solids:
 		var at := cell(Vector2(t.x, t.y))
 		for y in range(at.y - 5, at.y + 6):

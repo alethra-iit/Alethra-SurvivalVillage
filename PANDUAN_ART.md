@@ -179,3 +179,34 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   pintu ganda berpalang besi, tong, peti, dan karung.
 - Di kode (`solid.gd`): `FOOT.warehouse`, `WAREHOUSE_ART`, `STATION_DOOR`, `DOOR_SPAN`, `SIDE_EXTRA`.
   Sel `warehouse` lama di `props.png` tidak lagi digambar, tetapi dibiarkan.
+
+## Pagar kayu runcing (Tahap 4A, sudah dipakai game)
+- `python3 tools/make_palisade.py` -> `wall_wood.png` (64 sel 24x48) dan `gate.png` (4 sel 24x48); perlu Pillow.
+  `make_walls3d.py` kini hanya membuat tembok batu; `make_buildings.py` tidak lagi menyimpan `gate.png`.
+- Ciri: gelondong rapat berkulit kayu berbintik, ujung rautan terang, celah gelap, tanpa tali,
+  bayangan lembut. Pangkal tidak bergaris: ujung bawah membulat, tanah tipis, dan rumpun
+  dari `fence_foot.png` (abu-abu, dikalikan warna tanah musim di `defense/art.gd`). Tinggi tiang 23 px art (gerbang 27). Alas dan collision tidak berubah.
+- Deretan tegak memakai log yang sama persis dengan deretan mendatar (lebar 6, tinggi 23), jarak 6 px;
+  tingginya dibaca dari bayangan bergerigi di kanan dan log paling depan.
+- Pagar hiasan desa: `scripts/world/palisade.gd`. Berdiri 60 px di luar area bangun dan ikut melebar
+  saat level naik; tengah sisi (celah 192 px) dan sudut terbuka; petak yang tertimpa bangunan, sumber daya,
+  atau bibit disembunyikan. Padat bagi pemain, warga, dan monster darat. Tidak masuk save,
+  tidak bisa diserang. Cek dengan `tests/smoke_palisade.tscn`.
+- Tembok kayu mendatar (termasuk hiasan) tembus pandang bila pemain di baliknya.
+
+## Tembok batu dan gerbang (Tahap 4B, sudah dipakai game)
+- `python3 tools/make_walls3d.py` -> `wall_stone.png` (80 sel 24x48: 0..63 sama susunannya
+  dengan `wall_wood.png`, 64..79 gerigi cermin untuk pengapit gerbang sebelah kiri).
+  Batu hangat berlapis, bibir krem, lumut di pangkal, bayangan lembut. Deret mendatar digambar tipis
+  (FACE..HI) dengan gerigi di muka depan, sejajar pilar gerbang; deret tegak bergigi kecil di kedua sisi.
+  Tinggi dinding 15 px art, gerigi +7. Pilar gerbang desa selalu digambar di depan tembok pengapit. Collision tidak berubah. Deret mendatar tembus pandang bila
+  pemain di baliknya; ujung mendatar bebas diberi garis tepi (`stone_ends` di `defense/art.gd`).
+- `python3 tools/make_palisade.py` -> `gate.png` (tiang bergelang besi berumpak batu, daun berpelat besi)
+  dan `fence_foot.png` (baris 4..6 = kaki tembok batu).
+- `python3 tools/make_village_gate.py` -> `village_gate.png` (5 sel 48x72, titik (24,52)): pilar batu
+  beratap genteng berpanji, daun pintu serong (sisi atas/bawah) dan tampak depan (sisi kiri/kanan).
+- Penataan: `world/palisade.gd`. Di tiap celah: petak pertama jadi tembok batu, lalu pilar di 90 px
+  dari tengah sisi (`POST_ACROSS`, `POST_ALONG`) dan daun pintu terbuka. Sama seperti pagar: tidak masuk
+  save, tidak bisa diserang, mengalah pada bangunan, sumber daya, dan bibit.
+- Jarak pilar jangan dikurangi: jalan berkelok sampai ±63 px dari tengah di garis pagar.
+  Cek dengan `tests/smoke_palisade.tscn` dan `tests/smoke_gate.tscn`.

@@ -12,6 +12,7 @@ const Solid = preload("res://scripts/world/solid.gd")
 const Lots = preload("res://scripts/world/lots.gd")
 const DepthItem = preload("res://scripts/world/depth_item.gd")
 const Trees = preload("res://scripts/world/trees.gd")
+const Palisade = preload("res://scripts/world/palisade.gd")
 const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower", "barracks"]
 # Mengisi "build" (termasuk mengosongkannya) selalu mengakhiri mode pindah.
 var build = "":
@@ -92,7 +93,7 @@ func blocked(p):
 	if Areas.terrain(p) or Areas.wet_depth(p) > 0.0: return true
 	var body := Solid.body(p)
 	var things: Array = Areas.things()
-	return _palace(body) or Areas.sign_hit(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
+	return _palace(body) or Areas.sign_hit(body) or Palisade.hits(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
 
 # Boleh pindah bila tidak menabrak sesuatu yang belum ditempati. Pemain yang
 # telanjur di dalam benda (save lama) bisa keluar tanpa menembus benda lain.
@@ -105,6 +106,7 @@ func can_move(from: Vector2, to: Vector2) -> bool:
 	var there := Solid.body(to)
 	if _palace(there) and not _palace(here): return false
 	if Areas.sign_hit(there) and not Areas.sign_hit(here): return false
+	if Palisade.bumps(here, there): return false
 	var things: Array = Areas.things()
 	for t in things:
 		if _solid(t) and Solid.hits(t, there, things) and not Solid.hits(t, here, things): return false

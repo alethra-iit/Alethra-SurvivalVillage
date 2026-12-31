@@ -1,10 +1,11 @@
 extends RefCounted
 # Tabrakan dan jalur monster darat terhadap sumber daya padat (pohon, batu, bijih),
-# air, dan tebing. Bangunan sengaja tidak masuk kisi: monster mendatanginya lalu
+# air, tebing, dan pagar hiasan desa. Bangunan sengaja tidak masuk kisi: monster mendatanginya lalu
 # menghancurkannya (lihat enemy.gd). Terpisah dari path.gd milik warga.
 const Solid = preload("res://scripts/world/solid.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Trees = preload("res://scripts/world/trees.gd")
+const Palisade = preload("res://scripts/world/palisade.gd")
 const CELL := 16.0
 const CHECK_MS := 250
 
@@ -26,7 +27,7 @@ static func bumps(from: Vector2, to: Vector2) -> bool:
 	for t in things:
 		if Game.resources.has(t.k) and Solid.blocks(t) and Solid.hits(t, there, things) \
 				and not Solid.hits(t, here, things): return true
-	return false
+	return Palisade.bumps(here, there)
 
 static func cell(p: Vector2) -> Vector2i:
 	return Vector2i((p / CELL).floor())
@@ -42,6 +43,8 @@ static func refresh() -> void:
 	var solids := obstacles()
 	var key := []
 	for t in solids: key.append([t.k, t.x, t.y, Trees.stage(t) if t.k in Trees.KINDS else 3])
+	var fence := Palisade.standing()
+	for f in fence: key.append(f.at)
 	if area == Areas.current() and key.hash() == signature: return
 	if area != Areas.current():
 		area = Areas.current()
@@ -58,6 +61,14 @@ static func refresh() -> void:
 	version += 1
 	for c in marked: grid.set_point_solid(c, false)
 	marked = []
+	for f in fence:
+		var box := Palisade.rect(f)
+		for y in range(cell(box.position).y - 1, cell(box.end).y + 1):
+			for x in range(cell(box.position).x - 1, cell(box.end).x + 1):
+				var c := Vector2i(x, y)
+				if walkable(c) and box.intersects(Solid.body(center(c))):
+					grid.set_point_solid(c)
+					marked.append(c)
 	for t in solids:
 		var at := cell(Vector2(t.x, t.y))
 		for y in range(at.y - 4, at.y + 5):

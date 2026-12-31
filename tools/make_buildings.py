@@ -83,7 +83,7 @@ def gate_cell(vertical, opened):
 sheet=Image.new("RGBA",(24*4,40))
 for i,(v,o) in enumerate(((False,False),(False,True),(True,False),(True,True))):
     sheet.paste(gate_cell(v,o),(i*24,0))
-sheet.save("assets/sprites/gate.png")
+pass  # gerbang kini dibuat tools/make_palisade.py
 
 # ---------- Lain-lain: sel 32x40, titik (16,24) = posisi ----------
 # urutan: archer_tower, ruin, soil, soil_wet, sprout, growing, ripe

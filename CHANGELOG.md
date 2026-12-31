@@ -1,5 +1,17 @@
 # Changelog
 
+## Perbaikan perspektif Tembok Batu
+- Gerigi tembok tegak dan mendatar kini berbentuk kubus setinggi sama dengan jarak sama.
+- Tembok tegak sedikit lebih lebar (gambar saja), tiang sudut dirapikan, garis putus antar petak dihilangkan.
+- Collision, biaya, dan HP tidak berubah.
+
+## 1.19.35 - Tembok batu dan gerbang (Tahap 4B)
+- Tembok Batu dan Gerbang digambar ulang. Biaya, HP, dan collision tidak berubah.
+- Empat celah pagar desa kini diapit gerbang: tembok batu pendek, dua pilar beratap genteng, dan daun pintu terbuka.
+- Pilar, daun pintu, dan tembok pengapit padat, tetapi tidak masuk save dan mengalah pada bangunan, sumber daya, dan bibit.
+- Tembok batu mendatar tembus pandang bila pemain di baliknya.
+- Tes baru `tests/smoke_gate.tscn`.
+
 ## 1.19.34 - Hapus slot save
 - Layar Muat Game punya tombol "Hapus" di tiap slot terisi (juga slot rusak), dengan konfirmasi.
 - Slot yang sedang dimainkan tidak bisa dihapus.
