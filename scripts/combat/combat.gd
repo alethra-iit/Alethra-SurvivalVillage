@@ -2,7 +2,10 @@ extends Node2D
 # Serangan pemain menurut jenis senjata (data/weapons.json). Busur memakai item "arrow".
 const Pool = preload("res://scripts/pool.gd")
 const Arrow = preload("res://scripts/combat/arrow.gd")
+const Sprites = preload("res://scripts/art/sprites.gd")
 var arrows = []
+var pull = {}  # tarikan busur yang sedang berjalan: {left, weapon}
+var shots = 0  # jumlah panah terlepas (dipakai suara)
 var pool = Pool.new(self, func(): return Arrow.new())
 
 func attack(player, enemies):
@@ -16,8 +19,8 @@ func attack(player, enemies):
 	player.swing_max = w.cooldown / (1.0 + Game.Gear.bonus("attack_speed"))
 	player.swing = player.swing_max
 	if type == "bow":
-		Game.add("arrow", -1)
-		shoot(player, enemies, w)
+		# Panah baru keluar saat animasi melepas tali (lihat tick).
+		pull = {"left": player.swing_max * Sprites.BOW_RELEASE, "weapon": w, "player": player}
 		return
 	for e in enemies.alive():
 		var to = e.position - player.position
@@ -41,6 +44,14 @@ func aim(player, enemies, w) -> Vector2:
 			dir = to.normalized()
 	return dir
 
+func release(enemies):
+	var d = pull
+	pull = {}
+	if Game.count("arrow") <= 0: return
+	Game.add("arrow", -1)
+	shoot(d.player, enemies, d.weapon)
+	shots += 1
+
 func shoot(player, enemies, w):
 	var a = pool.take()
 	a.fire(player.position, aim(player, enemies, w), w)
@@ -49,8 +60,16 @@ func shoot(player, enemies, w):
 func clear():
 	for a in arrows: pool.give(a)
 	arrows = []
+	pull = {}
 
 func tick(delta, enemies):
+	if not pull.is_empty():
+		pull.left -= delta
+	_fly(delta, enemies)
+	# Dilepas setelah panah lain bergerak, agar panah baru tampil dulu di dekat busur.
+	if not pull.is_empty() and pull.left <= 0: release(enemies)
+
+func _fly(delta, enemies):
 	if arrows.is_empty(): return
 	var targets = enemies.alive()
 	for i in range(arrows.size() - 1, -1, -1):

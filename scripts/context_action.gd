@@ -7,8 +7,7 @@ const Farming = preload("res://scripts/farming.gd")
 const Fishing = preload("res://scripts/fishing/fishing.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const HAND := 2
-const HAMMER := 3
-const PLACE := 15  # palu saja
+const HAMMER := 15  # palu saja: puing, kelola bangunan, pasang bangunan
 const BITE := 6
 const CHAT := 10
 const WATER := 11
@@ -24,7 +23,7 @@ static func plan(main) -> Dictionary:
 	# Memancing dan memasang bangunan yang sedang berjalan selalu didahulukan.
 	if main.fishing.state != "":
 		return _cell(BITE, main.use) if main.fishing.state == "bite" else _item(Game.fishing.rod, main.use)
-	if main.world.building_mode(): return _cell(PLACE, main.use)
+	if main.world.building_mode(): return _cell(HAMMER, main.use)
 	var sel: String = main.selected_item()
 	if sel == "": return _auto(main)
 	# Makanan/minuman: AKSI selalu memakannya.

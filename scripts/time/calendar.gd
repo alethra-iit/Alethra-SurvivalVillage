@@ -21,6 +21,9 @@ static func t_at(hour: float) -> float:
 static func hour() -> float:
 	return hour_at(float(Game.s.t))
 
+static func dawn(h: float) -> bool:
+	return h >= float(Game.calendar.dawn_hour) and h < float(Game.calendar.day_hour)
+
 static func clock() -> String:
 	# Dibulatkan ke 10 menit agar angka di HUD tidak berkedip.
 	var minutes := (int(floor(hour() * 60.0 + 0.001)) / 10) * 10
@@ -28,6 +31,8 @@ static func clock() -> String:
 
 static func part() -> String:
 	var h := hour()
+	# Subuh hanya pembagian waktu; aturan malam (raid, toko, tidur) tetap sampai 06.00.
+	if dawn(h): return "Subuh"
 	if Game.night(): return "Malam"
 	if h < 9.0: return "Pagi"
 	return "Siang" if h < 15.0 else "Sore"

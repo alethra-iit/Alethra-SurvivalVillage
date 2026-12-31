@@ -1,6 +1,7 @@
 {
  "day_hour": 6,
  "night_hour": 18,
+ "dawn_hour": 4,
  "days_per_season": 7,
  "weekdays": [
   "Senin",

@@ -139,6 +139,7 @@ func _ready():
 	Game.s.inv.arrow = 1
 	p.swing = 0.0
 	main.act("attack")
+	main.combat.tick(0.2, main.enemies)
 	check(Game.count("arrow") == 0 and main.combat.arrows.size() == 1, "tembak")
 	p.swing = 0.0
 	main.act("attack")

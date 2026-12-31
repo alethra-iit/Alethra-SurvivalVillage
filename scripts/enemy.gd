@@ -2,6 +2,8 @@ extends Node2D
 # Satu monster. AI: patroli -> kejar -> serang -> kembali.
 const Solid = preload("res://scripts/world/solid.gd")
 const Art = preload("res://scripts/enemies/art.gd")
+const StrikeFx = preload("res://scripts/enemies/strike_fx.gd")
+var strike_fx := StrikeFx.new()
 const Nav = preload("res://scripts/enemies/nav.gd")
 const Loot = preload("res://scripts/enemies/loot.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
@@ -23,6 +25,14 @@ var state = "patrol"
 var target = Vector2.ZERO  # tujuan patroli
 var wait = 0.0
 var windup = 0.0
+# Tebasan: arah dikunci saat ancang-ancang; swing = sisa animasi ayunan.
+const SWING := 0.24
+var aim := Vector2.DOWN
+var swing := 0.0
+# Sisa animasi serangan monster tanpa "arc". Hanya gambar: tidak menahan gerak, tidak disimpan.
+var lunge := 0.0
+# Arah ke pemain selama dalam jangkauan (nol bila jauh); hanya untuk gambar, tidak disimpan.
+var face := Vector2.ZERO
 var aggro = 0.0  # dipukul dari jauh: tetap mengejar selama ini
 var show_ai = false
 var max_hp = 0.0
@@ -46,6 +56,9 @@ func setup(k, at, is_raid):
 	cd = 0.0
 	wait = 0.0
 	windup = 0.0
+	swing = 0.0
+	lunge = 0.0
+	face = Vector2.ZERO
 	aggro = 0.0
 	nav.route = []
 	queue_redraw()
@@ -84,6 +97,13 @@ func speed() -> float:
 func weather_mod(key: String) -> float:
 	return 1.0 if Areas.indoor() else Weather.mod(key)
 
+# Apakah titik p terkena serangan. Monster ber-"arc" (derajat) hanya menebas ke depan.
+func in_reach(p: Vector2) -> bool:
+	var dist := position.distance_to(p)
+	if dist > d.range + 8: return false
+	if not d.has("arc") or dist < 8.0: return true
+	return absf(aim.angle_to(p - position)) <= deg_to_rad(float(d.arc)) / 2.0
+
 # Melukai pemain. Penjaga desa hanya melindungi di desa.
 func strike(mult := 1.0) -> void:
 	var protection := 0.0
@@ -111,7 +131,10 @@ func tick(delta, player, world):
 	cd -= delta
 	wait -= delta
 	aggro -= delta
+	swing = maxf(0.0, swing - delta)
+	lunge = maxf(0.0, lunge - delta)
 	var dist = position.distance_to(player.position)
+	face = position.direction_to(player.position) if dist <= d.range else Vector2.ZERO
 	match state:
 		"patrol":
 			if dist < sight(): state = "chase"
@@ -124,16 +147,20 @@ func tick(delta, player, world):
 			if lost or (not raid and position.distance_to(home) > d.leash):
 				state = "patrol" if raid else "return"
 				aggro = 0.0
+			elif swing > 0.0: pass  # selesaikan ayunan dulu
 			elif dist <= d.range:
 				if cd <= 0 and player.dodge <= 0:
 					state = "attack"
 					windup = d.windup
+					if dist > 0.1: aim = position.direction_to(player.position)
 			else: walk(player.position, speed() * delta, world, true)
 		"attack":
 			windup -= delta
 			if windup <= 0:
-				if dist <= d.range + 8 and player.dodge <= 0:
+				if in_reach(player.position) and player.dodge <= 0:
 					strike()
+				if d.has("arc"): swing = SWING
+				else: lunge = SWING
 				cd = 1.0
 				state = "chase"
 		"return":
@@ -215,5 +242,9 @@ func nudge(offset: Vector2) -> void:
 	var next := position + offset
 	if obstacle(next) == null: position = move_to(next)
 
+func _init():
+	add_child(strike_fx)
+
 func _draw():
+	strike_fx.queue_redraw()
 	if d != null: Art.paint(self)

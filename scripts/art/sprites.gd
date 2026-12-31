@@ -92,6 +92,10 @@ const ATTACK_PIVOT := Vector2(45, 60)
 # Batas akhir tiap frame serangan (bagian dari jeda serangan). Frame kena tampil lebih
 # dulu karena damage terjadi saat tombol ditekan.
 const ATTACK_FRAMES := [0.1, 0.22, 0.36, 0.55, 0.75, 1.0]
+# Busur: tarik cepat (frame 3-5), lalu lepas (0-2). Panah keluar saat t = BOW_RELEASE.
+const BOW_RELEASE := 0.25
+const BOW_ORDER := [3, 4, 5, 0, 1, 2]
+const BOW_FRAMES := [0.07, 0.15, BOW_RELEASE, 0.4, 0.6, 1.0]
 static var armed_cache := {}  # tekstur dipegang agar tidak terlepas
 
 static func armed_texture(path: String) -> Texture2D:
@@ -105,8 +109,7 @@ static func hero_armed(c: CanvasItem, p: Vector2, dir: int, f: int, look: Dictio
 	var cell := ATTACK_CELL if attack else CHAR_CELL
 	var pivot := ATTACK_PIVOT if attack else CHAR_PIVOT
 	if attack:
-		f = 0
-		while f < ATTACK_FRAMES.size() - 1 and t >= ATTACK_FRAMES[f]: f += 1
+		f = attack_frame(weapon, t)
 	var prefix := "%s_%s_" % [weapon, "serang" if attack else "jalan"]
 	var layers := [["base", Color.WHITE], ["skin", Hero.color(look, "skin")],
 		["pants", Hero.color(look, "pants")], ["shirt", Hero.color(look, "shirt")]]
@@ -114,6 +117,13 @@ static func hero_armed(c: CanvasItem, p: Vector2, dir: int, f: int, look: Dictio
 	for l in layers:
 		c.draw_texture_rect_region(armed_texture(prefix + l[0]), Rect2(p - pivot * k / 2.0, cell * k / 2.0),
 			Rect2(Vector2(f, dir) * cell, cell), Color(l[1], alpha))
+
+# Kolom sheet serang untuk waktu t.
+static func attack_frame(weapon: String, t: float) -> int:
+	var ends: Array = BOW_FRAMES if weapon == "bow" else ATTACK_FRAMES
+	var i := 0
+	while i < ends.size() - 1 and t >= ends[i]: i += 1
+	return BOW_ORDER[i] if weapon == "bow" else i
 
 # Pasangan [tekstur, warna], dari bawah ke atas (dipakai juga potret HUD).
 static func hero_layers(look: Dictionary) -> Array:
@@ -212,5 +222,14 @@ static func crop(c: CanvasItem, id: String, stage: int, p: Vector2) -> void:
 	var cell := Vector2(32, 40)
 	c.draw_texture_rect_region(CROP_SHEET, Rect2(p - Vector2(32, 48), cell * 2), Rect2(Vector2(col, row) * cell, cell))
 
+# Monster yang sudah digambar ulang (make_goblin.py, make_monsters_hd.py): sel besar, 1 piksel = 1 px dunia.
+# Titik tengah sel = posisi. Jenis lain masih sel 32x32 yang diperbesar.
+const MONSTER_HD := {"goblin": Vector2(60, 60), "wolf": Vector2(60, 60), "skeleton": Vector2(60, 60), "orc": Vector2(96, 96),
+	"slime": Vector2(60, 60), "spider": Vector2(60, 60), "bat": Vector2(60, 60),
+	"stone_golem": Vector2(96, 96), "crystal_golem": Vector2(160, 160), "rift_lord": Vector2(192, 192)}
+
 static func monster(c: CanvasItem, kind: String, size: float, dir: int, f: int, tint := Color.WHITE):
+	if MONSTER_HD.has(kind):
+		frame(c, monster_texture(kind), Vector2.ZERO, dir, f, MONSTER_HD[kind], 1.0, tint)
+		return
 	frame(c, monster_texture(kind), Vector2.ZERO, dir, f, Vector2(32, 32), maxf(1.75, size * 2.8 / 20.0), tint)

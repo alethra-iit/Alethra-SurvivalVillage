@@ -4,6 +4,7 @@ const Weather = preload("res://scripts/time/weather.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Calendar = preload("res://scripts/time/calendar.gd")
 const DAY = Color(1, 1, 1)
+const SUBUH = Color(0.60, 0.54, 0.78)  # 05.00, biru keunguan
 const DAWN = Color(0.84, 0.74, 0.86)  # 06.00, ungu merah muda
 const MORNING = Color(1.0, 0.89, 0.74)  # 07.00-08.00, keemasan lembut
 const DUSK = Color(1.0, 0.82, 0.66)
@@ -12,9 +13,13 @@ var clock := 0.0
 var shown := ""  # efek yang terakhir digambar
 
 static func time_tint(t: float) -> Color:
+	var h := Calendar.hour_at(t)
+	# Subuh: biru malam (04.00) -> keunguan (05.00) -> warna fajar (06.00).
+	if t > Game.NIGHT and Calendar.dawn(h):
+		var p := inverse_lerp(float(Game.calendar.dawn_hour), float(Game.calendar.day_hour), h)
+		return NIGHT.lerp(SUBUH, p * 2.0) if p < 0.5 else SUBUH.lerp(DAWN, p * 2.0 - 1.0)
 	if t > Game.NIGHT: return DUSK.lerp(NIGHT, clampf((t - Game.NIGHT) / 0.02, 0.0, 1.0))
 	if t > Game.NIGHT - 0.07: return DAY.lerp(DUSK, (t - Game.NIGHT + 0.07) / 0.07)
-	var h := Calendar.hour_at(t)
 	if h < 7.0: return DAWN.lerp(MORNING, clampf(h - 6.0, 0.0, 1.0))
 	if h < 9.0: return MORNING.lerp(DAY, clampf(h - 8.0, 0.0, 1.0))
 	return DAY

@@ -94,19 +94,20 @@ func text(p, t, size = 16):
 	draw_string_outline(ThemeDB.fallback_font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.85))
 	draw_string(ThemeDB.fallback_font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 
-# Searah jarum jam dari atas: Pagi, Siang, Sore, Malam. Luas tiap bagian
+# Searah jarum jam dari atas: Pagi, Siang, Sore, Malam, Subuh. Luas tiap bagian
 # sebanding dengan lamanya (satu putaran = 24 jam).
-const CLOCK_PARTS := [[6.0, 3.0, "ffb3a0"], [9.0, 6.0, "ffd94a"], [15.0, 3.0, "ff6a2a"], [18.0, 12.0, "34407a"]]
+const CLOCK_PARTS := [[6.0, 3.0, "ffb3a0"], [9.0, 6.0, "ffd94a"], [15.0, 3.0, "ff6a2a"], [18.0, 10.0, "34407a"], [4.0, 2.0, "8a6cc0"]]
 
-# Ikon piksel tiap bagian (terbit, matahari, terbenam, bulan) dan letaknya
+# Ikon piksel tiap bagian (terbit, matahari, terbenam, bulan, bintang fajar) dan letaknya
 # relatif terhadap setengah ukuran jam.
 const CLOCK_ICONS := [
 	["..#..", "#...#", ".###.", "#####"],
 	["...#...", ".#...#.", "..###..", "#.###.#", "..###..", ".#...#.", "...#..."],
 	[".###.", "#####", ".....", ".###."],
 	["..###.", ".##...", "###...", "###...", "###...", "####..", ".#####", "..###."],
+	[".#.", "###", ".#.", "...", "###"],
 ]
-const CLOCK_ICON_POS := [Vector2(0.26, -0.63), Vector2(0.6, 0.0), Vector2(0.26, 0.63), Vector2(-0.52, 0.0)]
+const CLOCK_ICON_POS := [Vector2(0.26, -0.63), Vector2(0.6, 0.0), Vector2(0.26, 0.63), Vector2(-0.54, 0.14), Vector2(-0.19, -0.7)]
 
 # Warna bingkai jam menurut musim (id di data/calendar.json).
 const CLOCK_RIM := {"semi":"8fd65a", "panas":"ffc93c", "gugur":"e0702a", "dingin":"cfeaff"}
@@ -116,10 +117,10 @@ func _draw_clock(face: Rect2) -> void:
 	var half := face.size / 2
 	var h := Calendar.hour()
 	var now := 3
-	for i in 3:
+	for i in CLOCK_PARTS.size():
 		if h >= CLOCK_PARTS[i][0] and h < CLOCK_PARTS[i][0] + CLOCK_PARTS[i][1]: now = i
 	var day_start: float = CLOCK_PARTS[0][0]
-	for i in 4:
+	for i in CLOCK_PARTS.size():
 		var from: float = (CLOCK_PARTS[i][0] - day_start) / 24.0
 		var span: float = CLOCK_PARTS[i][1] / 24.0
 		var points := PackedVector2Array([mid])
@@ -130,7 +131,7 @@ func _draw_clock(face: Rect2) -> void:
 		# Bagian yang sedang berlangsung terang, yang lain diredupkan.
 		draw_colored_polygon(points, color if i == now else color.darkened(0.35))
 	# Ikon transparan: gelap di warna terang, putih di warna gelap.
-	for i in 4:
+	for i in CLOCK_PARTS.size():
 		var rows: Array = CLOCK_ICONS[i]
 		var ink := Color(0, 0, 0, 0.4) if i < 2 else Color(1, 1, 1, 0.45)
 		var start: Vector2 = (mid + CLOCK_ICON_POS[i] * half - Vector2(str(rows[0]).length(), rows.size())).round()
@@ -192,7 +193,7 @@ func _draw():
 				draw_rect(Rect2(at + Vector2(2, 2), Vector2(6, 2)), Color("f6d79a"))
 				for y in [9, 18]: draw_rect(Rect2(at + Vector2(4, y), Vector2(2, 4)), Color("8c5a30"))  # serat
 			continue
-		# Tombol waktu: jam bulat 4 bagian dengan jarum, berbingkai lingkaran.
+		# Tombol waktu: jam bulat 5 bagian dengan jarum, berbingkai lingkaran.
 		if id == "calendar":
 			_draw_clock(r.grow(-4))
 			var rim := r.size.x / 2 - 4

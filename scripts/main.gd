@@ -275,6 +275,7 @@ func _process(delta):
 	if Game.s.hp <= 0:
 		Game.s.hp = Game.max_hp()
 		Game.s.buffs = {}
+		combat.pull = {}  # pingsan membatalkan tarikan busur
 		Game.add("wood", -int(Game.s.inv.wood / 4))
 		Game.msg = "Kamu pingsan. Sebagian kayu hilang."
 		# Raid berakhir agar tidak pingsan berulang di tengah penyerang.

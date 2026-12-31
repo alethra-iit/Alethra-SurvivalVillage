@@ -85,6 +85,8 @@ func _ready():
 	var target = foe("orc", Vector2(250, 40))
 	var inv = Game.s.inv.duplicate()
 	swing()
+	check(main.combat.arrows.is_empty() and Game.count("arrow") == int(inv.arrow), "masih menarik busur")
+	main.combat.tick(0.2, main.enemies)
 	check(target.hp == 120 and main.combat.arrows.size() == 1 and is_equal_approx(p.swing, 0.7), "panah belum kena")
 	for i in 20: main.combat.tick(0.05, main.enemies)
 	check(target.hp < 120 and main.combat.arrows.is_empty() and Game.count("arrow") == int(inv.arrow) - 1, "panah kena")
@@ -94,7 +96,7 @@ func _ready():
 	check(main.combat.pool.created == 1, "pool panah: %d" % main.combat.pool.created)
 	p.face = Vector2.LEFT
 	swing()
-	main.combat.tick(0.02, main.enemies)
+	main.combat.tick(0.2, main.enemies)
 	main.combat.clear()
 	check(main.combat.arrows.is_empty(), "panah dibersihkan")
 

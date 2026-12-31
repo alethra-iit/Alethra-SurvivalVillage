@@ -39,6 +39,15 @@ func _ready():
 		check(r[2] > b[2], "jalur memutar lebih panjang " + obstacle)
 	Game.s.things = []
 	main.enemies.clear()
+	# Tebasan goblin hanya mengenai busur di depannya.
+	var g = main.enemies.spawn("goblin", Vector2(600, 0), false)
+	g.aim = Vector2.RIGHT
+	check(g.in_reach(g.position + Vector2(30, 0)), "tebasan kena di depan")
+	check(g.in_reach(g.position + Vector2(20, 20)), "tebasan kena serong")
+	check(not g.in_reach(g.position + Vector2(-30, 0)), "tebasan luput di belakang")
+	check(not g.in_reach(g.position + Vector2(0, 30)), "tebasan luput di samping")
+	check(not g.in_reach(g.position + Vector2(40, 0)), "tebasan luput di luar jangkauan")
+	main.enemies.clear()
 	var a = main.enemies.spawn("goblin", Vector2(500, 0), false)
 	var c = main.enemies.spawn("orc", Vector2(500, 0), false)
 	for i in 120: main.enemies.separate(1.0 / 60.0)
@@ -50,5 +59,18 @@ func _ready():
 	a.state = "return"
 	for i in 900: a.tick(1.0 / 60.0, main.player, main.world)
 	check(a.position.distance_to(a.home) < 90, "pulang memutari batu")
+	# Animasi serang: semua monster punya 10 frame; monster tanpa "arc" memicu frame pukul.
+	for kind in Game.monsters:
+		var tex: Texture2D = load("res://assets/sprites/mon_%s.png" % kind)
+		check(tex.get_width() * 8 == tex.get_height() * 10, "10 frame " + kind)
+		if Game.monsters[kind].has("arc"): continue
+		Game.s.things = []
+		main.enemies.clear()
+		var m = main.enemies.spawn(kind, main.player.position + Vector2(20, 0), false)
+		m.state = "attack"
+		m.windup = 0.01
+		m.tick(0.02, main.player, main.world)
+		check(m.lunge > 0.0 and m.swing == 0.0, "frame pukul " + kind)
+		check(m.Art._strike_frame(m, [0, 0])[1] == 7, "mulai frame 7 " + kind)
 	print("SMOKE MONSTER OK" if fails == 0 else "SMOKE MONSTER GAGAL")
 	get_tree().quit(1 if fails else 0)

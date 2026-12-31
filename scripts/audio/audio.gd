@@ -47,13 +47,14 @@ func _process(_delta):
 	music.volume_db = linear_to_db(maxf(0.0001, Settings.music / 100.0))
 	_pause_music()
 	var p = main.player
-	var now := {"hp": float(Game.s.hp), "lvl": int(Game.s.lvl), "inv": Game.inventory_used(), "swing": p.swing,
+	var now := {"hp": float(Game.s.hp), "lvl": int(Game.s.lvl), "inv": Game.inventory_used(), "swing": p.swing, "shots": main.combat.shots,
 		"mp": float(Game.s.mp), "area": str(Game.s.area)}
 	# Muat/ganti wilayah: hanya catat, jangan bunyikan.
 	var fresh: bool = not is_same(seen, Game.s) or prev.get("area") != now.area
 	if fresh: foes.clear()
 	else:
-		if now.swing > prev.swing + 0.05: play("attack")
+		# Busur berbunyi saat panah lepas, senjata lain saat diayun.
+		if now.shots > prev.shots or (now.swing > prev.swing + 0.05 and p.weapon_anim != "bow"): play("attack")
 		if now.hp < prev.hp - 0.5:
 			play("hurt")
 			main.fx.add("spark", p.position, 0.4, 14, Color("ff5040"))

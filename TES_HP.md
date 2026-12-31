@@ -39,3 +39,15 @@ Pasang di atas versi lama (jangan hapus aplikasi). Cadangkan dulu bila save pent
 - Roda kincir berputar halus, air beriak, api obor bergoyang.
 - Tidak bisa menembus kincir, kolam, atau tiang obor; jalan dan pedagang tetap bisa dicapai.
 - Di balik kincir, gambarnya tembus pandang. Perhatikan apakah game tetap lancar.
+
+## Golem dan Penguasa Retakan (1.19.46)
+- Gua: Golem Batu dan Golem Kristal tampil baru, mudah terlihat, garis HP di atas kepala.
+- Retakan: Penguasa Retakan tampil baru; penanda hantaman dan cincin masih terbaca.
+- Lawan ketiganya dari beberapa arah: sprite berputar 8 arah, tidak ada kotak putih, FPS tetap lancar.
+
+## Animasi serang monster (1.19.47)
+1. Dekati Slime, Laba-laba, Kelelawar, dan Golem Batu, lalu diam: tiap monster harus ancang-ancang lalu memukul ke arah pemain.
+2. Ulangi dari atas, bawah, kiri, kanan, dan serong.
+3. Lawan Golem Kristal dan Penguasa Retakan: pukulan biasa, hantaman area, dan cincin harus beranimasi.
+4. Menghindar saat ancang-ancang: damage tidak boleh masuk.
+5. Muat save lama: progres harus tetap ada.

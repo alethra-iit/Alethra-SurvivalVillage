@@ -1,7 +1,9 @@
 # Efek serangan pemain, satu gaya per senjata. Senjata dan tangannya ada di sprite
 # (tools/make_weapons.py). art: nama sheet senjata; t: 0..1 selama serangan, 1 = diam.
-# Damage terjadi saat tombol ditekan, jadi setiap efek paling terang di awal.
+# Damage jarak dekat terjadi saat tombol ditekan, jadi efeknya paling terang di awal.
+# Busur berbeda: efeknya baru muncul saat panah lepas.
 
+const Sprites = preload("res://scripts/art/sprites.gd")
 const C := Vector2(0, -6)  # pusat ayunan, setinggi pinggang
 const FOOT := Vector2(0, 11)
 
@@ -118,8 +120,9 @@ static func _spear(p: CanvasItem, a: float, t: float) -> void:
 
 # Busur: sentakan udara saat panah lepas. Jejak panahnya ada di arrow.gd.
 static func _bow(p: CanvasItem, a: float, t: float) -> void:
-	if t > 0.45: return
-	var k := t / 0.45
+	var since := t - Sprites.BOW_RELEASE
+	if since < 0.0 or since > 0.45: return
+	var k := since / 0.45
 	var u := Vector2.from_angle(a)
 	var at := C + u * 20.0
 	p.draw_arc(at, 6.0 + 12.0 * k, a - 1.1, a + 1.1, 12, _fade(Color.WHITE, 1.0 - k), 2.5)

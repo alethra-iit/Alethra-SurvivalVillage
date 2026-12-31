@@ -19,6 +19,7 @@ func tick(delta, player, world):
 	ring_cd -= delta
 	if ring_t > 0.0:
 		ring_t -= delta
+		if ring_t <= 0.0: lunge = SWING
 		if ring_t <= 0.0 and in_ring(player.position) and player.dodge <= 0:
 			strike(float(d.boss.ring_mult))
 		queue_redraw()

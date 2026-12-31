@@ -27,6 +27,7 @@ func tick(delta, player, world):
 	if slam_t > 0.0:
 		# Berdiri diam selama menghantam; pemain bisa keluar dari lingkaran.
 		slam_t -= delta
+		if slam_t <= 0.0: lunge = SWING
 		if slam_t <= 0.0 and player.position.distance_to(slam_at) < float(d.boss.slam_radius) and player.dodge <= 0:
 			strike(float(d.boss.slam_mult))
 		queue_redraw()

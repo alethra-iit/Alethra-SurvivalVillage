@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.19.49 - Lingkaran serangan dihapus
+- Lingkaran merah saat ancang-ancang serangan biasa tidak lagi digambar. Area hantaman dan cincin boss tetap ada.
+
+## 1.19.48 - Efek pukulan enam monster
+- Slime: cipratan lendir. Laba-laba: tusukan taring dan bisa. Kelelawar: gelombang jeritan.
+- Golem Batu: retakan tanah dan debu. Golem Kristal: pecahan kristal. Penguasa Retakan: ledakan sihir.
+- Hanya gambar. Data, damage, jangkauan, AI, dan save tidak berubah.
+
+## 1.19.47 - Animasi serang untuk semua monster
+- Slime, Laba-laba, Kelelawar, Golem Batu, Golem Kristal, dan Penguasa Retakan punya animasi serang (3 frame ancang-ancang, 3 frame pukul, 8 arah).
+- Slime memipih lalu menerjang, laba-laba mengangkat kaki depan lalu menusuk, kelelawar menukik, golem menghantam dengan dua tinju, Penguasa Retakan melontarkan bola sihir.
+- Hantaman Golem Kristal serta hantaman dan cincin Penguasa Retakan memakai animasi yang sama.
+- Area merah tetap ditampilkan untuk keenamnya. Data, damage, jangkauan, AI, dan save tidak berubah.
+
+## 1.19.46 - Golem dan Penguasa Retakan (Tahap 6B selesai)
+- Golem Batu, Golem Kristal, dan Penguasa Retakan digambar ulang senada dengan goblin (1 piksel = 1 px dunia), 8 arah x 4 frame.
+- Golem Batu kini sewarna batu pasir dan jubah Penguasa Retakan magenta, agar lepas dari lantai yang gelap.
+- Posisi garis HP disesuaikan. Data, collision, AI, serangan, dan save tidak berubah.
+
+## 1.19.45 - Slime, laba-laba, kelelawar (Tahap 6B)
+- Ketiganya digambar ulang senada dengan goblin, lebih tajam (1 piksel = 1 px dunia), 8 arah x 4 frame.
+- Warna Slime berubah dari hijau menjadi toska air agar lepas dari rumput.
+- Posisi garis HP disesuaikan. Data, collision, AI, serangan, dan save tidak berubah.
+
+## 1.19.44 - Monster gaya baru (Tahap 6B)
+- Serigala, Skeleton, dan Orc digambar ulang senada dengan goblin. Skeleton kini tampak membawa pedang dan Orc membawa kapak (hanya gambar).
+- Serigala menerkam, Skeleton menebas, Orc mengayun kapak (6 frame serang). Area serangan ketiganya kini busur 120 derajat ke depan seperti goblin, bisa dihindari ke samping atau belakang; mereka berhenti sebentar (0,24 detik) saat mengayun.
+- Area merah peringatan goblin, serigala, skeleton, dan orc disembunyikan. Serigala punya efek gigitan, orc hantaman kapak ke tanah.
+- Monster yang diam di dekat pemain tetap menghadap pemain di sela serangan.
+- Data, collision, AI, dan save tidak berubah.
+
+## 1.19.43 - Tebasan goblin
+- Goblin punya animasi menyerang (6 frame, 8 arah).
+- Area serangan goblin kini busur tebasan 120 derajat ke depan, bukan lingkaran. Arah dikunci saat ancang-ancang, jadi bisa dihindari ke samping atau belakang.
+- Save tidak berubah.
+
 ## 1.19.42 - Warna pagi
 - Filter pagi kini terlihat sampai pukul 09.00: fajar ungu merah muda, keemasan pukul 07.00-08.00, lalu memudar ke warna siang.
 - Smoke test tidak lagi gagal karena error palsu saat import pertama. Save tidak berubah.

@@ -242,3 +242,34 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
 - Lapisan pemain: base, skin, pants, shirt, hair0..4. Digambar `Sprites.character()`.
 - `human_*.png` (penduduk, penjaga) dan `doll_*.png` (menu) masih gaya lama. `hero_*.png` dan
   `npc_*.png` lama di `assets/sprites/` tidak lagi digambar.
+
+## Monster (Tahap 6A, contoh goblin, disetujui)
+- `python3 tools/make_goblin.py` -> `mon_goblin.png` (perlu Pillow). `make_monsters.py` melewati goblin.
+- Lembar goblin 10 kolom: 0-3 jalan, 4-6 ancang-ancang tebasan, 7-9 ayunan.
+- Sel 60x60, 1 piksel = 1 px dunia, telapak di baris 48; 8 arah x 4 frame (susunan tidak berubah).
+- Agar lepas dari latar: kulit limau lebih terang dari rumput, pakaian merah bata, outline #20140a.
+- Di kode: `Sprites.MONSTER_HD` dan `BAR_Y` (`enemies/art.gd`). Data, collision, dan AI tidak berubah.
+
+## Monster (Tahap 6B: serigala, skeleton, orc)
+- `python3 tools/make_monsters_hd.py` -> `mon_wolf.png`, `mon_skeleton.png`, `mon_orc.png` (perlu Pillow;
+  memakai warna dan cahaya dari `make_goblin.py`). `make_monsters.py` melewati ketiganya.
+- 8 arah x 10 frame seperti goblin: 0-3 jalan, 4-6 ancang-ancang, 7-9 serang. Serigala dan skeleton sel 60x60; orc 96x96 (telapak baris 74,
+  mengikuti bayangan). 1 piksel = 1 px dunia.
+- Ciri: serigala abu kebiruan berperut krem; skeleton tulang pucat, kain nila, pedang berkarat;
+  orc toska gelap, pelindung bahu besi, kain merah, kapak besar.
+- Di kode: `Sprites.MONSTER_HD`, `BAR_Y` (`enemies/art.gd`). Serangan memakai `"arc": 120` di
+  `data/monsters.json` seperti goblin (frame dari `windup` dan `swing`). Area merahnya tidak digambar.
+  Efek gigitan serigala dan hantaman orc: `enemies/strike_fx.gd`.
+
+## Monster (Tahap 6B lanjutan: slime, laba-laba, kelelawar)
+- `python3 tools/make_monsters_hd.py` juga membuat `mon_slime.png`, `mon_spider.png`, `mon_bat.png`.
+  Sel 60x60, 1 piksel = 1 px dunia, susunan tetap 8 arah x 4 frame jalan (tanpa frame serang).
+- Ciri: slime toska air mengilap dengan inti dan tetesan; laba-laba ungu anggrek, sendi kuning gading,
+  jam pasir merah; kelelawar lembayung bersayap merah anggur.
+
+## Monster (Tahap 6B akhir: golem dan Penguasa Retakan)
+- `python3 tools/make_monsters_hd.py` juga membuat `mon_stone_golem.png` (sel 96), `mon_crystal_golem.png`
+  (sel 160), dan `mon_rift_lord.png` (sel 192). 8 arah x 4 frame jalan, 1 piksel = 1 px dunia.
+- Ciri: Golem Batu batu pasir hangat berlumut, mata jingga; Golem Kristal batu biru malam dengan
+  kristal sian; Penguasa Retakan jubah magenta, lis emas, tanduk gading, bola toska.
+- Semua monster sudah digambar ulang; `make_monsters.py` tidak lagi menulis berkas apa pun.

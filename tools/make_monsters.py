@@ -65,12 +65,6 @@ def humanoid(m, fr, skin, body, o):
     m.ball(.8, 0, chest + head + 1.2 + bob, head, skin)
     return chest + head + 1.2 + bob, head
 
-def goblin(m, fr, c):
-    skin = ramp(c)
-    z, h = humanoid(m, fr, skin, ramp("7a5030"), dict(w=2.6, hip=4, chest=7.5, head=3.6, thick=1.1))
-    for side in (-1, 1): m.limb((0, side * 3, z), (-1.5, side * 7, z + 2), 1.3, .5, skin)
-    m.ball(4.3, 0, z - .3, 1, skin); eyes(m, 4, z + 1, 1.6, "ffd830")
-
 def orc(m, fr, c):
     skin = ramp(c)
     z, h = humanoid(m, fr, skin, skin, dict(w=3.8, hip=5, chest=10, head=3.3, thick=1.6))
@@ -177,16 +171,21 @@ def bat(m, fr, c):
     eyes(m, 3.7, z + 2.8, 1.2, "ff3828", .75)
     for side in (-1, 1): m.ball(3.8, side * .7, z + .9, .55, ramp("ffffff"), True)
 
-KINDS = dict(goblin=goblin, orc=orc, skeleton=skeleton, stone_golem=golem,
+KINDS = dict(orc=orc, skeleton=skeleton, stone_golem=golem,
     crystal_golem=lambda m, fr, c: golem(m, fr, c, True), rift_lord=rift_lord,
     wolf=wolf, slime=slime, spider=spider, bat=bat)
+
+# Sudah digambar ulang oleh skrip lain (make_goblin.py, make_monsters_hd.py); jangan ditimpa.
+OWN = ("goblin", "wolf", "skeleton", "orc", "slime", "spider", "bat",
+    "stone_golem", "crystal_golem", "rift_lord")
 
 if __name__ == "__main__":
     mons = json.load(open("data/monsters.json"))
     for kind, d in mons.items():
+        if kind in OWN: continue
         sheet = Image.new("RGBA", (N * 4, N * 8))
         for fr in range(4):
             m = Model(); KINDS[kind](m, fr, d["col"])
             for way in range(8): sheet.paste(m.render(way), (fr * N, way * N))
         sheet.save("assets/sprites/mon_%s.png" % kind)
-    print(len(mons), "monster")
+    print(len(mons) - len(OWN), "monster")
