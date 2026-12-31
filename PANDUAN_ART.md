@@ -210,3 +210,15 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   save, tidak bisa diserang, mengalah pada bangunan, sumber daya, dan bibit.
 - Jarak pilar jangan dikurangi: jalan berkelok sampai ±63 px dari tengah di garis pagar.
   Cek dengan `tests/smoke_palisade.tscn` dan `tests/smoke_gate.tscn`.
+
+## Peti, tong, dan lapak pasar (Tahap 4C, sudah dipakai game)
+- `python3 tools/make_market.py` -> `market_props.png` (5 sel 32x40, dasar di baris 36: tong, peti kayu,
+  peti buah, peti besi, tumpukan) dan `market_stall.png` (2 sel 56x60, dasar di baris 56: lapak sayur
+  bertenda biru, lapak roti dan tembikar bertenda merah); perlu Pillow, memakai `outline` dari make_tree.py.
+- Meja lapak sengaja rendah (10 px art) supaya pedagang di belakangnya terlihat.
+- Penataan: `world/decor.gd` (`PIECES`). Posisi tetap di Desa, di luar jalan, jadwal NPC, dan pos penjaga.
+  Alasnya padat bagi pemain, warga, dan monster darat. Tidak masuk save, tidak bisa diserang.
+- Disembunyikan bila ada bangunan, ladang, tembok, sumber daya, atau bibit di dekatnya (celah 24 px),
+  jadi aturan membangun tidak berubah.
+- Lapak dan tumpukan tembus pandang bila pemain di baliknya.
+- Menambah atau memindah benda: jalankan `tests/smoke_market.tscn`.

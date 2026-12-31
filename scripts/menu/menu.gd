@@ -8,6 +8,9 @@ const Bag = preload("res://scripts/inventory/screen.gd")
 const Character = preload("res://scripts/character/screen.gd")
 const Creator = preload("res://scripts/character/creator.gd")
 const CraftScreen = preload("res://scripts/crafting/screen.gd")
+const Chest = preload("res://scripts/chest.gd")
+const ChestScreen = preload("res://scripts/chest_screen.gd")
+const WorldArt = preload("res://scripts/world/art.gd")
 const FarmScreen = preload("res://scripts/farm_screen.gd")
 const BuildingScreen = preload("res://scripts/building_screen.gd")
 const BuildPicker = preload("res://scripts/build_picker.gd")
@@ -35,6 +38,7 @@ var character  # isi layar Karakter, hanya valid saat screen == "char"
 var crafting  # isi layar Resep, hanya valid saat screen == "craft"
 var farm_screen
 var building_screen
+var chest_screen
 var village_screen
 var dialog  # dialog NPC, daftar misi, dan toko
 var quest_screen
@@ -63,6 +67,7 @@ func _ready():
 
 # Ganti isi layar. opaque: latar penuh (menu utama), selain itu game terlihat samar.
 func show_screen(id, title, back: Callable, opaque = not from_pause):
+	if id != "chest": _shut_chest()
 	screen = id
 	back_action = back
 	buttons = {}
@@ -92,6 +97,7 @@ func add(text, action: Callable) -> Button:
 	return b
 
 func close():
+	_shut_chest()
 	screen = ""
 	visible = false
 	get_tree().paused = false
@@ -178,6 +184,54 @@ func open_village(barracks: Dictionary = {}):
 	village_screen.main = main
 	village_screen.barracks = barracks
 	box.add_child(village_screen)
+
+# Tutup peti terbuka dulu di dunia, lalu popup muncul sesaat kemudian.
+func open_chest(thing: Dictionary):
+	Game.msg = ""
+	from_pause = false
+	Chest.opened = thing
+	show_screen("chest", "", close, false)
+	shade.color = Color(0, 0, 0, 0.45)
+	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	box.get_child(0).hide()
+	WorldArt.build(main.world)
+	chest_screen = ChestScreen.new()
+	chest_screen.main = main
+	chest_screen.chest = thing
+	chest_screen.modulate.a = 0.0
+	box.add_child(chest_screen)
+	var shown = chest_screen
+	get_tree().create_timer(0.25).timeout.connect(func():
+		if is_instance_valid(shown): shown.modulate.a = 1.0)
+
+# Dari Tas: Tas di kiri, peti (yang terdekat dulu) di kanan.
+func open_transfer(item := "", index := 0):
+	var chests: Array = Game.s.things.filter(func(t):
+		return Chest.KINDS.has(t.k) and not t.get("ruined", false) and not t.get("under_construction", false))
+	if chests.is_empty():
+		Game.msg = "Belum ada peti. Bangun dulu di menu Bangun."
+		open_bag()
+		return
+	var from: Vector2 = main.player.position
+	chests.sort_custom(func(a, b): return from.distance_squared_to(Vector2(a.x, a.y)) < from.distance_squared_to(Vector2(b.x, b.y)))
+	Game.msg = ""
+	show_screen("transfer", "", close, false)
+	shade.color = Character.Style.BG
+	frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	box.get_child(0).hide()
+	chest_screen = ChestScreen.new()
+	chest_screen.main = main
+	chest_screen.chest = chests[index % chests.size()]
+	chest_screen.from_bag = item
+	chest_screen.via_bag = true
+	chest_screen.index = index % chests.size()
+	chest_screen.total = chests.size()
+	box.add_child(chest_screen)
+
+func _shut_chest():
+	if Chest.opened == null: return
+	Chest.opened = null
+	WorldArt.build(main.world)
 
 func open_building(thing: Dictionary):
 	Game.msg = ""

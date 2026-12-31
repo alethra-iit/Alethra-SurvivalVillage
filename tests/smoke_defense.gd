@@ -211,7 +211,7 @@ func _ready():
 		"things":[{"k":"wall","x":1,"y":2,"hp":150,"g":-1,"level":1}]}))
 	var d = Save.migrate(old, Game.base_state())
 	check(int(d.version) == Save.VERSION and d.village_level == 3 and d.village_xp == 40, "migrasi v10: desa utuh")
-	check(d.residents.size() == 1 and d.raid.phase == "none" and int(d.inv.wood) == 7 and d.things.size() == 1, "migrasi v10: data utuh")
+	check(d.residents.size() == 1 and d.raid.phase == "none" and int(d.inv.wood) == 7 and d.things.filter(func(t): return t.k != "chest").size() == 1, "migrasi v10: data utuh")
 
 	print("SMOKE DEFENSE OK" if fails == 0 else "SMOKE DEFENSE GAGAL: %d" % fails)
 	get_tree().quit(0 if fails == 0 else 1)

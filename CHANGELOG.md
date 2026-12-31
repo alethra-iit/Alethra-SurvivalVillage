@@ -1,9 +1,19 @@
 # Changelog
 
+## Peti penyimpanan
+- Tas: pindah ke peti (Tas kiri, peti kanan) dan hapus item.
+- Sprite peti 3D (3/4) dan Peti Besar 6x6.
+- Peti jadi bangunan (bangun, pindah, bongkar bila kosong), popup 4x4, simpan/ambil, urutkan. Save v19.
+
 ## Perbaikan perspektif Tembok Batu
 - Gerigi tembok tegak dan mendatar kini berbentuk kubus setinggi sama dengan jarak sama.
 - Tembok tegak sedikit lebih lebar (gambar saja), tiang sudut dirapikan, garis putus antar petak dihilangkan.
 - Collision, biaya, dan HP tidak berubah.
+
+## 1.19.36 - Peti, tong, dan lapak pasar (Tahap 4C)
+- Dua lapak pasar, peti, dan tong menghiasi Desa (`tools/make_market.py`). Lapak sayur berada di tempat dagang Bu Ratna.
+- Alasnya padat, di luar jalan, jadwal NPC, dan pos penjaga. Tidak masuk save dan mengalah pada bangunan, ladang, tembok, sumber daya, dan bibit.
+- Tes baru `tests/smoke_market.tscn`.
 
 ## 1.19.35 - Tembok batu dan gerbang (Tahap 4B)
 - Tembok Batu dan Gerbang digambar ulang. Biaya, HP, dan collision tidak berubah.

@@ -12,6 +12,8 @@ const S := 4
 const W := 8
 const DIRS := {1: Vector2(0, -48), 2: Vector2(48, 0), 4: Vector2(0, 48), 8: Vector2(-48, 0)}
 const FOOT := {
+	"big_chest": Rect2(-40, -6, 80, 24),
+	"chest": Rect2(-22, -2, 44, 18),
 	"tree": Rect2(-9, 6, 18, 20), "ancient_tree": Rect2(-13, 8, 26, 22),
 	"rock": Rect2(-17, -2, 34, 18), "coal": Rect2(-17, -2, 34, 18), "copper": Rect2(-17, -2, 34, 18),
 	"iron": Rect2(-17, -2, 34, 18), "mithril": Rect2(-17, -2, 34, 18), "crystal": Rect2(-16, 2, 32, 16),

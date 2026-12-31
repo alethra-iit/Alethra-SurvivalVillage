@@ -17,6 +17,8 @@ static var sort = 0
 
 var main
 var selected = ""
+var selected_n := 0  # isi kotak yang dipilih (untuk hapus)
+var confirm_trash := false
 var show_recipes := false
 var cells = []  # Button per kotak terisi, urut seperti tampilan
 var buttons = {}  # nama aksi -> Button
@@ -52,6 +54,7 @@ func refresh():
 	var list = Items.stacks(cat, rare, sort)
 	if not list.any(func(s): return s.id == selected):
 		selected = "" if list.is_empty() else list[0].id
+		selected_n = 0 if list.is_empty() else int(list[0].n)
 
 	var top = HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -157,6 +160,8 @@ func cell(s) -> Button:
 	b.add_child(n)
 	b.pressed.connect(func():
 		selected = s.id
+		selected_n = s.n
+		confirm_trash = false
 		refresh.call_deferred())
 	b.set_meta("id", s.id)
 	b.set_meta("n", s.n)
@@ -187,8 +192,36 @@ func detail(list) -> VBoxContainer:
 	v.add_child(line(d.desc, 14))
 	if Items.usable(selected):
 		v.add_child(keep("use", small("Pakai (%s)" % Items.effect_text(selected), use_selected, 340)))
+	var row := HBoxContainer.new()
+	v.add_child(row)
+	row.add_child(keep("move", small("Pindah ke peti", func(): main.menu.open_transfer(selected), 280)))
+	var trash := keep("trash", small("", ask_trash, 54))
+	trash.draw.connect(func():
+		var c := Color("ff7a66")
+		trash.draw_rect(Rect2(17, 17, 20, 4), c)
+		trash.draw_rect(Rect2(23, 13, 8, 4), c)
+		trash.draw_rect(Rect2(19, 23, 16, 17), c, false, 2)
+		for x in [24, 30]: trash.draw_line(Vector2(x, 26), Vector2(x, 36), c, 2))
+	row.add_child(trash)
+	if confirm_trash:
+		v.add_child(keep("trash_yes", small("Ya, hapus %d %s" % [trash_n(), d.name], do_trash, 340)))
 	v.add_child(line(Game.msg, 13, Color("ffd94a")))
 	return v
+
+func trash_n() -> int:
+	return mini(selected_n, Items.count(selected))
+
+func ask_trash():
+	confirm_trash = not confirm_trash
+	refresh.call_deferred()
+
+func do_trash():
+	var n := trash_n()
+	Game.add(selected, -n)
+	Game.msg = "%d %s dihapus" % [n, Game.items[selected].name]
+	confirm_trash = false
+	main.hud.queue_redraw()
+	refresh.call_deferred()
 
 func set_cat(k):
 	cat = k

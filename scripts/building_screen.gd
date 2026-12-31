@@ -71,6 +71,7 @@ func refresh():
                 refresh.call_deferred()
             )
             up.disabled = level >= max_level
+            up.visible = max_level > 1
             add_child(up)
         else:
             add_child(label_line("Tunggu konstruksi selesai sebelum upgrade.", 800, 14))
@@ -80,11 +81,15 @@ func refresh():
             main.hud.queue_redraw()
         ))
         var remove = button_line("Bongkar (refund 50%)", func():
-            BuildingSystem.demolish(building)
-            main.menu.close()
+            if BuildingSystem.demolish(building):
+                main.menu.close()
+            else:
+                refresh.call_deferred()
             main.hud.queue_redraw()
         )
         add_child(remove)
+        if building.get("store", []).size() > 0:
+            add_child(label_line("Peti berisi barang: kosongkan dulu sebelum dibongkar.", 800, 14))
     var close = button_line("Batal / Tutup", func():
         main.menu.close()
     )

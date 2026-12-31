@@ -17,6 +17,8 @@ const STRUCTURES = preload("res://assets/sprites/structures.png")
 const Lots = preload("res://scripts/world/lots.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 const Palisade = preload("res://scripts/world/palisade.gd")
+const Chest = preload("res://scripts/chest.gd")
+const Decor = preload("res://scripts/world/decor.gd")
 # Kotak tajuk (relatif posisi pohon) untuk tembus pandang: [kecil, sedang, dewasa].
 const CROWN := [
 	[Rect2(-20, -38, 40, 48), Rect2(-26, -62, 52, 70), Rect2(-36, -84, 72, 90)],   # rimbun
@@ -28,7 +30,7 @@ const CROWN_ANCIENT := [Rect2(-30, -50, 62, 54), Rect2(-50, -84, 102, 80), Rect2
 const DRAWN = ["farm", "wall", "stone_wall", "gate", "archer_tower", "barracks"]
 
 static func has_art(k: String) -> bool:
-	return k in DRAWN or k in Sprites.CELLS
+	return Chest.KINDS.has(k) or k in DRAWN or k in Sprites.CELLS
 
 static func box(w, p, x, y, c): w.draw_rect(Rect2(p - Vector2(x, y) / 2, Vector2(x, y)), c)
 
@@ -117,7 +119,8 @@ static func build(w: Node2D) -> void:
 		else:
 			var foot: Rect2 = Solid.FOOT.get(t.k, Solid.DEFAULT)
 			var item = w.place_item(p.x, p.y + foot.end.y - Solid.FEET, func(c):
-				if has_art(t.k): Sprites.prop(c, t.k, p)
+				if Chest.KINDS.has(t.k): Chest.paint(c, p, is_same(t, Chest.opened), Color.WHITE, t.k)
+				elif has_art(t.k): Sprites.prop(c, t.k, p)
 				if Game.buildings.has(t.k): Defense.damage_cracks(c, t, p))
 			_fade(item, t.k, p, player)
 			if t.k == "house":
@@ -126,6 +129,7 @@ static func build(w: Node2D) -> void:
 					var m := Sprites.walk("home%d" % int(p.x * 7 + p.y), walk)
 					Sprites.human(c, walk, m[0], m[1], Color("c9a070"), null, 1.3))
 	_palisade(w, view, player)
+	_decor(w, view, player)
 	for d in Drops.here():
 		if view.has_point(Vector2(d.x, d.y)):
 			w.place_item(d.x, d.y, func(c): Drops.paint(c, d))
@@ -256,6 +260,13 @@ static func _palisade(w: Node2D, view: Rect2, player: Vector2) -> void:
 		if f.vertical and f.start: links &= ~Solid.N
 		if f.vertical and f.finish: links &= ~Solid.S
 		_wall(w, t, p, mask, links, player)
+
+# Peti, tong, dan lapak; lapak dan tumpukan tembus pandang bila pemain di baliknya.
+static func _decor(w: Node2D, view: Rect2, player: Vector2) -> void:
+	for d in Decor.standing():
+		if not view.has_point(d.at): continue
+		var item: Node2D = w.place_item(d.at.x, Decor.rect(d).end.y - Solid.FEET, func(c): Decor.paint(c, d))
+		if player.y < item.position.y: _fade_cover(item, Decor.art(d), player)
 
 # Pilar dan daun gerbang desa diurutkan sendiri-sendiri menurut tepi depan alasnya.
 static func _village_gate(w: Node2D, f: Dictionary, p: Vector2, player: Vector2) -> void:

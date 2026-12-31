@@ -106,6 +106,7 @@ func paint(c: Control, id: String) -> void:
 		var cell: Vector2 = Sprites.BIG[id].get_size()
 		var wide := 78.0 * cell.x / cell.y
 		c.draw_texture_rect(Sprites.BIG[id], Rect2(p.x - wide / 2.0, -1, wide, 78), false)
+	elif Art.Chest.KINDS.has(id): Art.Chest.paint(c, p, false, Color.WHITE, id)
 	else: Sprites.prop(c, id, p)
 
 func choose(id: String) -> void:

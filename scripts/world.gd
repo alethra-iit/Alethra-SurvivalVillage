@@ -13,7 +13,9 @@ const Lots = preload("res://scripts/world/lots.gd")
 const DepthItem = preload("res://scripts/world/depth_item.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 const Palisade = preload("res://scripts/world/palisade.gd")
-const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower", "barracks"]
+const Chest = preload("res://scripts/chest.gd")
+const Decor = preload("res://scripts/world/decor.gd")
+const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower", "barracks", "chest", "big_chest"]
 # Mengisi "build" (termasuk mengosongkannya) selalu mengakhiri mode pindah.
 var build = "":
 	set(value):
@@ -93,7 +95,7 @@ func blocked(p):
 	if Areas.terrain(p) or Areas.wet_depth(p) > 0.0: return true
 	var body := Solid.body(p)
 	var things: Array = Areas.things()
-	return _palace(body) or Areas.sign_hit(body) or Palisade.hits(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
+	return _palace(body) or Areas.sign_hit(body) or Palisade.hits(body) or Decor.hits(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
 
 # Boleh pindah bila tidak menabrak sesuatu yang belum ditempati. Pemain yang
 # telanjur di dalam benda (save lama) bisa keluar tanpa menembus benda lain.
@@ -106,7 +108,7 @@ func can_move(from: Vector2, to: Vector2) -> bool:
 	var there := Solid.body(to)
 	if _palace(there) and not _palace(here): return false
 	if Areas.sign_hit(there) and not Areas.sign_hit(here): return false
-	if Palisade.bumps(here, there): return false
+	if Palisade.bumps(here, there) or Decor.bumps(here, there): return false
 	var things: Array = Areas.things()
 	for t in things:
 		if _solid(t) and Solid.hits(t, there, things) and not Solid.hits(t, here, things): return false
@@ -128,6 +130,7 @@ func can_place(p, id := ""):
 			continue
 		# Sesama tembok/gerbang boleh berdampingan di kisi.
 		var reach = 44.0 if segment and BuildingSystem.is_segment(t.k) else 52.0
+		if id == "big_chest" or t.k == "big_chest": reach = 84.0
 		if p.distance_to(pos(t)) < reach: return false
 	return not Lots.on_campfire(p, id)
 
@@ -221,6 +224,8 @@ func interact(p, front) -> String:
 		get_parent().menu.open_building(t)
 	elif Game.resources.has(t.k):
 		harvest(t)
+	elif Chest.KINDS.has(t.k) and not t.get("under_construction", false):
+		get_parent().menu.open_chest(t)
 	elif t.k == "farm":
 		if t.get("under_construction", false): Game.msg = "Ladang masih dibangun"
 		else: get_parent().menu.open_farm(t)

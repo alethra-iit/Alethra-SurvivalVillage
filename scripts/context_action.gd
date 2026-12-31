@@ -87,6 +87,6 @@ static func _auto(main) -> Dictionary:
 		var r: Dictionary = Game.resources[t.k]
 		var tool := str(r.get("tool", r.get("need", "")))
 		if tool != "" and Items.count(tool) > 0: return _item(tool, main.use)
-	elif t.k != "farm" and Game.buildings.has(t.k) and not t.get("under_construction", false):
+	elif not t.k in ["farm", "chest", "big_chest"] and Game.buildings.has(t.k) and not t.get("under_construction", false):
 		if BuildingSystem.damaged(t) or Game.buildings[t.k].get("station", false): return _cell(HAMMER, main.use)
 	return _cell(HAND, main.use)

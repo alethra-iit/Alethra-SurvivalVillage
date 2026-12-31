@@ -3,6 +3,7 @@ extends RefCounted
 const Solid = preload("res://scripts/world/solid.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Palisade = preload("res://scripts/world/palisade.gd")
+const Decor = preload("res://scripts/world/decor.gd")
 const CELL := 16.0
 const CHECK_MS := 200
 
@@ -34,6 +35,8 @@ static func refresh() -> void:
 	for t in solids: key.append([t.k, t.x, t.y, t.get("rotation", 0)])
 	var fence := Palisade.standing()
 	for f in fence: key.append(f.at)
+	var decor := Decor.standing()
+	for d in decor: key.append(d.at)
 	if key.hash() == signature: return
 	signature = key.hash()
 	version += 1
@@ -50,8 +53,7 @@ static func refresh() -> void:
 			var body := Solid.body(p)
 			if Areas.terrain(p) or Areas.sign_hit(body) or (palace and Solid.PALACE.any(func(r): return r.intersects(body))):
 				grid.set_point_solid(Vector2i(x, y), true)
-	for f in fence:
-		var area := Palisade.rect(f)
+	for area in fence.map(Palisade.rect) + decor.map(Decor.rect):
 		for y in range(cell(area.position).y - 1, cell(area.end).y + 1):
 			for x in range(cell(area.position).x - 1, cell(area.end).x + 1):
 				var c := Vector2i(x, y)

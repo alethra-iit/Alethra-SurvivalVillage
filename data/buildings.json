@@ -242,5 +242,7 @@
     },
     "max_level": 3,
     "storage_capacity": 200
-  }
+  },
+  "chest": {"name": "Peti", "hp": 80, "cost": {"wood": 8}, "build_time": 4, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0},
+  "big_chest": {"name": "Peti Besar", "hp": 140, "cost": {"wood": 20, "stone": 6}, "build_time": 8, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0}
 }

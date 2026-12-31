@@ -134,6 +134,9 @@ static func upgrade(building: Dictionary) -> bool:
 
 static func demolish(building: Dictionary) -> bool:
     if not Game.s.things.has(building): return false
+    if not building.get("store", []).is_empty():
+        Game.msg = "Peti masih berisi barang; kosongkan dulu"
+        return false
     var paid: Dictionary = building.get("paid", {}).duplicate(true)
     var pending: Dictionary = building.get("pending_paid", {})
     var refund = {}

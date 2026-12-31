@@ -182,7 +182,7 @@ func _ready():
 	loot()
 	check(main.Drops.here().is_empty(), "terambil setelah ada ruang")
 	var saved = load("res://scripts/save.gd").migrate({"version":17, "inv":{}, "things":[]}, Game.base_state())
-	check(int(saved.version) == 18 and saved.drops.is_empty(), "migrasi v17")
+	check(int(saved.version) == load("res://scripts/save.gd").VERSION and saved.drops.is_empty(), "migrasi v17")
 	check(Items.count("leather") - leather in [2, 3], "jatuhan orc sekali")
 
 	# Senjata bertingkat

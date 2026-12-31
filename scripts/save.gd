@@ -16,8 +16,9 @@ extends RefCounted
 # v15 = wilayah aktif, isi wilayah, wilayah yang dikunjungi, dan boss. Data v14 tidak diubah.
 # v16 = reputasi, perjanjian, pasar desa lain. Sumber daya yang menutupi pintu baru dipindah.
 # v17 = pilihan cerita dan boss terakhir. Sumber daya yang menutupi pintu Retakan dipindah.
-const VERSION = 18
+const VERSION = 19
 const SLOTS = 3
+const Chest = preload("res://scripts/chest.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const Drops = preload("res://scripts/drops.gd")
 const Story = preload("res://scripts/quest/story_save.gd")
@@ -103,6 +104,7 @@ static func migrate(d, defaults) -> Dictionary:
 	if version < 16: DiploSave.reset(d)
 	if version < 17: ArcSave.reset(d)
 	if version < 18: d.drops = []
+	if version < 19: Chest.add_village(d.things)
 	d.version = VERSION
 	d.merge(defaults)
 	d.inv.merge(defaults.inv)
