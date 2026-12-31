@@ -2,8 +2,10 @@ extends Node2D
 # Warna langit menurut jam dan cuaca, serta efek hujan, salju, dan kabut di layar.
 const Weather = preload("res://scripts/time/weather.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
+const Calendar = preload("res://scripts/time/calendar.gd")
 const DAY = Color(1, 1, 1)
-const DAWN = Color(0.82, 0.76, 0.86)
+const DAWN = Color(0.84, 0.74, 0.86)  # 06.00, ungu merah muda
+const MORNING = Color(1.0, 0.89, 0.74)  # 07.00-08.00, keemasan lembut
 const DUSK = Color(1.0, 0.82, 0.66)
 const NIGHT = Color(0.45, 0.45, 0.7)
 var clock := 0.0
@@ -12,7 +14,9 @@ var shown := ""  # efek yang terakhir digambar
 static func time_tint(t: float) -> Color:
 	if t > Game.NIGHT: return DUSK.lerp(NIGHT, clampf((t - Game.NIGHT) / 0.02, 0.0, 1.0))
 	if t > Game.NIGHT - 0.07: return DAY.lerp(DUSK, (t - Game.NIGHT + 0.07) / 0.07)
-	if t < 0.04: return DAWN.lerp(DAY, t / 0.04)
+	var h := Calendar.hour_at(t)
+	if h < 7.0: return DAWN.lerp(MORNING, clampf(h - 6.0, 0.0, 1.0))
+	if h < 9.0: return MORNING.lerp(DAY, clampf(h - 8.0, 0.0, 1.0))
 	return DAY
 
 # Dipakai CanvasModulate untuk dunia.

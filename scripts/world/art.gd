@@ -284,6 +284,34 @@ static func _gate(w: Node2D, t: Dictionary, p: Vector2, open: bool) -> void:
 	w.place_item(p.x, p.y - 12 - Solid.FEET, func(c): Defense.gate_piece(c, t, p, open, 0, 21))
 	w.place_item(p.x, p.y + 24 - Solid.FEET, func(c): Defense.gate_piece(c, t, p, open, 21, 40))
 
+# Pratinjau tembok/gerbang: gambar samar + alas sesuai collision, seperti rumah.
+static func _segment_preview(c: Node2D, w, id: String, p: Vector2, tint: Color) -> void:
+	var t := {"k":id, "x":p.x, "y":p.y, "level":1, "rotation":w.build_rotation}
+	t["hp"] = BuildingSystem.max_hp(t)
+	var things: Array = Game.s.things.filter(func(o): return not is_same(o, w.moving))
+	var ghost := Color(1, 1, 1, 0.55)
+	if id == "gate":
+		Defense.gate_piece(c, t, p, false, 0, 40, ghost)
+	else:
+		var cell := Solid.arms(t, things)
+		var links := _wall_links(t, things)
+		if cell & Solid.N and not links & Solid.N: cell += 16
+		if cell & Solid.S and not links & Solid.S: cell += 32
+		Defense.wall_piece(c, t, p, cell, 0, 32, ghost)
+	for r in Solid.rects(t, things):
+		var area := Rect2(r.position + p, r.size)
+		c.draw_rect(area, tint)
+		c.draw_rect(area, Color.WHITE, false, 1)
+
+# Ikon palu kecil penanda konstruksi; "at" = tengah ikon.
+static func _hammer(c: Node2D, at: Vector2) -> void:
+	c.draw_line(at + Vector2(-4, 6), at + Vector2(2, -2), Color("20140a"), 4)
+	c.draw_line(at + Vector2(-4, 6), at + Vector2(2, -2), Color("b07a43"), 2)
+	c.draw_set_transform(at + Vector2(2, -2), PI / 4.0)
+	c.draw_rect(Rect2(-6, -4, 12, 7), Color("20140a"))
+	c.draw_rect(Rect2(-5, -3, 10, 5), Color("c9ccd4"))
+	c.draw_set_transform(Vector2.ZERO)
+
 # Nama, bar HP, penanda konstruksi, pratinjau bangun, dan panah.
 static func paint_overlay(c: Node2D) -> void:
 	var w = c.get_parent()
@@ -300,8 +328,9 @@ static func paint_overlay(c: Node2D) -> void:
 		# Tulisan bangunan besar diletakkan di atas atapnya.
 		var top := Vector2(0, (-184 if t.k == "archer_tower" else -160) if t.k in Solid.TOWERS else (-112 if Lots.big(t.k) else 0))
 		if t.get("under_construction", false):
-			c.draw_arc(p, 29, 0, TAU, 32, Color("ffd34e"), 3)
-			c.draw_string(font, p + top + Vector2(-24, -34), "%ds" % ceili(float(t.get("construction_left", 0.0))), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
+			var left := "%ds" % ceili(float(t.get("construction_left", 0.0)))
+			c.draw_string(font, p + top + Vector2(-24, -34), left, HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
+			_hammer(c, p + top + Vector2(font.get_string_size(left, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0 + 9.0, -38))
 		elif Game.buildings.has(t.k) and int(t.get("level", 1)) > 1:
 			c.draw_string(font, p + top + Vector2(-10, -25), "Lv%d" % int(t.level), HORIZONTAL_ALIGNMENT_CENTER, 30, 11, Color.WHITE)
 	if not Areas.away():
@@ -333,6 +362,8 @@ static func paint_overlay(c: Node2D) -> void:
 			Sprites.prop(c, id, f, Color(1, 1, 1, 0.55))
 			c.draw_rect(Lots.lot(f, id), tint)
 			c.draw_rect(Lots.lot(f, id), Color.WHITE, false, 2)
+		elif Solid.is_wall(id) or id == "gate":
+			_segment_preview(c, w, id, f, tint)
 		else:
 			box(c, f, 48, 48, tint)
 			c.draw_arc(f, 30, 0, TAU, 32, Color.WHITE, 2)

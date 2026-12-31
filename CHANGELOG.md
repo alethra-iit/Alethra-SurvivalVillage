@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.42 - Warna pagi
+- Filter pagi kini terlihat sampai pukul 09.00: fajar ungu merah muda, keemasan pukul 07.00-08.00, lalu memudar ke warna siang.
+- Smoke test tidak lagi gagal karena error palsu saat import pertama. Save tidak berubah.
+
 ## 1.19.41 - Pukulan dan Pedang Kristal
 - Tangan kosong punya animasi pukulan (6 frame, 8 arah); garis lengkung putihnya dihapus.
 - Pedang Kristal punya sprite pemain sendiri (jalan dan serang) dan ikon baru.

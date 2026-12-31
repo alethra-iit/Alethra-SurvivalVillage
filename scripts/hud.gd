@@ -261,7 +261,7 @@ func _draw_weapon():
 	var cell: int = WEAPON_ICONS.get(Game.Gear.weapon_type(), 7)
 	var own: Texture2D = Icon.gear_texture(item.id if Game.Gear.valid(item) else "fist")
 	if own:
-		draw_texture_rect(own, Rect2(p - Vector2(32, 32), Vector2(64, 64)), false)
+		draw_texture_rect(own, Layout.square(p, r - 3), false)  # 48 px, di dalam slot 54 px
 		return
 	draw_texture_rect_region(ICON_SHEET, Rect2(p - Vector2(24, 24), Vector2(48, 48)), Rect2(cell * 24, 0, 24, 24),
 		Color(1, 1, 1, 1.0 if Game.Gear.valid(item) else 0.35))

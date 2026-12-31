@@ -8,7 +8,7 @@ var id = ""
 
 # Ikon perlengkapan (tools/make_gear_icons.py): urutan sel = GEAR.
 const GEAR_SHEET = preload("res://assets/sprites/gear_icons.png")
-const GEAR := ["club", "iron_club", "sword", "spear", "bow", "crystal_blade", "fist"]
+const GEAR := ["club", "iron_club", "sword", "spear", "bow", "crystal_blade"]  # "fist" sengaja tidak ada: HUD memakai kepalan dari hud.png
 
 # null bila item belum punya ikon sendiri.
 static func gear_texture(item_id) -> AtlasTexture:
