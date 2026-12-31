@@ -87,7 +87,7 @@ static func migrate(d, defaults) -> Dictionary:
 	for thing in d.things:
 		if thing is Dictionary and thing.get("k", "") == "farm":
 			thing.merge({"soil":false,"crop":"","growth":0.0,"water":0.0,"fertilized":false}, false)
-		if thing is Dictionary and str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen","warehouse","stone_wall","gate","archer_tower"]:
+		if thing is Dictionary and str(thing.get("k", "")) in ["farm","house","tower","wall","workbench","blacksmith","chicken_coop","cow_shed","kitchen","warehouse","stone_wall","gate","archer_tower","barracks"]:
 			thing.merge({"level":1,"paid":{},"rotation":0,"under_construction":false,"construction_left":0.0}, false)
 	if version < 12: Story.reset(d, defaults)
 	if version < 13: SkillSave.reset(d)

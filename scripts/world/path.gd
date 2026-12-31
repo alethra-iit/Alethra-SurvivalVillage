@@ -45,7 +45,7 @@ static func refresh() -> void:
 		for x in range(grid.region.position.x, grid.region.end.x):
 			var p := center(Vector2i(x, y))
 			var body := Solid.body(p)
-			if Areas.terrain(p) or (palace and Solid.PALACE.any(func(r): return r.intersects(body))):
+			if Areas.terrain(p) or Areas.sign_hit(body) or (palace and Solid.PALACE.any(func(r): return r.intersects(body))):
 				grid.set_point_solid(Vector2i(x, y), true)
 	for t in solids:
 		var at := cell(Vector2(t.x, t.y))

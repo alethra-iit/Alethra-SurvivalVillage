@@ -25,3 +25,19 @@ static func panel(parent: Node, name: String, size: Vector2, pad := 14.0) -> VBo
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	return v
+
+const BG := Color("12161c")
+
+# Tema semua menu, mengikuti tab Perlengkapan. Override per kontrol tetap menang.
+static func theme() -> Theme:
+	var t := Theme.new()
+	t.set_stylebox("normal", "Button", box("btn_slate", 6))
+	t.set_stylebox("hover", "Button", box("btn_slate", 6))
+	t.set_stylebox("pressed", "Button", box("btn_slate", 6, Color(1.3, 1.3, 1.3)))
+	t.set_stylebox("disabled", "Button", box("btn_slate", 6, Color(0.65, 0.65, 0.65)))
+	t.set_stylebox("panel", "PanelContainer", box("panel_steel", 10))
+	return t
+
+static func tab(b: Button, on: bool) -> void:
+	skin(b, "tab_on" if on else "tab_off")
+	if on: b.add_theme_color_override("font_color", GOLD)

@@ -49,9 +49,8 @@ static func paint(hud: Node2D, view: Vector2, ins: Vector4, main) -> void:
 	hud.draw_circle(me, 2.5, Color.WHITE)
 	hud.draw_rect(box, Color(1, 1, 1, 0.55), false, 1.5)
 	var warned: bool = Areas.away() and Game.s.raid.get("phase", "") == "warning"
-	hud.draw_string(ThemeDB.fallback_font, box.position + Vector2(4, 12),
-		"DESA TERANCAM!" if warned else str(d.name), HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 11,
-		Color("ff7a6a") if warned else Color.WHITE)
+	if warned:
+		hud.draw_string(ThemeDB.fallback_font, box.position + Vector2(4, 12), "DESA TERANCAM!", HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 8, 11, Color("ff7a6a"))
 
 # Batang HP boss di atas deretan ability.
 static func boss_bar(hud: Node2D, view: Vector2, ins: Vector4, main) -> void:

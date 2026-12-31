@@ -1,5 +1,67 @@
 # Changelog
 
+## 1.19.23 - Ikon jeda kayu
+- Ikon jeda jadi dua balok kayu pixel art.
+
+## 1.19.22 - Jam kotak
+- Tombol waktu jadi jam kotak 4 warna dengan jarum, bawahnya sejajar bawah peta.
+
+## 1.19.21 - Warna ikon waktu
+- Ikon waktu: pagi merah muda, siang kuning, sore jingga, malam bulan sabit.
+
+## 1.19.20 - Ikon siang dan malam
+- Teks JAM diganti ikon matahari (siang) dan bulan sabit (malam).
+
+## 1.19.19 - Ikon jeda
+- Teks JEDA diganti ikon dua garis.
+
+## 1.19.18 - Posisi tombol JAM
+- Tombol JAM dipindah ke bawah tombol JEDA.
+
+## 1.19.17 - Barak Pekerja
+- Bangunan baru Barak Pekerja (14 Kayu, 4 Batu).
+- Village Management dibuka lewat barak: ketuk gambarnya atau tekan AKSI di dekatnya. Tombol DESA di HUD dihapus.
+- Save lama tetap jalan; penduduk tidak hilang, tetapi perlu membangun barak untuk mengaturnya.
+
+## 1.19.16 - Kotak misi
+- Tombol MISI dihapus; ketuk kotak misi di kiri untuk membuka daftar misi.
+
+## 1.19.15 - Resep
+- Tombol RESEP di HUD dihapus. AKSI di bangunan membuka resepnya; TAS punya daftar resep.
+
+## 1.19.14 - Ikon skill sesuai fungsi
+- Ikon menggambarkan efek skill: serangan area, pemulihan, penyiraman, penguatan pertahanan.
+
+## 1.19.13 - Ikon skill
+- Tombol Pusaran, Napas, Hujan, Seruan memakai ikon (tools/make_skill_icons.py).
+
+## 1.19.12 - Posisi notifikasi raid
+- Notifikasi raid selebar kotak misi, di kiri, tepat di bawahnya.
+
+## 1.19.11 - Darah bangunan saat diserang
+- Bar darah juga tampil selama 4 detik setelah bangunan kena serangan, walau pemain jauh.
+
+## 1.19.10 - Darah bangunan
+- Bar darah bangunan hanya tampil bila pemain di dekatnya.
+
+## 1.19.9 - Nama di atas kepala
+- Nama NPC, penduduk, dan penjaga tampil di atas kepala.
+
+## 1.19.8 - Papan penunjuk
+- Papan bergaya bangunan (tools/make_sign.py), padat, ikut urutan depan/belakang, di pinggir jalan.
+
+## 1.19.7 - Nama tempat di HUD
+- Nama tempat tampil di tengah atas; teks nama desa di dunia dan di minimap dihapus.
+
+## 1.19.6 - Sudut bingkai
+- Sudut bawah bingkai emas dan baja diperbaiki (cermin sudut atas).
+
+## 1.19.5 - Gaya menu seragam
+- Semua menu memakai gaya Perlengkapan: latar gelap, bingkai emas, tombol abu, tab emas.
+
+## 1.19.4 - Ikon tombol KARAKTER
+- Teks KARAKTER diganti gambar pemain tampak depan.
+
 ## 1.19.3 - Tombol KARAKTER tegak
 - KARAKTER kini tegak (66x106), mengisi setengah kiri bekas kotak peta.
 

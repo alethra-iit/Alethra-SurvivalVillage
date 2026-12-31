@@ -25,7 +25,3 @@ static func palace(w: Node2D, id: String, x: float) -> void:
 	w.draw_rect(Rect2(x - 8, -300, 16, 30), Color("4a2f1c"))
 	w.draw_colored_polygon([Vector2(x - 28, -390), Vector2(x, -440), Vector2(x, -390)], color.lightened(0.15))
 	w.draw_colored_polygon([Vector2(x, -440), Vector2(x + 28, -390), Vector2(x, -390)], color.darkened(0.3))
-
-static func label(w: Node2D, id: String) -> void:
-	w.draw_string(ThemeDB.fallback_font, Vector2(-120, -140), str(Game.settlements.list[id].name).to_upper(),
-		HORIZONTAL_ALIGNMENT_CENTER, 240, 20, Color("fff1c0"))

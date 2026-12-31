@@ -1,5 +1,6 @@
 extends RefCounted
 # Spanduk peringatan, status gelombang, dan hasil raid di HUD.
+const Tracker = preload("res://scripts/quest/tracker.gd")
 const Raid = preload("res://scripts/defense/raid.gd")
 
 static func paint(hud: Node2D, view: Vector2, ins: Vector4) -> void:
@@ -21,14 +22,25 @@ static func paint(hud: Node2D, view: Vector2, ins: Vector4) -> void:
 			if not r.has("result"): return
 			lines = Array(str(r.result).split("\n"))
 			color = Color("1f5c2a") if r.get("won", false) else Color("4d4842")
+	# Selebar kotak misi, tepat di bawahnya di sisi kiri; teks panjang dilipat.
 	var font := ThemeDB.fallback_font
-	var width := 430.0
-	var rect := Rect2(Vector2(view.x / 2 - width / 2, ins.y + 178), Vector2(width, 14.0 + 20.0 * lines.size()))
-	hud.draw_rect(rect, Color(color, 0.85))
+	var width := Tracker.WIDTH
+	var room := width - (44.0 if angle != null else 16.0)  # sisakan tempat panah
+	var heights := []
+	var total := 10.0
 	for i in lines.size():
-		hud.draw_string(font, rect.position + Vector2(8, 22 + 20 * i), lines[i], HORIZONTAL_ALIGNMENT_CENTER, width - 16, 15 if i == 0 else 13)
+		var h := font.get_multiline_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, room, 14 if i == 0 else 13).y
+		heights.append(h)
+		total += h
+	var rect := Rect2(Vector2(ins.x + 10, ins.y + Tracker.bottom()), Vector2(width, total))
+	hud.draw_rect(rect, Color(color, 0.85))
+	var y := rect.position.y + 5.0
+	for i in lines.size():
+		var size := 14 if i == 0 else 13
+		hud.draw_multiline_string(font, Vector2(rect.position.x + 8, y + font.get_ascent(size)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, room, size)
+		y += heights[i]
 	# Panah penunjuk arah datangnya serangan.
 	if angle != null:
 		var dir := Vector2.from_angle(angle)
-		var at := rect.position + Vector2(22, rect.size.y / 2)
-		hud.draw_colored_polygon([at + dir * 16, at + dir.rotated(2.5) * 13, at + dir.rotated(-2.5) * 13], Color("ffd34e"))
+		var at := Vector2(rect.end.x - 20, rect.get_center().y)
+		hud.draw_colored_polygon([at + dir * 14, at + dir.rotated(2.5) * 11, at + dir.rotated(-2.5) * 11], Color("ffd34e"))

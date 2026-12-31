@@ -23,7 +23,7 @@ const CROWN := [
 	[Rect2(-12, -46, 26, 48), Rect2(-20, -72, 42, 74), Rect2(-28, -96, 56, 102)],  # ramping
 ]
 const CROWN_ANCIENT := [Rect2(-30, -50, 62, 54), Rect2(-50, -84, 102, 80), Rect2(-70, -118, 142, 116)]
-const DRAWN = ["farm", "wall", "stone_wall", "gate", "archer_tower"]
+const DRAWN = ["farm", "wall", "stone_wall", "gate", "archer_tower", "barracks"]
 
 static func has_art(k: String) -> bool:
 	return k in DRAWN or k in Sprites.CELLS
@@ -141,6 +141,11 @@ static func build(w: Node2D) -> void:
 		if not view.grow(r).has_point(p): continue
 		var rock: Node2D = w.place_item(p.x, p.y, func(c): Areas.Cliffs.paint(c, wall, Areas.indoor()))
 		if player.y < p.y and Rect2(p.x - r, p.y - r - 70, r * 2, r + 70).has_point(player): rock.modulate.a = 0.55
+	for s in Areas.signs():
+		var at: Vector2 = s.at
+		var words: String = s.text
+		var board: Node2D = w.place_item(at.x, at.y + 26 - Solid.FEET, func(c): AreaArt.sign_board(c, at, words))
+		if player.y < board.position.y: _fade_cover(board, Rect2(at + Vector2(-90, -46), Vector2(180, 72)), player)
 	var town: String = Areas.data().get("settlement", "")
 	if town != "":
 		var d: Dictionary = Game.settlements.list[town]
@@ -234,7 +239,8 @@ static func paint_overlay(c: Node2D) -> void:
 		if t.get("ruined", false):
 			c.draw_string(font, p + Vector2(-30, -14), "PUING", HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color("ffb0a0"))
 			continue
-		if Game.buildings.has(t.k): Defense.damage_bar(c, t, p)
+		# Darah bangunan hanya tampil bila pemain di dekatnya atau sedang diserang.
+		if Game.buildings.has(t.k) and (main.player.position.distance_to(p) < 100.0 or BuildingSystem.under_attack(t)): Defense.damage_bar(c, t, p)
 		if t.get("under_construction", false):
 			c.draw_arc(p, 29, 0, TAU, 32, Color("ffd34e"), 3)
 			c.draw_string(font, p + Vector2(-24, -34), "%ds" % ceili(float(t.get("construction_left", 0.0))), HORIZONTAL_ALIGNMENT_CENTER, 48, 12, Color.WHITE)
@@ -246,12 +252,10 @@ static func paint_overlay(c: Node2D) -> void:
 			if str(resident.get("profession", "farmer")) == "guard":
 				if w.guards.spots.has(i): w.guards.draw_label(c, i)
 				continue
-			var at: Vector2 = Village.activity_target(resident, i, main.player.position)
-			c.draw_string(font, at + Vector2(9, 2), str(resident.get("name", "Penduduk")), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)
+			var at: Vector2 = w.npcs.residents.get(i, Village.activity_target(resident, i, main.player.position))
+			c.draw_string(font, at + Vector2(-50, -28), str(resident.get("name", "Penduduk")), HORIZONTAL_ALIGNMENT_CENTER, 100, 10, Color.WHITE)
 	for id in Game.npcs.people:
 		if w.npcs.here(id): w.npcs.draw_label(c, id)
-	var town: String = Areas.data().get("settlement", "")
-	if town != "": TownArt.label(c, town)
 	if Areas.away():
 		AreaArt.fishing_line(c, main)
 	elif w.selected_build_id() != "":

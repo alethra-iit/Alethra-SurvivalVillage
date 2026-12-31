@@ -81,6 +81,12 @@ static func human(c: CanvasItem, p: Vector2, dir: int, f: int, shirt: Color, hat
 	if hat != null: person(c, HH, p, dir, f, k, hat)
 
 static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
+	# Barak: gambar rumah beratap kebiruan ditambah bendera.
+	if id == "barracks":
+		prop(c, "house", p, tint * Color(0.7, 0.82, 1.0))
+		c.draw_rect(Rect2(p + Vector2(20, -52), Vector2(2, 30)), Color("4a3220") * tint)
+		c.draw_rect(Rect2(p + Vector2(22, -52), Vector2(14, 10)), Color("d9483b") * tint)
+		return
 	var i := CELLS.find(id)
 	c.draw_texture_rect_region(PROPS, Rect2(p - Vector2(32, 48), Vector2(64, 80)), Rect2((i % 6) * 32, (i / 6) * 40, 32, 40), tint)
 

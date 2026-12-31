@@ -11,11 +11,14 @@ static func paint_exits(w: Node2D) -> void:
 		if e.to in ["cave", "rift"]:  # mulut gua di ujung jalan
 			Ground.ellipse(w, c, Vector2(62, 40), Ground.ROCK, Color("5a5260"))
 			Ground.ellipse(w, c, Vector2(46, 28), Ground.ROCK, Color("120d18"))
-		# Papan digeser ke arah dalam wilayah agar tidak terpotong kamera.
-		var inward := Vector2.ZERO
-		if r.size.x > r.size.y: inward = Vector2(0, 62 if c.y < 0 else -50)
-		else: inward = Vector2(95 if c.x < 0 else -95, -56)
-		Ground.sign_board(w, c + inward, "Ke %s" % Game.areas[e.to].name)
+
+const SIGN = preload("res://assets/sprites/sign.png")
+
+# Titik "at" = tengah papan; dasar tiang 26 px di bawahnya. Skala 2x.
+static func sign_board(w: CanvasItem, at: Vector2, text: String) -> void:
+	w.draw_texture_rect(SIGN, Rect2(at + Vector2(-92, -50), Vector2(184, 80)), false)
+	w.draw_string_outline(ThemeDB.fallback_font, at + Vector2(-72, -6), text, HORIZONTAL_ALIGNMENT_CENTER, 144, 14, 4, Color("20140a"))
+	w.draw_string(ThemeDB.fallback_font, at + Vector2(-72, -6), text, HORIZONTAL_ALIGNMENT_CENTER, 144, 14, Color("fff1c0"))
 
 static func paint_ground(w: Node2D, view: Rect2) -> void:
 	var d := Areas.data()

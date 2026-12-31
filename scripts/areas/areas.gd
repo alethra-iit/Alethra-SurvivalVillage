@@ -138,6 +138,23 @@ static func exit_at(p: Vector2):
 	return null
 
 # Dekat pintu keluar atau titik datang (tidak diisi sumber daya atau monster).
+# Papan penunjuk di pintu yang terbuka: di pinggir jalan, sedikit ke dalam wilayah.
+static func signs() -> Array:
+	var out := []
+	for e in data().exits:
+		if not Arc.exit_open(e): continue
+		var r := rect(e.rect)
+		var c := r.get_center()
+		var inward := Vector2.ZERO
+		if r.size.x > r.size.y: inward = Vector2(140, 62 if c.y < 0 else -50)
+		else: inward = Vector2(95 if c.x < 0 else -95, -56)
+		out.append({"at":c + inward, "text":"Ke %s" % Game.areas[e.to].name})
+	return out
+
+# Alas papan (tiang) padat seperti benda.
+static func sign_hit(area: Rect2) -> bool:
+	return signs().any(func(s): return Rect2(s.at + Vector2(-72, 14), Vector2(144, 12)).intersects(area))
+
 static func near_passage(p: Vector2, reach: float, id := "") -> bool:
 	var key := id if id != "" else current()
 	for e in data(key).exits:

@@ -29,6 +29,22 @@
     "max_level": 3,
     "storage_capacity": 0
   },
+  "barracks": {
+    "name": "Barak Pekerja",
+    "hp": 130,
+    "cost": {
+      "wood": 14,
+      "stone": 4
+    },
+    "build_time": 14,
+    "upgrade_time": 10,
+    "upgrade_cost": {
+      "wood": 9,
+      "stone": 3
+    },
+    "max_level": 3,
+    "storage_capacity": 0
+  },
   "tower": {
     "name": "Menara",
     "hp": 100,

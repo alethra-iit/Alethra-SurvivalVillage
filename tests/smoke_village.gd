@@ -56,6 +56,15 @@ func _ready():
     main.menu.open_village()
     check(main.menu.screen == "village" and main.menu.village_screen != null, "layar Village Management")
     main.menu.close()
+    var barracks = main.world.Gen.node("barracks", Vector2(100, 100), Game.buildings.barracks.hp)
+    barracks.merge({"level":1,"under_construction":false}, true)
+    Game.s.things.append(barracks)
+    main.world.build = ""
+    main.world.interact(Vector2(100, 130), Vector2(100, 130))
+    check(main.menu.screen == "village" and main.menu.village_screen.barracks == barracks, "AKSI barak membuka Village Management")
+    main.menu.close()
+    check(main.world.barracks_at(Vector2(100, 90)) == barracks and main.world.barracks_at(Vector2(300, 90)).is_empty(), "ketukan barak")
+    check(Save.write(2, Game.s) and Save.read(2, Game.base_state()).things.any(func(t): return t.k == "barracks"), "barak tersimpan")
     var old = {"version":9,"inv":{"wood":123456},"things":[house.duplicate(true)]}
     var migrated = Save.migrate(old, Game.base_state())
     check(int(migrated.version) == Save.VERSION and migrated.residents.is_empty(), "migrasi save v9")

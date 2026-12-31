@@ -11,7 +11,7 @@ const Npcs = preload("res://scripts/npc/npcs.gd")
 const Solid = preload("res://scripts/world/solid.gd")
 const DepthItem = preload("res://scripts/world/depth_item.gd")
 const Trees = preload("res://scripts/world/trees.gd")
-const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower"]
+const KINDS = ["", "farm", "house", "tower", "wall", "workbench", "blacksmith", "chicken_coop", "cow_shed", "kitchen", "warehouse", "stone_wall", "gate", "archer_tower", "barracks"]
 var build = ""
 var build_rotation = 0
 var shots = []
@@ -50,6 +50,16 @@ func place_item(x: float, sort_y: float, painter: Callable) -> Node2D:
 
 func pos(t): return Vector2(t.x, t.y)
 
+# Barak Pekerja yang siap dipakai (selesai dibangun, bukan puing), hanya di Desa.
+func barracks() -> Array:
+	return Areas.things().filter(func(t): return t.k == "barracks" and not t.get("under_construction", false) and not t.get("ruined", false))
+
+# Barak yang gambarnya kena ketukan pada titik dunia "at"; {} bila tidak ada.
+func barracks_at(at: Vector2) -> Dictionary:
+	for t in barracks():
+		if Rect2(t.x - 32, t.y - 48, 64, 80).has_point(at): return t
+	return {}
+
 func nearest(p, reach):
 	var best = null
 	for t in Areas.things():
@@ -73,7 +83,7 @@ func blocked(p):
 	if Areas.terrain(p) or Areas.wet_depth(p) > 0.0: return true
 	var body := Solid.body(p)
 	var things: Array = Areas.things()
-	return _palace(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
+	return _palace(body) or Areas.sign_hit(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
 
 # Boleh pindah bila tidak menabrak sesuatu yang belum ditempati. Pemain yang
 # telanjur di dalam benda (save lama) bisa keluar tanpa menembus benda lain.
@@ -85,6 +95,7 @@ func can_move(from: Vector2, to: Vector2) -> bool:
 	var here := Solid.body(from)
 	var there := Solid.body(to)
 	if _palace(there) and not _palace(here): return false
+	if Areas.sign_hit(there) and not Areas.sign_hit(here): return false
 	var things: Array = Areas.things()
 	for t in things:
 		if _solid(t) and Solid.hits(t, there, things) and not Solid.hits(t, here, things): return false
@@ -131,6 +142,8 @@ func interact(p, front) -> String:
 			pass
 		elif data.get("station", false):
 			return t.k
+		elif t.k == "barracks":
+			get_parent().menu.open_village(t)
 		else:
 			get_parent().menu.open_building(t)
 	return ""

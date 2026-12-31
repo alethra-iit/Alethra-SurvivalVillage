@@ -69,7 +69,7 @@
     {
      "ask": "Tentang desa",
      "level": 0,
-     "say": "Dulu desa ini ramai. Rumah memberi tempat warga baru; rekrut mereka lewat layar DESA."
+     "say": "Dulu desa ini ramai. Rumah memberi tempat warga baru; rekrut mereka lewat Barak Pekerja."
     },
     {
      "ask": "Tentang serangan malam",
@@ -227,7 +227,7 @@
     {
      "ask": "Tentang penjaga",
      "level": 0,
-     "say": "Tugaskan penduduk jadi Penjaga lewat layar DESA. Mereka mengurangi luka yang kau terima."
+     "say": "Tugaskan penduduk jadi Penjaga lewat Barak Pekerja. Mereka mengurangi luka yang kau terima."
     },
     {
      "ask": "Tentang pertahanan",

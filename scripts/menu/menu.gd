@@ -27,6 +27,7 @@ var from_pause = false  # asal layar Pengaturan / slot
 var back_action = Callable()
 var shade = ColorRect.new()
 var box = VBoxContainer.new()
+var frame = PanelContainer.new()  # bingkai emas di sekeliling isi menu
 var buttons = {}  # label -> Button pada layar saat ini
 var bag  # isi layar Tas, hanya valid saat screen == "bag"
 var character  # isi layar Karakter, hanya valid saat screen == "char"
@@ -49,12 +50,14 @@ func _ready():
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.theme = Character.Style.theme()
 	add_child(shade)
 	var center = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	box.add_theme_constant_override("separation", 8)
-	center.add_child(box)
+	center.add_child(frame)
+	frame.add_child(box)
 
 # Ganti isi layar. opaque: latar penuh (menu utama), selain itu game terlihat samar.
 func show_screen(id, title, back: Callable, opaque = not from_pause):
@@ -64,8 +67,17 @@ func show_screen(id, title, back: Callable, opaque = not from_pause):
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
-	shade.color = Color("18301c") if opaque else Color(0, 0, 0, 0.75)
+	shade.color = Character.Style.BG if opaque else Color(Character.Style.BG, 0.8)
+	# Menu utama, Karakter, dan popup bangunan tidak memakai bingkai luar.
+	var framed: bool = not id in ["main", "char", "buildings"]
+	var edge: StyleBox = StyleBoxEmpty.new()
+	if framed:
+		edge = Character.Style.box("panel_gold", 16)
+		edge.content_margin_top = 4
+		edge.content_margin_bottom = 6
+	frame.add_theme_stylebox_override("panel", edge)
 	box.add_child(W.label(title, 32 if id == "main" else 26))
+	box.get_child(0).add_theme_color_override("font_color", Character.Style.GOLD)
 	visible = true
 	main.hud.release()
 	get_tree().paused = true
@@ -95,7 +107,7 @@ func open_pause():
 func open_bag():
 	from_pause = false
 	show_screen("bag", "TAS", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Character.Style.BG
 	Game.msg = ""  # pesan lama dari HUD tidak relevan di sini
 	bag = Bag.new()
 	bag.main = main
@@ -105,8 +117,7 @@ func open_bag():
 func open_character():
 	from_pause = false
 	show_screen("char", "KARAKTER", close, false)
-	shade.color = Color("12161c")
-	box.get_child(0).add_theme_color_override("font_color", Character.Style.GOLD)
+	shade.color = Character.Style.BG
 	Game.msg = ""
 	character = Character.new()
 	character.main = main
@@ -117,7 +128,7 @@ func open_crafting(station = ""):
 	from_pause = false
 	if station != "": CraftScreen.tab = station
 	show_screen("craft", "RESEP", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Character.Style.BG
 	Game.msg = ""
 	crafting = CraftScreen.new()
 	crafting.main = main
@@ -127,7 +138,7 @@ func open_crafting(station = ""):
 func open_farm(plot: Dictionary):
 	from_pause = false
 	show_screen("farm", "LADANG", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Character.Style.BG
 	Game.msg = ""
 	farm_screen = FarmScreen.new()
 	farm_screen.main = main
@@ -146,20 +157,21 @@ func open_build_menu():
 	build_picker.main = main
 	box.add_child(build_picker)
 
-func open_village():
+func open_village(barracks: Dictionary = {}):
 	Game.msg = ""
 	from_pause = false
 	show_screen("village", "VILLAGE MANAGEMENT", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Character.Style.BG
 	village_screen = VillageScreen.new()
 	village_screen.main = main
+	village_screen.barracks = barracks
 	box.add_child(village_screen)
 
 func open_building(thing: Dictionary):
 	Game.msg = ""
 	from_pause = false
 	show_screen("building", "KELOLA BANGUNAN", close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Character.Style.BG
 	building_screen = BuildingScreen.new()
 	building_screen.main = main
 	building_screen.building = thing
@@ -169,7 +181,7 @@ func open_building(thing: Dictionary):
 func _panel(id: String, title: String, content: Control):
 	from_pause = false
 	show_screen(id, title, close, false)
-	shade.color = Color(0.04, 0.08, 0.05, 0.97)
+	shade.color = Character.Style.BG
 	content.main = main
 	box.add_child(content)
 	return content
@@ -258,6 +270,6 @@ func _unhandled_key_input(e):
 	if e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		go_back()
-	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and screen == "craft" or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "char" and Character.tab == "skill" or e.keycode == KEY_N and screen == "calendar" or e.keycode == KEY_G and screen == "map"):
+	elif e.pressed and not e.echo and (e.keycode == KEY_I and screen == "bag" or e.keycode == KEY_H and screen == "char" or e.keycode == KEY_R and (screen == "craft" or screen == "bag" and bag.show_recipes) or e.keycode == KEY_Q and screen == "quests" or e.keycode == KEY_L and screen == "char" and Character.tab == "skill" or e.keycode == KEY_N and screen == "calendar" or e.keycode == KEY_G and screen == "map"):
 		get_viewport().set_input_as_handled()
 		close()

@@ -222,8 +222,13 @@ func act(id):
 		"cast_whirl", "cast_wind", "cast_rain", "cast_rally": Abilities.cast(id.trim_prefix("cast_"), self)
 		"use": ContextAction.plan(self).run.call()
 		"map": menu.open_map()
-		"recipes": menu.open_crafting()
-		"village": menu.open_village()
+		"recipes":  # tombol keyboard R: daftar resep di dalam Tas
+			menu.open_bag()
+			menu.bag.set_recipes(true)
+		"village":  # ketukan pada barak atau tombol keyboard M
+			var found: Array = world.barracks()
+			if found.is_empty(): Game.msg = "Bangun Barak Pekerja di Desa dulu"
+			else: menu.open_village(found[0])
 		"build":
 			if world.selected_build_id() != "":  # tombolnya sedang berikon X
 				world.build = ""

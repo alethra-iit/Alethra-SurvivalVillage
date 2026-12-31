@@ -3,11 +3,10 @@ extends RefCounted
 # id: [label, x tengah dari tepi kanan, y tengah (positif: dari atas, negatif: dari bawah), lebar, tinggi]
 # Pojok kanan atas: peta; menu 2 baris di kirinya. Kiri atas: KARAKTER. Kanan bawah: aksi 3 kolom.
 const BTN = {
-	"pause":["JEDA",-186,30,76,40], "calendar":["JAM",-268,30,76,40],
+	"pause":["JEDA",-186,30,76,40], "calendar":["JAM",-186,84,60,60],
 	# TAS menempel di kiri quick slot pertama; posisinya dihitung di pos().
 	"bag":["TAS",0,0,54,54], # KARAKTER mengisi setengah kiri bekas kotak peta (tegak); posisinya dihitung di pos().
 	"char":["KARAKTER",0,0,66,106],
-	"village":["DESA",-186,76,76,40], "quests":["MISI",-268,76,76,40], "recipes":["RESEP",-350,76,76,40],
 	"attack":["SERANG",-56,-76,96,136], "dodge":["HINDAR",-160,-40,96,64], "use":["AKSI",-160,-112,96,64],
 	"build":["BANGUN",-56,-184,96,64], "rotate":["PUTAR",-160,-184,96,64],
 	"sleep":["TIDUR",-264,-184,96,64]}

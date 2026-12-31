@@ -1,4 +1,5 @@
 extends VBoxContainer
+const Style = preload("res://scripts/character/style.gd")
 const Farming = preload("res://scripts/farming.gd")
 const W = preload("res://scripts/menu/widgets.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
@@ -47,7 +48,7 @@ func refresh():
 		var b = button("%s (%d)" % [d.name, Game.count(d.seed)], func():
 			selected = id
 			refresh.call_deferred(), 142)
-		if selected == id: b.add_theme_color_override("font_color", Color("ffd94a"))
+		Style.tab(b, selected == id)
 		seeds.add_child(b)
 	add_child(seeds)
 	var actions = HBoxContainer.new()

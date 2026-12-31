@@ -111,9 +111,9 @@ func draw_label(w: Node2D, i: int) -> void:
 	var at: Vector2 = spots[i]
 	var font := ThemeDB.fallback_font
 	if resident.get("down", false):
-		w.draw_string(font, at + Vector2(-20, -10), "%s (terluka)" % resident.name, HORIZONTAL_ALIGNMENT_LEFT, 120, 10, Color("ffb0a0"))
+		w.draw_string(font, at + Vector2(-60, -30), "%s (terluka)" % resident.name, HORIZONTAL_ALIGNMENT_CENTER, 120, 10, Color("ffb0a0"))
 		return
 	var hp := float(resident.get("hp", max_hp()))
 	if hp < max_hp():
-		w.draw_rect(Rect2(at + Vector2(-12, -24), Vector2(24.0 * hp / max_hp(), 3)), Color("5fd17a"))
-	w.draw_string(font, at + Vector2(14, 4), str(resident.name), HORIZONTAL_ALIGNMENT_LEFT, 100, 10, Color.WHITE)
+		w.draw_rect(Rect2(at + Vector2(-12, -28), Vector2(24.0 * hp / max_hp(), 3)), Color("5fd17a"))
+	w.draw_string(font, at + Vector2(-50, -31), str(resident.name), HORIZONTAL_ALIGNMENT_CENTER, 100, 10, Color.WHITE)

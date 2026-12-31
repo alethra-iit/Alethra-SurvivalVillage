@@ -1,4 +1,5 @@
 extends PanelContainer
+const Style = preload("res://scripts/character/style.gd")
 # Popup BANGUN: grid 2 baris bergambar. Ketuk kotak = bangunan terpilih (pratinjau di depan pemain).
 # Ketuk di luar popup atau X = batal.
 const W = preload("res://scripts/menu/widgets.gd")
@@ -16,7 +17,7 @@ var armed := false
 
 func _ready():
 	opened = Time.get_ticks_msec()
-	add_theme_stylebox_override("panel", box(Color("2b3240"), Color("c9a86a"), 10))
+	add_theme_stylebox_override("panel", Style.box("panel_gold", 14))
 	var v := VBoxContainer.new()
 	add_child(v)
 	var head := HBoxContainer.new()
@@ -53,7 +54,7 @@ func cell(id: String) -> Button:
 	b.custom_minimum_size = CELL
 	b.focus_mode = Control.FOCUS_NONE
 	b.clip_contents = true
-	for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, box(Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.25)))
+	for state in ["normal", "hover"]: b.add_theme_stylebox_override(state, Style.box("btn_item", 0))
 	b.add_theme_stylebox_override("pressed", box(Color(1, 1, 1, 0.2), Color("ffd94a")))
 	var art := Control.new()
 	art.size = Vector2(CELL.x, 76)

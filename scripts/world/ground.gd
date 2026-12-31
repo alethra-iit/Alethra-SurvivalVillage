@@ -314,9 +314,3 @@ static func scatter(w: CanvasItem, view: Rect2, col: Color, winter := false, pla
 			var under := plaza if plaza.a > 0.0 and e[0].length() < PLAZA else col
 			tint = _lit(under).lightened(0.1 if k >= 10 else 0.04)
 		deco(w, k, e[0], tint))
-
-static func sign_board(w: CanvasItem, at: Vector2, text: String) -> void:
-	for x in [-52, 46]: w.draw_rect(Rect2(at + Vector2(x, 4), Vector2(6, 22)), Color("5a3b24"))
-	w.draw_rect(Rect2(at + Vector2(-66, -14), Vector2(132, 24)), Color("3c2718"))
-	w.draw_rect(Rect2(at + Vector2(-64, -12), Vector2(128, 20)), Color("8a5f38"))
-	w.draw_string(ThemeDB.fallback_font, at + Vector2(-64, 4), text, HORIZONTAL_ALIGNMENT_CENTER, 128, 15, Color("fff1c0"))

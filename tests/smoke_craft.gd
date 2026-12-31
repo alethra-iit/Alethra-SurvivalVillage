@@ -143,15 +143,11 @@ func _ready():
 	main.act("attack")
 	check(main.combat.arrows.size() == 1 and "habis" in Game.msg and p.swing <= 0, "panah habis")
 
-	# Tombol RESEP di HUD
+	# Resep dilihat dari Tas, tanpa tombol buat
+	menu.open_bag()
+	menu.bag.set_recipes(true)
 	await frames(2)
-	for down in [true, false]:
-		var t = InputEventScreenTouch.new()
-		t.position = main.hud.at("recipes")
-		t.pressed = down
-		get_viewport().push_input(t, true)
-	await frames(2)
-	check(menu.screen == "craft", "tombol RESEP")
+	check(menu.screen == "bag" and menu.bag.show_recipes, "resep di Tas")
 	menu.go_back()
 
 	# Simpan/muat depleted

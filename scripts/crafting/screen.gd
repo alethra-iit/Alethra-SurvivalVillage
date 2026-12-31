@@ -1,4 +1,5 @@
 extends VBoxContainer
+const Style = preload("res://scripts/character/style.gd")
 # Layar resep. Bisa dilihat di mana saja; membuat hanya di dekat stasiunnya.
 const Crafting = preload("res://scripts/crafting/crafting.gd")
 const Gear = preload("res://scripts/character/gear.gd")
@@ -10,6 +11,8 @@ static var tab = "workbench"
 
 var main
 var buttons = {}
+var view_only := false  # dipakai dari TAS: hanya melihat resep
+var back := Callable()
 
 func _ready():
 	add_theme_constant_override("separation", 6)
@@ -41,21 +44,26 @@ func refresh():
 		var b = btn("tab_" + k, Game.buildings[k].name, func():
 			tab = k
 			refresh.call_deferred(), 200)
-		if tab == k: b.add_theme_color_override("font_color", Color("ffd94a"))
+		Style.tab(b, tab == k)
 		top.add_child(b)
-	var near = main.world.near_station(main.player.position, tab)
-	var note = Game.msg
+	var near = view_only or main.world.near_station(main.player.position, tab)
+	var note = "Dibuat di %s: dekati bangunannya lalu tekan AKSI." % Game.buildings[tab].name if view_only else Game.msg
 	if note == "" and not near:
 		note = "Bangun %s (tombol BANGUN) lalu berdiri di dekatnya." % Game.buildings[tab].name
 	if note == "": note = "Angka bahan: punya/butuh"
 	add_child(line(note, 800, 14, Color("ffd94a")))
 	var scroll = ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(800, 310)
+	scroll.custom_minimum_size = Vector2(800, 260 if view_only else 310)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	var list = VBoxContainer.new()
 	scroll.add_child(list)
 	for id in Crafting.ids(tab): list.add_child(row(id, near))
+	if view_only:
+		var ret = btn("close", "Kembali ke Tas", back, 220)
+		ret.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		add_child(ret)
+		return
 	var nearby_buildings = [] if Areas.away() else Game.s.things.filter(func(t): return t.k == tab and main.player.position.distance_to(main.world.pos(t)) < 90)
 	var manage_action = func():
 		if not nearby_buildings.is_empty(): main.menu.open_building(nearby_buildings[0])
@@ -90,6 +98,10 @@ func row(id, near) -> HBoxContainer:
 	var cost = ", ".join(need.keys().map(func(k): return "%s %d/%d" % [Game.items[k].name, Game.count(k), need[k]]))
 	h.add_child(line("%s\n%s" % [info, cost], 380, 13))
 	var why = Crafting.problem(id, near, tab)
+	if view_only:
+		# Tanpa tombol buat; cukup tunjukkan apa yang masih kurang.
+		h.add_child(line("Bahan cukup" if why == "" else why, 170, 13, Color("7dff8c") if why == "" else Color("ffb0a0")))
+		return h
 	var b = btn("make_" + id, "Buat" if why == "" else why, func():
 		Crafting.craft(id, main.world.near_station(main.player.position, tab), tab)
 		main.hud.queue_redraw()

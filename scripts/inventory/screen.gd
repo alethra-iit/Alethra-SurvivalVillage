@@ -1,9 +1,11 @@
 extends VBoxContainer
+const Style = preload("res://scripts/character/style.gd")
 # Isi layar Tas: filter, urutan, grid kotak, rincian item, pakai, dan quick slot.
 # Dibuat baru tiap dibuka; pilihan filter/urutan bertahan selama aplikasi berjalan.
 const Items = preload("res://scripts/inventory/items.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
 const W = preload("res://scripts/menu/widgets.gd")
+const Recipes = preload("res://scripts/crafting/screen.gd")
 const COLS = 5
 const CELL = 76
 const MIN_CELLS = 20
@@ -15,6 +17,7 @@ static var sort = 0
 
 var main
 var selected = ""
+var show_recipes := false
 var cells = []  # Button per kotak terisi, urut seperti tampilan
 var buttons = {}  # nama aksi -> Button
 
@@ -26,7 +29,7 @@ func small(text, action: Callable, width, on := false) -> Button:
 	var b = W.button(text, action)
 	b.custom_minimum_size = Vector2(width, 46)
 	b.add_theme_font_size_override("font_size", 16)
-	if on: b.add_theme_color_override("font_color", Color("ffd94a"))
+	Style.tab(b, on)
 	return b
 
 func keep(key, b: Button) -> Button:
@@ -39,6 +42,13 @@ func refresh():
 		c.queue_free()
 	cells = []
 	buttons = {}
+	if show_recipes:
+		var view = Recipes.new()
+		view.main = main
+		view.view_only = true
+		view.back = func(): set_recipes(false)
+		add_child(view)
+		return
 	var list = Items.stacks(cat, rare, sort)
 	if not list.any(func(s): return s.id == selected):
 		selected = "" if list.is_empty() else list[0].id
@@ -71,7 +81,7 @@ func refresh():
 		var p = Panel.new()
 		p.custom_minimum_size = Vector2(CELL, CELL)
 		p.mouse_filter = Control.MOUSE_FILTER_PASS
-		p.add_theme_stylebox_override("panel", box(Color(1, 1, 1, 0.06), Color(1, 1, 1, 0.12), 1))
+		p.add_theme_stylebox_override("panel", Style.box("btn_item", 0))
 		grid.add_child(p)
 	body.add_child(detail(list))
 
@@ -82,11 +92,17 @@ func refresh():
 	var left = Control.new()
 	left.custom_minimum_size.x = 4 * SLOT + 3 * 6  # penyeimbang agar Tutup tetap di tengah
 	bottom.add_child(left)
+	var open_recipes := keep("recipes", small("Resep", func(): set_recipes(true), 130))
+	left.add_child(open_recipes)
 	var mid = CenterContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.add_child(keep("close", small("Tutup", main.menu.close, 200)))
 	bottom.add_child(mid)
 	for i in Items.QUICK_N: bottom.add_child(keep("quick%d" % i, slot_button(i)))
+
+func set_recipes(on: bool):
+	show_recipes = on
+	refresh.call_deferred()
 
 # Kotak quick slot: pilih item di grid, lalu tekan slot untuk menaruhnya.
 func slot_button(i) -> Button:

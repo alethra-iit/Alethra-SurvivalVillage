@@ -1,4 +1,5 @@
 extends VBoxContainer
+const Style = preload("res://scripts/character/style.gd")
 # Layar toko: tab Beli dan Jual.
 const W = preload("res://scripts/menu/widgets.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
@@ -41,7 +42,7 @@ func refresh():
 		var b := btn(tab[0], tab[1], func():
 			selling = mode
 			refresh.call_deferred(), 180)
-		if selling == mode: b.add_theme_color_override("font_color", Color("ffd94a"))
+		Style.tab(b, selling == mode)
 		top.add_child(b)
 	add_child(top)
 	var note := "Koin: %d · Gudang %d/%d" % [int(Game.s.coins), Game.inventory_used(), Game.storage_capacity()]

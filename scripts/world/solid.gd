@@ -18,6 +18,7 @@ const FOOT := {
 	"house": Rect2(-26, -6, 52, 32), "workbench": Rect2(-23, 0, 46, 24), "blacksmith": Rect2(-23, -6, 46, 34),
 	"tower": Rect2(-19, 0, 38, 32), "archer_tower": Rect2(-20, 0, 40, 22), "kitchen": Rect2(-26, -6, 52, 32),
 	"warehouse": Rect2(-29, -8, 58, 38), "chicken_coop": Rect2(-26, -6, 52, 30), "cow_shed": Rect2(-28, -6, 56, 34),
+	"barracks": Rect2(-26, -6, 52, 32),
 }
 # Pohon dewasa: hanya batangnya yang padat (lebar mengikuti gambar batang). Batas bawah
 # sama dengan FOOT, jadi urutan depan/belakang tidak berubah. Urutan = Trees.shape().

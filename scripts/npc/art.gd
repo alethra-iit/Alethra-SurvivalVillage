@@ -13,10 +13,10 @@ static func paint(w: Node2D, d: Dictionary, p: Vector2) -> void:
 # mark: "?" siap dilaporkan, "!" ada misi baru, "" tidak ada.
 static func label(w: Node2D, d: Dictionary, p: Vector2, mark: String) -> void:
 	var font := ThemeDB.fallback_font
-	w.draw_string(font, p + Vector2(-60, 28), str(d.name), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color("fff1c0"))
+	w.draw_string(font, p + Vector2(-60, -33), str(d.name), HORIZONTAL_ALIGNMENT_CENTER, 120, 11, Color("fff1c0"))
 	if mark != "":
-		w.draw_circle(p + Vector2(0, -38), 9, Color("ffd94a") if mark == "?" else Color("ff9a3a"))
-		w.draw_string(font, p + Vector2(-10, -33), mark, HORIZONTAL_ALIGNMENT_CENTER, 20, 15, Color.BLACK)
+		w.draw_circle(p + Vector2(0, -55), 9, Color("ffd94a") if mark == "?" else Color("ff9a3a"))
+		w.draw_string(font, p + Vector2(-10, -50), mark, HORIZONTAL_ALIGNMENT_CENTER, 20, 15, Color.BLACK)
 
 static func portrait(d: Dictionary, size := 72.0) -> Control:
 	var c := Control.new()

@@ -26,15 +26,29 @@ static func info() -> Dictionary:
 		if o.type == "slain": area = "rift" if o.target == "rift_lord" else "cave"
 	return {"title":q.name, "lines":lines.slice(0, 3), "npc":npc, "area":area}
 
+const WIDTH := 246.0
+
+# Kotak misi, sekaligus tombol pembuka daftar misi. Selalu ada walau tanpa misi.
+static func rect(origin: Vector2) -> Rect2:
+	var data := info()
+	var rows: int = 0 if data.is_empty() else data.lines.size()
+	return Rect2(origin + Vector2(0, 156), Vector2(WIDTH, 26.0 + 18.0 * rows))
+
+# Tepi bawah kotak misi relatif ke origin HUD (tempat notifikasi di bawahnya).
+static func bottom() -> float:
+	return rect(Vector2.ZERO).end.y + 6.0
+
 static func paint(hud: Node2D, origin: Vector2, main) -> void:
 	var data := info()
-	if data.is_empty(): return
 	var font := ThemeDB.fallback_font
-	var rect := Rect2(origin + Vector2(0, 156), Vector2(246, 26.0 + 18.0 * data.lines.size()))
-	hud.draw_rect(rect, Color(0, 0, 0, 0.5))
-	hud.draw_string(font, rect.position + Vector2(8, 18), data.title, HORIZONTAL_ALIGNMENT_LEFT, 210, 14, Color("ffd94a"))
+	var box := rect(origin)
+	hud.draw_rect(box, Color(0, 0, 0, 0.5))
+	if data.is_empty():
+		hud.draw_string(font, box.position + Vector2(8, 18), "Misi", HORIZONTAL_ALIGNMENT_LEFT, 210, 14, Color("ffd94a"))
+		return
+	hud.draw_string(font, box.position + Vector2(8, 18), data.title, HORIZONTAL_ALIGNMENT_LEFT, 210, 14, Color("ffd94a"))
 	for i in data.lines.size():
-		hud.draw_string(font, rect.position + Vector2(8, 36 + 18 * i), data.lines[i], HORIZONTAL_ALIGNMENT_LEFT, 232, 13)
+		hud.draw_string(font, box.position + Vector2(8, 36 + 18 * i), data.lines[i], HORIZONTAL_ALIGNMENT_LEFT, 232, 13)
 	# Panah menuju NPC yang dicari.
 	var area: String = data.get("area", "")
 	if data.npc != "" or (area != "" and area != Areas.current()):
@@ -42,6 +56,6 @@ static func paint(hud: Node2D, origin: Vector2, main) -> void:
 		if data.npc != "":
 			goal = main.world.npcs.at(data.npc) if Npcs.here(data.npc) else Areas.way_to(Npcs.area_of(data.npc))
 		var dir: Vector2 = (goal - main.player.position).normalized()
-		var at := rect.position + Vector2(230, 13)
+		var at := box.position + Vector2(230, 13)
 		if dir != Vector2.ZERO:
 			hud.draw_colored_polygon([at + dir * 11, at + dir.rotated(2.5) * 9, at + dir.rotated(-2.5) * 9], Color("ffd34e"))

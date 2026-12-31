@@ -45,10 +45,17 @@ static func working(building: Dictionary) -> bool:
 static func max_hp(building: Dictionary) -> float:
     return float(Game.buildings[building.k].hp) * int(building.get("level", 1))
 
+# Waktu serangan terakhir per posisi bangunan; sengaja tidak ikut disimpan.
+static var hit_at := {}
+
+static func under_attack(building: Dictionary) -> bool:
+    return Time.get_ticks_msec() - int(hit_at.get(Vector2(building.x, building.y), -100000)) < 4000
+
 # Mengembalikan true bila serangan ini membuat bangunan hancur menjadi puing.
 static func damage(building: Dictionary, amount: float) -> bool:
     if building.get("ruined", false): return false
     building["hp"] = maxf(0.0, float(building.hp) - amount)
+    if amount > 0: hit_at[Vector2(building.x, building.y)] = Time.get_ticks_msec()
     if building.hp > 0: return false
     building["ruined"] = true
     building["under_construction"] = false

@@ -28,6 +28,8 @@ def patch(name, box, c, fill_at, e=None):
                 x = 0 if i == 0 else sw - e
                 piece, dx = piece.crop((x, 0, x + e, sh)), dx + x
             out.paste(piece, (dx, dy))
+    if name.startswith("panel"):  # sisi bawah = cermin sisi atas (potongan bawah acuan rusak)
+        out.paste(out.crop((0, 0, out.width, c)).transpose(Image.FLIP_TOP_BOTTOM), (0, out.height - c))
     out.save("assets/ui/%s.png" % name)
 
 doll = scaled((37, 111, 452, 627))

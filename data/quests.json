@@ -144,7 +144,7 @@
       }
     },
     "offer": "Ada pengungsi di hutan. Beri mereka atap, lalu ajak bergabung.",
-    "progress": "Bangun Rumah, lalu rekrut lewat DESA (5 Makanan, 3 Kayu). Bu Ratna menjual Makanan.",
+    "progress": "Bangun Rumah dan Barak Pekerja, lalu rekrut lewat barak (5 Makanan, 3 Kayu). Bu Ratna menjual Makanan.",
     "done": "Satu jiwa lagi selamat."
   },
   "m5": {
@@ -676,7 +676,7 @@
       "items": {}
     },
     "offer": "Aku tak bisa berjaga sendirian. Tugaskan seorang penduduk jadi Penjaga.",
-    "progress": "Lewat layar DESA.",
+    "progress": "Lewat Barak Pekerja.",
     "done": "Kulatih dia baik-baik."
   },
   "s_herb": {
