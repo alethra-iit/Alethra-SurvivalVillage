@@ -4,6 +4,10 @@ set -uo pipefail
 G="${1:-godot}"
 LOG=$(mktemp)
 fail=0
+# Di checkout baru (tanpa .godot/) autoload di-parse sebelum gambar selesai di-import,
+# jadi import pertama selalu memunculkan SCRIPT ERROR palsu. Log yang diperiksa mulai
+# dari import kedua; error sungguhan tetap muncul di situ.
+"$G" --headless --path . --import
 "$G" --headless --path . --import 2>&1 | tee "$LOG"
 for t in smoke smoke_menu smoke_inventory smoke_character smoke_combat smoke_craft smoke_farming smoke_buildings smoke_village smoke_defense smoke_quest smoke_skill smoke_time smoke_world smoke_diplo smoke_story smoke_media smoke_stage18 smoke_depth smoke_path smoke_trees smoke_monster smoke_action smoke_house smoke_move smoke_workshop smoke_pens smoke_towers smoke_stations smoke_placement smoke_palisade smoke_gate smoke_market smoke_chest; do
 	timeout 120 "$G" --headless --path . res://tests/$t.tscn 2>&1 | tee -a "$LOG" || fail=1
