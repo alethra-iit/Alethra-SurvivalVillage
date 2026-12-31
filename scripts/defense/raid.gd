@@ -67,7 +67,10 @@ static func spawn_wave(enemies) -> void:
 	var spread := float(Game.raids.spread)
 	for i in int(r.per_wave):
 		var angle := float(r.dir) + randf_range(-spread, spread)
-		var at := Vector2.from_angle(angle) * (float(Game.raids.spawn_radius) + randf_range(-30, 30))
+		# Monster selalu muncul di luar area bangun, juga saat desa sudah melebar.
+		var dir := Vector2.from_angle(angle)
+		var far := maxf(float(Game.raids.spawn_radius), (Village.build_half() + 100.0) / maxf(absf(dir.x), absf(dir.y)))
+		var at := dir * (far + randf_range(-30, 30))
 		var e = enemies.spawn(Enemies.pick(p.mix, int(Game.s.day), randf()), at, true)
 		# Sekutu mengurangi kekuatan penyerang.
 		e.scale_power(float(p.hp) * Diplomacy.raid_mult() * Arc.raid_mult(), float(p.atk))

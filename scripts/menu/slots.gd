@@ -9,7 +9,8 @@ static func describe(n) -> String:
 	if i.status == "rusak": return "Slot %d: tidak bisa dibaca" % n
 	var local = int(i.when) + int(Time.get_time_zone_from_system().bias) * 60
 	var when = Time.get_datetime_string_from_unix_time(local, true).left(16)
-	return "Slot %d: Hari %d, Lv %d (%s)" % [n, i.day, i.lvl, when]
+	var who: String = i.name + ", " if i.name != "" else ""
+	return "Slot %d: %sHari %d, Lv %d (%s)" % [n, who, i.day, i.lvl, when]
 
 static func open(m, mode):
 	m.show_screen("slots_" + mode, TITLES[mode], m.home)
@@ -26,9 +27,7 @@ static func pick(m, mode, n):
 			else: again.call()
 		"save": m.main.request_save(n, again)
 		"new":
-			var start = func():
-				m.main.new_game(n)
-				m.close()
+			var start = func(): m.open_creator(n)
 			if FileAccess.file_exists(Save.path(n)):
 				m.ask_overwrite(n, start, again, "Game baru akan menghapus save ini.")
 			else:

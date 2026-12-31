@@ -2,7 +2,12 @@ extends Control
 # Pemain di menu Perlengkapan: diam di tempat, sesekali melakukan gerakan acak.
 # Aset: tools/make_doll.py (baris 0 = napas, baris lain = gerakan sekali jalan).
 const BASE = preload("res://assets/sprites/doll_base.png")
+const SKIN = preload("res://assets/sprites/doll_skin.png")
+const PANTS = preload("res://assets/sprites/doll_pants.png")
 const SHIRT = preload("res://assets/sprites/doll_shirt.png")
+const HAIR = [preload("res://assets/sprites/doll_hair0.png"), preload("res://assets/sprites/doll_hair1.png"),
+	preload("res://assets/sprites/doll_hair2.png"), preload("res://assets/sprites/doll_hair3.png"), preload("res://assets/sprites/doll_hair4.png")]
+const Hero = preload("res://scripts/character/hero.gd")
 const CELL = 128
 const FRAMES = 8
 const ACTIONS = 5
@@ -13,6 +18,8 @@ static var row := 0
 static var time := 0.0
 static var wait := 2.0
 static var previous := 0
+
+var look := {}  # pratinjau di Buat Karakter; kosong = penampilan permainan berjalan
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -50,4 +57,8 @@ func _draw():
 	draw_colored_polygon(points, Color(0.03, 0.05, 0.05, 0.4))
 	var dst = Rect2(Vector2.ZERO, size)
 	draw_texture_rect_region(BASE, dst, src)
-	draw_texture_rect_region(SHIRT, dst, src, Color("3f7ae0"))
+	var worn: Dictionary = Game.s.hero if look.is_empty() else look
+	draw_texture_rect_region(SKIN, dst, src, Hero.color(worn, "skin"))
+	draw_texture_rect_region(PANTS, dst, src, Hero.color(worn, "pants"))
+	draw_texture_rect_region(SHIRT, dst, src, Hero.color(worn, "shirt"))
+	if int(worn.style) < HAIR.size(): draw_texture_rect_region(HAIR[int(worn.style)], dst, src, Hero.color(worn, "hair"))

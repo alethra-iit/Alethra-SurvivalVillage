@@ -2,6 +2,10 @@ extends RefCounted
 # Gambar wilayah di luar desa, pintu keluar, dan tali pancing.
 const Areas = preload("res://scripts/areas/areas.gd")
 const Ground = preload("res://scripts/world/ground.gd")
+const Calendar = preload("res://scripts/time/calendar.gd")
+
+# Seberapa kuat warna musim menutupi warna khas wilayah (semi = warna asli).
+const SEASON_MIX := {"panas":0.35, "gugur":0.45, "dingin":0.75}
 
 static func paint_exits(w: Node2D) -> void:
 	for e in Areas.data().exits:
@@ -25,10 +29,16 @@ static func paint_ground(w: Node2D, view: Rect2) -> void:
 	var half := Areas.half()
 	w.draw_rect(Rect2(-half - Vector2(400, 300), half * 2 + Vector2(800, 600)), Color("101418"))
 	var col := Color(str(d.ground))
+	var winter := false
+	# Gua dan Retakan ada di dalam ruangan, jadi tidak ikut musim.
+	if not Areas.indoor():
+		var season := Calendar.season()
+		col = col.lerp(Color(str(season.ground)), float(SEASON_MIX.get(season.id, 0.0)))
+		winter = season.id == "dingin"
 	Ground.base(w, half, col, view)
-	Ground.scatter(w, view, col)
+	Ground.scatter(w, view, col, winter)
 	if d.has("water"): Ground.water(w, Vector2(d.water[0], d.water[1]), col)
-	if d.has("settlement"): Ground.town_square(w, view, col)
+	if d.has("settlement"): Ground.town_square(w, view, col, 0.55 if winter else 0.18)
 	Ground.roads(w, view, col)
 	for wall in d.get("walls", []): Areas.Cliffs.shadow(w, wall)
 	if d.has("boss"):

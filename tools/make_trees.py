@@ -131,6 +131,10 @@ def pine(tiers, season):
                 if x <= 33 and (x + n) % 5 != 4:     # salju di tepi bawah tingkat
                     im.putpixel((x, ys[-1] - 1), SNOW[2 if x < 30 else 1])
                     if (x + n) % 3: im.putpixel((x, ys[-1] - 2), SNOW[1 if x < 32 else 0])
+                elif x > 33:    # sisi teduh: makin ke kanan salju makin jarang dan redup
+                    u = (x - 33) / max(1, half - 1)
+                    if (x * 5 + n * 3) % 8 < 8 * (1 - u):
+                        im.putpixel((x, ys[-1] - 1), SNOW[1 if u < 0.35 else 0])
             for y in range(top, top + 4):
                 for x in range(30, 34):
                     if inside(x, y) and n == len(tiers) - 1: im.putpixel((x, y), SNOW[2 if x < 32 else 1])

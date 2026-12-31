@@ -29,7 +29,7 @@ static func clock() -> String:
 static func part() -> String:
 	var h := hour()
 	if Game.night(): return "Malam"
-	if h < 11.0: return "Pagi"
+	if h < 9.0: return "Pagi"
 	return "Siang" if h < 15.0 else "Sore"
 
 # Hari kalender mulai 1. Save lama mulai kalender dari hari saat dimigrasi.

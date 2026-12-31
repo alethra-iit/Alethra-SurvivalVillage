@@ -59,6 +59,34 @@ func _ready():
 	# Game baru di slot kosong
 	await click("Game Baru")
 	await click("Slot 1")
+	check(menu.screen == "creator" and get_tree().paused and Game.active == 0, "buat karakter muncul")
+	check(not FileAccess.file_exists(Save.path(1)), "belum menyimpan sebelum Mulai")
+	menu.go_back()
+	check(menu.screen == "slots_new", "Kembali dari buat karakter")
+	press("Slot 1")
+	await frames(2)
+	var screen = menu.creator
+	var view = get_viewport().get_visible_rect()
+	for c in menu.buttons.values() + [screen.name_edit, menu.frame]:
+		check(view.encloses(c.get_global_rect()), "kontrol buat karakter di dalam layar")
+	screen.name_edit.text = "  Budi  "
+	screen.name_edit.text_changed.emit(screen.name_edit.text)
+	await click("Gaya >")
+	await click("Kulit 4")
+	await click("Rambut 3")
+	await click("Baju 2")
+	await click("Celana 3")
+	check(screen.look.style == 1 and screen.look.skin == 3 and screen.look.hair == 2 and screen.look.shirt == 1 and screen.look.pants == 2, "pilihan penampilan")
+	await click("Mulai")
+	var saved = Save.read(1, Game.base_state()).hero
+	check(saved.name == "Budi" and saved.style == 1 and saved.shirt == 1 and main.player.visible, "penampilan tersimpan")
+	check(Save.info(1, Game.base_state()).name == "Budi", "nama di daftar slot")
+	var old = Game.base_state()
+	old.erase("hero")
+	check(Save.migrate(old, Game.base_state()).hero == Game.Hero.blank(), "save lama pakai penampilan bawaan")
+	var bad = Game.base_state().merged({"hero":{"name":5, "style":99, "skin":-3, "hair":"x"}}, true)
+	var fixed = Save.migrate(bad, Game.base_state()).hero
+	check(fixed.name == "" and fixed.style == 5 and fixed.skin == 0 and fixed.hair == 0, "nilai rusak diperbaiki")
 	check(menu.screen == "" and not get_tree().paused and Game.active == 1 and day_in(1) == 1, "game baru slot 1")
 
 	# SLOT tidak memindahkan tujuan autosave
@@ -145,6 +173,8 @@ func _ready():
 	check(menu.screen == "slots_new" and day_in(2) == 42, "batal game baru")
 	press("Slot 2")
 	press("Ya")
+	check(menu.screen == "creator" and day_in(2) == 42, "timpa baru terjadi saat Mulai")
+	press("Mulai")
 	check(day_in(2) == 1 and int(Game.s.day) == 1, "game baru menimpa")
 
 	# Migrasi v2 (format Tahap 1) lewat alat debug, tanpa menimpa

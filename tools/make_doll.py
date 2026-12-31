@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sprite pemain untuk menu Perlengkapan: model yang sama dengan make_humans.py,
+"""Pose dan render sprite pemain untuk menu (dipakai tools/make_hero.py): model yang sama dengan make_humans.py,
 dirender 4x lebih halus, menghadap depan. Sel 128x128, kolom = 8 frame,
-baris = napas, tengok, lambai, regang, garuk. Jalankan dari akar proyek."""
+baris = napas, tengok, lambai, regang, garuk."""
 import math
 from PIL import Image
 from make_monsters import ramp, INK, LIGHT
@@ -12,7 +12,7 @@ ACTIONS = ["napas", "tengok", "lambai", "regang", "garuk"]
 
 def mix(a, b, t): return tuple(x + (y - x) * t for x, y in zip(a, b))
 
-def pose(m, act, fr):
+def pose(m, act, fr, hair=None):
     w = fr / FRAMES * math.tau
     k = math.sin(fr / (FRAMES - 1) * math.pi)  # 0 > 1 > 0
     k = min(1.0, k * 1.5)
@@ -45,6 +45,7 @@ def pose(m, act, fr):
     blink = act == "napas" and fr == 6
     for side in (-1, 1):
         m.ball(4.8, side * 2, 19.2 + bob, .5 if blink else 1.05, ramp("241a20"), True)
+    if hair: hair(bob)
     c, s = math.cos(yaw), math.sin(yaw)
     for i in range(head, len(m.balls)):
         f, r, *rest = m.balls[i]
@@ -80,12 +81,3 @@ def render(m):
                 if p not in out and 0 <= p[0] < N and 0 <= p[1] < N: edge[p] = (INK, layer)
         out.update(edge)
     return out
-
-sheets = {k: Image.new("RGBA", (N * FRAMES, N * len(ACTIONS))) for k in ("base", "shirt")}
-for row, act in enumerate(ACTIONS):
-    for fr in range(FRAMES):
-        m = Figure(); pose(m, act, fr)
-        for (i, j), (col, layer) in render(m).items():
-            sheets[layer].putpixel((fr * N + i, row * N + j), col)
-for k, im in sheets.items():
-    im.save("assets/sprites/doll_%s.png" % k)

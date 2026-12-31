@@ -57,7 +57,7 @@ func roll():
 func _draw():
 	var walking = Input.get_vector("ui_left","ui_right","ui_up","ui_down") != Vector2.ZERO or position != prev_pos
 	prev_pos = position
-	Sprites.human(self, Vector2.ZERO, Sprites.dir_of(face), int(step) % Sprites.HUMAN_FRAMES if walking else 0, Color("3f7ae0", 0.5 if dodge > 0 else 1.0))
+	Sprites.hero(self, Vector2.ZERO, Sprites.dir_of(face), int(step) % Sprites.HUMAN_FRAMES if walking else 0, Game.s.hero, 0.5 if dodge > 0 else 1.0)
 	var busy = swing > 0
 	var type = weapon_anim if busy else Game.Gear.weapon_type()
 	WeaponArt.paint(self, type, clampf(1.0 - swing / swing_max, 0, 1) if busy else 1.0)

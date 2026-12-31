@@ -1,6 +1,7 @@
 extends RefCounted
 # Tanah, tepian, air, dan hiasan. Semua gambarnya dari tools/make_ground.py.
 const Areas = preload("res://scripts/areas/areas.gd")
+const Village = preload("res://scripts/village_system.gd")
 const GRASS = preload("res://assets/sprites/ground_grass.png")
 const ROCK = preload("res://assets/sprites/ground_rock.png")
 const DIRT = preload("res://assets/sprites/ground_dirt.png")
@@ -31,7 +32,6 @@ const BLOOMS := [2, 3, 4, 7, 13, 14]  # hilang saat musim dingin
 const TILE := 512.0
 const CHUNK := 256.0
 const ROAD_HALF := 32.0
-const PLAZA := 420.0
 const TOWN_AT := Vector2(0, -20)
 const TOWN_R := 230.0
 static var cache := {}  # kunci pintu terbuka -> jalan dan letak hiasan: dihitung sekali saja
@@ -50,13 +50,22 @@ static func ellipse(w: CanvasItem, c: Vector2, r: Vector2, tex: Texture2D, col: 
 	for i in 48: points.append(c + Vector2.from_angle(i * TAU / 48) * r)
 	polygon(w, points, tex, col)
 
-# Lingkaran bertepi tidak rata (alun-alun desa dan permukiman).
-static func _wavy(c: Vector2, r: float) -> PackedVector2Array:
+# Kotak bertepi tidak rata (alun-alun desa dan permukiman). r = setengah sisi.
+static func _boxy(c: Vector2, r: float) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	for i in 96:
-		var a := i * TAU / 96
-		points.append(c + Vector2.from_angle(a) * (r + 14.0 * sin(a * 5.0 + 1.0) + 9.0 * sin(a * 11.0)))
+	var corners := [Vector2(-r, -r), Vector2(r, -r), Vector2(r, r), Vector2(-r, r)]
+	for side in 4:
+		var a: Vector2 = corners[side]
+		var b: Vector2 = corners[(side + 1) % 4]
+		var out := (b - a).normalized().orthogonal()
+		for i in 24:
+			var wave := 5.0 * sin(i * 1.3 + side) + 3.0 * sin(i * 2.9) if i > 0 else 0.0
+			points.append(c + a.lerp(b, i / 24.0) + out * wave)
 	return points
+
+# Jarak "kotak" dari pusat desa.
+static func _square_dist(p: Vector2) -> float:
+	return maxf(absf(p.x), absf(p.y))
 
 # Dasar wilayah, alun-alun desa (bila "plaza" diisi), lalu bercak warna.
 static func base(w: CanvasItem, half: Vector2, col: Color, view: Rect2, plaza := Color(0, 0, 0, 0)) -> void:
@@ -64,11 +73,11 @@ static func base(w: CanvasItem, half: Vector2, col: Color, view: Rect2, plaza :=
 	w.draw_texture_rect(style[0], Rect2(-half, half * 2), true, _lit(col))
 	var plan := _roads()
 	if plaza.a > 0.0:
-		polygon(w, _wavy(Vector2.ZERO, PLAZA), GRASS, plaza)
+		polygon(w, _boxy(Vector2.ZERO, Village.build_half()), GRASS, plaza)
 		_each(plan.rim, view, func(e): _clump(w, e[0], e[1], _lit(plaza)))
 	var grassy: bool = style[3]
 	_each(plan.patch, view, func(e):
-		var under := plaza if plaza.a > 0.0 and e[0].length() < PLAZA - 40.0 else col
+		var under := plaza if plaza.a > 0.0 and _square_dist(e[0]) < Village.build_half() - 40.0 else col
 		var shade: Color
 		if e[2] == 0: shade = under.darkened(0.11)
 		elif e[2] == 1: shade = under.lightened(0.07)
@@ -118,7 +127,7 @@ static func _plan(roads_made: Array) -> Dictionary:
 
 	# Tepi alun-alun: rumput (desa) atau tanah luar (permukiman) menjorok ke dalamnya.
 	if village or town:
-		var ring := _wavy(TOWN_AT if town else Vector2.ZERO, TOWN_R if town else PLAZA)
+		var ring := _boxy(TOWN_AT, TOWN_R) if town else _boxy(Vector2.ZERO, Village.build_half())
 		for i in ring.size():
 			var a := ring[i]
 			var b := ring[(i + 1) % ring.size()]
@@ -146,7 +155,7 @@ static func _plan(roads_made: Array) -> Dictionary:
 		for spot in spots:
 			var n: Vector2 = spot[1]
 			var p: Vector2 = (spot[0] + n * rng.randf_range(-1.0 if neat else -3.0, 5.0)).snapped(Vector2(2, 2))
-			if _in_road(roads_made, p, -7.0) or (town and p.distance_to(TOWN_AT) < TOWN_R): continue
+			if _in_road(roads_made, p, -7.0) or (town and _square_dist(p - TOWN_AT) < TOWN_R): continue
 			if rng.randf() > (0.92 if grassy else 0.6): continue
 			_add(out.fringe, p, [p, rng.randi() % 6 if grassy else 6 + rng.randi() % 4, n.y > 0.4])
 			if rng.randf() < 0.07:  # kerikil di dalam jalan
@@ -183,7 +192,7 @@ static func _plan(roads_made: Array) -> Dictionary:
 				var p := (at + Vector2(rng.randf_range(-18, 18), rng.randf_range(-14, 14)) * minf(i, 1)).snapped(Vector2(2, 2))
 				var kind: int = list[rng.randi() % list.size()]
 				if absf(p.x) > half.x or absf(p.y) > half.y or Areas.in_water(p, 46.0): continue
-				if _in_road(roads_made, p, 12.0) or (town and p.distance_to(TOWN_AT) < TOWN_R + 12.0): continue
+				if _in_road(roads_made, p, 12.0) or (town and _square_dist(p - TOWN_AT) < TOWN_R + 12.0): continue
 				if village and p.length() < 40.0: continue
 				_add(out.deco, p, [p, kind])
 	for key in out.deco: out.deco[key].sort_custom(func(a, b): return a[0].y < b[0].y)
@@ -257,7 +266,7 @@ static func _mesh(road: Dictionary, extra: float) -> Dictionary:
 
 static func _roads() -> Dictionary:
 	var open: Array = Areas.data().exits.filter(func(e): return Areas.Arc.exit_open(e))
-	var key := "%s:%d" % [Areas.current(), open.size()]
+	var key := "%s:%d:%d" % [Areas.current(), open.size(), int(Village.build_half())]
 	if not cache.has(key):
 		var neat := Areas.current() == "kota"  # jalan kerajaan tetap lurus dan rata
 		var roads_made := open.map(func(e): return _shape(road_points(e), hash(Areas.current() + str(e.to)), neat))
@@ -284,13 +293,13 @@ static func roads(w: CanvasItem, view: Rect2, ground: Color, plaza := Color(0, 0
 		if e[2]: _clump(w, e[0] + Vector2(0, -4), e[1], Color(_lit(col.lightened(0.22)), 0.75))
 		else: _clump(w, e[0] + Vector2(2, 4), e[1], Color(0.22, 0.15, 0.05, 0.34)))
 	_each(made.fringe, view, func(e):
-		var under := plaza if plaza.a > 0.0 and e[0].length() < PLAZA else ground
+		var under := plaza if plaza.a > 0.0 and _square_dist(e[0]) < Village.build_half() else ground
 		_clump(w, e[0], e[1], _lit(under)))
 
 # Halaman permukiman desa lain/kota; dipanggil sebelum jalan digambar.
-static func town_square(w: CanvasItem, view: Rect2, ground: Color) -> void:
+static func town_square(w: CanvasItem, view: Rect2, ground: Color, blend := 0.18) -> void:
 	var style: Array = STYLE[Areas.current()]
-	polygon(w, _wavy(TOWN_AT, TOWN_R), style[2], Color(str(style[1])).lerp(ground, 0.18))
+	polygon(w, _boxy(TOWN_AT, TOWN_R), style[2], Color(str(style[1])).lerp(ground, blend))
 	_each(_roads().rim, view, func(e): _clump(w, e[0], e[1], _lit(ground)))
 
 static func water(w: CanvasItem, at: Vector2, ground: Color) -> void:
@@ -311,6 +320,6 @@ static func scatter(w: CanvasItem, view: Rect2, col: Color, winter := false, pla
 		if winter and k in BLOOMS: k = 0
 		var tint := Color.WHITE
 		if k in TINTED:
-			var under := plaza if plaza.a > 0.0 and e[0].length() < PLAZA else col
+			var under := plaza if plaza.a > 0.0 and _square_dist(e[0]) < Village.build_half() else col
 			tint = _lit(under).lightened(0.1 if k >= 10 else 0.04)
 		deco(w, k, e[0], tint))

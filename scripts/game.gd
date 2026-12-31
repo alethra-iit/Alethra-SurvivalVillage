@@ -5,6 +5,7 @@ const Gear = preload("res://scripts/character/gear.gd")
 const Gen = preload("res://scripts/world/gen.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
+const Hero = preload("res://scripts/character/hero.gd")
 const Diplomacy = preload("res://scripts/diplomacy/diplomacy.gd")
 const NIGHT = 0.65
 var monsters = _json("monsters")
@@ -56,7 +57,7 @@ func base_state():
 		"skills":{},"skill_points":0,"mp":-1.0,"cooldowns":{},"buffs":{},
 		"cal_start":1,"weather":"cerah","forecast":"cerah",
 		"area":"village","areas":{},"visited":{"village":true},"boss":{"kills":0,"ready_day":1},
-		"diplo":Diplomacy.blank(),"arc":{"choices":{}, "slain":false}}
+		"hero":Hero.blank(),"diplo":Diplomacy.blank(),"arc":{"choices":{}, "slain":false}}
 
 func fresh():
 	s = base_state()

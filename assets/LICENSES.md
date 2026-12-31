@@ -7,6 +7,7 @@ dari kode, tanpa sampel, gambar, atau font pihak ketiga.
 | Berkas | Isi |
 |---|---|
 | `sprites/human_base.png`, `human_shirt.png`, `human_hat.png` | Karakter 8 arah |
+| `sprites/hero_*.png`, `doll_*.png` | Pemain berlapis: kulit, rambut, baju, celana (`tools/make_hero.py`) |
 | `sprites/mon_*.png` (10 berkas) | Monster 8 arah |
 | `sprites/items.png` | Ikon item (`tools/make_icons.py`) |
 | `sprites/nature.png` | Pohon, tumbuhan, tanaman, mineral (`tools/make_nature.py`) |

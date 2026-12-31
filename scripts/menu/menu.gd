@@ -6,6 +6,7 @@ const Slots = preload("res://scripts/menu/slots.gd")
 const Pages = preload("res://scripts/menu/pages.gd")
 const Bag = preload("res://scripts/inventory/screen.gd")
 const Character = preload("res://scripts/character/screen.gd")
+const Creator = preload("res://scripts/character/creator.gd")
 const CraftScreen = preload("res://scripts/crafting/screen.gd")
 const FarmScreen = preload("res://scripts/farm_screen.gd")
 const BuildingScreen = preload("res://scripts/building_screen.gd")
@@ -45,6 +46,7 @@ var build_picker
 var market_screen
 var diplo_screen
 var journal_screen
+var creator  # layar Buat Karakter, hanya valid saat screen == "creator"
 
 func _ready():
 	layer = 10
@@ -113,10 +115,20 @@ func open_bag():
 	bag.main = main
 	box.add_child(bag)
 
+# Layar Buat Karakter: muncul setelah memilih slot Game Baru.
+func open_creator(slot: int):
+	from_pause = false
+	show_screen("creator", "BUAT KARAKTER", func(): Slots.open(self, "new"), true)
+	creator = Creator.new()
+	creator.main = main
+	creator.slot = slot
+	box.add_child(creator)
+
 # Game dijeda selama layar Karakter terbuka.
 func open_character():
 	from_pause = false
-	show_screen("char", "KARAKTER", close, false)
+	var who: String = Game.s.hero.name
+	show_screen("char", "KARAKTER" if who == "" else who.to_upper(), close, false)
 	shade.color = Character.Style.BG
 	Game.msg = ""
 	character = Character.new()

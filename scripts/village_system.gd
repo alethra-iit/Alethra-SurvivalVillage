@@ -4,6 +4,12 @@ const Weather = preload("res://scripts/time/weather.gd")
 const Skills = preload("res://scripts/skills/skills.gd")
 const PROFESSIONS = ["farmer", "woodcutter", "miner", "guard"]
 
+# Setengah sisi area bangun (kotak) menurut level desa: 300 di level 1,
+# bertambah 60 tiap level, paling besar 600 (level 6).
+static func build_half(level := -1) -> float:
+	if level < 0: level = int(Game.s.village_level)
+	return minf(300.0 + 60.0 * (level - 1), 600.0)
+
 static func housing_capacity() -> int:
 	var total := 0
 	for b in Game.s.things:

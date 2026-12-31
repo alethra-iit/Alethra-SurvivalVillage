@@ -30,12 +30,17 @@ def dodge(d):  # sepatu
     L(d, [(11,7),(11,16)], shade(WOOD,.2)); P(d, [(16,12),(21,15),(21,18),(17,18)], shade(WOOD,-.18))
     for y, x in ((8,3),(12,1),(16,3)): L(d, [(x,y),(7,y)], CREAM)
 
-def use(d):  # tangan
-    for x, top in ((8,5),(11,3),(14,4),(17,7)):
-        R(d, (x,top,x+2,14), SKIN); L(d, [(x+2,top+1),(x+2,12)], shade(SKIN,-.2))
-    R(d, (8,11,19,18), SKIN); L(d, [(19,12),(19,18)], shade(SKIN,-.2))
-    P(d, [(8,16),(3,12),(3,10),(5,10),(9,13)], SKIN)
-    R(d, (10,19,17,20), BLUE)
+def use(d):  # telapak meraih: tiga jari melengkung ke kiri, ibu jari di bawah
+    hi, lo = shade(SKIN,.4), shade(SKIN,-.2)
+    def limb(pts, c=SKIN):  # jari tebal 3 px berujung bulat
+        L(d, pts, c, 3)
+        for x, y in pts: R(d, (x-1,y,x+1,y), c); R(d, (x,y-1,x,y+1), c)
+    limb([(13,8),(10,4),(6,4)]); limb([(12,10),(7,9),(3,11)])
+    limb([(13,13),(8,14),(6,18)]); limb([(16,12),(18,16),(16,20)], lo)
+    P(d, [(10,7),(16,6),(19,10),(17,14),(12,14)], SKIN)
+    P(d, [(15,7),(19,3),(22,6),(19,10)], SKIN); L(d, [(22,7),(19,10)], lo)  # pergelangan
+    for seg in ([(7,3),(10,3)], [(4,10),(7,8)], [(7,16),(8,13)], [(12,8),(14,10)]): L(d, seg, hi)
+    L(d, [(13,13),(16,13)], lo)
 
 def craft(d):  # palu dan landasan
     iron = rgb("787682")
@@ -62,11 +67,15 @@ def bite(d):  # ikan dan tanda seru
     R(d, (13,10,14,11), OUT)
     R(d, (20,3,21,11), GOLD); R(d, (20,14,21,15), GOLD)
 
-def punch(d):  # kepalan
-    R(d, (6,7,18,16), SKIN); R(d, (6,7,18,8), shade(SKIN,.3))
-    for x in (9,12,15): L(d, [(x,7),(x,12)], shade(SKIN,-.35))
-    P(d, [(5,12),(13,12),(14,15),(6,16)], shade(SKIN,-.15)); R(d, (8,17,16,21), BLUE)
-    for a, b in (((20,6),(22,4)), ((20,11),(23,11)), ((20,16),(22,18))): L(d, [a,b], CREAM)
+def punch(d):  # kepalan mengepal ke kiri: tiga jari bertumpuk, jempol mengunci
+    hi, lo = shade(SKIN,.4), shade(SKIN,-.22)
+    R(d, (19,10,22,15), lo)  # pergelangan
+    P(d, [(8,4),(13,3),(14,2),(18,2),(20,4),(20,14),(17,19),(10,21),(8,19),(7,14),(7,6)], SKIN)
+    P(d, [(17,13),(20,11),(20,14),(17,19),(10,21),(9,19),(16,17)], lo)
+    for x0, y0, x1, y1 in ((8,5,11,5), (8,11,10,11), (8,17,10,17), (15,3,17,3)): L(d, [(x0,y0),(x1,y1)], hi)
+    L(d, [(14,3),(13,8),(13,12),(15,14),(17,13),(19,9),(20,6)], OUT)  # jempol
+    L(d, [(7,9),(9,10),(13,10)], OUT); L(d, [(8,15),(11,16),(15,14)], OUT)  # sela jari
+    for a, b in (((1,4),(4,7)), ((0,12),(4,12)), ((1,20),(4,17))): L(d, [a,b], CREAM)
 
 def spear(d):
     L(d, [(3,20),(15,8)], WOOD, 2); L(d, [(13,8),(16,11)], RED, 2)

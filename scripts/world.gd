@@ -102,7 +102,7 @@ func can_move(from: Vector2, to: Vector2) -> bool:
 	return true
 
 func can_place(p, id := ""):
-	if Areas.away() or p.length() >= 420: return false
+	if Areas.away() or maxf(absf(p.x), absf(p.y)) >= Village.build_half(): return false
 	var segment = BuildingSystem.is_segment(id if id != "" else selected_build_id())
 	for t in Game.s.things:
 		# Sesama tembok/gerbang boleh berdampingan di kisi.

@@ -26,6 +26,7 @@ const TimeSave = preload("res://scripts/time/time_save.gd")
 const AreaSave = preload("res://scripts/areas/area_save.gd")
 const DiploSave = preload("res://scripts/diplomacy/diplo_save.gd")
 const ArcSave = preload("res://scripts/story/arc_save.gd")
+const Hero = preload("res://scripts/character/hero.gd")
 const STARTER_ARROWS = 50
 
 # Tes mengganti folder ini agar save pemain tidak tersentuh.
@@ -113,6 +114,7 @@ static func migrate(d, defaults) -> Dictionary:
 	AreaSave.clean(d)
 	DiploSave.clean(d)
 	ArcSave.clean(d)
+	Hero.clean(d)  # save lama tanpa "hero" memakai penampilan bawaan
 	return d
 
 # Slot celana sudah dihapus: celana milik save lama dibuang, bahannya dikembalikan.
@@ -162,7 +164,7 @@ static func info(slot, defaults) -> Dictionary:
 	if d.is_empty(): return {"status":"rusak"}
 	var when = float(d.saved_at)
 	if when <= 0: when = float(FileAccess.get_modified_time(path(slot)))
-	return {"status":"ok", "day":int(d.day), "lvl":int(d.lvl), "when":when}
+	return {"status":"ok", "name":d.hero.name, "day":int(d.day), "lvl":int(d.lvl), "when":when}
 
 # Slot dengan save terbaru yang bisa dibaca, atau 0.
 static func latest(defaults) -> int:

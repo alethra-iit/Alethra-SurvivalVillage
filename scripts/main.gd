@@ -126,8 +126,9 @@ func autosave() -> bool:
 	else: Game.msg = "Autosave gagal (slot %d)" % Game.active
 	return ok
 
-func new_game(n):
+func new_game(n, hero := {}):
 	Game.fresh()
+	if not hero.is_empty(): Game.s.hero = hero.duplicate()
 	Game.slot = n
 	reset()
 	save_game()

@@ -58,7 +58,7 @@ static func generate(id: String) -> Array:
 			if left == 0: break
 			var p := Vector2(rng.randf_range(-limit.x, limit.x), rng.randf_range(-limit.y, limit.y))
 			# Pusat permukiman dibiarkan kosong untuk warga dan lapak.
-			if d.has("settlement") and p.length() < 280: continue
+			if d.has("settlement") and maxf(absf(p.x), absf(p.y)) < 280: continue
 			if terrain(p, 40.0, id) or near_passage(p, 130.0, id) or in_arena(p, id): continue
 			if out.any(func(t): return p.distance_to(Vector2(t.x, t.y)) < 62): continue
 			out.append(Gen.node(k, p, Game.resources[k].hp))

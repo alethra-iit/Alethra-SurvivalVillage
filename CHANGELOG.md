@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.24 - Buat Karakter
+- Game Baru kini membuka layar Buat Karakter: nama, 6 gaya rambut, warna kulit, rambut, baju, dan celana, tombol Acak, dan pratinjau.
+- Pilihan tersimpan di save. Save lama memakai penampilan bawaan.
+- Nama tampil di daftar slot dan judul layar Karakter.
+- Perbaikan: `hud.gd` gagal dibaca Godot 4.4.1 (tipe variabel ikon waktu).
+
 ## 1.19.23 - Ikon jeda kayu
 - Ikon jeda jadi dua balok kayu pixel art.
 

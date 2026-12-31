@@ -94,9 +94,22 @@ func text(p, t, size = 16):
 	draw_string_outline(ThemeDB.fallback_font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, 0.85))
 	draw_string(ThemeDB.fallback_font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 
-# Searah jarum jam dari kanan atas: Pagi, Siang, Sore, Malam. Tiap bagian
-# seperempat putaran, jadi jarum bergerak mengikuti lama bagiannya.
-const CLOCK_PARTS := [[6.0, 5.0, "ffb3a0"], [11.0, 4.0, "ffd94a"], [15.0, 3.0, "ff6a2a"], [18.0, 12.0, "34407a"]]
+# Searah jarum jam dari atas: Pagi, Siang, Sore, Malam. Luas tiap bagian
+# sebanding dengan lamanya (satu putaran = 24 jam).
+const CLOCK_PARTS := [[6.0, 3.0, "ffb3a0"], [9.0, 6.0, "ffd94a"], [15.0, 3.0, "ff6a2a"], [18.0, 12.0, "34407a"]]
+
+# Ikon piksel tiap bagian (terbit, matahari, terbenam, bulan) dan letaknya
+# relatif terhadap setengah ukuran jam.
+const CLOCK_ICONS := [
+	["..#..", "#...#", ".###.", "#####"],
+	["...#...", ".#...#.", "..###..", "#.###.#", "..###..", ".#...#.", "...#..."],
+	[".###.", "#####", ".....", ".###."],
+	["..###.", ".##...", "###...", "###...", "###...", "####..", ".#####", "..###."],
+]
+const CLOCK_ICON_POS := [Vector2(0.26, -0.63), Vector2(0.6, 0.0), Vector2(0.26, 0.63), Vector2(-0.52, 0.0)]
+
+# Warna bingkai jam menurut musim (id di data/calendar.json).
+const CLOCK_RIM := {"semi":"8fd65a", "panas":"ffc93c", "gugur":"e0702a", "dingin":"cfeaff"}
 
 func _draw_clock(face: Rect2) -> void:
 	var mid := face.get_center()
@@ -105,14 +118,27 @@ func _draw_clock(face: Rect2) -> void:
 	var now := 3
 	for i in 3:
 		if h >= CLOCK_PARTS[i][0] and h < CLOCK_PARTS[i][0] + CLOCK_PARTS[i][1]: now = i
-	var corners := [Vector2(0, -half.y), Vector2.ZERO, Vector2(-half.x, 0), -half]
+	var day_start: float = CLOCK_PARTS[0][0]
 	for i in 4:
+		var from: float = (CLOCK_PARTS[i][0] - day_start) / 24.0
+		var span: float = CLOCK_PARTS[i][1] / 24.0
+		var points := PackedVector2Array([mid])
+		var steps := maxi(2, int(ceil(span * 48)))  # tepi lengkung halus
+		for n in steps + 1:
+			points.append(mid + Vector2.from_angle(-PI / 2 + (from + span * n / steps) * TAU) * half.x)
 		var color := Color(str(CLOCK_PARTS[i][2]))
 		# Bagian yang sedang berlangsung terang, yang lain diredupkan.
-		draw_rect(Rect2(mid + corners[i], half), color if i == now else color.darkened(0.35))
-	var part: Array = CLOCK_PARTS[now]
-	var progress := clampf(fposmod(h - part[0], 24.0) / part[1], 0.0, 1.0)
-	var tip := mid + Vector2.from_angle(-PI / 2 + (now + progress) * PI / 2) * (half.x - 4)
+		draw_colored_polygon(points, color if i == now else color.darkened(0.35))
+	# Ikon transparan: gelap di warna terang, putih di warna gelap.
+	for i in 4:
+		var rows: Array = CLOCK_ICONS[i]
+		var ink := Color(0, 0, 0, 0.4) if i < 2 else Color(1, 1, 1, 0.45)
+		var start: Vector2 = (mid + CLOCK_ICON_POS[i] * half - Vector2(str(rows[0]).length(), rows.size())).round()
+		for y in rows.size():
+			for x in str(rows[y]).length():
+				if str(rows[y])[x] == "#": draw_rect(Rect2(start + Vector2(x, y) * 2, Vector2(2, 2)), ink)
+	var turn := fposmod(h - day_start, 24.0) / 24.0
+	var tip := mid + Vector2.from_angle(-PI / 2 + turn * TAU) * (half.x - 4)
 	draw_line(mid, tip, Color.BLACK, 5)
 	draw_line(mid, tip, Color.WHITE, 2)
 	draw_circle(mid, 4, Color.BLACK)
@@ -132,7 +158,7 @@ func _draw():
 		var b = Layout.BTN[id]
 		var r := Layout.rect(id, v, ins)
 		# TAS hanya ikon, tanpa latar dan bingkai.
-		if id != "bag": UI.button(self, r, Settings.button_alpha(), Color("e0705a") if id == "attack" else Color(UI.BORDER, 0.8))
+		if id != "bag" and id != "calendar": UI.button(self, r, Settings.button_alpha(), Color("e0705a") if id == "attack" else Color(UI.BORDER, 0.8))
 		if ICONS.has(id):
 			# Skala 2x bulat agar piksel tetap tajam dan seukuran di semua tombol.
 			var side := 48.0
@@ -149,7 +175,7 @@ func _draw():
 			continue
 		# KARAKTER tanpa teks: pemain tampak depan (arah 2 = selatan), skala 3x bulat.
 		if id == "char":
-			for layer in [[Sprites.HB, Color.WHITE], [Sprites.HS, Color("3f7ae0")]]:
+			for layer in Sprites.hero_layers(Game.s.hero):
 				Sprites.frame(self, layer[0], r.get_center(), 2, 0, Vector2(32, 32), 3.0, layer[1])
 			continue
 		# JEDA: dua balok kayu pixel art (piksel 2x), sesuai referensi/acuan_gaya.png.
@@ -164,9 +190,12 @@ func _draw():
 				draw_rect(Rect2(at + Vector2(2, 2), Vector2(6, 2)), Color("f6d79a"))
 				for y in [9, 18]: draw_rect(Rect2(at + Vector2(4, y), Vector2(2, 4)), Color("8c5a30"))  # serat
 			continue
-		# Tombol waktu: jam kotak 4 bagian dengan jarum.
+		# Tombol waktu: jam bulat 4 bagian dengan jarum, berbingkai lingkaran.
 		if id == "calendar":
 			_draw_clock(r.grow(-4))
+			var rim := r.size.x / 2 - 4
+			draw_arc(r.get_center(), rim + 1.5, 0, TAU, 48, Color(str(CLOCK_RIM.get(Calendar.season().id, "bfa05a"))), 3, true)
+			draw_arc(r.get_center(), rim + 3.5, 0, TAU, 48, Color(0, 0, 0, 0.6), 1, true)
 			continue
 		var label: String = b[0]
 		var size := 17 if r.size.y > 50 else 13

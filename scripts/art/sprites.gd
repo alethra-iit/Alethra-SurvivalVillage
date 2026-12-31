@@ -80,6 +80,26 @@ static func human(c: CanvasItem, p: Vector2, dir: int, f: int, shirt: Color, hat
 	person(c, HS, p, dir, f, k, shirt)
 	if hat != null: person(c, HH, p, dir, f, k, hat)
 
+# Pemain: lapisan berwarna sesuai pilihan karakter (tools/make_hero.py).
+const HERO_BASE = preload("res://assets/sprites/hero_base.png")
+const HERO_SKIN = preload("res://assets/sprites/hero_skin.png")
+const HERO_PANTS = preload("res://assets/sprites/hero_pants.png")
+const HERO_SHIRT = preload("res://assets/sprites/hero_shirt.png")
+const HERO_HAIR = [preload("res://assets/sprites/hero_hair0.png"), preload("res://assets/sprites/hero_hair1.png"),
+	preload("res://assets/sprites/hero_hair2.png"), preload("res://assets/sprites/hero_hair3.png"), preload("res://assets/sprites/hero_hair4.png")]
+const Hero = preload("res://scripts/character/hero.gd")
+
+static func hero(c: CanvasItem, p: Vector2, dir: int, f: int, look: Dictionary, alpha := 1.0, k := 2.0):
+	shadow(c, p, k, alpha)
+	for l in hero_layers(look): person(c, l[0], p, dir, f, k, Color(l[1], alpha))
+
+# Pasangan [tekstur, warna], dari bawah ke atas (dipakai juga potret HUD).
+static func hero_layers(look: Dictionary) -> Array:
+	var layers := [[HERO_BASE, Color.WHITE], [HERO_SKIN, Hero.color(look, "skin")],
+		[HERO_PANTS, Hero.color(look, "pants")], [HERO_SHIRT, Hero.color(look, "shirt")]]
+	if int(look.style) < HERO_HAIR.size(): layers.append([HERO_HAIR[int(look.style)], Hero.color(look, "hair")])
+	return layers
+
 static func prop(c: CanvasItem, id: String, p: Vector2, tint := Color.WHITE):
 	# Barak: gambar rumah beratap kebiruan ditambah bendera.
 	if id == "barracks":
