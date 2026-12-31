@@ -1,6 +1,7 @@
 extends VBoxContainer
 # Isi tab Skill di layar Karakter: satu kategori per cabang, plus Tempa sebelum Village.
 const Skills = preload("res://scripts/skills/skills.gd")
+const Icon = preload("res://scripts/inventory/icon.gd")
 const Gear = preload("res://scripts/character/gear.gd")
 const Style = preload("res://scripts/character/style.gd")
 const Abilities = preload("res://scripts/skills/abilities.gd")
@@ -104,9 +105,15 @@ func forge_rows(list: VBoxContainer) -> void:
 		var h = HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		list.add_child(h)
+		var pic := TextureRect.new()
+		pic.texture = Icon.gear_texture(id)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(32, 32)
+		h.add_child(pic)
 		var name_text = Gear.title(preview)
 		if item != null and d.has("per_level"): name_text = "%s > +%d" % [Gear.title(item), preview.lv]
-		h.add_child(line(name_text, 190, 15, Color(Game.meta.rarities[d.rarity].col)))
+		h.add_child(line(name_text, 150, 15, Color(Game.meta.rarities[d.rarity].col)))
 		h.add_child(line("%s\n%s" % [Gear.summary(preview), Gear.cost_text(id) if Gear.can_forge(id) else ""], 420, 13))
 		var label = "Sudah punya" if not Gear.can_forge(id) else ("Tingkatkan" if item != null else "Tempa")
 		var b = btn("forge_" + id, label, func():

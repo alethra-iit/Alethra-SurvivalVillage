@@ -5,13 +5,15 @@ Jalan: sel 60x60, titik (30,45), 8 frame. Serang: sel 90x90, titik (45,60), 6 fr
 (urutan putar; kena pada frame awal karena damage terjadi saat tombol ditekan).
 Baris = 8 arah. Lapisan sama dengan pemain; senjata ada di lapisan base, dan bagian
 yang tertutup badan otomatis tersembunyi (dihitung dari kedalaman)."""
-import math
+import math, sys
 from PIL import Image
 import make_chars_game as G
 import make_sample_chars as C
 
 C.NPC.clear(); G.register()
-WEAPONS = ("sword", "spear", "bow")
+WEAPONS = ("sword", "spear", "bow", "club", "iron_club", "crystal_blade", "fist")
+CRYSTAL = C.ramp('58cfe6')
+STONE, IRON = C.ramp('8d8a93'), C.ramp('5d6673')
 K, WOOD, STRING = G.K, C.ramp('8a6236'), C.ramp('e8e4da')
 UP = (.1, 0, 1)
 
@@ -34,11 +36,41 @@ def sword(ball, limb, hand, u):
     limb(along(at(2.2), q, -3), along(at(2.2), q, 3), .9, .9, C.GOLD, 'w_guard')
     limb(at(3), at(14), 1.3, 1.1, C.STEEL, 'w_blade'); limb(at(14), at(17), 1.1, .5, C.STEEL, 'w_blade')
 
+def crystal_blade(ball, limb, hand, u):
+    u = C.unit(u); at = lambda k: along(hand, u, k)
+    limb(at(-2.6), at(1.8), .9, .9, C.LEATHER, 'w_grip')
+    ball(*at(-3), 1.4, CRYSTAL, 'w_pommel')
+    q = C.unit((-u[2], .001, u[0]))
+    limb(along(at(2.2), q, -3.6), along(at(2.2), q, 3.6), 1.0, 1.0, C.GOLD, 'w_guard')
+    limb(at(3), at(13), 1.5, 2.0, CRYSTAL, 'w_blade'); limb(at(13), at(19), 2.0, .5, CRYSTAL, 'w_blade')
+
+# pukulan: (tangan kanan, badan condong); tangan kiri menjaga dagu
+PUNCH = [((-2,9,23), -1), ((12,5,24), 2.5), ((15,3,23), 3), ((11,5,23), 2), ((6,8,20), .5), ((3,9,16), 0)]
+
 def spear(ball, limb, hand, u):
     u = C.unit(u); at = lambda k: along(hand, u, k)
     limb(at(-11), at(17), .95, .95, WOOD, 'w_shaft')
     ball(*at(17), 1.3, C.GOLD, 'w_ring')
     limb(at(18), at(20), 1.2, 2, C.STEEL, 'w_tip'); limb(at(20), at(25), 2, .5, C.STEEL, 'w_tip')
+
+def club(ball, limb, hand, u):
+    u = C.unit(u); at = lambda k: along(hand, u, k)
+    limb(at(-3), at(10), 1.0, 1.2, WOOD, 'w_shaft')
+    limb(at(-2.6), at(1.8), 1.2, 1.2, C.LEATHER, 'w_grip')
+    ball(*at(13), 4.2, STONE, 'w_head')
+    ball(*at(15), 3.0, STONE, 'w_head')
+
+def iron_club(ball, limb, hand, u):
+    u = C.unit(u); at = lambda k: along(hand, u, k)
+    limb(at(-3), at(10), 1.0, 1.0, IRON, 'w_shaft')
+    limb(at(-2.6), at(1.8), 1.2, 1.2, C.LEATHER, 'w_grip')
+    ball(*at(-3.4), 1.3, C.GOLD, 'w_pommel')
+    limb(at(9), at(17), 3.0, 3.4, IRON, 'w_head')
+    ball(*at(9), 1.8, C.GOLD, 'w_ring')
+    q = C.unit((-u[2], .001, u[0]))
+    for k in (11.5, 15.5):   # gerigi
+        for s in (-1, 1): ball(*along(at(k), q, 4.6 * s), 1.7, C.STEEL, 'w_tip')
+    limb(at(17), at(20), 1.6, .5, C.STEEL, 'w_tip')
 
 def bow(ball, limb, grip, pull, arrow):
     f, r, z = grip
@@ -62,8 +94,12 @@ def setup(kind, fr, attack):
             right, arrow, lean = BOW[fr]
             targets = {-1: (9, -10.5, 22), 1: right}
         else: targets = {-1: (3, -10, 15 + bob)}
+    elif kind == "fist":
+        right, lean = PUNCH[fr]
+        targets = {1: right}
+        if fr < 4: targets[-1] = (7, -6, 23)
     else:
-        hand, u, lean = (SWORD if kind == "sword" else SPEAR)[fr if attack else 5]
+        hand, u, lean = (SPEAR if kind == "spear" else SWORD)[fr if attack else 5]
         targets = {1: (hand[0], hand[1], hand[2] + bob)}
     def arm(side, el, hand):
         if side not in targets: return el, hand
@@ -71,8 +107,12 @@ def setup(kind, fr, attack):
         mid = tuple((a + b) / 2 for a, b in zip(sh, to))
         return (mid[0] - 1, mid[1] + side * 1.8, mid[2] - 1.5), to
     def draw(ball, limb, hands):
-        if kind == "sword": sword(ball, limb, hands[1], u)
+        if kind == "fist": ball(*hands[1], 2.7, C.SKIN, 'fist')
+        elif kind == "crystal_blade": crystal_blade(ball, limb, hands[1], u)
+        elif kind == "sword": sword(ball, limb, hands[1], u)
         elif kind == "spear": spear(ball, limb, hands[1], u)
+        elif kind == "club": club(ball, limb, hands[1], u)
+        elif kind == "iron_club": iron_club(ball, limb, hands[1], u)
         else: bow(ball, limb, hands[-1], hands[1], arrow)
     return dict(arm=arm, bob=bob, yaw=0, blink=False, polos=True), (targets.get(1, (3,9,15)), UP, lean), draw
 
@@ -133,10 +173,11 @@ def frame(kind, d, fr, attack, style):
         for p in G.ring(px, px): layers['hair'].putpixel(p, (60, 60, 60, 255))
     return layers
 
-def main():
+def main(kinds=WEAPONS):
     names = ["base", "skin", "pants", "shirt"] + ["hair%d" % i for i in range(len(G.STYLES))]
-    for kind in WEAPONS:
+    for kind in kinds:
         for attack, cols in ((False, 8), (True, 6)):
+            if kind == "fist" and not attack: continue  # jalan tanpa senjata = hero_*.png
             n = SIZES[attack][1]
             sheets = {k: Image.new("RGBA", (n * cols, n * 8)) for k in names}
             for d in range(8):
@@ -150,4 +191,4 @@ def main():
     print("selesai")
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or WEAPONS)

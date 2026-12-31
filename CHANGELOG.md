@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.19.41 - Pukulan dan Pedang Kristal
+- Tangan kosong punya animasi pukulan (6 frame, 8 arah); garis lengkung putihnya dihapus.
+- Pedang Kristal punya sprite pemain sendiri (jalan dan serang) dan ikon baru.
+- Ikon tangan kosong di tombol serang dan slot senjata. Save tidak berubah.
+
+## 1.19.40 - Gada Batu dan Gada Besi
+- Gada Batu punya sprite pemain sendiri (jalan dan serang) serta ikon item; sebelumnya tampil sebagai pedang.
+- Item baru Gada Besi (langka, Serangan +16, Kekuatan +3), ditempa di KARAKTER > Skill > Tempa: 8 Besi, 4 Batu Bara, 4 Kayu. Diayun seperti pedang.
+- Ikon tampil di slot senjata, tombol serang, layar Karakter, Tempa, dan resep. Save tidak berubah.
+- Pedang, Tombak, Busur, dan Pedang Kristal juga punya ikon; slot Tangan Utama dan Tangan Kedua tidak lagi selalu menampilkan pedang.
+
 ## 1.19.39 - Karakter baru (Tahap 5A)
 - Pemain dan 11 NPC memakai gaya contoh yang diperkecil (`tools/make_chars_game.py`), lebih besar dan setara bangunan baru.
 - Warna kulit, celana, baju, rambut, dan 6 gaya rambut tetap bisa dipilih. Save tidak berubah.

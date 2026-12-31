@@ -85,6 +85,11 @@ static func weapon_of(item) -> String:
 static func weapon_type() -> String:
 	return weapon_of(Game.s.equip.get("main_hand"))
 
+# Nama sheet sprite pemain; item tanpa "art" memakai gambar jenis senjatanya.
+static func weapon_art() -> String:
+	var item = Game.s.equip.get("main_hand")
+	return Game.gear[item.id].get("art", weapon_of(item)) if valid(item) else "fist"
+
 static func for_slot(slot) -> Array:
 	return Game.s.gear.filter(func(i): return accepts(slot, i))
 

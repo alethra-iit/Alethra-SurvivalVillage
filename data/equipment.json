@@ -1,6 +1,7 @@
 {
 "sword":{"name":"Pedang","slot":"main_hand","rarity":"biasa","weapon":"sword","desc":"Cepat, jangkauan pendek.","per_level":{"atk":6}},
-"club":{"name":"Gada Batu","slot":"main_hand","rarity":"tidak_biasa","weapon":"sword","desc":"Diayun seperti pedang. Menambah kekuatan.","stats":{"atk":8,"str":2}},
+"club":{"name":"Gada Batu","slot":"main_hand","rarity":"tidak_biasa","weapon":"sword","art":"club","desc":"Diayun seperti pedang. Menambah kekuatan.","stats":{"atk":8,"str":2}},
+"iron_club":{"name":"Gada Besi","slot":"main_hand","rarity":"langka","weapon":"sword","art":"iron_club","desc":"Gada berat bergerigi.","stats":{"atk":16,"str":3}},
 "spear":{"name":"Tombak","slot":"main_hand","rarity":"tidak_biasa","weapon":"spear","desc":"Tusukan panjang, menembus barisan.","per_level":{"atk":6}},
 "bow":{"name":"Busur","slot":"main_hand","rarity":"tidak_biasa","weapon":"bow","desc":"Serang dari jauh. Memakai Panah.","per_level":{"atk":5}},
 "copper_helm":{"name":"Helm Tembaga","slot":"head","rarity":"langka","desc":"Buatan Pandai Besi.","stats":{"def":4,"vit":1}},
@@ -19,7 +20,7 @@
 "stone_ring":{"name":"Cincin Batu","slot":"accessory","rarity":"tidak_biasa","desc":"Terasa berat di jari.","stats":{"str":2}},
 "leather_belt":{"name":"Sabuk Kulit","slot":"accessory","rarity":"tidak_biasa","desc":"Menopang badan.","stats":{"vit":2}},
 "bead":{"name":"Manik Bijak","slot":"accessory","rarity":"langka","desc":"Menenangkan pikiran.","stats":{"int":3}},
-  "crystal_blade": {"name": "Pedang Kristal", "slot": "main_hand", "rarity": "epik", "weapon": "sword", "desc": "Ditempa dari Jantung Kristal.", "stats": {"atk": 42, "str": 3}},
+  "crystal_blade": {"name": "Pedang Kristal", "slot": "main_hand", "rarity": "epik", "weapon": "sword", "art": "crystal_blade", "desc": "Ditempa dari Jantung Kristal.", "stats": {"atk": 42, "str": 3}},
   "mithril_armor": {"name": "Zirah Mithril", "slot": "body", "rarity": "langka", "desc": "Ringan dan sangat kuat.", "stats": {"def": 16, "vit": 3}},
   "pearl_ring": {"name": "Cincin Mutiara", "slot": "accessory", "rarity": "langka", "desc": "Membawa keberuntungan.", "stats": {"int": 3, "luk": 4}}
 }

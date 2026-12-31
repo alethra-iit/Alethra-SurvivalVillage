@@ -82,8 +82,12 @@ func row(id, near) -> HBoxContainer:
 	var name_text
 	var info
 	if Crafting.is_gear(id):
-		h.add_child(Control.new())
-		h.get_child(0).custom_minimum_size = Vector2(44, 44)
+		var pic := TextureRect.new()
+		pic.texture = Icon.gear_texture(id)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(44, 44)
+		h.add_child(pic)
 		name_text = Game.gear[id].name
 		var next := Gear.level_of(id) + 1
 		info = Gear.summary({"id":id, "lv":next})

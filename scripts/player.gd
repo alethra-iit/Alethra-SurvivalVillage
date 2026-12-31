@@ -64,5 +64,6 @@ func _draw():
 	var f: int = int(step) % Sprites.HUMAN_FRAMES if walking else 0
 	var alpha: float = 0.5 if dodge > 0 else 1.0
 	WeaponArt.paint(self, type, t)  # jejak tebasan, di belakang badan
-	if type in Sprites.ARMED: Sprites.hero_armed(self, Vector2.ZERO, dir, f, Game.s.hero, type, t, alpha)
+	var art: String = Game.Gear.weapon_art() if type == Game.Gear.weapon_type() else type
+	if art in Sprites.ARMED or (art == "fist" and t < 1.0): Sprites.hero_armed(self, Vector2.ZERO, dir, f, Game.s.hero, art, t, alpha)  # fist hanya punya frame serang
 	else: Sprites.hero(self, Vector2.ZERO, dir, f, Game.s.hero, alpha)

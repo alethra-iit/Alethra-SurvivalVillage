@@ -86,7 +86,7 @@ static func hero(c: CanvasItem, p: Vector2, dir: int, f: int, look: Dictionary, 
 	for l in hero_layers(look): character(c, l[0], p, dir, f, k / 2.0, Color(l[1], alpha))
 
 # Pemain bersenjata (tools/make_weapons.py). Sel jalan sama dengan CHAR_CELL.
-const ARMED := ["sword", "spear", "bow"]
+const ARMED := ["sword", "spear", "bow", "club", "iron_club", "crystal_blade"]
 const ATTACK_CELL := Vector2(90, 90)
 const ATTACK_PIVOT := Vector2(45, 60)
 # Batas akhir tiap frame serangan (bagian dari jeda serangan). Frame kena tampil lebih

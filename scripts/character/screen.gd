@@ -2,6 +2,7 @@ extends VBoxContainer
 # Layar Karakter: Perlengkapan (slot + perbandingan), Atribut, dan Skill (termasuk Tempa).
 const Gear = preload("res://scripts/character/gear.gd")
 const W = preload("res://scripts/menu/widgets.gd")
+const Icon = preload("res://scripts/inventory/icon.gd")
 const Doll = preload("res://scripts/character/doll.gd")
 const Style = preload("res://scripts/character/style.gd")
 const SkillScreen = preload("res://scripts/skills/screen.gd")
@@ -123,6 +124,7 @@ func gear_tab(body):
 		var b = btn("item%d" % i, ("> " if item == picked else "") + Gear.title(item), func():
 			picked = item
 			refresh.call_deferred(), 178, 48, color_of(item))
+		b.icon = Icon.gear_texture(item.id)
 		Style.skin(b, "btn_slate" if item == picked else "btn_item")
 		list.add_child(b)
 	if found.is_empty(): list.add_child(line("Belum ada.\nBuat di Skill > Tempa.", 178, 13))
@@ -159,6 +161,21 @@ func paperdoll(body):
 			spare.position = SLOT_AT[k] - Vector2(22, 22)
 			spare.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			doll.add_child(spare)
+		var worn = Game.s.equip.get(k)
+		var own: Texture2D = Icon.gear_texture(worn.id) if Gear.valid(worn) else null
+		if own:  # menutupi gambar pedang pada bingkai
+			var back = ColorRect.new()
+			back.color = Color("1c222b")
+			back.position = SLOT_AT[k] - Vector2(22, 22)
+			back.size = Vector2(44, 44)
+			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			doll.add_child(back)
+			var pic = TextureRect.new()
+			pic.texture = own
+			pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			pic.position = SLOT_AT[k] - Vector2(16, 16)
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			doll.add_child(pic)
 		var b = btn(k, "", func(): choose(k), 60, 60)
 		b.tooltip_text = Gear.SLOTS[k]
 		var frame = StyleBoxFlat.new()

@@ -232,10 +232,11 @@ func _strip_stage10(old):
 		e.erase("hm")
 		e.erase("am")
 
-# Pedang -> tombak -> busur; yang belum ada dibuat gratis.
+# Pedang -> tombak -> busur -> gada batu -> gada besi; yang belum ada dibuat gratis.
 func next_weapon():
-	var order = ["sword", "spear", "bow"]
-	var id = order[(order.find(Gear.weapon_type()) + 1) % order.size()]
+	var order = ["sword", "spear", "bow", "club", "iron_club"]
+	var now = Game.s.equip.get("main_hand")
+	var id = order[(order.find(now.id if Gear.valid(now) else "") + 1) % order.size()]
 	var item = Gear.find(id)
 	if item == null:
 		item = {"id":id, "lv":1}

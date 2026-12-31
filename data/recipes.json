@@ -93,6 +93,13 @@
       "leather": 4
     }
   },
+  "iron_club": {
+    "cost": {
+      "iron": 8,
+      "coal": 4,
+      "wood": 4
+    }
+  },
   "club": {
     "cost": {
       "wood": 8,

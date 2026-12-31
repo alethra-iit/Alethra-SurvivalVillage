@@ -171,7 +171,9 @@ func _draw():
 					Icon.paint(self, plan.item, r.get_center(), 18)
 					continue
 				cell = plan.cell
-			draw_texture_rect_region(ICON_SHEET, Rect2(r.get_center() - Vector2(side, side) / 2, Vector2(side, side)), Rect2(cell * 24, 0, 24, 24))
+			var own: Texture2D = Icon.gear_texture(Game.s.equip.main_hand.id if Game.Gear.valid(Game.s.equip.get("main_hand")) else "fist") if id == "attack" else null
+			if own: draw_texture_rect(own, Rect2(r.get_center() - Vector2(32, 32), Vector2(64, 64)), false)
+			else: draw_texture_rect_region(ICON_SHEET, Rect2(r.get_center() - Vector2(side, side) / 2, Vector2(side, side)), Rect2(cell * 24, 0, 24, 24))
 			continue
 		# KARAKTER tanpa teks: pemain tampak depan (arah 2 = selatan), skala 3x bulat.
 		if id == "char":
@@ -257,6 +259,10 @@ func _draw_weapon():
 	var item = Game.s.equip.get("main_hand")
 	UI.panel(self, Layout.square(p, r), Color(0.5, 0.5, 0.53, 0.9), Color(0.82, 0.82, 0.85))
 	var cell: int = WEAPON_ICONS.get(Game.Gear.weapon_type(), 7)
+	var own: Texture2D = Icon.gear_texture(item.id if Game.Gear.valid(item) else "fist")
+	if own:
+		draw_texture_rect(own, Rect2(p - Vector2(32, 32), Vector2(64, 64)), false)
+		return
 	draw_texture_rect_region(ICON_SHEET, Rect2(p - Vector2(24, 24), Vector2(48, 48)), Rect2(cell * 24, 0, 24, 24),
 		Color(1, 1, 1, 1.0 if Game.Gear.valid(item) else 0.35))
 
