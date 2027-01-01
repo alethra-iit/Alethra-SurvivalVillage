@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Perbaikan kaki jalan dan lari
+- Kaki 8 arah (jalan dan lari, 12 frame) kini diambil dari GIF acuan (assets/kaki.png). Kaki lari tidak lagi terlempar jauh ke depan.
+- Langkah Pak Darma disesuaikan dengan panjang langkah baru.
+
 ## Animasi jalan dan lari
 - Langkah lebih lebar, kaki sedikit lebih panjang saat melangkah.
 - Satu siklus jalan 0,83 detik (sama dengan Pak Darma), lari 0,56 detik. Kecepatan pemain tetap.

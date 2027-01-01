@@ -101,3 +101,6 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - NPC mondar-mandir hanya di jalan desa (Quest.ROUTE), karena jalan tidak bisa dibangun atau dicangkul. Berhenti dan menghadap pemain yang mendekat.
 - Bicara lewat tombol Aksi (berubah jadi "Bicara"), didahulukan dari gathering dan ladang.
 - Tampilan NPC dibuat dari parameter look di scripts/character.gd; bingkai pemain tidak berubah.
+
+## Keputusan kaki karakter
+- Kaki jalan dan lari memakai assets/kaki.png (potongan dari GIF acuan pemilik proyek; baris 0..7 jalan, 8..15 lari, kolom = frame). Badan, lengan, kepala, dan alat tetap digambar scripts/character.gd. Ubah bentuk kaki di PNG, bukan dengan rumus.
