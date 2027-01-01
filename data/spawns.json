@@ -1,6 +1,0 @@
-{
-"max_wild":12,
-"interval":4.0,
-"west":[{"k":"slime","weight":7,"min_day":1},{"k":"skeleton","weight":3,"min_day":1}],
-"east":[{"k":"wolf","weight":8,"min_day":1},{"k":"orc","weight":2,"min_day":3}]
-}

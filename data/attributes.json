@@ -1,8 +1,0 @@
-{
-"str":{"name":"Kekuatan","desc":"+2 serangan","per":{"atk":2}},
-"dex":{"name":"Kelincahan","desc":"+2% gerak, +3% kecepatan serang","per":{"speed":0.02,"attack_speed":0.03}},
-"vit":{"name":"Vitalitas","desc":"+10 HP maksimum","per":{"max_hp":10}},
-"end":{"name":"Daya Tahan","desc":"+8 tenaga maks, +1 pulih/detik","per":{"max_stamina":8,"regen":1}},
-"int":{"name":"Kecerdasan","desc":"+5% XP, pemulihan HP, +4 MP","per":{"xp":0.05,"heal":0.05,"max_mp":4}},
-"luk":{"name":"Keberuntungan","desc":"+2% kritis, +3% peluang jatuhan","per":{"crit":0.02,"drop":0.03}}
-}
