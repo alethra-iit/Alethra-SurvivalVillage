@@ -134,7 +134,7 @@ func _physics_process(delta: float) -> void:
 		walking = now
 		t = 0.0
 	running = walking and sprint
-	var fps := Character.RUN_FPS / RUN_SPEED if running else Character.WALK_FPS / SPEED
+	var fps := Character.WALK_FRAMES / (Character.RUN_TIME * RUN_SPEED if running else Character.WALK_TIME * SPEED)
 	t += delta * (fps * moved if walking else 3.0)
 	var count := Character.WALK_FRAMES if walking else Character.IDLE_FRAMES
 	show_frame(Character.get_tex(dir, int(t) % count, walking, "carry" if holding else "", "", running))

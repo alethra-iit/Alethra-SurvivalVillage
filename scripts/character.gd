@@ -3,15 +3,19 @@ class_name Character
 # Arah: 0 bawah, 1 kanan-bawah, 2 kanan, 3 kanan-atas, 4 atas, 5 kiri-atas, 6 kiri, 7 kiri-bawah.
 const IDLE_FRAMES := 4
 const WALK_FRAMES := 12
-const WALK_FPS := 1000.0 / 90.0 # satu siklus (dua langkah) 1,08 detik
-const STRIDE := 8.0 # jarak kaki ke depan/belakang dari pinggul
+const STRIDE := 11.0 # jarak kaki ke depan/belakang dari pinggul
 const STEP_LIFT := 4.0 # tinggi kaki saat diayun ke depan
 # Lari (mengikuti GIF acuan): 12 frame. Urutan kaki: mendarat di depan, menapak
 # mundur, lalu dilipat ke atas dan diayun ke depan. x = depan, y = tinggi telapak.
-const RUN_FPS := 1000.0 / 60.0 # satu siklus (dua langkah) 0,72 detik
+const RUN_REACH := 1.35 # pengali jangkauan langkah lari
 const RUN_FOOT: Array[Vector2] = [Vector2(11, 1), Vector2(7, 0), Vector2(2, 0), Vector2(-3, 0), Vector2(-8, 0), Vector2(-10, 1),
 	Vector2(-8, 6), Vector2(-6, 8), Vector2(-3, 11), Vector2(5, 9), Vector2(9, 8), Vector2(11, 5)]
 const RUN_BOB: Array[int] = [0, 2, 1, -2, -4, -2] # per langkah; + = badan naik
+# Lama satu siklus (dua langkah) pemain pada kecepatan penuh, dalam detik.
+const WALK_TIME := 0.83 # sama dengan tempo Pak Darma
+const RUN_TIME := 0.56
+# Jarak tempuh kaki per siklus (satuan dunia), dipakai NPC yang berjalan pelan.
+const WALK_CYCLE := STRIDE * 4.0 / Billboard.PPU
 const CHOP_FRAMES := 5
 # Koordinat karakter: Vector3(depan, kanan karakter, tinggi) dalam piksel.
 # Per frame tebasan: posisi tangan kanan dan arah gagang. Urutan: siap, angkat, puncak, ayun, kena.
@@ -80,7 +84,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 			var u := fposmod(float(frame) / WALK_FRAMES + (0.0 if s > 0.0 else 0.5), 1.0)
 			if back: # urutan kaki kiri/kanan mengikuti GIF tampak belakang
 				u = fposmod(u + 0.5, 1.0)
-			var at := RUN_FOOT[int(u * WALK_FRAMES + 0.5) % WALK_FRAMES] if running else foot_path(u) # x = depan, y = tinggi
+			var at := RUN_FOOT[int(u * WALK_FRAMES + 0.5) % WALK_FRAMES] * Vector2(RUN_REACH, 1) if running else foot_path(u) # x = depan, y = tinggi
 			parts.append([-10.0 + ground(f, Vector3(at.x * 0.3, -s * 4.0, 0)).y * 0.1, "back_leg" if back else "stride", Vector2.ZERO, s, at])
 			if not carried:
 				var depth := side.y * s * 6.0 + 0.5
@@ -189,12 +193,13 @@ static func foot_path(u: float) -> Vector2:
 	return Vector2(-STRIDE * cos(PI * w), sin(PI * w) * STEP_LIFT)
 
 # Kaki dua ruas: lutut selalu menekuk ke depan.
+const LEG := 11.0 # panjang paha dan betis
 static func walk_leg(im: Image, base: Vector2, f: Vector2, s: float, at: Vector2, rise: int) -> void:
 	var lat := -s * 4.0 # s > 0 = kaki kiri karakter
 	var hip := Vector2(0, 18 + rise)
 	var d := at - hip
-	var half := minf(d.length() * 0.5, 10.0)
-	var knee := hip + d * 0.5 + Vector2(-d.y, d.x).normalized() * sqrt(100.0 - half * half)
+	var half := minf(d.length() * 0.5, LEG)
+	var knee := hip + d * 0.5 + Vector2(-d.y, d.x).normalized() * sqrt(LEG * LEG - half * half)
 	# Dilihat dari samping, kaki yang jauh digelapkan agar kedua kaki terbaca.
 	var far := ground(f, Vector3(0, lat, 0)).y < -2.0
 	var jeans := ["26344f", "344869", "43608a"] if far else ["2f3f5e", "425a80", "5674a0"]

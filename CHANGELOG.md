@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## Animasi jalan dan lari
+- Langkah lebih lebar, kaki sedikit lebih panjang saat melangkah.
+- Satu siklus jalan 0,83 detik (sama dengan Pak Darma), lari 0,56 detik. Kecepatan pemain tetap.
+- Animasi Pak Darma mengikuti jarak yang ditempuh.
+
 ## Berlari
 - Animasi lari 8 arah, 12 frame, 60 ms per frame mengikuti GIF acuan: lutut terangkat, siku menekuk memompa, badan naik-turun.
 - Dorong joystick penuh (PC: Shift) untuk lari; kecepatan 6,5 (jalan 4,5). Berlaku juga saat membawa kapak.

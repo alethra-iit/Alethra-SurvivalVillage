@@ -91,7 +91,7 @@ func update(delta: float, player_at: Vector3) -> void:
 	if now != walking:
 		walking = now
 		t = 0.0
-	t += delta * (Character.WALK_FPS if walking else 3.0)
+	t += delta * (SPEED * Character.WALK_FRAMES / Character.WALK_CYCLE if walking else 3.0)
 	var count := Character.WALK_FRAMES if walking else Character.IDLE_FRAMES
 	var tex := Character.get_tex(dir, int(t) % count, walking, "", Quest.LOOK)
 	sprite.texture = tex
