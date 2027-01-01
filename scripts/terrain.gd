@@ -57,7 +57,7 @@ func build(data: Dictionary) -> void:
 		add_child(w)
 
 func on_path(p: Vector2) -> bool:
-	for t: Vector2 in info.portals.values():
+	for t: Vector2 in info.exits.values():
 		if Geometry2D.get_closest_point_to_segment(p, Vector2.ZERO, t).distance_to(p) < 1.2:
 			return true
 	return false

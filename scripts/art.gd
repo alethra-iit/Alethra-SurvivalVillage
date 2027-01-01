@@ -85,14 +85,16 @@ static func get_tex(kind: String, dir := 0, frame := 0) -> ImageTexture:
 			ell(im, 24, 48 - bob, 13, 14, "e9784f")
 			ell(im, 11, 48 + step / 2, 4, 8, "ffcfa0")
 			ell(im, 37, 48 - step / 2, 4, 8, "ffcfa0")
+			# dir: 0 bawah, 1 serong bawah, 2 samping, 3 serong atas, 4 atas (sisi kiri = cermin)
 			ell(im, 24, 24 - bob, 16, 16, "ffcfa0")
-			ell(im, 24, 18 - bob, 17, 12, "7a4332")
-			if dir == 1:
+			ell(im, [24, 21, 19, 24, 24][dir], 18 - bob, 17, 12, "7a4332")
+			if dir == 3:
+				ell(im, 21, 24 - bob, 14, 15, "7a4332")
+			elif dir == 4:
 				ell(im, 24, 24 - bob, 16, 15, "7a4332")
-			else:
-				var eyes: Array = [17, 31] if dir == 0 else [29, 37]
-				for x in eyes:
-					ell(im, x, 28 - bob, 2, 3, "3a2430")
+			var eyes: Array = [[17, 31], [23, 35], [29, 37], [37], []][dir]
+			for x: int in eyes:
+				ell(im, x, 28 - bob, 2, 3, "3a2430")
 			ell(im, 24, 11 - bob, 20, 5, "f4c95d")
 			ell(im, 24, 7 - bob, 11, 6, "f4c95d")
 	outline(im)

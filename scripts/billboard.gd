@@ -1,6 +1,6 @@
 class_name Billboard
-# Sprite tegak dengan pivot di kaki. Kamera tidak berputar (yaw tetap),
-# sehingga depth buffer mengurutkan depan/belakang secara tepat per piksel.
+# Sprite sejajar layar dengan pivot di kaki. Seluruh pikselnya sekedalaman kaki,
+# jadi urutan depan/belakang mengikuti posisi di tanah dan tidak miring.
 const PPU := 48.0
 const PITCH := 45.0
 
@@ -9,7 +9,7 @@ static func sprite(tex: Texture2D) -> Sprite3D:
 	s.texture = tex
 	s.pixel_size = 1.0 / PPU
 	s.offset = Vector2(0, tex.get_height() / 2.0 - 1.0)
-	s.scale.y = 1.0 / cos(deg_to_rad(PITCH)) # kompensasi kemiringan kamera
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	return s

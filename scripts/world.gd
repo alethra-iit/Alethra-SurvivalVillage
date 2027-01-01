@@ -4,7 +4,8 @@ var terrain := Terrain.new()
 var data: Dictionary
 
 func build(id: String) -> void:
-	data = Maps.DATA[id]
+	data = Maps.DATA[id].duplicate()
+	data.exits = Maps.exits(id)
 	add_child(terrain)
 	terrain.build(data)
 	for f in data.fixed:
@@ -21,15 +22,22 @@ func build(id: String) -> void:
 			var solid := kind in ["tree", "pine", "rock"]
 			if terrain.on_path(p) or (data.water and terrain.height(p.x, p.y) < Terrain.WATER_Y + 0.1):
 				continue
-			if solid and (p.length() < 9.0 or used.any(func(u): return u.distance_to(p) < 1.6)):
+			if solid and (p.length() < data.get("clear", 9.0) or used.any(func(u): return u.distance_to(p) < 1.6)):
 				continue
 			if solid:
 				used.append(p)
 			spawn(kind, p.x, p.y)
 			left -= 1
-	for target: String in data.portals:
-		var t: Vector2 = data.portals[target]
-		var s := spawn("sign", t.x + 1.4, t.y)
+	# Pagar alam di tepi map; hanya terbuka di jalur jalan.
+	for i in 27:
+		var v := -19.5 + i * 1.5
+		for p: Vector2 in [Vector2(v, -19.6), Vector2(v, 19.6), Vector2(-19.6, v), Vector2(19.6, v)]:
+			if not terrain.on_path(p) and not (data.water and terrain.height(p.x, p.y) < Terrain.WATER_Y):
+				spawn(data.border, p.x, p.y)
+	for target: String in data.exits:
+		var t: Vector2 = data.exits[target]
+		var at := t * 0.86 + Vector2(-t.y, t.x).normalized() * 1.9
+		var s := spawn("sign", at.x, at.y)
 		var label := Label3D.new()
 		label.text = "Ke " + Maps.DATA[target].name
 		label.font_size = 48

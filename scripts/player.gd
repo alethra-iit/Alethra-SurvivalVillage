@@ -52,12 +52,10 @@ func _physics_process(delta: float) -> void:
 	if v.length() > 0.1:
 		t += delta * 9.0 * v.length()
 		frame = int(t) % 4
-		if absf(v.x) > absf(v.y) * 0.8:
-			dir = 2
-			sprite.flip_h = v.x < 0
-		else:
-			dir = 1 if v.y < 0 else 0
-			sprite.flip_h = false
+		# 8 sektor @45 derajat: 0 bawah, 2 kanan, 4 atas, 6 kiri.
+		var sector := posmod(roundi(atan2(v.x, v.y) / (PI / 4.0)), 8)
+		dir = sector if sector <= 4 else 8 - sector
+		sprite.flip_h = sector > 4
 	sprite.texture = Art.get_tex("hero", dir, frame)
 	ghost.texture = sprite.texture
 	ghost.flip_h = sprite.flip_h
