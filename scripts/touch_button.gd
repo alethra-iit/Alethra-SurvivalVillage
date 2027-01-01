@@ -8,6 +8,11 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 
+# Dipakai saat tombol disembunyikan ketika mungkin masih ditekan.
+func release() -> void:
+	finger = -1
+	modulate = Color.WHITE
+
 func _input(e: InputEvent) -> void:
 	if not e is InputEventScreenTouch:
 		return

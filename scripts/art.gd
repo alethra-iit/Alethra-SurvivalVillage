@@ -13,6 +13,7 @@ const KINDS := {
 	"house_tile": [Vector2i(192, 184), Vector3(3.2, 1.4, -0.6), 2.0],
 	"house_thatch": [Vector2i(192, 184), Vector3(3.2, 1.4, -0.6), 2.0],
 	"house_plank": [Vector2i(192, 184), Vector3(3.2, 1.4, -0.6), 2.0],
+	"storehouse": [Vector2i(160, 150), Vector3(2.8, 1.3, -0.55), 1.7],
 	"windmill": [Vector2i(160, 208), Vector3(1.8, 1.0, -0.3), 1.3],
 	"stall": [Vector2i(120, 112), Vector3(2.2, 0.8, -0.2), 1.3],
 	"well": [Vector2i(72, 92), Vector3(1.2, 0.8, -0.1), 0.8],
@@ -32,6 +33,7 @@ const KINDS := {
 	"rubble": [Vector2i(44, 18), Vector3.ZERO, 0.0],
 	"kayu": [Vector2i(32, 22), Vector3.ZERO, 0.0],
 	"batu": [Vector2i(28, 22), Vector3.ZERO, 0.0],
+	"wortel": [Vector2i(28, 30), Vector3.ZERO, 0.0],
 }
 
 static func rect(im: Image, x: int, y: int, w: int, h: int, c: String) -> void:
@@ -144,6 +146,26 @@ static func house(im: Image, style: String) -> void:
 		rect(im, 87, 66, 18, 17, "2f4054")
 		rect(im, 95, 66, 2, 17, WOOD[3])
 		roof_cap(im, 96, 46, 62, 22, TILE if style == "tile" else STRAW)
+
+static func storehouse(im: Image) -> void:
+	rect(im, 20, 76, 112, 60, WOOD[2])
+	rect(im, 132, 76, 12, 60, WOOD[0])
+	for x in range(20, 132, 10):
+		rect(im, x, 76, 2, 60, WOOD[1])
+	bricks(im, 20, 134, 112, 12, STONE)
+	rect(im, 132, 134, 12, 11, STONE[0])
+	rect(im, 20, 76, 124, 10, WOOD[0])
+	# Pintu ganda lebar berpalang silang.
+	for x in [46, 77]:
+		slab(im, x, 92, 29, 52, WOOD)
+		for i in 23:
+			rect(im, x + 3 + i, 97 + i * 2, 3, 3, WOOD[4])
+			rect(im, x + 25 - i, 97 + i * 2, 3, 3, WOOD[4])
+	for x in [20, 125]:
+		slab(im, x, 76, 7, 60, WOOD)
+	roof(im, 14, 82, 44, 78, "thatch")
+	slab(im, 66, 46, 28, 22, WOOD)
+	rect(im, 70, 50, 20, 14, "3f2718")
 
 static func roof_cap(im: Image, cx: int, top: int, bottom: int, half: int, pal: Array) -> void:
 	for y in range(top, bottom):
@@ -309,6 +331,13 @@ static func prop(im: Image, kind: String) -> void:
 		"batu":
 			oval(im, 14, 13, 11, 7, STONE)
 			oval(im, 11, 9, 6, 5, STONE)
+		"wortel":
+			for i in 16:
+				var half := 7 - i * 7 / 16
+				rect(im, 14 - half, 11 + i, half * 2 + 1, 1, "e07a22")
+				rect(im, 14 - half, 11 + i, 3, 1, "f8a63c")
+			for x in [8, 13, 18]:
+				rect(im, x, 2 if x == 13 else 4, 3, 10, "5f8a37")
 		"flower":
 			rect(im, 11, 12, 2, 15, "416a30")
 			for o: Vector2i in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -5), Vector2i(0, 5)]:
@@ -324,6 +353,8 @@ static func get_tex(kind: String, v := 0) -> ImageTexture:
 	var im := Image.create_empty(s.x, s.y, false, Image.FORMAT_RGBA8)
 	if kind.begins_with("house_"):
 		house(im, kind.trim_prefix("house_"))
+	elif kind == "storehouse":
+		storehouse(im)
 	elif kind == "windmill":
 		windmill(im)
 	elif kind == "stall":

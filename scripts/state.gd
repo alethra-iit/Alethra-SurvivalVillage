@@ -5,9 +5,13 @@ var map := "desa"
 var pos := Vector2(0, 3)
 var perspective := true
 var zoom := 1.0
-var items := {} # nama -> jumlah
+var bag := Bag.new() # isi tas per slot
 var gone := {} # map -> {posisi: waktu muncul lagi}
+var builds: Array = [] # bangunan pemain di Desa Utama: [jenis, x, z]
+var farm := {} # ladang: "x,z" -> [tahap, waktu]
 var drops := {} # map -> [[nama, x, z]]
+var time := Survival.START # menit permainan sejak hari 1 pukul 00.00
+var food := Survival.FULL # rasa kenyang 0..100
 
 func _ready() -> void:
 	if not FileAccess.file_exists(PATH):
@@ -16,9 +20,13 @@ func _ready() -> void:
 	if d is Dictionary:
 		perspective = d.get("persp", true)
 		zoom = float(d.get("zoom", 1.0)) # save lama tidak punya kunci ini
-		items = d.get("items", {})
+		bag.read(d)
+		builds = d.get("builds", [])
 		gone = d.get("gone", {})
 		drops = d.get("drops", {})
+		farm = d.get("farm", {}) # save lama tidak punya kunci ini
+		time = maxf(0.0, float(d.get("time", Survival.START)))
+		food = clampf(float(d.get("food", Survival.FULL)), 0.0, Survival.FULL)
 	if d is Dictionary and Maps.DATA.has(d.get("map")):
 		map = d.map
 		pos = Vector2(d.get("x", 0.0), d.get("z", 3.0))
@@ -26,7 +34,7 @@ func _ready() -> void:
 var written := "" # isi terakhir, agar tidak menulis ulang saat tidak berubah
 
 func save() -> void:
-	var text := JSON.stringify({"map": map, "persp": perspective, "zoom": zoom, "items": items, "gone": gone, "drops": drops, "x": pos.x, "z": pos.y})
+	var text := JSON.stringify({"map": map, "persp": perspective, "zoom": zoom, "slots": bag.slots, "extra": bag.extra, "builds": builds, "gone": gone, "drops": drops, "farm": farm, "time": time, "food": food, "x": pos.x, "z": pos.y})
 	if text == written:
 		return
 	var f := FileAccess.open(PATH, FileAccess.WRITE)

@@ -11,6 +11,7 @@ const PICK := 1.0
 var world: World
 var list: Array[Dictionary] = []
 var drops: Array[Dictionary] = []
+var full := false # ada item di dekat pemain yang tidak muat di tas
 
 static func now() -> float:
 	return Time.get_unix_time_from_system()
@@ -188,6 +189,7 @@ func update(delta: float, player: Vector3) -> void:
 			world.decor.move(o.tex, o.i, o.at + Vector3(sin(o.shake * 60.0) * o.shake * 0.35, 0, 0))
 	if back:
 		world.decor.refresh_shadows()
+	full = false
 	for i in range(drops.size() - 1, -1, -1):
 		var d: Dictionary = drops[i]
 		d.t += delta * 2.5
@@ -197,7 +199,9 @@ func update(delta: float, player: Vector3) -> void:
 			continue
 		s.position = d.to + Vector3(0, 0.06 + sin(d.t * 2.0) * 0.06, 0)
 		if d.t > 1.4 and flat(player, d.to) < PICK:
-			State.items[d.data[0]] = int(State.items.get(d.data[0], 0)) + 1
+			if State.bag.add(d.data[0]) > 0: # tas penuh: item tetap di tanah
+				full = true
+				continue
 			State.drops[world.id].erase(d.data)
 			s.queue_free()
 			drops.remove_at(i)

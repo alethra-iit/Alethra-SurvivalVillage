@@ -11,6 +11,9 @@ var decor := Decor.new()
 const FRONT := 0.08
 var id := ""
 var gather := Gather.new()
+var farm := Farm.new()
+var weeds: Array = [] # [tekstur, indeks, posisi] rumput dan bunga
+var lights: Array = [] # cahaya malam: [titik kaki, geser (kanan, atas) sprite, radius, kekuatan]
 
 func build(map_id: String) -> void:
 	id = map_id
@@ -90,6 +93,22 @@ func build(map_id: String) -> void:
 		s.add_child(label)
 	decor.commit()
 	gather.restore()
+	# Paling akhir, agar sebaran acak yang lama tidak bergeser.
+	if id == "desa":
+		for b: Array in State.builds:
+			if BuildMode.TYPES.has(b[0]):
+				add_building(b[0], Vector2(b[1], b[2]))
+	farm.world = self
+	add_child(farm)
+
+# Bangunan pemain memakai Decor sendiri, jadi bisa ditambah tanpa memuat ulang map.
+func add_building(type: String, p: Vector2) -> void:
+	var shared := decor
+	decor = Decor.new()
+	add_child(decor)
+	spawn(BuildMode.TYPES[type].art, p.x, p.y)
+	decor.commit()
+	decor = shared
 
 func near_path(p: Vector2) -> bool:
 	for o: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
@@ -122,6 +141,13 @@ func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 		v = 1 if data.name in ["Tanjakan Gunung", "Pegunungan Salju"] else 0
 	var tex: Texture2D = Nature.tuft(Color(data.grass)) if kind == "grass" else Art.get_tex(kind, v)
 	var index := decor.sprite(tex, at)
+	if kind == "lamp":
+		lights.append([at, Vector2(0, 1.6), 3.0, 1.0])
+	elif kind.begins_with("house_"): # dua jendela depan
+		for side: float in [-0.98, 0.8]:
+			lights.append([at, Vector2(side, 0.9), 1.6, 0.9])
+	if kind in ["grass", "flower"]:
+		weeds.append([tex, index, Vector2(x, z)])
 	var shade := -1
 	var info: Array = Art.KINDS.get(kind, [])
 	var r: float = info[2] if info else {"tree": 1.1, "pine": 0.9, "bush": 0.5, "boxbush": 0.65}.get(kind, 0.0)

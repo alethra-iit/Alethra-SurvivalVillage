@@ -11,7 +11,18 @@ var zoom_out := TouchButton.new()
 var fps := Label.new()
 var act := TouchButton.new()
 var bag := Label.new()
+var bag_button := TouchButton.new()
+var full_note := Label.new()
+var inventory := InventoryUI.new()
+var builder := BuildMode.new()
+var night := Night.new()
+var status := StatusUI.new()
+var eat_button := TouchButton.new()
+var note := Label.new()
+var note_left := 0.0
+var build_button := TouchButton.new()
 var cooldown := 0.0
+var farm_full := 0.0 # lama tulisan "Tas penuh" setelah panen gagal
 var fps_timer := 0.0
 var env := Environment.new()
 const FOV := 40.0
@@ -42,6 +53,7 @@ func _ready() -> void:
 	cam.fov = FOV
 	cam.rotation_degrees.x = -Billboard.PITCH
 	add_child(cam)
+	add_child(night) # sebelum ui: tombol tidak ikut gelap
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	for c: Control in [stick, title, fade]:
@@ -76,6 +88,56 @@ func _ready() -> void:
 	act.offset_top = -192
 	act.offset_bottom = -24
 	act.add_theme_font_size_override("font_size", 34)
+	# Tombol Tas di atas tombol Aksi.
+	ui.add_child(bag_button)
+	bag_button.text = "Tas"
+	bag_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	bag_button.offset_left = -312
+	bag_button.offset_right = -144
+	bag_button.offset_top = -304
+	bag_button.offset_bottom = -216
+	bag_button.add_theme_font_size_override("font_size", 34)
+	bag_button.pressed.connect(open_inventory)
+	ui.add_child(build_button)
+	build_button.text = "Bangun"
+	build_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	build_button.offset_left = -312
+	build_button.offset_right = -144
+	build_button.offset_top = -408
+	build_button.offset_bottom = -320
+	build_button.add_theme_font_size_override("font_size", 34)
+	build_button.pressed.connect(open_builder)
+	# Tombol Makan di atas zoom.
+	ui.add_child(eat_button)
+	eat_button.text = "Makan"
+	eat_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	eat_button.offset_left = -136
+	eat_button.offset_right = -24
+	eat_button.offset_top = -336
+	eat_button.offset_bottom = -248
+	eat_button.add_theme_font_size_override("font_size", 28)
+	eat_button.pressed.connect(eat)
+	ui.add_child(status)
+	status.position = Vector2(24, 100)
+	ui.add_child(note)
+	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	note.offset_top = -136
+	note.offset_bottom = -96
+	note.add_theme_font_size_override("font_size", 30)
+	note.add_theme_constant_override("outline_size", 10)
+	note.add_theme_color_override("font_outline_color", Color("4a3040"))
+	note.hide()
+	ui.add_child(full_note)
+	full_note.text = "Tas penuh"
+	full_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	full_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	full_note.offset_top = -90
+	full_note.offset_bottom = -50
+	full_note.add_theme_font_size_override("font_size", 32)
+	full_note.add_theme_constant_override("outline_size", 10)
+	full_note.add_theme_color_override("font_outline_color", Color("4a3040"))
+	full_note.hide()
 	ui.add_child(bag)
 	bag.position = Vector2(24, 56)
 	bag.add_theme_font_size_override("font_size", 28)
@@ -94,7 +156,91 @@ func _ready() -> void:
 	title.add_theme_constant_override("outline_size", 10)
 	title.add_theme_color_override("font_outline_color", Color("4a3040"))
 	fade.color = Color(0.1, 0.07, 0.12, 0)
+	# Terakhir ditambahkan: menerima sentuhan lebih dulu daripada joystick dan tombol.
+	ui.add_child(inventory)
+	inventory.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	inventory.setup(State.bag)
+	inventory.closed.connect(show_controls.bind(true))
+	ui.add_child(builder)
+	builder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	builder.closed.connect(show_controls.bind(true))
 	load_map(State.map, State.pos)
+
+func open_builder() -> void:
+	if busy or inventory.visible or builder.visible or State.map != "desa":
+		return
+	stick.reset()
+	player.input = Vector2.ZERO
+	show_controls(false)
+	builder.open(world, player)
+
+func open_inventory() -> void:
+	if busy or inventory.visible or builder.visible:
+		return
+	stick.reset()
+	player.input = Vector2.ZERO
+	show_controls(false)
+	inventory.open()
+
+# Kontrol di belakang layar tas disembunyikan dan dilepas.
+func show_controls(on: bool) -> void:
+	for b: TouchButton in [act, bag_button, eat_button, zoom_in, zoom_out, cam_button]:
+		b.release()
+		b.visible = on
+	stick.visible = on
+	build_button.release()
+	build_button.visible = on and State.map == "desa"
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not e.is_pressed() or e.is_echo():
+		return
+	if builder.visible:
+		if e.keycode == KEY_B or e.is_action("ui_cancel"):
+			builder.close()
+	elif e.keycode == KEY_B and not inventory.visible:
+		open_builder()
+	elif e.keycode == KEY_E and not inventory.visible:
+		eat()
+	elif e.keycode == KEY_I and not inventory.visible:
+		open_inventory()
+	elif inventory.visible and (e.keycode == KEY_I or e.is_action("ui_cancel")):
+		inventory.close()
+
+func say(text: String, seconds := 2.0) -> void:
+	note.text = text
+	note_left = seconds
+
+func eat() -> void:
+	if busy or inventory.visible or builder.visible:
+		return
+	var why := Survival.eat()
+	if why != "":
+		say(why)
+		return
+	say("Nyam! Kenyang +%d" % Survival.FOOD.wortel)
+	# Wortel kecil naik di atas kepala.
+	var s := Billboard.sprite(Art.get_tex("wortel"))
+	s.position = Vector3(0, 1.6, 0)
+	s.no_depth_test = true
+	player.add_child(s)
+	var tw := s.create_tween()
+	tw.tween_property(s, "position:y", 2.3, 0.6)
+	tw.tween_callback(s.queue_free)
+
+# Jam dan lapar berjalan terus, juga saat tas atau mode bangun terbuka.
+func survive(delta: float) -> void:
+	var before := State.food
+	Survival.advance(delta)
+	if before > Survival.LOW and State.food <= Survival.LOW:
+		say("Perut mulai lapar. Makan wortel.", 4.0)
+	elif before > 0.0 and State.food <= 0.0:
+		say("Sangat lapar: jalan jadi pelan", 4.0)
+	player.pace = Survival.speed()
+	note_left -= delta
+	note.visible = note_left > 0.0 and not inventory.visible and not builder.visible
+	eat_button.self_modulate.a = 1.0 if State.bag.total("wortel") > 0 else 0.55
+	status.refresh()
+	night.update(Survival.hour(), cam, world, player.position)
 
 func load_map(id: String, at: Vector2) -> void:
 	if world:
@@ -112,6 +258,7 @@ func load_map(id: String, at: Vector2) -> void:
 	env.background_color = Color(world.data.grass).darkened(0.3)
 	State.map = id
 	State.pos = at
+	build_button.visible = id == "desa"
 	State.save()
 	cam.position = cam_target()
 
@@ -135,9 +282,10 @@ func change_zoom(step: int) -> void:
 
 func cam_target() -> Vector3:
 	# Kamera berhenti di tepi map agar area kosong tidak terlihat.
+	var seen := builder.at if builder.visible else player.position
 	var view := get_viewport().get_visible_rect().size
 	var limit := maxf(0.0, Terrain.HALF - cam.size * view.x / view.y / 2.0)
-	var focus := player.position + Vector3(0, 0.8, 0)
+	var focus := seen + Vector3(0, 0.8, 0)
 	focus.x = clampf(focus.x, -limit, limit)
 	# Perspektif melihat lebih jauh ke atas layar daripada ke bawah.
 	# Batas mengikuti zoom: makin jauh pandangan, makin cepat kamera berhenti.
@@ -151,9 +299,9 @@ func cam_target() -> Vector3:
 	# Perspektif menyempit ke arah bawah layar: di sudut map, geser secukupnya
 	# agar pemain tidak keluar layar.
 	if State.perspective:
-		var depth := distance - (player.position.z - focus.z) * cam.basis.z.z
+		var depth := distance - (seen.z - focus.z) * cam.basis.z.z
 		var half := depth * tan(deg_to_rad(FOV / 2.0)) * view.x / view.y - 0.7
-		focus.x = clampf(focus.x, player.position.x - half, player.position.x + half)
+		focus.x = clampf(focus.x, seen.x - half, seen.x + half)
 	return focus + cam.basis.z * distance
 
 # Keluar di tepi kanan berarti masuk dari tepi kiri map sebelah, di jalur yang sama.
@@ -175,12 +323,23 @@ func travel(target: String) -> void:
 
 func _process(delta: float) -> void:
 	fps_timer += delta
+	farm_full -= delta
+	world.farm.update()
 	if fps_timer >= 0.5:
 		fps_timer = 0.0
 		fps.text = "FPS %d" % Engine.get_frames_per_second()
 	cam.size = lerpf(cam.size, BASE_SIZE * ZOOMS[zoom_step], 1.0 - exp(-12.0 * delta))
 	cam.position = cam.position.lerp(cam_target(), 1.0 - exp(-8.0 * delta))
+	survive(delta)
 	if busy:
+		return
+	if inventory.visible or builder.visible: # dunia tetap berjalan, pemain diam
+		player.input = Vector2.ZERO
+		world.farm.point(Vector2i.ZERO, false)
+		world.gather.update(delta, player.position)
+		update_hud()
+		if builder.visible:
+			builder.refresh()
 		return
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	player.input = stick.value if stick.value != Vector2.ZERO else keys
@@ -197,13 +356,23 @@ func _process(delta: float) -> void:
 			travel(target)
 			return
 
+func update_hud() -> void:
+	bag.text = "Kayu %d   Batu %d   Wortel %d" % [State.bag.total("kayu"), State.bag.total("batu"), State.bag.total("wortel")]
+	full_note.visible = (world.gather.full or farm_full > 0.0) and not inventory.visible and not builder.visible
+
 func gathering(delta: float) -> void:
 	var g := world.gather
 	g.update(delta, player.position)
-	bag.text = "Kayu %d   Batu %d" % [State.items.get("kayu", 0), State.items.get("batu", 0)]
+	update_hud()
 	var o := g.target(player.position)
-	act.text = "Aksi" if o.is_empty() else Gather.RULES[o.kind].verb
-	act.self_modulate.a = 0.55 if o.is_empty() else 1.0
+	# Pohon/batu didahulukan; selain itu petak ladang di depan pemain.
+	var tile := Farm.front(player.position, player.dir)
+	var verb := world.farm.verb(tile) if o.is_empty() else ""
+	world.farm.point(tile, verb != "")
+	act.text = verb if o.is_empty() else Gather.RULES[o.kind].verb
+	if act.text == "":
+		act.text = "Aksi"
+	act.self_modulate.a = 0.55 if o.is_empty() and verb == "" else 1.0
 	cooldown -= delta
 	var held := act.finger != -1 or Input.is_action_pressed("ui_accept")
 	if held and cooldown <= 0.0 and not o.is_empty():
@@ -218,6 +387,22 @@ func gathering(delta: float) -> void:
 		else:
 			player.swing(aim)
 			g.hit(o)
+	elif held and cooldown <= 0.0 and verb != "":
+		cooldown = 0.55
+		var to := Farm.centre(tile) - player.position
+		var aim := Vector2(to.x, to.z)
+		var farm := world.farm
+		var apply := func():
+			if not farm.act(tile):
+				farm_full = 2.0
+		match verb:
+			"Cangkul":
+				player.chop(aim, apply, "hoe")
+			"Siram":
+				player.chop(aim, apply, "water")
+			_:
+				player.swing(aim)
+				apply.call()
 	# Saat sasarannya batu, kapak disimpan dulu.
 	player.holding = o.is_empty() or Gather.RULES[o.kind].has("axe")
 

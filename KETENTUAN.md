@@ -65,3 +65,32 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Alat digambar sebagai bagian frame karakter (scripts/character.gd): bawa diam 4, bawa jalan 6, tebang 5, semuanya 8 arah; jangan menempelkan sprite alat yang diputar. Kapak selalu dibawa, disimpan saat sasaran batu; kerusakan dihitung pada frame kena. Batu belum memakai alat. Sekop dan beliung belum dibuat.
 - Pohon rubuh menjauhi pemain (8 arah) memakai sprite 2D per arah yang digambar dari titik 3D (scripts/fallen.gd); jangan memutar sprite pohon berdiri; kayu keluar di tempat tajuk mendarat.
 - Posisi alat ditentukan dalam 3D (depan, kanan, tinggi) lalu diproyeksikan dengan Character.project() untuk semua arah; selalu di tangan kanan.
+
+## Keputusan Tahap 6 (inventaris)
+- Isi tas diatur scripts/bag.gd (Bag.SIZE 24 slot, Bag.STACK 50 per tumpukan, nama item di Bag.NAMES); tampilannya scripts/inventory_ui.gd. Akses lewat State.bag (add, total); jangan menyimpan jumlah item di tempat lain.
+- Save memakai "slots" dan "extra"; save lama berkunci "items" dipindahkan otomatis. Kelebihan yang tidak muat disimpan di "extra" (dihitung di total) dan masuk ke slot saat ada ruang.
+- Tas penuh: item tetap di tanah dan muncul tulisan "Tas penuh".
+- Kontrol tas: tombol Tas di atas Aksi; ketuk-ketuk atau seret (pindah, gabung, tukar), Bagi dua, Rapikan, X atau ketuk di luar. PC: I / Esc; tombol kembali Android menutup tas.
+- Saat tas terbuka dunia tetap berjalan, pemain diam, kontrol lain disembunyikan.
+
+## Keputusan Tahap 7 (mode bangun)
+- Hanya di Desa Utama. Jenis, gambar, dan biaya di BuildMode.TYPES (scripts/build_mode.gd): rumah 20 kayu + 10 batu, gudang 15 kayu + 6 batu.
+- Tidak boleh di jalan, tepi desa, dekat pemain, benda padat, item jatuh, atau tempat tumbuh pohon/batu (walau sedang hilang). Kisi 0,5 unit.
+- Bangunan disimpan di save dengan kunci "builds" ([jenis, x, z]) dan dipasang setelah sebaran acak.
+- Gudang belum punya fungsi simpan; bongkar/pindah bangunan belum ada.
+
+## Keputusan Tahap 8 (bertani)
+- Satu tanaman: wortel, hanya di Desa Utama (scripts/farm.gd). Petak 1x1 di depan pemain; tidak boleh di jalan, tepi desa, benda padat, atau tempat tumbuh pohon/batu.
+- Urutan lewat tombol Aksi: Cangkul, Tanam, Siram, Panen. Pohon/batu dalam jangkauan didahulukan.
+- Tiap siraman menaikkan satu tahap setelah Farm.GROW (30 detik, jam perangkat), lalu tanah kering; 3 tahap sampai matang. Tanaman tidak mati.
+- Benih tak terbatas. Panen memberi 1 wortel dan petak tetap tercangkul; tas penuh: tanaman tetap di ladang.
+- Disimpan di save dengan kunci "farm" ("x,z": [tahap, waktu]). Bangunan tidak boleh menimpa petak.
+- Cangkul dan gembor digambar sebagai bagian frame karakter ("hoe", "water").
+
+## Keputusan Tahap 9 (siang-malam, lapar, makan)
+- Aturan di scripts/survival.gd. Satu hari 10 menit bermain; save baru/lama mulai Hari 1 pukul 07.00. Waktu hanya berjalan saat game aktif, bukan jam perangkat (pohon, batu, dan ladang tetap jam perangkat).
+- Malam adalah satu lapisan warna perkalian (scripts/night.gd + night.gdshader) di bawah tombol; cahaya lampu, jendela rumah, dan pemain (maks. 16) diatur World.lights. Siang lapisannya disembunyikan.
+- Lapar santai: kenyang 100 habis dalam 20 menit. Kosong hanya membuat jalan 0,7x; tidak ada HP, pingsan, atau mati.
+- Tombol Makan (PC: E): 1 wortel = +25. Ditolak jika kenyang di atas 95, agar wortel tidak terbuang. Makanan baru cukup ditambah di Survival.FOOD.
+- Disimpan di save dengan kunci "time" dan "food".
+- Belum ada tidur atau efek malam selain tampilan.

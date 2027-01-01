@@ -10,12 +10,17 @@ const CHOP_HAND := [Vector3(8, 4, 24), Vector3(2, 8, 32), Vector3(-2, 8, 40), Ve
 const CHOP_AIM := [Vector3(0.5, 0.2, 0.84), Vector3(-0.3, 0.3, 0.9), Vector3(-0.8, 0.3, 0.5), Vector3(0.75, 0.15, 0.65), Vector3(0.95, -0.25, -0.15)]
 const CARRY_HAND := Vector3(5, 10, 24)
 const CARRY_AIM := Vector3(-0.5, 0.42, 0.76) # bersandar ke belakang-luar bahu kanan
+# Cangkul: kedua tangan, mata menyentuh tanah di depan. Gembor: tangan kanan.
+const HOE_HAND := [Vector3(8, 4, 24), Vector3(3, 7, 31), Vector3(0, 7, 38), Vector3(10, 4, 30), Vector3(9, 1, 22)]
+const HOE_AIM := [Vector3(0.6, 0.1, 0.7), Vector3(-0.1, 0.2, 0.95), Vector3(-0.6, 0.2, 0.7), Vector3(0.85, 0.1, 0.4), Vector3(0.63, 0, -0.78)]
+const CAN_HAND := [Vector3(7, 9, 24), Vector3(10, 7, 27), Vector3(12, 5, 27), Vector3(12, 5, 26), Vector3(9, 8, 24)]
+const CAN_TILT: Array[float] = [0.0, 0.3, 0.7, 0.7, 0.1]
 static var cache := {}
 
 static func sector(v: Vector2) -> int:
 	return posmod(roundi(atan2(v.x, v.y) / (PI / 4.0)), 8)
 
-# tool: "" (tangan kosong), "carry" (membawa kapak), atau "chop" (menebang).
+# tool: "" (kosong), "carry" (bawa kapak), "chop", "hoe", atau "water".
 static func get_tex(dir: int, frame: int, walking: bool, tool := "") -> ImageTexture:
 	var key := "%d_%d_%s_%s" % [dir, frame, walking, tool]
 	if not cache.has(key):
@@ -34,6 +39,8 @@ static func prewarm() -> void:
 			get_tex(d, i, true, "carry")
 		for i in CHOP_FRAMES:
 			get_tex(d, i, false, "chop")
+			get_tex(d, i, false, "hoe")
+			get_tex(d, i, false, "water")
 
 static func draw(dir: int, frame: int, walking: bool, tool := "") -> Image:
 	# Kanvas dengan kapak diperlebar ke samping dan atas; garis kaki tetap sama.
@@ -45,7 +52,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "") -> Image:
 	var side := Vector2(f.y, -f.x)
 	var phase := TAU * frame / WALK_FRAMES
 	var swing := sin(phase) if walking else 0.0
-	var bob := int(round(absf(cos(phase)) * 2.0)) if walking else (1 if tool != "chop" and (frame == 1 or frame == 2) else 0)
+	var bob := int(round(absf(cos(phase)) * 2.0)) if walking else (1 if tool in ["", "carry"] and (frame == 1 or frame == 2) else 0)
 	var y := -bob if walking else bob # idle: napas turun
 	var parts: Array = [] # [kedalaman, jenis, posisi]
 	for s: float in [-1.0, 1.0]:
@@ -54,21 +61,34 @@ static func draw(dir: int, frame: int, walking: bool, tool := "") -> Image:
 		var lift := maxf(0.0, cos(phase) * s) * 4.0 if walking else 0.0
 		parts.append([foot.y * 0.1, "leg", o + Vector2(24 + foot.x, 66 + foot.y * 0.35 - lift)])
 		var hand := side * s * 11.0 - f * step * 6.0
-		if tool == "" or (tool == "carry" and s > 0.0):
+		if tool == "" or (tool in ["carry", "water"] and s > 0.0):
 			parts.append([side.y * s * 6.0 - f.y * step + 0.5, "arm", o + Vector2(24 + hand.x, 47 + hand.y * 0.4 + y), s])
 	parts.append([0.0, "body", o + Vector2(24, 40 + y)])
 	parts.append([-f.y * 4.0, "bag", o + Vector2(24 - f.x * 8.0, 38 + y - f.y * 2.0)])
 	var axe_front: Array = []
+	var two := tool == "chop" or tool == "hoe" # gagang dipegang dua tangan
 	if tool != "":
-		var hand: Vector3 = CARRY_HAND if tool == "carry" else CHOP_HAND[frame]
-		var u: Vector3 = (CARRY_AIM if tool == "carry" else CHOP_AIM[frame]).normalized()
+		var hand: Vector3
+		var u := Vector3(1, 0, 0)
+		match tool:
+			"carry":
+				hand = CARRY_HAND
+				u = CARRY_AIM.normalized()
+			"chop":
+				hand = CHOP_HAND[frame]
+				u = CHOP_AIM[frame].normalized()
+			"hoe":
+				hand = HOE_HAND[frame]
+				u = HOE_AIM[frame].normalized()
+			"water":
+				hand = CAN_HAND[frame]
 		# Mata kapak tegak lurus gagang, menghadap arah tebasan.
 		var b := Vector3(maxf(u.z, 0.25), 0, -u.x) # mata selalu ke depan, ikut arah tebasan
 		b = (b - u * b.dot(u)).normalized()
 		var base := o + Vector2(24, 66 + y)
-		var held := [hand, u, b, f, base]
+		var held := [hand, u, b, f, base, tool, frame]
 		var hands: Array = [[hand, -1.0]]
-		if tool == "chop":
+		if two:
 			hands.append([hand + u * 5.0, 1.0])
 		for g: Array in hands:
 			var at: Vector3 = g[0]
@@ -89,13 +109,13 @@ static func draw(dir: int, frame: int, walking: bool, tool := "") -> Image:
 				blob(im, at + Vector2(f.x * 2.0, 1.5 + f.y), 4.2, 3.0, ["3a2418", "5c3a24", "84562f"])
 			"arm":
 				var shoulder := o + Vector2(24 + (at.x - o.x - 24) * 0.7, 33 + y)
-				if tool != "" and (tool == "chop" or p[3] < 0.0):
+				if tool != "" and (two or p[3] < 0.0):
 					shoulder = o + Vector2(24 + side.x * p[3] * 7.5, 33 + y + side.y * p[3] * 2.0)
 				for i in 12:
 					blob(im, shoulder.lerp(at, i / 12.0), 2.8, 2.8, ["7d2c28", "a93e32", "cf5a42"])
 				hand_shape(im, at, f, 1 if at.x - o.x < 24 else -1)
 			"axe":
-				axe(im, p[3])
+				implement(im, p[3])
 			"body":
 				blob(im, at, 8.5, 10.5, ["7d2c28", "a93e32", "cf5a42"])
 				for x in range(-7, 8):
@@ -106,12 +126,12 @@ static func draw(dir: int, frame: int, walking: bool, tool := "") -> Image:
 			"bag":
 				blob(im, at, 6.0, 7.5, ["4b3021", "7a4c2a", "a26c3a"])
 				blob(im, at + Vector2(0, -3), 5.0, 3.0, ["5c3a24", "8d5f36", "bd8a4c"])
-	head(im, a, o + Vector2(24, 21 + y), not walking and frame == 3 and tool != "chop")
+	head(im, a, o + Vector2(24, 21 + y), not walking and frame == 3 and tool in ["", "carry"])
 	if not axe_front.is_empty():
-		axe(im, axe_front)
+		implement(im, axe_front)
 		var grip := project(axe_front[4], f, axe_front[0])
 		hand_shape(im, grip, f, 1 if grip.x - o.x < 24 else -1)
-		if tool == "chop":
+		if two:
 			hand_shape(im, project(axe_front[4], f, axe_front[0] + axe_front[1] * 5.0), f, 1)
 	outline(im)
 	return im
@@ -125,6 +145,48 @@ static func ground(f: Vector2, p: Vector3) -> Vector2:
 static func project(base: Vector2, f: Vector2, p: Vector3) -> Vector2:
 	var g := ground(f, p)
 	return base + Vector2(g.x, g.y * 0.5 - p.z)
+
+static func implement(im: Image, held: Array) -> void:
+	match held[5]:
+		"hoe":
+			hoe(im, held)
+		"water":
+			can(im, held)
+		_:
+			axe(im, held)
+
+static func hoe(im: Image, held: Array) -> void:
+	var hand: Vector3 = held[0]
+	var u: Vector3 = held[1]
+	var f: Vector2 = held[3]
+	var base: Vector2 = held[4]
+	for i in range(-5, 20):
+		blob(im, project(base, f, hand + u * i), 1.6, 1.6, ["5c3a24", "8d5f36", "bd8a4c"])
+	var down := Vector3(u.z, 0, -u.x).normalized() # bilah tegak lurus gagang
+	for k in 8:
+		for w in range(-5, 6):
+			var p := project(base, f, hand + u * 20.0 + down * k + Vector3(0, w * 0.8, 0))
+			for dy in 2:
+				put(im, int(round(p.x)), int(round(p.y)) + dy, "ddd5bc" if k > 5 else ("a39a86" if w < 2 else "7d7566"))
+
+static func can(im: Image, held: Array) -> void:
+	var hand: Vector3 = held[0]
+	var f: Vector2 = held[3]
+	var base: Vector2 = held[4]
+	var tilt: float = CAN_TILT[held[6]]
+	var body := hand + Vector3(3, 0, -4)
+	var tip := body + Vector3(11, 0, 5 - tilt * 10.0)
+	for i in 9:
+		blob(im, project(base, f, body.lerp(tip, i / 8.0)), 1.6, 1.6, ["3a5a78", "4d759c", "6f9cc0"])
+	blob(im, project(base, f, body), 5.5, 5.0, ["3a5a78", "4d759c", "6f9cc0"])
+	blob(im, project(base, f, tip), 2.2, 2.2, ["4d759c", "6f9cc0", "9fd0d8"])
+	if tilt > 0.5: # tetes air jatuh ke tanah
+		for i in 14:
+			var k: float = fposmod(i / 14.0 + held[6] * 0.5, 1.0)
+			var d := tip + Vector3(2.0 + k * 7.0, (i % 3 - 1) * 2.5 * k, -k * k * (tip.z - 2.0))
+			var p := project(base, f, d)
+			for dy in 3:
+				put(im, int(round(p.x)), int(round(p.y)) + dy, "9fd0d8" if dy else "eef6f4")
 
 static func axe(im: Image, held: Array) -> void:
 	var hand: Vector3 = held[0]

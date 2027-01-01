@@ -9,9 +9,11 @@ var shade: MeshInstance3D
 var dir := 0
 var t := 0.0
 var walking := false
+var pace := 1.0 # < 1 saat lapar
 var holding := true # membawa kapak
 var chop_t := -1.0 # < 0 = tidak sedang menebang
 var chop_impact: Callable
+var tool := "chop" # animasi aksi: chop, hoe, water
 const CHOP_TIME: Array[float] = [0.07, 0.09, 0.13, 0.05, 0.16]
 
 func setup(ter: Terrain, at: Vector2) -> void:
@@ -82,7 +84,8 @@ func swing(to: Vector2) -> void:
 	tw.tween_property(sprite, "position", Vector3.ZERO, 0.15)
 
 # impact dipanggil tepat saat frame mata kapak mengenai sasaran.
-func chop(to: Vector2, impact: Callable) -> void:
+func chop(to: Vector2, impact: Callable, with := "chop") -> void:
+	tool = with
 	dir = Character.sector(to)
 	chop_t = 0.0
 	chop_impact = impact
@@ -99,7 +102,7 @@ func _physics_process(delta: float) -> void:
 		for i in Character.CHOP_FRAMES:
 			end += CHOP_TIME[i]
 			if chop_t < end:
-				show_frame(Character.get_tex(dir, i, false, "chop"))
+				show_frame(Character.get_tex(dir, i, false, tool))
 				if i == 4 and chop_impact.is_valid():
 					chop_impact.call()
 					chop_impact = Callable()
@@ -109,7 +112,7 @@ func _physics_process(delta: float) -> void:
 	var v := input.limit_length()
 	var before := position
 	if v != Vector2.ZERO:
-		move(shore(Vector3(v.x, 0, v.y) * SPEED * delta))
+		move(shore(Vector3(v.x, 0, v.y) * SPEED * pace * delta))
 		position.x = clampf(position.x, -19.0, 19.0)
 		position.z = clampf(position.z, -19.0, 19.0)
 		if wet(position):
