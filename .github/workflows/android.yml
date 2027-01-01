@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -18,13 +20,20 @@ jobs:
           unzip -q -j Godot_v4.4.1-stable_export_templates.tpz 'templates/*' -d $T
           rm Godot_v4.4.1*
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34" > /dev/null
-          keytool -genkeypair -keystore $HOME/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug"
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > $HOME/.config/godot/editor_settings-4.4.tres
+      - name: Pasang kunci tetap dan nomor versi
+        env:
+          KEY: ${{ secrets.KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$PASS" ]; then echo "::error::Isi secret KEYSTORE_BASE64 dan KEYSTORE_PASSWORD"; exit 1; fi
+          echo "$KEY" | base64 -d > $HOME/release.p12
+          sed -i "s|^version/code=.*|version/code=${{ github.run_number }}|; s|^version/name=.*|version/name=\"0.1.${{ github.run_number }}\"|" export_presets.cfg
       - name: Export APK
         env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/release.p12
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: cozyvillage
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           G=$HOME/godot/Godot_v4.4.1-stable_linux.x86_64
           mkdir -p build
@@ -33,3 +42,7 @@ jobs:
           test -f build/CozyVillage.apk
       - uses: actions/upload-artifact@v4
         with: {name: CozyVillage-APK, path: build/CozyVillage.apk}
+      - name: Terbitkan ke Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-${{ github.run_number }}-${{ github.run_attempt }}" build/CozyVillage.apk --target "$GITHUB_SHA" --title "Cozy Village build ${{ github.run_number }}" --notes "APK debug. Bisa dipasang menimpa versi sebelumnya yang memakai kunci sama."
