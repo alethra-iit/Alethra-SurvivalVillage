@@ -12,6 +12,7 @@ const FRONT := 0.08
 var id := ""
 var gather := Gather.new()
 var farm := Farm.new()
+var npc: Npc # hanya di Desa Utama
 var weeds: Array = [] # [tekstur, indeks, posisi] rumput dan bunga
 var lights: Array = [] # cahaya malam: [titik kaki, geser (kanan, atas) sprite, radius, kekuatan]
 
@@ -100,6 +101,10 @@ func build(map_id: String) -> void:
 				add_building(b[0], Vector2(b[1], b[2]))
 	farm.world = self
 	add_child(farm)
+	if id == "desa":
+		npc = Npc.new()
+		add_child(npc)
+		npc.setup(terrain)
 
 # Bangunan pemain memakai Decor sendiri, jadi bisa ditambah tanpa memuat ulang map.
 func add_building(type: String, p: Vector2) -> void:

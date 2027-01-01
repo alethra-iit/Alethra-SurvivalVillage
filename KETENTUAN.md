@@ -45,7 +45,7 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 ## Keputusan Tahap 3 (bangunan, pagar, properti, karakter)
 - Bangunan/pagar/properti digambar di scripts/art.gd; ukuran, collision, dan bayangan tiap jenis ada di Art.KINDS.
 - Tata letak diatur di scripts/maps.gd ("fixed" dan "fences").
-- Karakter di scripts/character.gd: 8 arah digambar sendiri (tanpa cermin), idle 4 frame, jalan 6 frame. Pakai ulang untuk NPC.
+- Karakter di scripts/character.gd: 8 arah digambar sendiri (tanpa cermin), idle 4 frame, jalan 12 frame 90 ms (kaki berlutut, lengan bersiku). Pakai ulang untuk NPC.
 - Benda baru tidak boleh menggeser posisi acak lama; posisi save yang tertimpa digeser ke titik kosong terdekat.
 - Proporsi karakter: lebih mendekati manusia (kepala sekitar sepertiga tinggi, kaki panjang), menggantikan "kepala agak besar".
 
@@ -62,7 +62,7 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Hanya pohon/batu sebaran yang bisa digarap; pagar alam di tepi map tidak.
 - Item diambil otomatis saat didekati. Jumlahnya ("items"), objek hilang ("gone"), dan item di tanah ("drops") disimpan di save.
 - Waktu muncul memakai jam perangkat; objek tidak muncul selama pemain berdiri di titiknya.
-- Alat digambar sebagai bagian frame karakter (scripts/character.gd): bawa diam 4, bawa jalan 6, tebang 5, semuanya 8 arah; jangan menempelkan sprite alat yang diputar. Kapak selalu dibawa, disimpan saat sasaran batu; kerusakan dihitung pada frame kena. Batu belum memakai alat. Sekop dan beliung belum dibuat.
+- Alat digambar sebagai bagian frame karakter (scripts/character.gd): bawa diam 4, bawa jalan 12, tebang 5, semuanya 8 arah; jangan menempelkan sprite alat yang diputar. Kapak selalu dibawa, disimpan saat sasaran batu; kerusakan dihitung pada frame kena. Batu belum memakai alat. Sekop dan beliung belum dibuat.
 - Pohon rubuh menjauhi pemain (8 arah) memakai sprite 2D per arah yang digambar dari titik 3D (scripts/fallen.gd); jangan memutar sprite pohon berdiri; kayu keluar di tempat tajuk mendarat.
 - Posisi alat ditentukan dalam 3D (depan, kanan, tinggi) lalu diproyeksikan dengan Character.project() untuk semua arah; selalu di tangan kanan.
 
@@ -94,3 +94,10 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Tombol Makan (PC: E): 1 wortel = +25. Ditolak jika kenyang di atas 95, agar wortel tidak terbuang. Makanan baru cukup ditambah di Survival.FOOD.
 - Disimpan di save dengan kunci "time" dan "food".
 - Belum ada tidur atau efek malam selain tampilan.
+
+## Keputusan Tahap 10 (NPC dan quest)
+- Satu NPC: Pak Darma, Tukang Kayu, hanya di Desa Utama (scripts/npc.gd). Data, dialog, dan quest di scripts/quest.gd.
+- Quest: antar 10 kayu + 5 batu, hadiah 5 wortel, sekali saja. Disimpan di save dengan kunci "quest" (0 belum, 1 aktif, 2 selesai); save lama = belum diambil.
+- NPC mondar-mandir hanya di jalan desa (Quest.ROUTE), karena jalan tidak bisa dibangun atau dicangkul. Berhenti dan menghadap pemain yang mendekat.
+- Bicara lewat tombol Aksi (berubah jadi "Bicara"), didahulukan dari gathering dan ladang.
+- Tampilan NPC dibuat dari parameter look di scripts/character.gd; bingkai pemain tidak berubah.

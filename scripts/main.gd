@@ -21,6 +21,9 @@ var eat_button := TouchButton.new()
 var note := Label.new()
 var note_left := 0.0
 var build_button := TouchButton.new()
+var dialog := DialogUI.new()
+var task := Label.new()
+var act_was_held := false
 var cooldown := 0.0
 var farm_full := 0.0 # lama tulisan "Tas penuh" setelah panen gagal
 var fps_timer := 0.0
@@ -164,10 +167,35 @@ func _ready() -> void:
 	ui.add_child(builder)
 	builder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	builder.closed.connect(show_controls.bind(true))
+	ui.add_child(task)
+	task.position = Vector2(24, 170)
+	task.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	task.add_theme_font_size_override("font_size", 24)
+	task.add_theme_constant_override("outline_size", 8)
+	task.add_theme_color_override("font_outline_color", Color("4a3040"))
+	ui.add_child(dialog)
+	dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog.closed.connect(end_talk)
+	dialog.accepted.connect(func(): say(Quest.act(), 3.0))
 	load_map(State.map, State.pos)
 
+func open_talk() -> void:
+	if busy or inventory.visible or builder.visible or dialog.visible:
+		return
+	stick.reset()
+	player.input = Vector2.ZERO
+	var to := world.npc.position - player.position
+	player.dir = Character.sector(Vector2(to.x, to.z))
+	world.farm.point(Vector2i.ZERO, false)
+	show_controls(false)
+	dialog.open("%s - %s" % [Quest.NAME, Quest.JOB], Quest.talk())
+
+func end_talk() -> void:
+	act_was_held = true # tombol yang masih ditahan tidak membuka dialog lagi
+	show_controls(true)
+
 func open_builder() -> void:
-	if busy or inventory.visible or builder.visible or State.map != "desa":
+	if busy or inventory.visible or builder.visible or dialog.visible or State.map != "desa":
 		return
 	stick.reset()
 	player.input = Vector2.ZERO
@@ -175,7 +203,7 @@ func open_builder() -> void:
 	builder.open(world, player)
 
 func open_inventory() -> void:
-	if busy or inventory.visible or builder.visible:
+	if busy or inventory.visible or builder.visible or dialog.visible:
 		return
 	stick.reset()
 	player.input = Vector2.ZERO
@@ -194,6 +222,12 @@ func show_controls(on: bool) -> void:
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.is_pressed() or e.is_echo():
 		return
+	if dialog.visible:
+		if e.is_action("ui_accept"):
+			dialog.forward()
+		elif e.is_action("ui_cancel"):
+			dialog.close()
+		return
 	if builder.visible:
 		if e.keycode == KEY_B or e.is_action("ui_cancel"):
 			builder.close()
@@ -211,7 +245,7 @@ func say(text: String, seconds := 2.0) -> void:
 	note_left = seconds
 
 func eat() -> void:
-	if busy or inventory.visible or builder.visible:
+	if busy or inventory.visible or builder.visible or dialog.visible:
 		return
 	var why := Survival.eat()
 	if why != "":
@@ -237,7 +271,10 @@ func survive(delta: float) -> void:
 		say("Sangat lapar: jalan jadi pelan", 4.0)
 	player.pace = Survival.speed()
 	note_left -= delta
-	note.visible = note_left > 0.0 and not inventory.visible and not builder.visible
+	var free_view := not inventory.visible and not builder.visible and not dialog.visible
+	note.visible = note_left > 0.0 and free_view
+	task.text = Quest.tracker()
+	task.visible = free_view
 	eat_button.self_modulate.a = 1.0 if State.bag.total("wortel") > 0 else 0.55
 	status.refresh()
 	night.update(Survival.hour(), cam, world, player.position)
@@ -331,7 +368,14 @@ func _process(delta: float) -> void:
 	cam.size = lerpf(cam.size, BASE_SIZE * ZOOMS[zoom_step], 1.0 - exp(-12.0 * delta))
 	cam.position = cam.position.lerp(cam_target(), 1.0 - exp(-8.0 * delta))
 	survive(delta)
+	if world.npc:
+		world.npc.update(delta, player.position)
 	if busy:
+		return
+	if dialog.visible:
+		player.input = Vector2.ZERO
+		world.gather.update(delta, player.position)
+		update_hud()
 		return
 	if inventory.visible or builder.visible: # dunia tetap berjalan, pemain diam
 		player.input = Vector2.ZERO
@@ -343,6 +387,11 @@ func _process(delta: float) -> void:
 		return
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	player.input = stick.value if stick.value != Vector2.ZERO else keys
+	# Lari: joystick didorong penuh (berhenti lari bila ditarik di bawah 85%), atau Shift di PC.
+	if stick.value != Vector2.ZERO:
+		player.sprint = stick.value.length() > (0.85 if player.sprint else 0.98)
+	else:
+		player.sprint = Input.is_key_pressed(KEY_SHIFT)
 	gathering(delta)
 	var p := Vector2(player.position.x, player.position.z)
 	State.pos = p
@@ -358,12 +407,25 @@ func _process(delta: float) -> void:
 
 func update_hud() -> void:
 	bag.text = "Kayu %d   Batu %d   Wortel %d" % [State.bag.total("kayu"), State.bag.total("batu"), State.bag.total("wortel")]
-	full_note.visible = (world.gather.full or farm_full > 0.0) and not inventory.visible and not builder.visible
+	full_note.visible = (world.gather.full or farm_full > 0.0) and not inventory.visible and not builder.visible and not dialog.visible
 
 func gathering(delta: float) -> void:
 	var g := world.gather
 	g.update(delta, player.position)
 	update_hud()
+	var held := act.finger != -1 or Input.is_action_pressed("ui_accept")
+	var pressed := held and not act_was_held
+	act_was_held = held
+	# NPC didahulukan; bicara hanya pada tekanan baru, bukan saat ditahan.
+	if world.npc and world.npc.near(player.position):
+		world.farm.point(Vector2i.ZERO, false)
+		act.text = "Bicara"
+		act.self_modulate.a = 1.0
+		player.holding = true
+		cooldown -= delta
+		if pressed:
+			open_talk()
+		return
 	var o := g.target(player.position)
 	# Pohon/batu didahulukan; selain itu petak ladang di depan pemain.
 	var tile := Farm.front(player.position, player.dir)
@@ -374,7 +436,6 @@ func gathering(delta: float) -> void:
 		act.text = "Aksi"
 	act.self_modulate.a = 0.55 if o.is_empty() and verb == "" else 1.0
 	cooldown -= delta
-	var held := act.finger != -1 or Input.is_action_pressed("ui_accept")
 	if held and cooldown <= 0.0 and not o.is_empty():
 		cooldown = 0.45
 		var to: Vector3 = o.at - player.position

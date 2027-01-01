@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody3D
 const SPEED := 4.5
+const RUN_SPEED := 6.5
 var terrain: Terrain
 var input := Vector2.ZERO
 var sprite: Sprite3D
@@ -9,6 +10,8 @@ var shade: MeshInstance3D
 var dir := 0
 var t := 0.0
 var walking := false
+var sprint := false # permintaan lari dari joystick atau Shift
+var running := false
 var pace := 1.0 # < 1 saat lapar
 var holding := true # membawa kapak
 var chop_t := -1.0 # < 0 = tidak sedang menebang
@@ -109,10 +112,12 @@ func _physics_process(delta: float) -> void:
 				return
 		chop_t = -1.0
 		walking = false
+		running = false
 	var v := input.limit_length()
 	var before := position
+	var top := RUN_SPEED if sprint else SPEED
 	if v != Vector2.ZERO:
-		move(shore(Vector3(v.x, 0, v.y) * SPEED * pace * delta))
+		move(shore(Vector3(v.x, 0, v.y) * top * pace * delta))
 		position.x = clampf(position.x, -19.0, 19.0)
 		position.z = clampf(position.z, -19.0, 19.0)
 		if wet(position):
@@ -128,6 +133,8 @@ func _physics_process(delta: float) -> void:
 	if now != walking:
 		walking = now
 		t = 0.0
-	t += delta * (2.4 + 2.2 * moved if walking else 3.0)
+	running = walking and sprint
+	var fps := Character.RUN_FPS / RUN_SPEED if running else Character.WALK_FPS / SPEED
+	t += delta * (fps * moved if walking else 3.0)
 	var count := Character.WALK_FRAMES if walking else Character.IDLE_FRAMES
-	show_frame(Character.get_tex(dir, int(t) % count, walking, "carry" if holding else ""))
+	show_frame(Character.get_tex(dir, int(t) % count, walking, "carry" if holding else "", "", running))
