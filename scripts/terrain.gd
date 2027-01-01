@@ -5,6 +5,7 @@ const N := HALF * 2 + 1
 const WATER_Y := -0.35
 var h := PackedFloat32Array()
 var info: Dictionary
+static var noise_tex: ImageTexture
 
 func build(data: Dictionary) -> void:
 	info = data
@@ -28,18 +29,10 @@ func build(data: Dictionary) -> void:
 				var x: int = i + c[0]
 				var z: int = j + c[1]
 				var p := Vector2(x - HALF, z - HALF)
-				var col := Color(data.grass)
-				col = col.darkened((noise.get_noise_2d(x * 9.0, z * 9.0) + 0.5) * 0.14)
-				if on_path(p):
-					col = Color("c9a06a")
-				st.set_color(col)
 				st.add_vertex(Vector3(p.x, h[z * N + x], p.y))
 	st.index()
 	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 1.0
+	var mat := ground_material(data)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
@@ -55,6 +48,23 @@ func build(data: Dictionary) -> void:
 		w.mesh = plane
 		w.position.y = WATER_Y
 		add_child(w)
+
+func ground_material(data: Dictionary) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/ground.gdshader")
+	mat.set_shader_parameter("grass_tex", Nature.ground(Color(data.grass), false))
+	mat.set_shader_parameter("road_tex", Nature.ground(Color(data.get("road", "cbb27c")), true))
+	if noise_tex == null:
+		var n := FastNoiseLite.new()
+		n.seed = 11
+		n.frequency = 0.04
+		noise_tex = ImageTexture.create_from_image(n.get_seamless_image(128, 128))
+	mat.set_shader_parameter("noise_tex", noise_tex)
+	var ends := PackedVector2Array(data.exits.values())
+	mat.set_shader_parameter("road_count", ends.size())
+	ends.resize(4)
+	mat.set_shader_parameter("ends", ends)
+	return mat
 
 func on_path(p: Vector2) -> bool:
 	for t: Vector2 in info.exits.values():

@@ -1,102 +1,318 @@
 class_name Art
-# Sprite dibuat lewat kode; ganti dengan PNG buatan sendiri kapan saja.
+# Bangunan, pagar, dan properti desa. Semua dibuat lewat kode (aset sendiri), 48 piksel = 1 unit.
 static var cache := {}
 
-static func ell(im: Image, cx: float, cy: float, rx: float, ry: float, c: String) -> void:
-	var col := Color(c)
-	for y in range(maxi(0, int(cy - ry)), mini(im.get_height(), int(cy + ry) + 1)):
-		for x in range(maxi(0, int(cx - rx)), mini(im.get_width(), int(cx + rx) + 1)):
-			if pow((x - cx) / rx, 2) + pow((y - cy) / ry, 2) <= 1.0:
-				im.set_pixel(x, y, col)
+const WOOD := ["3f2718", "5c3a24", "8d5f36", "bd8a4c", "dcae6a"]
+const STONE := ["5a5348", "7d7566", "a39a86", "c4bba2", "ddd5bc"]
+const PLASTER := ["9c7f55", "c2a673", "e2cb97", "f1dfb0", "fbeec8"]
+const TILE := ["6e2a1e", "953a26", "b8502f", "d46c3c", "e98f52"]
+const STRAW := ["7a5420", "a8792c", "cd9c38", "e8bd4e", "f7da7a"]
 
-static func box(im: Image, x: int, y: int, w: int, ht: int, c: String) -> void:
-	im.fill_rect(Rect2i(x, y, w, ht), Color(c))
+# kind: [ukuran sprite, collision (lebar, dalam, geser z), radius bayangan]
+const KINDS := {
+	"house_tile": [Vector2i(192, 184), Vector3(3.2, 1.4, -0.6), 2.0],
+	"house_thatch": [Vector2i(192, 184), Vector3(3.2, 1.4, -0.6), 2.0],
+	"house_plank": [Vector2i(192, 184), Vector3(3.2, 1.4, -0.6), 2.0],
+	"windmill": [Vector2i(160, 208), Vector3(1.8, 1.0, -0.3), 1.3],
+	"stall": [Vector2i(120, 112), Vector3(2.2, 0.8, -0.2), 1.3],
+	"well": [Vector2i(72, 92), Vector3(1.2, 0.8, -0.1), 0.8],
+	"fence_h": [Vector2i(48, 48), Vector3(1.0, 0.3, 0.0), 0.3],
+	"fence_v": [Vector2i(16, 44), Vector3(0.3, 0.4, 0.0), 0.2],
+	"crate": [Vector2i(44, 48), Vector3(0.8, 0.5, 0.0), 0.5],
+	"barrel": [Vector2i(36, 48), Vector3(0.65, 0.5, 0.0), 0.4],
+	"hay": [Vector2i(60, 48), Vector3(1.1, 0.6, 0.0), 0.65],
+	"woodpile": [Vector2i(68, 44), Vector3(1.3, 0.5, 0.0), 0.7],
+	"chest": [Vector2i(48, 44), Vector3(0.9, 0.5, 0.0), 0.5],
+	"lamp": [Vector2i(28, 104), Vector3(0.25, 0.25, 0.0), 0.25],
+	"banner": [Vector2i(44, 104), Vector3(0.3, 0.3, 0.0), 0.35],
+	"sign": [Vector2i(48, 56), Vector3(0.35, 0.3, 0.0), 0.35],
+	"rock": [Vector2i(56, 40), Vector3(1.0, 0.6, 0.0), 0.6],
+	"flower": [Vector2i(24, 28), Vector3.ZERO, 0.0],
+}
 
-static func tri(im: Image, cx: int, top: int, bottom: int, half: int, c: String) -> void:
+static func rect(im: Image, x: int, y: int, w: int, h: int, c: String) -> void:
+	im.fill_rect(Rect2i(x, y, w, h).intersection(Rect2i(Vector2i.ZERO, im.get_size())), Color(c))
+
+# Balok kayu/batu: sisi kiri-atas terang, kanan-bawah gelap.
+static func slab(im: Image, x: int, y: int, w: int, h: int, pal: Array) -> void:
+	rect(im, x, y, w, h, pal[2])
+	rect(im, x, y, w, 2, pal[3])
+	rect(im, x, y, 2, h, pal[3])
+	rect(im, x, y + h - 2, w, 2, pal[1])
+	rect(im, x + w - 2, y, 2, h, pal[1])
+
+static func oval(im: Image, cx: float, cy: float, rx: float, ry: float, pal: Array) -> void:
+	Character.blob(im, Vector2(cx, cy), rx, ry, [pal[1], pal[2], pal[3]])
+
+static func bricks(im: Image, x: int, y: int, w: int, h: int, pal: Array) -> void:
+	rect(im, x, y, w, h, pal[1])
+	for row in (h + 7) / 8:
+		var off := (row % 2) * 7
+		for col in range(-1, w / 14 + 1):
+			var bx := maxi(x, x + col * 14 + off)
+			var bw := mini(x + w, x + col * 14 + off + 13) - bx
+			var bh := mini(7, h - row * 8)
+			if bw > 2 and bh > 2:
+				slab(im, bx, y + row * 8, bw, bh, pal)
+
+# Atap trapesium: genteng, jerami, atau papan.
+static func roof(im: Image, top: int, bottom: int, top_half: int, bot_half: int, style: String) -> void:
+	var cx := im.get_width() / 2
+	var pal: Array = {"tile": TILE, "thatch": STRAW, "plank": WOOD}[style]
 	for y in range(top, bottom):
-		var w := int(half * float(y - top) / (bottom - top))
-		box(im, cx - w, y, w * 2 + 1, 1, c)
+		var half := int(lerpf(top_half, bot_half, float(y - top) / (bottom - top)))
+		for x in range(cx - half, cx + half):
+			var t := 2
+			var k := y - top
+			match style:
+				"tile":
+					var u := posmod(x + (k / 10) * 6, 12)
+					t = 3 if u < 5 else 2
+					if k % 10 >= 8 - (1 if u in [0, 11] else 0):
+						t = 1
+				"thatch":
+					var n := posmod(hash(Vector2i(x / 2, (k + posmod(x * 7, 11)) / 9)), 5)
+					t = 1 + n % 3
+					if (k + posmod(x / 3 * 5, 7)) % 22 > 18:
+						t = 1
+				"plank":
+					t = 3 if (x / 11) % 2 == 0 else 2
+					if x % 11 == 0 or k % 24 == 0:
+						t = 1
+			if x < cx - half * 0.55:
+				t += 1
+			elif x > cx + half * 0.55:
+				t -= 1
+			if x < cx - half + 3 or x >= cx + half - 3:
+				t = 1
+			im.set_pixel(x, y, Color(pal[clampi(t, 0, 4)]))
+	slab(im, cx - top_half - 3, top - 5, top_half * 2 + 6, 9, pal)
+	rect(im, cx - bot_half, bottom, bot_half * 2, 3, pal[0])
 
-static func outline(im: Image) -> void:
-	var src := im.duplicate() as Image
-	for y in range(1, im.get_height() - 1):
-		for x in range(1, im.get_width() - 1):
-			if src.get_pixel(x, y).a > 0.0:
+static func window(im: Image, x: int, y: int) -> void:
+	slab(im, x - 3, y - 3, 30, 30, WOOD)
+	rect(im, x, y, 24, 24, "2f4054")
+	rect(im, x + 2, y + 2, 8, 8, "9fd0d8")
+	rect(im, x + 2, y + 10, 4, 4, "6a9cb0")
+	rect(im, x + 11, y, 2, 24, WOOD[2])
+	rect(im, x, y + 11, 24, 2, WOOD[2])
+	slab(im, x - 5, y + 25, 34, 9, WOOD)
+	for i in 6:
+		rect(im, x - 2 + i * 5, y + 22 + (i % 2) * 2, 4, 4, ["d8483c", "5f8a37", "f2cc62"][i % 3])
+
+static func house(im: Image, style: String) -> void:
+	# Cerobong di belakang atap.
+	bricks(im, 134, 18, 20, 50, STONE)
+	slab(im, 131, 14, 26, 8, STONE)
+	# Dinding depan + sisi kanan (3/4) yang lebih gelap.
+	var wall: Array = WOOD if style == "plank" else PLASTER
+	rect(im, 24, 96, 132, 70, wall[2])
+	rect(im, 156, 96, 14, 70, wall[0])
+	if style == "plank":
+		for x in range(24, 156, 11):
+			rect(im, x, 96, 2, 70, WOOD[1])
+			rect(im, x + 2, 96, 2, 70, WOOD[3])
+	else:
+		for i in 150:
+			rect(im, 26 + posmod(hash(i), 126), 98 + posmod(hash(i * 31), 64), 3, 2, wall[1] if i % 2 else wall[3])
+	bricks(im, 24, 166, 132, 16, STONE)
+	rect(im, 156, 166, 14, 14, STONE[0])
+	for x in [24, 66, 116, 150]:
+		slab(im, x, 96, 7, 72, WOOD)
+	slab(im, 24, 110, 132, 6, WOOD)
+	rect(im, 24, 96, 146, 12, wall[0]) # bayangan teritis
+	window(im, 37, 126)
+	window(im, 122, 126)
+	# Pintu lengkung.
+	oval(im, 96, 132, 21, 16, WOOD)
+	rect(im, 75, 132, 42, 48, WOOD[1])
+	oval(im, 96, 134, 16, 12, ["", "3f2718", "5c3a24", "8d5f36"])
+	rect(im, 80, 134, 32, 46, WOOD[2])
+	for x in [87, 95, 103]:
+		rect(im, x, 126, 2, 54, WOOD[1])
+	rect(im, 80, 142, 32, 3, "3a3430")
+	rect(im, 80, 166, 32, 3, "3a3430")
+	rect(im, 104, 154, 4, 4, "f2cc62")
+	slab(im, 72, 178, 48, 6, STONE)
+	roof(im, 24, 100, 62, 92, style)
+	if style != "plank": # jendela loteng
+		slab(im, 82, 60, 28, 28, WOOD)
+		rect(im, 87, 66, 18, 17, "2f4054")
+		rect(im, 95, 66, 2, 17, WOOD[3])
+		roof_cap(im, 96, 46, 62, 22, TILE if style == "tile" else STRAW)
+
+static func roof_cap(im: Image, cx: int, top: int, bottom: int, half: int, pal: Array) -> void:
+	for y in range(top, bottom):
+		var w := int(half * float(y - top + 2) / (bottom - top + 2))
+		rect(im, cx - w, y, w, 1, pal[3])
+		rect(im, cx, y, w, 1, pal[1])
+
+static func windmill(im: Image) -> void:
+	for y in range(80, 204):
+		var half := int(lerpf(30, 48, (y - 80) / 124.0))
+		rect(im, 80 - half, y, half * 2, 1, STONE[2])
+		rect(im, 80 - half, y, half / 2, 1, STONE[3])
+		rect(im, 80 + half / 2, y, half / 2, 1, STONE[1])
+		if y % 12 == 0:
+			rect(im, 80 - half, y, half * 2, 1, STONE[1])
+	slab(im, 66, 166, 28, 38, WOOD)
+	rect(im, 79, 168, 2, 36, WOOD[1])
+	slab(im, 70, 126, 20, 20, WOOD)
+	rect(im, 74, 130, 12, 12, "2f4054")
+	roof_cap(im, 80, 30, 84, 40, TILE)
+	rect(im, 40, 82, 80, 5, TILE[0])
+	# Baling-baling diagonal: rangka kayu dan layar kain.
+	var hub := Vector2(80, 76)
+	for k in 4:
+		var d := Vector2.from_angle(PI / 4 + k * PI / 2)
+		var n := d.orthogonal()
+		for r in range(16, 72):
+			for w in range(0, 17):
+				var p := hub + d * r + n * w
+				var c: String = WOOD[2] if w < 3 or w > 14 or r % 11 < 2 else (PLASTER[4] if w < 9 else PLASTER[2])
+				rect(im, int(p.x), int(p.y), 2, 2, c)
+		for r in range(0, 72):
+			var p := hub + d * r
+			rect(im, int(p.x) - 1, int(p.y) - 1, 4, 4, WOOD[1])
+	oval(im, 80, 76, 8, 8, WOOD)
+
+static func stall(im: Image) -> void:
+	rect(im, 14, 40, 92, 44, "4a2f20")
+	for x in [10, 104]:
+		slab(im, x, 30, 7, 80, WOOD)
+	slab(im, 8, 70, 104, 10, WOOD)
+	slab(im, 14, 80, 92, 28, WOOD)
+	for x in range(28, 100, 16):
+		rect(im, x, 82, 2, 24, WOOD[1])
+	var goods := [["a93e32", "d8483c"], ["c77a20", "eea030"], ["4d7a30", "7aa83c"], ["7d4a86", "a86cb0"]]
+	for i in 4:
+		for j in 5:
+			var x := 22 + i * 22 + (j % 3) * 6
+			var y := 66 - (j / 3) * 6
+			Character.blob(im, Vector2(x, y), 4.5, 4.5, [goods[i][0], goods[i][1], "f8d8a0"])
+	for x in range(2, 118):
+		var blue := (x / 14) % 2 == 0
+		var drop := 40 + int(6 * absf(sin((x - 2) * PI / 14.0)))
+		for y in range(8, drop):
+			if y < 20 and (x < 2 + (20 - y) or x > 117 - (20 - y)):
 				continue
-			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if src.get_pixel(x + o.x, y + o.y).a > 0.0:
-					im.set_pixel(x, y, Color("4a3040"))
-					break
+			var c := ("6f9cc0" if y < 36 else "4d759c") if blue else ("f1dfb0" if y < 36 else "c2a673")
+			rect(im, x, y, 1, 1, c)
 
-static func get_tex(kind: String, dir := 0, frame := 0) -> ImageTexture:
-	var key := "%s%d%d" % [kind, dir, frame]
-	if cache.has(key):
-		return cache[key]
-	var s: Vector2i = {"tree": Vector2i(112, 144), "pine": Vector2i(96, 144), "house": Vector2i(192, 176),
-		"rock": Vector2i(56, 40), "grass": Vector2i(32, 24), "flower": Vector2i(24, 28),
-		"sign": Vector2i(48, 56), "hero": Vector2i(48, 72)}[kind]
-	var im := Image.create_empty(s.x, s.y, false, Image.FORMAT_RGBA8)
+static func well(im: Image) -> void:
+	for x in [10, 56]:
+		slab(im, x, 22, 6, 50, WOOD)
+	slab(im, 14, 36, 44, 5, WOOD)
+	rect(im, 35, 40, 2, 16, "d8c69a")
+	slab(im, 30, 54, 12, 11, WOOD)
+	oval(im, 36, 66, 31, 10, STONE)
+	oval(im, 36, 66, 22, 6, ["", "1f3040", "2f5068", "4a7890"])
+	bricks(im, 6, 69, 60, 18, STONE)
+	oval(im, 36, 86, 30, 5, STONE)
+	roof_cap(im, 36, 2, 30, 35, TILE)
+	rect(im, 2, 29, 68, 3, TILE[0])
+
+# Satu pancang pagar dengan ujung runcing.
+static func stake(im: Image, x: int, top: int, bottom: int) -> void:
+	slab(im, x, top + 5, 9, bottom - top - 5, WOOD)
+	for i in 5:
+		rect(im, x + 4 - i, top + i, i * 2 + 1, 1, WOOD[3] if i < 3 else WOOD[2])
+
+static func prop(im: Image, kind: String) -> void:
 	match kind:
-		"tree":
-			box(im, 48, 88, 16, 54, "8a5a3b")
-			ell(im, 56, 66, 50, 40, "3f8f4f")
-			ell(im, 38, 48, 32, 30, "58ad55")
-			ell(im, 72, 40, 34, 32, "68bd5a")
-			ell(im, 54, 30, 26, 24, "86d063")
-			for p: Vector2i in [Vector2i(30, 62), Vector2i(76, 55), Vector2i(58, 80)]:
-				ell(im, p.x, p.y, 5, 5, "ff8a65")
-		"pine":
-			box(im, 41, 112, 14, 30, "7a5038")
-			for i in 3:
-				tri(im, 48, 4 + i * 30, 62 + i * 30, 28 + i * 9, "2f7566")
-				tri(im, 48, 4 + i * 30, 22 + i * 30, 10 + i * 3, "eef8ff")
-		"house":
-			box(im, 30, 88, 132, 86, "ffe0ac")
-			box(im, 132, 26, 18, 44, "a8665a")
-			tri(im, 96, 6, 100, 92, "dd6454")
-			box(im, 6, 98, 181, 8, "b84a48")
-			box(im, 80, 126, 32, 48, "9a6240")
-			ell(im, 105, 150, 3, 3, "ffd45c")
-			for x in [40, 124]:
-				box(im, x, 122, 28, 26, "8fd8e8")
-				box(im, x + 13, 122, 3, 26, "9a6240")
-				box(im, x - 3, 148, 34, 6, "ef7f9b")
-		"rock":
-			ell(im, 28, 26, 26, 13, "8f8fa3")
-			ell(im, 24, 20, 17, 14, "aeadbf")
-			ell(im, 20, 15, 8, 5, "d0cfdc")
-		"grass":
-			for i in 5:
-				tri(im, 5 + i * 5, 3 + (i % 2) * 6, 23, 3, "5da848")
-		"flower":
-			box(im, 11, 12, 3, 15, "4d9440")
-			for o: Vector2i in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -5), Vector2i(0, 5)]:
-				ell(im, 12 + o.x, 10 + o.y, 4, 4, "ff9ec4")
-			ell(im, 12, 10, 3, 3, "ffe066")
+		"fence_h":
+			slab(im, 0, 22, 48, 5, WOOD)
+			slab(im, 0, 35, 48, 5, WOOD)
+			for i in 4:
+				stake(im, 1 + i * 12, 8 + (i % 2) * 2, 47)
+		"fence_v":
+			stake(im, 3, 2, 43) # satu pancang; dipasang rapat oleh world.gd
+		"crate":
+			slab(im, 3, 6, 38, 12, WOOD)
+			slab(im, 3, 17, 38, 29, WOOD)
+			for i in 23:
+				rect(im, 7 + i * 30 / 23, 21 + i, 4, 2, WOOD[3])
+			for x in [3, 36]:
+				slab(im, x, 17, 5, 29, WOOD)
+		"barrel":
+			for y in range(8, 46):
+				var half := 13 + int(4 * sin((y - 8) * PI / 38.0))
+				rect(im, 18 - half, y, half * 2, 1, WOOD[2])
+				rect(im, 18 - half, y, 7, 1, WOOD[3])
+				rect(im, 18 + half - 7, y, 7, 1, WOOD[1])
+				if y in [14, 15, 16, 37, 38, 39]:
+					rect(im, 18 - half, y, half * 2, 1, "4a4844")
+			for x in [11, 18, 25]:
+				rect(im, x, 10, 1, 35, WOOD[1])
+			oval(im, 18, 9, 13, 5, WOOD)
+		"hay":
+			oval(im, 30, 30, 27, 16, STRAW)
+			oval(im, 28, 20, 19, 13, STRAW)
+			for i in 70:
+				rect(im, 9 + posmod(hash(i), 40), 12 + posmod(hash(i * 17), 30), 1, 5, STRAW[1] if i % 2 else STRAW[4])
+		"woodpile":
+			for row in 3:
+				for i in 4 - row:
+					var x := 11 + i * 15 + row * 8
+					var y := 35 - row * 12
+					oval(im, x, y, 8, 7, WOOD)
+					oval(im, x, y, 5, 4, ["", "bd8a4c", "dcae6a", "f1dfb0"])
+					rect(im, x - 1, y - 1, 2, 2, WOOD[2])
+		"chest":
+			oval(im, 24, 18, 21, 12, WOOD)
+			slab(im, 3, 18, 42, 24, WOOD)
+			rect(im, 3, 20, 42, 3, "3a3430")
+			for x in [8, 36]:
+				slab(im, x, 8, 5, 34, STONE)
+			slab(im, 20, 19, 9, 10, STRAW)
+		"lamp":
+			slab(im, 11, 24, 6, 76, WOOD)
+			slab(im, 7, 96, 14, 7, STONE)
+			rect(im, 5, 6, 18, 22, "3a3430")
+			rect(im, 8, 10, 12, 15, "f7b83c")
+			rect(im, 10, 12, 5, 9, "fff0a8")
+			rect(im, 13, 10, 2, 15, "3a3430")
+			roof_cap(im, 14, 0, 8, 13, TILE)
+		"banner":
+			slab(im, 5, 6, 5, 96, WOOD)
+			slab(im, 2, 12, 40, 4, WOOD)
+			for x in range(12, 40):
+				var end := 66 - (9 - absi(x - 26) * 9 / 14)
+				rect(im, x, 16, 1, end - 16, "cf4a38" if x < 20 else ("a93e32" if x < 33 else "7d2c28"))
+			oval(im, 26, 36, 7, 7, STRAW)
+			oval(im, 7, 6, 5, 5, STRAW)
 		"sign":
-			box(im, 21, 24, 7, 30, "8a5a3b")
-			box(im, 5, 6, 39, 22, "d79c62")
-			tri(im, 24, 10, 24, 9, "ffe6a8")
-		"hero":
-			var step: int = [0, 4, 0, -4][frame]
-			var bob: int = absi(step) / 4
-			box(im, 15, 55, 7, 14 + mini(step, 0), "5a4a78")
-			box(im, 27, 55, 7, 14 - maxi(step, 0), "5a4a78")
-			ell(im, 24, 48 - bob, 13, 14, "e9784f")
-			ell(im, 11, 48 + step / 2, 4, 8, "ffcfa0")
-			ell(im, 37, 48 - step / 2, 4, 8, "ffcfa0")
-			# dir: 0 bawah, 1 serong bawah, 2 samping, 3 serong atas, 4 atas (sisi kiri = cermin)
-			ell(im, 24, 24 - bob, 16, 16, "ffcfa0")
-			ell(im, [24, 21, 19, 24, 24][dir], 18 - bob, 17, 12, "7a4332")
-			if dir == 3:
-				ell(im, 21, 24 - bob, 14, 15, "7a4332")
-			elif dir == 4:
-				ell(im, 24, 24 - bob, 16, 15, "7a4332")
-			var eyes: Array = [[17, 31], [23, 35], [29, 37], [37], []][dir]
-			for x: int in eyes:
-				ell(im, x, 28 - bob, 2, 3, "3a2430")
-			ell(im, 24, 11 - bob, 20, 5, "f4c95d")
-			ell(im, 24, 7 - bob, 11, 6, "f4c95d")
-	outline(im)
-	cache[key] = ImageTexture.create_from_image(im)
-	return cache[key]
+			slab(im, 21, 24, 7, 30, WOOD)
+			slab(im, 4, 6, 40, 23, WOOD)
+			for y in [12, 20]:
+				rect(im, 10, y, 28, 2, WOOD[1])
+		"rock":
+			oval(im, 28, 26, 26, 12, STONE)
+			oval(im, 24, 19, 17, 14, STONE)
+			oval(im, 19, 13, 8, 5, ["", "a39a86", "c4bba2", "ddd5bc"])
+		"flower":
+			rect(im, 11, 12, 2, 15, "416a30")
+			for o: Vector2i in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -5), Vector2i(0, 5)]:
+				oval(im, 12 + o.x, 11 + o.y, 4, 4, ["", "953a26", "d8483c", "ee7a5c"])
+			oval(im, 12, 11, 3, 3, STRAW)
+
+static func get_tex(kind: String, v := 0) -> ImageTexture:
+	if kind in ["tree", "pine", "bush", "boxbush"]:
+		return Nature.get_tex(kind, v)
+	if cache.has(kind):
+		return cache[kind]
+	var s: Vector2i = KINDS[kind][0]
+	var im := Image.create_empty(s.x, s.y, false, Image.FORMAT_RGBA8)
+	if kind.begins_with("house_"):
+		house(im, kind.trim_prefix("house_"))
+	elif kind == "windmill":
+		windmill(im)
+	elif kind == "stall":
+		stall(im)
+	elif kind == "well":
+		well(im)
+	else:
+		prop(im, kind)
+	Character.outline(im)
+	cache[kind] = ImageTexture.create_from_image(im)
+	return cache[kind]

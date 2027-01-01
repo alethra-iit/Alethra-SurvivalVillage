@@ -34,3 +34,25 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Berikan ZIP lengkap yang bisa di-build jadi APK (GitHub Actions, terbit di Releases).
 - Kirim screenshot hasil uji.
 - Perbarui KETENTUAN.md jika ada keputusan baru.
+
+## Keputusan Tahap 2 (ground, jalan, pohon, semak)
+- Aset alam dibuat lewat kode di scripts/nature.gd; ground dan jalan digambar scripts/ground.gdshader. Kerapatan 48 piksel = 1 unit, sama dengan sprite lain.
+- Warna ground per map ada di scripts/maps.gd (grass, road).
+- Semak ada dua: liar ("bush") dan dalam kotak kayu ("boxes"). Keduanya punya collision.
+- Objek baru memakai acak terpisah agar posisi pohon/batu lama tidak bergeser.
+- Desa Utama (area membangun) datar penuh: "amp": 0.0 di scripts/maps.gd. Map lain tetap berbukit.
+
+## Keputusan Tahap 3 (bangunan, pagar, properti, karakter)
+- Bangunan/pagar/properti digambar di scripts/art.gd; ukuran, collision, dan bayangan tiap jenis ada di Art.KINDS.
+- Tata letak diatur di scripts/maps.gd ("fixed" dan "fences").
+- Karakter di scripts/character.gd: 8 arah digambar sendiri (tanpa cermin), idle 4 frame, jalan 6 frame. Pakai ulang untuk NPC.
+- Benda baru tidak boleh menggeser posisi acak lama; posisi save yang tertimpa digeser ke titik kosong terdekat.
+- Proporsi karakter: lebih mendekati manusia (kepala sekitar sepertiga tinggi, kaki panjang), menggantikan "kepala agak besar".
+
+## Keputusan Tahap 4 (collision, kontrol, performa)
+- Tepi selatan collision maksimal 0,08 unit di depan garis kaki sprite (FRONT di scripts/world.gd). Petak penyebaran acak ("reserved") sengaja terpisah agar tata letak lama tidak bergeser.
+- Pemain meluncur sepanjang penghalang dan garis pantai dengan move_and_collide (scripts/player.gd), bukan move_and_slide.
+- Benda diam baru harus lewat scripts/decor.gd (MultiMesh per tekstur, bayangan digabung). Sprite3D hanya untuk yang bergerak atau beranimasi.
+- Tombol layar memakai scripts/touch_button.gd agar bisa ditekan saat joystick dipegang.
+- Zoom lima langkah (0,7 - 1,4 dari ukuran dasar), disimpan di save dengan kunci "zoom"; save lama tetap terbaca.
+- Joystick: zona mati 0,14 dan pangkal mengikuti jempol.

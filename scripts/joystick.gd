@@ -1,32 +1,50 @@
 class_name Joystick
 extends Control
 const R := 90.0
+const DEAD := 0.14 # zona mati: getaran jempol tidak menggerakkan karakter
 var value := Vector2.ZERO
 var finger := -1
 var origin := Vector2.ZERO
+var knob := Vector2.ZERO # posisi tombol relatif terhadap pangkal, -1..1
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
+		# Indeks sama ditekan lagi = kejadian lepas sebelumnya hilang; lepaskan dulu.
+		if e.pressed and e.index == finger:
+			reset()
 		if e.pressed and finger == -1 and e.position.x < size.x * 0.5:
 			finger = e.index
 			origin = e.position
+			knob = Vector2.ZERO
+			value = Vector2.ZERO
+			queue_redraw()
 		elif not e.pressed and e.index == finger:
 			reset()
-		queue_redraw()
 	elif e is InputEventScreenDrag and e.index == finger:
-		value = ((e.position - origin) / R).limit_length()
-		queue_redraw()
+		drag(e.position)
+
+func drag(at: Vector2) -> void:
+	var d: Vector2 = at - origin
+	# Pangkal mengikuti jempol, jadi balik arah tidak perlu menggeser jauh.
+	if d.length() > R:
+		origin = at - d.limit_length(R)
+		d = at - origin
+	knob = d / R
+	var len := knob.length()
+	value = Vector2.ZERO if len <= DEAD else knob / len * minf(1.0, (len - DEAD) / (1.0 - DEAD))
+	queue_redraw()
 
 func reset() -> void:
 	finger = -1
 	value = Vector2.ZERO
+	knob = Vector2.ZERO
 	queue_redraw()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		reset()
 
 func _draw() -> void:
 	var c := origin if finger != -1 else Vector2(170, size.y - 170)
 	draw_circle(c, R, Color(1, 1, 1, 0.18))
-	draw_circle(c + value * R, 38, Color(1, 0.93, 0.75, 0.75))
+	draw_circle(c + knob * R, 38, Color(1, 0.93, 0.75, 0.75))
