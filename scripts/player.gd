@@ -9,6 +9,10 @@ var shade: MeshInstance3D
 var dir := 0
 var t := 0.0
 var walking := false
+var holding := true # membawa kapak
+var chop_t := -1.0 # < 0 = tidak sedang menebang
+var chop_impact: Callable
+const CHOP_TIME: Array[float] = [0.07, 0.09, 0.13, 0.05, 0.16]
 
 func setup(ter: Terrain, at: Vector2) -> void:
 	terrain = ter
@@ -69,7 +73,39 @@ func shore(motion: Vector3) -> Vector3:
 				return m
 	return Vector3.ZERO
 
+# Menghadap sasaran lalu menyentak ke arahnya.
+func swing(to: Vector2) -> void:
+	dir = Character.sector(to)
+	var step := Vector3(to.x, 0, to.y).normalized() * 0.22
+	var tw := sprite.create_tween()
+	tw.tween_property(sprite, "position", step, 0.08)
+	tw.tween_property(sprite, "position", Vector3.ZERO, 0.15)
+
+# impact dipanggil tepat saat frame mata kapak mengenai sasaran.
+func chop(to: Vector2, impact: Callable) -> void:
+	dir = Character.sector(to)
+	chop_t = 0.0
+	chop_impact = impact
+
+func show_frame(tex: Texture2D) -> void:
+	for s: Sprite3D in [sprite, ghost]:
+		s.texture = tex
+		s.offset = Vector2(0, tex.get_height() / 2.0 - 1.0)
+
 func _physics_process(delta: float) -> void:
+	if chop_t >= 0.0: # kaki diam selama menebang
+		chop_t += delta
+		var end := 0.0
+		for i in Character.CHOP_FRAMES:
+			end += CHOP_TIME[i]
+			if chop_t < end:
+				show_frame(Character.get_tex(dir, i, false, "chop"))
+				if i == 4 and chop_impact.is_valid():
+					chop_impact.call()
+					chop_impact = Callable()
+				return
+		chop_t = -1.0
+		walking = false
 	var v := input.limit_length()
 	var before := position
 	if v != Vector2.ZERO:
@@ -91,5 +127,4 @@ func _physics_process(delta: float) -> void:
 		t = 0.0
 	t += delta * (2.4 + 2.2 * moved if walking else 3.0)
 	var count := Character.WALK_FRAMES if walking else Character.IDLE_FRAMES
-	sprite.texture = Character.get_tex(dir, int(t) % count, walking)
-	ghost.texture = sprite.texture
+	show_frame(Character.get_tex(dir, int(t) % count, walking, "carry" if holding else ""))

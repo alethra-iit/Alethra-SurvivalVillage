@@ -28,6 +28,10 @@ const KINDS := {
 	"sign": [Vector2i(48, 56), Vector3(0.35, 0.3, 0.0), 0.35],
 	"rock": [Vector2i(56, 40), Vector3(1.0, 0.6, 0.0), 0.6],
 	"flower": [Vector2i(24, 28), Vector3.ZERO, 0.0],
+	"stump": [Vector2i(32, 24), Vector3.ZERO, 0.0],
+	"rubble": [Vector2i(44, 18), Vector3.ZERO, 0.0],
+	"kayu": [Vector2i(32, 22), Vector3.ZERO, 0.0],
+	"batu": [Vector2i(28, 22), Vector3.ZERO, 0.0],
 }
 
 static func rect(im: Image, x: int, y: int, w: int, h: int, c: String) -> void:
@@ -290,6 +294,21 @@ static func prop(im: Image, kind: String) -> void:
 			oval(im, 28, 26, 26, 12, STONE)
 			oval(im, 24, 19, 17, 14, STONE)
 			oval(im, 19, 13, 8, 5, ["", "a39a86", "c4bba2", "ddd5bc"])
+		"stump":
+			slab(im, 8, 8, 17, 14, WOOD)
+			rect(im, 5, 19, 23, 3, WOOD[1])
+			oval(im, 16, 8, 8, 5, ["", "bd8a4c", "dcae6a", "f1dfb0"])
+			rect(im, 15, 7, 3, 2, WOOD[2])
+		"rubble":
+			for s: Vector3i in [Vector3i(9, 11, 6), Vector3i(22, 13, 4), Vector3i(33, 10, 7)]:
+				oval(im, s.x, s.y, s.z, s.z * 0.7, STONE)
+		"kayu":
+			slab(im, 3, 6, 22, 12, WOOD)
+			oval(im, 24, 12, 5, 6, ["", "bd8a4c", "dcae6a", "f1dfb0"])
+			rect(im, 23, 11, 2, 2, WOOD[2])
+		"batu":
+			oval(im, 14, 13, 11, 7, STONE)
+			oval(im, 11, 9, 6, 5, STONE)
 		"flower":
 			rect(im, 11, 12, 2, 15, "416a30")
 			for o: Vector2i in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -5), Vector2i(0, 5)]:

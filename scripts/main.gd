@@ -9,6 +9,9 @@ var cam_button := TouchButton.new()
 var zoom_in := TouchButton.new()
 var zoom_out := TouchButton.new()
 var fps := Label.new()
+var act := TouchButton.new()
+var bag := Label.new()
+var cooldown := 0.0
 var fps_timer := 0.0
 var env := Environment.new()
 const FOV := 40.0
@@ -65,6 +68,19 @@ func _ready() -> void:
 		b.offset_bottom = z[3] + 88
 		b.pressed.connect(change_zoom.bind(z[2]))
 	change_zoom(0)
+	# Tombol Aksi di sebelah kiri zoom; tahan untuk memukul berulang.
+	ui.add_child(act)
+	act.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	act.offset_left = -312
+	act.offset_right = -144
+	act.offset_top = -192
+	act.offset_bottom = -24
+	act.add_theme_font_size_override("font_size", 34)
+	ui.add_child(bag)
+	bag.position = Vector2(24, 56)
+	bag.add_theme_font_size_override("font_size", 28)
+	bag.add_theme_constant_override("outline_size", 8)
+	bag.add_theme_color_override("font_outline_color", Color("4a3040"))
 	ui.add_child(fps)
 	fps.position = Vector2(24, 20)
 	fps.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -168,6 +184,7 @@ func _process(delta: float) -> void:
 		return
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	player.input = stick.value if stick.value != Vector2.ZERO else keys
+	gathering(delta)
 	var p := Vector2(player.position.x, player.position.z)
 	State.pos = p
 	save_timer += delta
@@ -179,6 +196,30 @@ func _process(delta: float) -> void:
 		if p.dot(out) > 18.5 and absf(p.cross(out)) < 2.0:
 			travel(target)
 			return
+
+func gathering(delta: float) -> void:
+	var g := world.gather
+	g.update(delta, player.position)
+	bag.text = "Kayu %d   Batu %d" % [State.items.get("kayu", 0), State.items.get("batu", 0)]
+	var o := g.target(player.position)
+	act.text = "Aksi" if o.is_empty() else Gather.RULES[o.kind].verb
+	act.self_modulate.a = 0.55 if o.is_empty() else 1.0
+	cooldown -= delta
+	var held := act.finger != -1 or Input.is_action_pressed("ui_accept")
+	if held and cooldown <= 0.0 and not o.is_empty():
+		cooldown = 0.45
+		var to: Vector3 = o.at - player.position
+		var aim := Vector2(to.x, to.z)
+		if Gather.RULES[o.kind].has("axe"):
+			cooldown = 0.55
+			player.chop(aim, func():
+				if not o.gone:
+					g.hit(o, player.position))
+		else:
+			player.swing(aim)
+			g.hit(o)
+	# Saat sasarannya batu, kapak disimpan dulu.
+	player.holding = o.is_empty() or Gather.RULES[o.kind].has("axe")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:

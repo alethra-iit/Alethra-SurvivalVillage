@@ -3,15 +3,23 @@ class_name Character
 # Arah: 0 bawah, 1 kanan-bawah, 2 kanan, 3 kanan-atas, 4 atas, 5 kiri-atas, 6 kiri, 7 kiri-bawah.
 const IDLE_FRAMES := 4
 const WALK_FRAMES := 6
+const CHOP_FRAMES := 5
+# Koordinat karakter: Vector3(depan, kanan karakter, tinggi) dalam piksel.
+# Per frame tebasan: posisi tangan kanan dan arah gagang. Urutan: siap, angkat, puncak, ayun, kena.
+const CHOP_HAND := [Vector3(8, 4, 24), Vector3(2, 8, 32), Vector3(-2, 8, 40), Vector3(10, 5, 30), Vector3(12, 0, 21)]
+const CHOP_AIM := [Vector3(0.5, 0.2, 0.84), Vector3(-0.3, 0.3, 0.9), Vector3(-0.8, 0.3, 0.5), Vector3(0.75, 0.15, 0.65), Vector3(0.95, -0.25, -0.15)]
+const CARRY_HAND := Vector3(5, 10, 24)
+const CARRY_AIM := Vector3(-0.5, 0.42, 0.76) # bersandar ke belakang-luar bahu kanan
 static var cache := {}
 
 static func sector(v: Vector2) -> int:
 	return posmod(roundi(atan2(v.x, v.y) / (PI / 4.0)), 8)
 
-static func get_tex(dir: int, frame: int, walking: bool) -> ImageTexture:
-	var key := "%d_%d_%s" % [dir, frame, walking]
+# tool: "" (tangan kosong), "carry" (membawa kapak), atau "chop" (menebang).
+static func get_tex(dir: int, frame: int, walking: bool, tool := "") -> ImageTexture:
+	var key := "%d_%d_%s_%s" % [dir, frame, walking, tool]
 	if not cache.has(key):
-		cache[key] = ImageTexture.create_from_image(draw(dir, frame, walking))
+		cache[key] = ImageTexture.create_from_image(draw(dir, frame, walking, tool))
 	return cache[key]
 
 static func prewarm() -> void:
@@ -20,40 +28,74 @@ static func prewarm() -> void:
 			get_tex(d, i, false)
 		for i in WALK_FRAMES:
 			get_tex(d, i, true)
+		for i in IDLE_FRAMES:
+			get_tex(d, i, false, "carry")
+		for i in WALK_FRAMES:
+			get_tex(d, i, true, "carry")
+		for i in CHOP_FRAMES:
+			get_tex(d, i, false, "chop")
 
-static func draw(dir: int, frame: int, walking: bool) -> Image:
-	var im := Image.create_empty(48, 72, false, Image.FORMAT_RGBA8)
+static func draw(dir: int, frame: int, walking: bool, tool := "") -> Image:
+	# Kanvas dengan kapak diperlebar ke samping dan atas; garis kaki tetap sama.
+	var pad := Vector2i(16, 16) if tool != "" else Vector2i.ZERO
+	var im := Image.create_empty(48 + pad.x * 2, 72 + pad.y, false, Image.FORMAT_RGBA8)
+	var o := Vector2(pad)
 	var a := dir * PI / 4.0
 	var f := Vector2(sin(a), cos(a)) # x = kanan layar, y = mendekati kamera
 	var side := Vector2(f.y, -f.x)
 	var phase := TAU * frame / WALK_FRAMES
 	var swing := sin(phase) if walking else 0.0
-	var bob := int(round(absf(cos(phase)) * 2.0)) if walking else (1 if frame == 1 or frame == 2 else 0)
+	var bob := int(round(absf(cos(phase)) * 2.0)) if walking else (1 if tool != "chop" and (frame == 1 or frame == 2) else 0)
 	var y := -bob if walking else bob # idle: napas turun
 	var parts: Array = [] # [kedalaman, jenis, posisi]
 	for s: float in [-1.0, 1.0]:
 		var step := swing * s
 		var foot := side * s * 4.5 + f * step * 7.0
 		var lift := maxf(0.0, cos(phase) * s) * 4.0 if walking else 0.0
-		parts.append([foot.y * 0.1, "leg", Vector2(24 + foot.x, 66 + foot.y * 0.35 - lift)])
+		parts.append([foot.y * 0.1, "leg", o + Vector2(24 + foot.x, 66 + foot.y * 0.35 - lift)])
 		var hand := side * s * 11.0 - f * step * 6.0
-		parts.append([side.y * s * 6.0 - f.y * step + 0.5, "arm", Vector2(24 + hand.x, 47 + hand.y * 0.4 + y)])
-	parts.append([0.0, "body", Vector2(24, 40 + y)])
-	parts.append([-f.y * 4.0, "bag", Vector2(24 - f.x * 8.0, 38 + y - f.y * 2.0)])
+		if tool == "" or (tool == "carry" and s > 0.0):
+			parts.append([side.y * s * 6.0 - f.y * step + 0.5, "arm", o + Vector2(24 + hand.x, 47 + hand.y * 0.4 + y), s])
+	parts.append([0.0, "body", o + Vector2(24, 40 + y)])
+	parts.append([-f.y * 4.0, "bag", o + Vector2(24 - f.x * 8.0, 38 + y - f.y * 2.0)])
+	var axe_front: Array = []
+	if tool != "":
+		var hand: Vector3 = CARRY_HAND if tool == "carry" else CHOP_HAND[frame]
+		var u: Vector3 = (CARRY_AIM if tool == "carry" else CHOP_AIM[frame]).normalized()
+		# Mata kapak tegak lurus gagang, menghadap arah tebasan.
+		var b := Vector3(maxf(u.z, 0.25), 0, -u.x) # mata selalu ke depan, ikut arah tebasan
+		b = (b - u * b.dot(u)).normalized()
+		var base := o + Vector2(24, 66 + y)
+		var held := [hand, u, b, f, base]
+		var hands: Array = [[hand, -1.0]]
+		if tool == "chop":
+			hands.append([hand + u * 5.0, 1.0])
+		for g: Array in hands:
+			var at: Vector3 = g[0]
+			parts.append([ground(f, at).y * 0.5, "arm", project(base, f, at), g[1]])
+		var depth := ground(f, hand + u * 15.0).y
+		if depth > 1.0:
+			axe_front = held
+		else:
+			parts.append([minf(depth, 0.0) * 0.5 - 0.1, "axe", Vector2.ZERO, held])
 	parts.sort_custom(func(p, q): return p[0] < q[0])
 	for p: Array in parts:
 		var at: Vector2 = p[2]
 		match p[1]:
 			"leg":
-				var hip := Vector2(24 + (at.x - 24) * 0.7, 48 + y)
+				var hip := o + Vector2(24 + (at.x - o.x - 24) * 0.7, 48 + y)
 				for i in 15:
 					blob(im, hip.lerp(at, i / 14.0), 3.2, 3.2, ["2f3f5e", "425a80", "5674a0"])
 				blob(im, at + Vector2(f.x * 2.0, 1.5 + f.y), 4.2, 3.0, ["3a2418", "5c3a24", "84562f"])
 			"arm":
-				var shoulder := Vector2(24 + (at.x - 24) * 0.7, 33 + y)
+				var shoulder := o + Vector2(24 + (at.x - o.x - 24) * 0.7, 33 + y)
+				if tool != "" and (tool == "chop" or p[3] < 0.0):
+					shoulder = o + Vector2(24 + side.x * p[3] * 7.5, 33 + y + side.y * p[3] * 2.0)
 				for i in 12:
 					blob(im, shoulder.lerp(at, i / 12.0), 2.8, 2.8, ["7d2c28", "a93e32", "cf5a42"])
-				hand_shape(im, at, f)
+				hand_shape(im, at, f, 1 if at.x - o.x < 24 else -1)
+			"axe":
+				axe(im, p[3])
 			"body":
 				blob(im, at, 8.5, 10.5, ["7d2c28", "a93e32", "cf5a42"])
 				for x in range(-7, 8):
@@ -64,15 +106,52 @@ static func draw(dir: int, frame: int, walking: bool) -> Image:
 			"bag":
 				blob(im, at, 6.0, 7.5, ["4b3021", "7a4c2a", "a26c3a"])
 				blob(im, at + Vector2(0, -3), 5.0, 3.0, ["5c3a24", "8d5f36", "bd8a4c"])
-	head(im, a, Vector2(24, 21 + y), not walking and frame == 3)
+	head(im, a, o + Vector2(24, 21 + y), not walking and frame == 3 and tool != "chop")
+	if not axe_front.is_empty():
+		axe(im, axe_front)
+		var grip := project(axe_front[4], f, axe_front[0])
+		hand_shape(im, grip, f, 1 if grip.x - o.x < 24 else -1)
+		if tool == "chop":
+			hand_shape(im, project(axe_front[4], f, axe_front[0] + axe_front[1] * 5.0), f, 1)
 	outline(im)
 	return im
 
 # Telapak memanjang: pergelangan, ibu jari di sisi dalam, ujung jari mengecil.
-static func hand_shape(im: Image, at: Vector2, f: Vector2) -> void:
+# Posisi di lantai (x layar, y mendekati kamera). Kanan karakter = (-f.y, f.x).
+static func ground(f: Vector2, p: Vector3) -> Vector2:
+	return f * p.x + Vector2(-f.y, f.x) * p.y
+
+# Satu proyeksi untuk semua arah: pemendekan gagang dan mata muncul sendiri.
+static func project(base: Vector2, f: Vector2, p: Vector3) -> Vector2:
+	var g := ground(f, p)
+	return base + Vector2(g.x, g.y * 0.5 - p.z)
+
+static func axe(im: Image, held: Array) -> void:
+	var hand: Vector3 = held[0]
+	var u: Vector3 = held[1]
+	var b: Vector3 = held[2]
+	var f: Vector2 = held[3]
+	var base: Vector2 = held[4]
+	for i in range(-5, 19):
+		blob(im, project(base, f, hand + u * i), 1.6, 1.6, ["5c3a24", "8d5f36", "bd8a4c"])
+	for i in range(0, 15):
+		var k := i * 0.5
+		var half := 1.5 + k * k / 12.0
+		for j in range(-11, 12):
+			var t := j * 0.5
+			if absf(t) > half:
+				continue
+			var c := "ddd5bc" if k > 5.0 else ("a39a86" if t > -1.0 else "7d7566")
+			# Tebal searah samping: dari depan/belakang tidak jadi garis tipis.
+			var thick := 2.2 * (1.0 - k / 9.0)
+			for w: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+				var p := project(base, f, hand + u * (15.0 + t) + b * k + u.cross(b) * w * thick)
+				put(im, int(round(p.x)), int(round(p.y)), c)
+				put(im, int(round(p.x)), int(round(p.y)) + 1, c)
+
+static func hand_shape(im: Image, at: Vector2, f: Vector2, inward: int) -> void:
 	var x := int(round(at.x))
 	var y := int(round(at.y)) - 1
-	var inward := 1 if x < 24 else -1
 	if absf(f.y) < 0.1: # tampak samping: ibu jari menghadap depan
 		inward = int(signf(f.x))
 	var rows := [[-1, 1], [-2, 1], [-2, 1], [-2, 1], [-1, 1], [-1, 0]]

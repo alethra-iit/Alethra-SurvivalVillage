@@ -9,8 +9,13 @@ var reserved: Array[Rect2] = []
 var decor := Decor.new()
 # Tepi selatan collision sedikit di depan garis kaki sprite.
 const FRONT := 0.08
+var id := ""
+var gather := Gather.new()
 
-func build(id: String) -> void:
+func build(map_id: String) -> void:
+	id = map_id
+	gather.world = self
+	add_child(gather)
 	data = Maps.DATA[id].duplicate()
 	data.exits = Maps.exits(id)
 	add_child(terrain)
@@ -44,7 +49,7 @@ func build(id: String) -> void:
 			if solid:
 				used.append(p)
 			if not covered(built, p, 0.5):
-				spawn(kind, p.x, p.y)
+				spawn(kind, p.x, p.y, solid)
 			left -= 1
 	# Semak memakai acak terpisah, jadi posisi pohon dan batu lama tidak bergeser.
 	for f in data.get("boxes", []):
@@ -84,6 +89,7 @@ func build(id: String) -> void:
 		label.position.y = 2.2
 		s.add_child(label)
 	decor.commit()
+	gather.restore()
 
 func near_path(p: Vector2) -> bool:
 	for o: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
@@ -106,7 +112,7 @@ func free_spot(p: Vector2) -> Vector2:
 	return p
 
 # Mengembalikan node hanya untuk benda padat; gambar dan bayangan masuk ke decor.
-func spawn(kind: String, x: float, z: float) -> Node3D:
+func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 	var at := Vector3(x, terrain.height(x, z), z)
 	# Variasi dipilih dari posisi, bukan dari acak penempatan.
 	var v := 0
@@ -115,11 +121,12 @@ func spawn(kind: String, x: float, z: float) -> Node3D:
 	elif kind == "pine":
 		v = 1 if data.name in ["Tanjakan Gunung", "Pegunungan Salju"] else 0
 	var tex: Texture2D = Nature.tuft(Color(data.grass)) if kind == "grass" else Art.get_tex(kind, v)
-	decor.sprite(tex, at)
+	var index := decor.sprite(tex, at)
+	var shade := -1
 	var info: Array = Art.KINDS.get(kind, [])
 	var r: float = info[2] if info else {"tree": 1.1, "pine": 0.9, "bush": 0.5, "boxbush": 0.65}.get(kind, 0.0)
 	if r > 0.0:
-		decor.shadow(r, terrain, at)
+		shade = decor.shadow(r, terrain, at)
 	# size: lebar, dalam, geser z
 	var size := Vector3.ZERO
 	if info:
@@ -149,4 +156,6 @@ func spawn(kind: String, x: float, z: float) -> Node3D:
 	body.position = at
 	body.add_child(cs)
 	add_child(body)
+	if harvest:
+		gather.add(kind, at, tex, index, shade, body)
 	return body

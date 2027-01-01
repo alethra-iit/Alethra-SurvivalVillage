@@ -8,10 +8,10 @@
 Isi dulu secret KEYSTORE_BASE64 dan KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions). Pakai kunci yang sama selamanya agar APK bisa di-update. Jangan commit kunci ke repositori.
 
 ## Kontrol
-Sentuh dan geser di separuh kiri layar (di PC: tombol panah). Tombol + dan − di kanan bawah untuk zoom. FPS tampil di kiri atas. Ikuti jalan tanah untuk pindah map.
+Sentuh dan geser di separuh kiri layar (di PC: tombol panah). Dekati pohon atau batu, lalu tekan atau tahan tombol Aksi (PC: Enter/Spasi); item diambil dengan mendekatinya. Tombol + dan − di kanan bawah untuk zoom. FPS tampil di kiri atas. Ikuti jalan tanah untuk pindah map.
 
 ## Struktur (scripts/)
-terrain, billboard (sprite + bayangan), world (objek + collision), decor (gambar berkelompok + sprite_batch.gdshader), player, character (animasi 8 arah), joystick, touch_button, maps (data, tata letak pagar/properti), state (save), art (bangunan, pagar, properti), nature (pohon, semak, tekstur ground), main, ground.gdshader.
+terrain, billboard (sprite + bayangan), world (objek + collision), decor (gambar berkelompok + sprite_batch.gdshader), player, character (animasi 8 arah), joystick, touch_button, gather (tebang, item jatuh, muncul lagi), maps (data, tata letak pagar/properti), state (save), art (bangunan, pagar, properti), nature (pohon, semak, tekstur ground), main, ground.gdshader.
 
 ## Belum dibuat (tahap berikutnya)
-Gathering, inventory, bangun desa, farming, RPG, NPC, monster.
+Layar inventory, bangun desa, farming, RPG, NPC, monster.
