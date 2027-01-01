@@ -9,11 +9,16 @@ const Solid = preload("res://scripts/world/solid.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
 const BuildingSystem = preload("res://scripts/building_system.gd")
 const CELL := Vector2(100, 116)
+const COLS := 8
+const VIEW_H := 300.0  # dua baris lebih sedikit: baris berikutnya mengintip
 
 var main
 var cells := {}  # id -> Button
 var opened := 0
 var armed := false
+var grids := []  # [bangunan, hiasan]
+var tabs := []
+var scroll: ScrollContainer
 
 func _ready():
 	opened = Time.get_ticks_msec()
@@ -32,16 +37,41 @@ func _ready():
 	var x := W.button("X", cancel)
 	x.custom_minimum_size = Vector2(52, 40)
 	head.add_child(x)
-	var grid := GridContainer.new()
-	grid.columns = ceili(Game.buildings.size() / 2.0)
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
-	v.add_child(grid)
-	for id in Game.buildings:
-		var b := cell(id)
-		cells[id] = b
-		grid.add_child(b)
+	var bar := HBoxContainer.new()
+	v.add_child(bar)
+	# Geser ke atas/bawah (jari, roda tetikus, atau bilah gulir) bila barisnya banyak.
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(COLS * CELL.x + (COLS - 1) * 6 + 16, VIEW_H)
+	scroll.scroll_deadzone = 12  # ketukan yang sedikit bergoyang tetap memilih
+	v.add_child(scroll)
+	var pages := VBoxContainer.new()
+	scroll.add_child(pages)
+	for i in 2:
+		var ids: Array = Game.buildings.keys().filter(func(id): return Game.buildings[id].get("deco", false) == (i == 1))
+		var tab := W.button(["Bangunan", "Hiasan"][i], show_tab.bind(i))
+		tab.custom_minimum_size = Vector2(130, 36)
+		bar.add_child(tab)
+		tabs.append(tab)
+		var grid := GridContainer.new()
+		grid.columns = COLS
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 6)
+		pages.add_child(grid)
+		grids.append(grid)
+		for id in ids:
+			var b := cell(id)
+			b.mouse_filter = Control.MOUSE_FILTER_PASS  # geseran di atas kotak ikut menggulir
+			cells[id] = b
+			grid.add_child(b)
+	show_tab(0)
 	main.menu.shade.gui_input.connect(outside)
+
+func show_tab(i: int) -> void:
+	for n in 2:
+		grids[n].visible = n == i
+		Style.tab(tabs[n], n == i)
+	scroll.scroll_vertical = 0
 
 func box(fill: Color, edge: Color, margin := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -100,7 +130,18 @@ func paint(c: Control, id: String) -> void:
 		c.draw_rect(Rect2(p - Vector2(24, 24), Vector2(48, 48)), Color("6b4a2c"))
 		for i in 4: c.draw_rect(Rect2(p + Vector2(-22, -20 + i * 12), Vector2(44, 4)), Color("4a3220"))
 		Sprites.crop(c, "wheat", 2, p)
+	elif Art.Decor.is_deco(id):
+		var area: Rect2 = Art.Decor.art(id, Vector2.ZERO)
+		var k := minf(1.0, minf(72.0 / area.size.y, 92.0 / area.size.x))
+		c.draw_set_transform(Vector2(CELL.x / 2, 38) - area.get_center() * k, 0, Vector2(k, k))
+		Art.Decor.paint(c, Art.Decor.piece(id, Vector2.ZERO))
+		c.draw_set_transform(Vector2.ZERO)
 	elif Solid.is_wall(id): Art.Defense.wall_piece(c, t, p, Solid.E | Solid.W, 0, 32)
+	elif id == "gapura":
+		c.draw_set_transform(Vector2(CELL.x / 2, 56), 0, Vector2(0.55, 0.55))
+		Art.Gapura.door(c, {"k": id, "x": 0, "y": 0})
+		for s in [-60.0, 60.0]: Art.Defense.village_gate(c, Vector2(s, 0), 0)
+		c.draw_set_transform(Vector2.ZERO)
 	elif id == "gate": Art.Defense.gate_piece(c, t, p, false, 0, 40)
 	elif Sprites.BIG.has(id):
 		var cell: Vector2 = Sprites.BIG[id].get_size()

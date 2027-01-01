@@ -42,7 +42,7 @@ func _ready():
 		var f: Rect2 = Solid.FOOT[kind]
 		var mid := c + f.get_center() - Vector2(0, 9)
 		for dir in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
-			var end := walk(mid - dir * 80, dir)
+			var end := walk(mid - dir * maxf(80.0, f.size.x / 2.0 + 40.0), dir)
 			check((end - mid).dot(dir) < 0 and not Solid.hits(t, Solid.body(end), Game.s.things),
 				"%s tembus dari arah %s: %s" % [kind, dir, end - c])
 		# Urutan gambar: di utara benda = di belakang, di selatan = di depan.

@@ -1,5 +1,5 @@
 extends VBoxContainer
-# Layar Karakter: Perlengkapan (slot + perbandingan), Atribut, dan Skill (termasuk Tempa).
+# Layar Karakter: Perlengkapan (slot + perbandingan), Atribut, dan Skill.
 const Gear = preload("res://scripts/character/gear.gd")
 const W = preload("res://scripts/menu/widgets.gd")
 const Icon = preload("res://scripts/inventory/icon.gd")
@@ -127,7 +127,7 @@ func gear_tab(body):
 		b.icon = Icon.gear_texture(item.id)
 		Style.skin(b, "btn_slate" if item == picked else "btn_item")
 		list.add_child(b)
-	if found.is_empty(): list.add_child(line("Belum ada.\nBuat di Skill > Tempa.", 178, 13))
+	if found.is_empty(): list.add_child(line("Belum ada.\nBuat di Workbench\natau Pandai Besi.", 178, 13))
 	var right = VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
 	body.add_child(right)

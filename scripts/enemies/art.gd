@@ -39,7 +39,8 @@ static func paint(e):
 		e.draw_arc(Vector2.ZERO, e.sight(), 0, TAU, 48, Color(1, 1, 0, 0.25), 1)
 
 # Arah dan frame serang untuk monster tanpa "arc": 4-6 ancang-ancang, 7-9 serangan.
-# Hantaman boss (slam) dan cincin Penguasa Retakan memakai frame yang sama.
+# Hantaman boss (slam) dan cincin Penguasa Retakan selalu memakai frame itu. Serangan biasa
+# bos bergantian dengan gerakan kedua (10-12 ancang-ancang, 13-15 pukul).
 static func _strike_frame(e, m: Array) -> Array:
 	var slam = e.get("slam_t")
 	var ring = e.get("ring_t")
@@ -49,10 +50,10 @@ static func _strike_frame(e, m: Array) -> Array:
 	if ring != null and ring > 0.0:
 		return [m[0], _windup_frame(ring, float(e.d.boss.ring_windup))]
 	if e.state == "attack":
-		return [Sprites.dir_of(e.aim), _windup_frame(e.windup, float(e.d.windup))]
+		return [Sprites.dir_of(e.aim), _windup_frame(e.windup, float(e.d.windup)) + (6 if e.alt else 0)]
 	if e.lunge > 0.0:
 		var dir: int = Sprites.dir_of(e.face) if e.face != Vector2.ZERO else m[0]
-		return [dir, 7 + mini(2, int(3.0 * (1.0 - e.lunge / e.SWING)))]
+		return [dir, 7 + mini(2, int(3.0 * (1.0 - e.lunge / e.SWING))) + (6 if e.alt else 0)]
 	return m
 
 static func _windup_frame(left: float, total: float) -> int:

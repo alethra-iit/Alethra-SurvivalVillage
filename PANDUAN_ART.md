@@ -189,8 +189,8 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
 - Deretan tegak memakai log yang sama persis dengan deretan mendatar (lebar 6, tinggi 23), jarak 6 px;
   tingginya dibaca dari bayangan bergerigi di kanan dan log paling depan.
 - Pagar hiasan desa: `scripts/world/palisade.gd`. Berdiri 60 px di luar area bangun dan ikut melebar
-  saat level naik; tengah sisi (celah 192 px) dan sudut terbuka; petak yang tertimpa bangunan, sumber daya,
-  atau bibit disembunyikan. Padat bagi pemain, warga, dan monster darat. Tidak masuk save,
+  saat level naik; tengah sisi (celah 192 px) dan sudut terbuka; bangunan tidak bisa diletakkan di atasnya; petak hanya disembunyikan bila
+  sudah tertimpa (save lama, pagar melebar, sumber daya, bibit). Padat bagi pemain, warga, dan monster darat. Tidak masuk save,
   tidak bisa diserang. Cek dengan `tests/smoke_palisade.tscn`.
 - Tembok kayu mendatar (termasuk hiasan) tembus pandang bila pemain di baliknya.
 
@@ -207,7 +207,7 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
   beratap genteng berpanji, daun pintu serong (sisi atas/bawah) dan tampak depan (sisi kiri/kanan).
 - Penataan: `world/palisade.gd`. Di tiap celah: petak pertama jadi tembok batu, lalu pilar di 90 px
   dari tengah sisi (`POST_ACROSS`, `POST_ALONG`) dan daun pintu terbuka. Sama seperti pagar: tidak masuk
-  save, tidak bisa diserang, mengalah pada bangunan, sumber daya, dan bibit.
+  save, tidak bisa diserang, dan tidak bisa ditimpa bangunan baru.
 - Jarak pilar jangan dikurangi: jalan berkelok sampai ±63 px dari tengah di garis pagar.
   Cek dengan `tests/smoke_palisade.tscn` dan `tests/smoke_gate.tscn`.
 
@@ -218,8 +218,8 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
 - Meja lapak sengaja rendah (10 px art) supaya pedagang di belakangnya terlihat.
 - Penataan: `world/decor.gd` (`PIECES`). Posisi tetap di Desa, di luar jalan, jadwal NPC, dan pos penjaga.
   Alasnya padat bagi pemain, warga, dan monster darat. Tidak masuk save, tidak bisa diserang.
-- Disembunyikan bila ada bangunan, ladang, tembok, sumber daya, atau bibit di dekatnya (celah 24 px),
-  jadi aturan membangun tidak berubah.
+- Bangunan, ladang, dan tembok tidak bisa diletakkan di atas alasnya (celah 2 px). Benda hanya
+  disembunyikan bila alasnya sudah tertimpa (save lama, sumber daya, bibit).
 - Lapak dan tumpukan tembus pandang bila pemain di baliknya.
 - Menambah atau memindah benda: jalankan `tests/smoke_market.tscn`.
 
@@ -273,3 +273,22 @@ Acuan: `referensi/acuan_gaya.png`. Contoh arah gaya terbaru: `contoh/contoh_taha
 - Ciri: Golem Batu batu pasir hangat berlumut, mata jingga; Golem Kristal batu biru malam dengan
   kristal sian; Penguasa Retakan jubah magenta, lis emas, tanduk gading, bola toska.
 - Semua monster sudah digambar ulang; `make_monsters.py` tidak lagi menulis berkas apa pun.
+- Serangan kedua bos (1.19.50): lembar `mon_crystal_golem.png` dan `mon_rift_lord.png` berisi 16 kolom;
+  10-12 ancang-ancang, 13-15 pukul. Dipakai bergantian dengan serangan pertama (`alt` di `enemy.gd`),
+  efeknya `_sweep` / `_lance` di `enemies/strike_fx.gd`. Contoh: `contoh/bos_2_serangan_1.19.50.gif`.
+
+## Puing bangunan
+- `python3 tools/make_ruins.py` -> `ruins.png` (sel 96x64, titik (48,40), 1 piksel = 2 px dunia; urutan
+  `Ruins.CELLS` di `scripts/world/ruins.gd`). Satu per jenis bangunan, ditambah tembok dan gerbang tegak.
+  Digambar di lapisan tanah. Bangunan baru wajib punya selnya.
+
+## Ikon item (Tahap 6C, sudah dipakai game)
+- Urutan: `python3 tools/make_icons.py` -> `items.png` (8 kolom, sel 32x32, urutan `data/items.json`),
+  `python3 tools/make_gear_icons.py` -> `gear_icons.png` (24 sel, urutan `Icon.GEAR`; kepalan dari `hud.png`),
+  `python3 tools/make_drops.py` -> `drops.png` (sel 12x12, dari `items.png`). Perlu Pillow.
+- Gaya: outline #20140a, ramp hangat 5 nada (daun, kayu, genteng, batu dari palet di atas), cahaya kiri
+  atas, bayangan lonjong transparan sedikit ke kanan. `part()` membuat volume otomatis; detail
+  (serat, retakan, sisik, kilau) ditambahkan sesudahnya.
+- Keterbacaan HP: siluet mengisi 28-30 px; warna pengenal item dipertahankan.
+- `drops.png` dibuat tanpa bayangan ikon dan tanpa outline lama, lalu dicerahkan agar lepas dari rumput.
+- Ikon tombol (`hud.png`, `skill_icons.png`) belum diubah.

@@ -1,12 +1,7 @@
 extends RefCounted
-# Peti, tong, lapak pasar (Tahap 4C), panji, patung (Tahap 4D),
-# kincir air, dan obor (Tahap 4E) hiasan di Desa. Bukan bangunan: tidak masuk save,
-# tidak bisa diserang atau dipindah. Posisinya tetap dan dipilih di luar jalan, jadwal NPC,
-# dan pos penjaga. Alasnya padat (pemain, warga, monster darat). Benda yang berdekatan
-# dengan bangunan, ladang, sumber daya, atau bibit disembunyikan, jadi aturan membangun tetap.
-# Gambar: tools/make_market.py, tools/make_monuments.py, tools/make_mill.py. Cek dengan tests/smoke_market.tscn.
-const Solid = preload("res://scripts/world/solid.gd")
-const Areas = preload("res://scripts/areas/areas.gd")
+# Hiasan (peti, tong, lapak, panji, patung, kincir, obor). Sekarang bangunan biasa dengan
+# id "deco_<jenis>" (data/buildings.json): bisa dibangun, dipindah, dan dibongkar.
+# PIECES = tata letak awal desa. Gambar: tools/make_market.py, make_monuments.py, make_mill.py.
 const Lots = preload("res://scripts/world/lots.gd")
 const PROPS = preload("res://assets/sprites/market_props.png")
 const STALLS = preload("res://assets/sprites/market_stall.png")
@@ -66,51 +61,27 @@ const PIECES := [
 	{"k": "torch", "at": Vector2(74, 192)},
 	{"k": "torch", "at": Vector2(126, 198)},
 ]
-const REACH := 340.0  # semua alas berada di dalam kotak ini
+const PREFIX := "deco_"
 
-static func rect(piece: Dictionary) -> Rect2:
-	var size: Vector2 = KINDS[piece.k].foot
-	return Rect2(piece.at - size / 2.0, size)
+static func is_deco(id: String) -> bool:
+	return id.begins_with(PREFIX)
 
-static func art(piece: Dictionary) -> Rect2:
-	var a: Rect2 = KINDS[piece.k].art
-	return Rect2(piece.at + a.position, a.size)
+static func piece(id: String, at: Vector2) -> Dictionary:
+	return {"k": id.trim_prefix(PREFIX), "at": at}
 
-# false bila ada benda (atau bibit) terlalu dekat: celah ke alasnya minimal 24 px,
-# dan bangunan/ladang tidak boleh tertutup gambarnya.
-static func shown(piece: Dictionary) -> bool:
-	var near := rect(piece).grow(24)
-	var picture := art(piece)
-	for list in [Game.s.things, Game.s.depleted]:
-		for t in list:
-			var at := Vector2(t.x, t.y)
-			if absf(at.x - piece.at.x) > 200.0 or absf(at.y - piece.at.y) > 240.0: continue
-			var taken: Rect2
-			if Lots.big(t.k): taken = Lots.art(at, t.k).merge(Lots.lot(at, t.k))
-			elif Game.resources.has(t.k):
-				var foot: Rect2 = Solid.FOOT.get(t.k, Solid.DEFAULT)
-				taken = Rect2(foot.position + at, foot.size)
-			else: taken = Rect2(at - Vector2(24, 24), Vector2(48, 48))
-			if taken.intersects(near): return false
-			if not Game.resources.has(t.k) and taken.intersects(picture): return false
-	return true
+static func art(id: String, at: Vector2) -> Rect2:
+	var a: Rect2 = KINDS[id.trim_prefix(PREFIX)].art
+	return Rect2(at + a.position, a.size)
 
-# Benda yang sedang berdiri. Hanya ada di Desa.
-static func standing() -> Array:
-	if Areas.away(): return []
-	return PIECES.filter(shown)
-
-static func touching(area: Rect2) -> Array:
-	# Tolak cepat: dipanggil tiap frame oleh pemain dan monster.
-	if Areas.away() or not Rect2(-REACH, -REACH, REACH * 2, REACH * 2).intersects(area): return []
-	return PIECES.filter(func(p): return rect(p).intersects(area) and shown(p))
-
-static func hits(area: Rect2) -> bool:
-	return not touching(area).is_empty()
-
-# Menabrak benda yang belum ditempati di "here" (yang telanjur di dalam bisa keluar).
-static func bumps(here: Rect2, there: Rect2) -> bool:
-	return touching(there).any(func(p): return not rect(p).intersects(here))
+# Hiasan awal desa sebagai bangunan. Dilewati bila tempatnya sudah terisi.
+static func add_village(things: Array, waiting: Array) -> void:
+	var taken := (things + waiting).map(func(t): return Lots.ground(t))
+	for p in PIECES:
+		var id: String = PREFIX + p.k
+		var t := {"k":id, "x":p.at.x, "y":p.at.y, "hp":int(Game.buildings[id].hp), "g":-1.0, "level":1,
+			"paid":{}, "rotation":0, "under_construction":false, "construction_left":0.0}
+		var ground: Rect2 = Lots.ground(t).grow(2)
+		if not taken.any(func(r): return r.intersects(ground)): things.append(t)
 
 static func paint(c: CanvasItem, piece: Dictionary) -> void:
 	var kind: Dictionary = KINDS[piece.k]

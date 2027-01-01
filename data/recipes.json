@@ -94,6 +94,7 @@
     }
   },
   "iron_club": {
+    "station": "blacksmith",
     "cost": {
       "iron": 8,
       "coal": 4,
@@ -101,12 +102,14 @@
     }
   },
   "club": {
+    "station": "workbench",
     "cost": {
       "wood": 8,
       "stone": 14
     }
   },
   "spear": {
+    "station": "workbench",
     "cost": {
       "wood": 8,
       "bone": 3
@@ -116,6 +119,7 @@
     }
   },
   "bow": {
+    "station": "workbench",
     "cost": {
       "wood": 12,
       "leather": 2
@@ -126,65 +130,77 @@
     }
   },
   "wood_shield": {
+    "station": "workbench",
     "cost": {
       "wood": 10
     }
   },
   "stone_shield": {
+    "station": "workbench",
     "cost": {
       "wood": 6,
       "stone": 16
     }
   },
   "leather_cap": {
+    "station": "workbench",
     "cost": {
       "leather": 3
     }
   },
   "stone_helm": {
+    "station": "workbench",
     "cost": {
       "stone": 12,
       "leather": 2
     }
   },
   "leather_armor": {
+    "station": "workbench",
     "cost": {
       "leather": 8
     }
   },
   "stone_armor": {
+    "station": "workbench",
     "cost": {
       "stone": 25,
       "leather": 5
     }
   },
   "leather_boots": {
+    "station": "workbench",
     "cost": {
       "leather": 4
     }
   },
   "wood_clogs": {
+    "station": "workbench",
     "cost": {
       "wood": 10
     }
   },
   "wood_charm": {
+    "station": "workbench",
     "cost": {
       "wood": 12,
       "leather": 1
     }
   },
   "stone_ring": {
+    "station": "workbench",
     "cost": {
       "stone": 15
     }
   },
   "leather_belt": {
+    "station": "workbench",
     "cost": {
       "leather": 6
     }
   },
   "bead": {
+    "station": "workbench",
     "cost": {
       "stone": 20,
       "wood": 20

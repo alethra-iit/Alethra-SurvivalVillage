@@ -1,5 +1,55 @@
 # Changelog
 
+## Hiasan menjadi bangunan
+- Menu BANGUN bisa digulir ke bawah.
+- Gapura menjadi gerbang (bukaan 2x gerbang biasa): bisa dibangun, dipindah, dan buka-tutup (save v21).
+- Tiap hiasan punya gambar puing sendiri (tools/make_ruins.py).
+- Tong, peti, lapak, panji, patung, kincir, dan obor bisa dibangun (tab Hiasan), dipindah, dan dibongkar.
+- Save lama (v19) otomatis mendapat hiasan desa sebagai bangunan.
+
+## 1.19.58 - Puing tiap bangunan
+- Setiap jenis bangunan (16) punya gambar puing sendiri, seukuran alasnya; tembok dan gerbang ada versi tegak.
+- Hanya gambar. Aturan puing, biaya bangun ulang, collision, dan save tidak berubah.
+
+## 1.19.57 - Pagar dan hiasan tidak hilang saat membangun
+- Pagar, gerbang desa, lapak, tong, patung, panji, dan obor tidak lagi menghilang karena bangunan di dekatnya.
+- Lokasi yang alas bangunannya menimpa benda-benda itu sekarang ditolak (pratinjau merah).
+- Bangunan di save lama tidak digeser; benda yang sudah tertimpa alasnya tetap tersembunyi sampai bangunan dipindah.
+
+## 1.19.56 - Perlengkapan dibuat di stasiun
+- Halaman Tempa di tab Skill dihapus.
+- Workbench: Gada Batu, Tombak, Busur, serta perlengkapan kayu, batu, dan kulit.
+- Pandai Besi: Gada Besi dan perlengkapan logam. Pedang tetap seperti dulu.
+- Peningkatan Tombak dan Busur di Workbench.
+- Bahan, statistik, dan save tidak berubah.
+
+## 1.19.55 - Ikon perlengkapan lengkap
+- 18 perlengkapan (helm, zirah, sepatu, perisai, aksesori) kini punya ikon sendiri; semua 24 item lengkap.
+- Ikon senjata, data, gameplay, dan save tidak berubah.
+
+## 1.19.54 - Ikon item gaya baru (Tahap 6C)
+- Ikon item, perlengkapan, dan item di tanah digambar ulang: warna hangat, 5 nada, outline gelap, bayangan lembut.
+- Layar Tas: tombol aksi (Resep, Tutup, Pakai, Pindah ke peti, hapus) kini berbingkai penuh, bukan gaya tab.
+- Layar Resep: Kelola Bangunan dan Tutup kini bersebelahan, sehingga bingkai tidak terpotong layar.
+- Nama berkas, ukuran, dan susunan sel tidak berubah. Data, gameplay, dan save tidak berubah.
+
+## 1.19.53 - Duri di bawah pemain
+- Efek serangan area bos pindah ke lapisan tanah, jadi tidak lagi menutupi pemain. Save tidak berubah.
+
+## 1.19.52 - Efek serangan area bos
+- Hantaman Golem Kristal: duri kristal meledak di seluruh lingkaran sasaran. Hantaman Penguasa Retakan: letusan sihir.
+- Cincin Penguasa Retakan: letusan di sepanjang daerah berbahaya.
+- Hanya gambar. Damage, radius, waktu, AI, dan save tidak berubah.
+
+## 1.19.51 - Efek serangan kedua bos dipertegas
+- Sapuan Golem Kristal: busur lebih tebal, kristal mencuat, dan debu. Semburan Penguasa Retakan: sinar lebih besar, percikan berpilin, dan ledakan di ujung.
+- Hanya gambar. Damage, jangkauan, AI, dan save tidak berubah.
+
+## 1.19.50 - Serangan kedua untuk bos
+- Golem Kristal: sapuan satu lengan dengan busur kristal. Penguasa Retakan: semburan sihir dua tangan.
+- Serangan biasa bergantian antara gerakan lama dan baru (3 frame ancang-ancang, 3 frame pukul, 8 arah). Hantaman area dan cincin tetap memakai gerakan lama.
+- Hanya gambar. Data, damage, jangkauan, AI, dan save tidak berubah.
+
 ## 1.19.49 - Lingkaran serangan dihapus
 - Lingkaran merah saat ancang-ancang serangan biasa tidak lagi digambar. Area hantaman dan cincin boss tetap ada.
 

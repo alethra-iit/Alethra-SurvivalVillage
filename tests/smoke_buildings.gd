@@ -7,6 +7,12 @@ func check(ok: bool, what: String):
         fails += 1
         print("GAGAL: " + what)
 func _ready():
+    # Tiap bangunan punya gambar puing sendiri.
+    var ruins = load("res://scripts/world/ruins.gd")
+    for k in Game.buildings:
+        if ruins.cell({"k":k, "x":0.0, "y":0.0}, []) < 0: push_error("puing belum digambar: " + k)
+    var line := [{"k":"wall", "x":0.0, "y":0.0, "ruined":true}, {"k":"wall", "x":0.0, "y":48.0, "ruined":true}]
+    if ruins.cell(line[0], line) != ruins.CELLS.find("wall_v"): push_error("puing tembok tegak salah")
     process_mode = Node.PROCESS_MODE_ALWAYS
     Save.dir = "user://smoke_buildings/"
     DirAccess.make_dir_recursive_absolute(Save.dir)
@@ -56,7 +62,11 @@ func _ready():
     await get_tree().process_frame
     var picker = main.menu.build_picker
     check(picker.cells.size() == Game.buildings.size(), "semua bangunan ada di popup")
-    check(picker.get_global_rect().size.x <= 960 and picker.cells.house.get_parent().get_child_count() <= picker.cells.house.get_parent().columns * 2, "popup 2 baris muat di layar")
+    var view: Vector2 = picker.get_viewport_rect().size
+    check(picker.get_global_rect().size.x <= view.x and picker.get_global_rect().size.y <= view.y, "popup muat di layar: %s / %s" % [picker.get_global_rect().size, view])
+    picker.scroll.scroll_vertical = 9999
+    await get_tree().process_frame
+    check(picker.scroll.scroll_vertical > 0, "daftar bangunan bisa digulir ke bawah")
     for id in Game.buildings:
         var cost: Dictionary = Game.buildings[id].cost
         var enough = cost.keys().all(func(k): return Game.count(k) >= int(cost[k]))

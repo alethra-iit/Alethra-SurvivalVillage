@@ -244,5 +244,18 @@
     "storage_capacity": 200
   },
   "chest": {"name": "Peti", "hp": 80, "cost": {"wood": 8}, "build_time": 4, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0},
-  "big_chest": {"name": "Peti Besar", "hp": 140, "cost": {"wood": 20, "stone": 6}, "build_time": 8, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0}
+  "big_chest": {"name": "Peti Besar", "hp": 140, "cost": {"wood": 20, "stone": 6}, "build_time": 8, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0},
+  "deco_barrel": {"name": "Tong", "hp": 30, "cost": {"wood": 3}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_crate": {"name": "Peti Kayu", "hp": 30, "cost": {"wood": 3}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_fruit": {"name": "Peti Buah", "hp": 25, "cost": {"wood": 2, "food": 1}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_stack": {"name": "Tumpukan Peti", "hp": 40, "cost": {"wood": 5}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_stall_veg": {"name": "Lapak Sayur", "hp": 60, "cost": {"wood": 8, "fiber": 2}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_stall_bread": {"name": "Lapak Roti", "hp": 60, "cost": {"wood": 8, "fiber": 2}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_flag_red": {"name": "Panji Merah", "hp": 30, "cost": {"wood": 2, "fiber": 3}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_flag_blue": {"name": "Panji Biru", "hp": 30, "cost": {"wood": 2, "fiber": 3}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_guardian": {"name": "Patung Penjaga", "hp": 150, "cost": {"stone": 15}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_rooster": {"name": "Patung Ayam", "hp": 80, "cost": {"stone": 8}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_mill": {"name": "Kincir Air", "hp": 160, "cost": {"wood": 20, "stone": 10}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "deco_torch": {"name": "Obor", "hp": 20, "cost": {"wood": 2}, "build_time": 3, "upgrade_time": 0, "upgrade_cost": {}, "max_level": 1, "storage_capacity": 0, "deco": true},
+  "gapura": {"name": "Gapura", "hp": 600, "cost": {"wood": 24, "stone": 16}, "build_time": 16, "upgrade_time": 12, "upgrade_cost": {"wood": 12, "stone": 10}, "max_level": 3, "storage_capacity": 0, "segment": true}
 }

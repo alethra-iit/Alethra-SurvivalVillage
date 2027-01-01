@@ -46,7 +46,7 @@ static func settle() -> void:
 	var text := "Pertahanan desa memukul mundur raid tanpa kamu. Tidak ada hadiah."
 	if have < need:
 		var targets: Array = Game.s.things.filter(func(t):
-			return t.k != "farm" and Game.buildings.has(t.k) and BuildingSystem.working(t))
+			return t.k != "farm" and Game.buildings.has(t.k) and BuildingSystem.working(t) and not Game.buildings[t.k].get("deco", false) and not t.has("edge"))
 		targets.shuffle()
 		targets = targets.slice(0, ceili((1.0 - have / need) * 3.0))
 		var ruined := 0

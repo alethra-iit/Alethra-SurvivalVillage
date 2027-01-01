@@ -28,7 +28,7 @@ static func place(world, at: Vector2) -> bool:
     at = snap(id, at)
     if not world.moving.is_empty(): return world.finish_move(at)
     if not world.can_place(at, id):
-        Game.msg = "Lokasi tidak valid atau terlalu dekat bangunan lain"
+        Game.msg = "Lokasi tidak valid: menimpa atau terlalu dekat benda lain"
         return false
     var data = Game.buildings[id]
     if not Game.pay(data.cost): return false

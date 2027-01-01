@@ -34,6 +34,12 @@ func small(text, action: Callable, width, on := false) -> Button:
 	Style.tab(b, on)
 	return b
 
+# Tombol aksi (bukan tab/filter): bingkai penuh, termasuk sisi bawah.
+func action_button(text, action: Callable, width, frame := "btn_slate") -> Button:
+	var b := small(text, action, width)
+	Style.skin(b, frame)
+	return b
+
 func keep(key, b: Button) -> Button:
 	buttons[key] = b
 	return b
@@ -95,11 +101,11 @@ func refresh():
 	var left = Control.new()
 	left.custom_minimum_size.x = 4 * SLOT + 3 * 6  # penyeimbang agar Tutup tetap di tengah
 	bottom.add_child(left)
-	var open_recipes := keep("recipes", small("Resep", func(): set_recipes(true), 130))
+	var open_recipes := keep("recipes", action_button("Resep", func(): set_recipes(true), 130))
 	left.add_child(open_recipes)
 	var mid = CenterContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid.add_child(keep("close", small("Tutup", main.menu.close, 200)))
+	mid.add_child(keep("close", action_button("Tutup", main.menu.close, 200, "btn_brown")))
 	bottom.add_child(mid)
 	for i in Items.QUICK_N: bottom.add_child(keep("quick%d" % i, slot_button(i)))
 
@@ -191,11 +197,11 @@ func detail(list) -> VBoxContainer:
 	v.add_child(line("%s - %s - total %d (maks %d per kotak)" % [Game.meta.categories[d.cat], r.name, Items.count(selected), d.stack], 13))
 	v.add_child(line(d.desc, 14))
 	if Items.usable(selected):
-		v.add_child(keep("use", small("Pakai (%s)" % Items.effect_text(selected), use_selected, 340)))
+		v.add_child(keep("use", action_button("Pakai (%s)" % Items.effect_text(selected), use_selected, 340)))
 	var row := HBoxContainer.new()
 	v.add_child(row)
-	row.add_child(keep("move", small("Pindah ke peti", func(): main.menu.open_transfer(selected), 280)))
-	var trash := keep("trash", small("", ask_trash, 54))
+	row.add_child(keep("move", action_button("Pindah ke peti", func(): main.menu.open_transfer(selected), 280)))
+	var trash := keep("trash", action_button("", ask_trash, 54))
 	trash.draw.connect(func():
 		var c := Color("ff7a66")
 		trash.draw_rect(Rect2(17, 17, 20, 4), c)
@@ -204,7 +210,7 @@ func detail(list) -> VBoxContainer:
 		for x in [24, 30]: trash.draw_line(Vector2(x, 26), Vector2(x, 36), c, 2))
 	row.add_child(trash)
 	if confirm_trash:
-		v.add_child(keep("trash_yes", small("Ya, hapus %d %s" % [trash_n(), d.name], do_trash, 340)))
+		v.add_child(keep("trash_yes", action_button("Ya, hapus %d %s" % [trash_n(), d.name], do_trash, 340)))
 	v.add_child(line(Game.msg, 13, Color("ffd94a")))
 	return v
 

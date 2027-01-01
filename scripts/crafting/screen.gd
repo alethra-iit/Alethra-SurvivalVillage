@@ -69,11 +69,13 @@ func refresh():
 		if not nearby_buildings.is_empty(): main.menu.open_building(nearby_buildings[0])
 	var manage = btn("manage", "Kelola Bangunan", manage_action, 200)
 	manage.disabled = nearby_buildings.is_empty()
-	manage.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	add_child(manage)
-	var close = btn("close", "Tutup", main.menu.close, 200)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	add_child(close)
+	# Bersebelahan: bila ditumpuk, bingkai menu lebih tinggi dari layar 540.
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom.add_theme_constant_override("separation", 12)
+	add_child(bottom)
+	bottom.add_child(manage)
+	bottom.add_child(btn("close", "Tutup", main.menu.close, 200))
 
 func row(id, near) -> HBoxContainer:
 	var r = Game.recipes[id]
@@ -97,7 +99,8 @@ func row(id, near) -> HBoxContainer:
 		var item = Game.items[r.out]
 		name_text = "%s x%d" % [item.name, r.n]
 		info = "%s (punya %d)" % [item.desc, Game.count(r.out)]
-	h.add_child(line(name_text, 160, 15))
+	var tone := Color(Game.meta.rarities[Game.gear[id].rarity].col) if Crafting.is_gear(id) else Color.WHITE
+	h.add_child(line(name_text, 160, 15, tone))
 	var need = Crafting.cost(id)
 	var cost = ", ".join(need.keys().map(func(k): return "%s %d/%d" % [Game.items[k].name, Game.count(k), need[k]]))
 	h.add_child(line("%s\n%s" % [info, cost], 380, 13))
@@ -106,7 +109,8 @@ func row(id, near) -> HBoxContainer:
 		# Tanpa tombol buat; cukup tunjukkan apa yang masih kurang.
 		h.add_child(line("Bahan cukup" if why == "" else why, 170, 13, Color("7dff8c") if why == "" else Color("ffb0a0")))
 		return h
-	var b = btn("make_" + id, "Buat" if why == "" else why, func():
+	var verb = "Tingkatkan" if Crafting.is_gear(id) and Gear.level_of(id) > 0 else "Buat"
+	var b = btn("make_" + id, verb if why == "" else why, func():
 		Crafting.craft(id, main.world.near_station(main.player.position, tab), tab)
 		main.hud.queue_redraw()
 		refresh.call_deferred(), 170)

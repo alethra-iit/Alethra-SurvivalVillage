@@ -37,7 +37,7 @@ Q misi, C tempa, F makan, I Tas, H Karakter, R Resep, M Desa, 1-4 quick slot, L 
   bongkar (refund 50%), atau AKSI untuk memperbaiki. Puing bisa dibangun ulang.
 - **Gudang**: kapasitas dasar 500, Gudang +200 per level. Item lama yang melebihi tidak dihapus.
 - **Ladang dan ternak**: Cangkul, tanam, siram; pupuk untuk kualitas Unggul. Kandang panen harian.
-- **Crafting**: Workbench, Pandai Besi, Dapur (tekan AKSI di dekatnya; daftar resep ada di TAS). Perlengkapan lain di KARAKTER > Skill > Tempa.
+- **Crafting**: Workbench, Pandai Besi, Dapur (tekan AKSI di dekatnya; daftar resep ada di TAS). Perlengkapan kayu, batu, kulit, dan tulang dibuat di Workbench; yang dari logam di Pandai Besi.
 - **Karakter**: 8 slot, 3 poin atribut per level. Skill: 1 poin per level, tombol ability di atas quick slot.
 - **Senjata**: pedang (cepat, lebar), tombak (panjang, menembus), busur (butuh Panah).
 - **Desa** (DESA): rekrut penduduk (butuh Rumah), tugaskan profesi. Makanan habis harian.

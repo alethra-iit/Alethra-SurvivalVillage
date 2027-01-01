@@ -1,4 +1,5 @@
 extends Node2D
+const Gapura = preload("res://scripts/world/gapura.gd")
 const Sprites = preload("res://scripts/art/sprites.gd")
 const Art = preload("res://scripts/world/art.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
@@ -95,7 +96,7 @@ func blocked(p):
 	if Areas.terrain(p) or Areas.wet_depth(p) > 0.0: return true
 	var body := Solid.body(p)
 	var things: Array = Areas.things()
-	return _palace(body) or Areas.sign_hit(body) or Palisade.hits(body) or Decor.hits(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
+	return _palace(body) or Areas.sign_hit(body) or Palisade.hits(body) or things.any(func(t): return _solid(t) and Solid.hits(t, body, things))
 
 # Boleh pindah bila tidak menabrak sesuatu yang belum ditempati. Pemain yang
 # telanjur di dalam benda (save lama) bisa keluar tanpa menembus benda lain.
@@ -108,7 +109,7 @@ func can_move(from: Vector2, to: Vector2) -> bool:
 	var there := Solid.body(to)
 	if _palace(there) and not _palace(here): return false
 	if Areas.sign_hit(there) and not Areas.sign_hit(here): return false
-	if Palisade.bumps(here, there) or Decor.bumps(here, there): return false
+	if Palisade.bumps(here, there): return false
 	var things: Array = Areas.things()
 	for t in things:
 		if _solid(t) and Solid.hits(t, there, things) and not Solid.hits(t, here, things): return false
@@ -118,15 +119,26 @@ func can_place(p, id := ""):
 	if Areas.away() or maxf(absf(p.x), absf(p.y)) >= Village.build_half(): return false
 	if id == "": id = selected_build_id()
 	var segment = BuildingSystem.is_segment(id)
+	var placed := {"k":id, "x":p.x, "y":p.y, "rotation":build_rotation}
+	if Palisade.blocks_build(placed): return false
+	if id == Gapura.ID and Lots.ground(placed).has_point(Vector2(Game.calendar.campfire[0], Game.calendar.campfire[1])): return false
 	if Lots.big(id) and (Lots.campfire_clash(p, id) or Areas.sign_hit(Lots.lot(p, id))): return false
 	for t in Game.s.things:
 		if is_same(t, moving): continue  # boleh menimpa tempat lamanya sendiri
+		if not Lots.big(id) and not Lots.big(t.k) and (id == Gapura.ID or t.k == Gapura.ID):
+			placed["rotation"] = build_rotation
+			if Lots.ground(placed).grow(-1).intersects(Lots.ground(t)): return false
+			continue
+		# Hiasan boleh disusun rapat: cukup alasnya tidak bertumpuk.
+		if not Lots.big(id) and not Lots.big(t.k) and (Decor.is_deco(id) or Decor.is_deco(t.k)):
+			if Lots.ground(placed).grow(2).intersects(Lots.ground(t)): return false
+			continue
 		if Lots.big(id):
 			if Lots.clash(p, t, id): return false
 			continue
 		if Lots.big(t.k):
 			# Aturan yang sama dilihat dari sisi benda yang akan diletakkan.
-			if Lots.clash(pos(t), {"k":id, "x":p.x, "y":p.y}, t.k): return false
+			if Lots.clash(pos(t), placed, t.k): return false
 			continue
 		# Sesama tembok/gerbang boleh berdampingan di kisi.
 		var reach = 44.0 if segment and BuildingSystem.is_segment(t.k) else 52.0
@@ -189,8 +201,9 @@ func finish_move(at: Vector2) -> bool:
 		Game.msg = why
 		return false
 	if not can_place(at, str(moving.k)):
-		Game.msg = "Lokasi tidak valid atau terlalu dekat bangunan lain"
+		Game.msg = "Lokasi tidak valid: menimpa atau terlalu dekat benda lain"
 		return false
+	moving.erase("edge")
 	moving.x = at.x
 	moving.y = at.y
 	moving["rotation"] = build_rotation
@@ -286,6 +299,7 @@ func near_station(p, kind) -> bool:
 
 func tick(delta, enemies):
 	BuildingSystem.tick(delta)
+	if moving.is_empty() or build == "": Gapura.follow(Game.s.things)
 	respawn(delta, get_parent().player.position)
 	# Pertahanan hanya berhadapan dengan monster di desa.
 	if not Areas.away():

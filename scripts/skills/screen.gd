@@ -1,8 +1,6 @@
 extends VBoxContainer
-# Isi tab Skill di layar Karakter: satu kategori per cabang, plus Tempa sebelum Village.
+# Isi tab Skill di layar Karakter: satu kategori per cabang.
 const Skills = preload("res://scripts/skills/skills.gd")
-const Icon = preload("res://scripts/inventory/icon.gd")
-const Gear = preload("res://scripts/character/gear.gd")
 const Style = preload("res://scripts/character/style.gd")
 const Abilities = preload("res://scripts/skills/abilities.gd")
 const W = preload("res://scripts/menu/widgets.gd")
@@ -53,9 +51,8 @@ func refresh():
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(top)
 	var tabs: Array = Game.skills.branches.keys()
-	tabs.insert(tabs.find("village"), "forge")
 	for k in tabs:
-		var b := btn("tab_" + k, Game.skills.branches.get(k, "Tempa"), func():
+		var b := btn("tab_" + k, Game.skills.branches[k], func():
 			tab = k
 			refresh.call_deferred(), 130)
 		if tab == k:
@@ -63,7 +60,6 @@ func refresh():
 			b.add_theme_color_override("font_color", Style.GOLD)
 		top.add_child(b)
 	var note := "Poin skill: %d  (1 per naik level)" % int(Game.s.skill_points)
-	if tab == "forge": note = Game.msg if Game.msg != "" else "Peralatan baru dipasang otomatis bila slotnya kosong."
 	add_child(line(note, 810, 14, Style.GOLD))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(820, 250)
@@ -72,9 +68,6 @@ func refresh():
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
 	scroll.add_child(list)
-	if tab == "forge":
-		forge_rows(list)
-		return
 	for id in Game.skills.nodes:
 		var node: Dictionary = Game.skills.nodes[id]
 		if node.branch != tab: continue
@@ -94,35 +87,3 @@ func refresh():
 		b.disabled = why != ""
 		h.add_child(b)
 		list.add_child(h)
-
-# Tempa peralatan (dulu tab di layar Karakter).
-func forge_rows(list: VBoxContainer) -> void:
-	for id in Game.gear:
-		if Game.recipes[id].has("station"): continue  # ada di layar Resep
-		var d = Game.gear[id]
-		var item = Gear.find(id)
-		var preview = {"id":id, "lv":1 if item == null else int(item.lv) + int(d.has("per_level"))}
-		var h = HBoxContainer.new()
-		h.add_theme_constant_override("separation", 10)
-		list.add_child(h)
-		var pic := TextureRect.new()
-		pic.texture = Icon.gear_texture(id)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.custom_minimum_size = Vector2(32, 32)
-		h.add_child(pic)
-		var name_text = Gear.title(preview)
-		if item != null and d.has("per_level"): name_text = "%s > +%d" % [Gear.title(item), preview.lv]
-		h.add_child(line(name_text, 150, 15, Color(Game.meta.rarities[d.rarity].col)))
-		h.add_child(line("%s\n%s" % [Gear.summary(preview), Gear.cost_text(id) if Gear.can_forge(id) else ""], 420, 13))
-		var label = "Sudah punya" if not Gear.can_forge(id) else ("Tingkatkan" if item != null else "Tempa")
-		var b = btn("forge_" + id, label, func():
-			Gear.forge(id)
-			changed.emit(), 170)
-		b.disabled = not Gear.can_forge(id)
-		if not Gear.at_station(id, main.world, main.player.position):
-			b.text = "Perlu " + Gear.station_names(id)
-			b.add_theme_font_size_override("font_size", 12)
-			b.disabled = true
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		h.add_child(b)

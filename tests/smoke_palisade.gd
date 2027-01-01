@@ -5,6 +5,7 @@ const Save = preload("res://scripts/save.gd")
 const Solid = preload("res://scripts/world/solid.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
 const Ground = preload("res://scripts/world/ground.gd")
+const Village = preload("res://scripts/village_system.gd")
 const Palisade = preload("res://scripts/world/palisade.gd")
 const Path = preload("res://scripts/world/path.gd")
 const Nav = preload("res://scripts/enemies/nav.gd")
@@ -89,14 +90,25 @@ func _ready():
 	world.Art.build(world)
 	check(world.items.slice(0, world.used).any(func(i): return i.visible and i.modulate.a < 1.0 and i.position.x == at.x), "pagar tidak tembus pandang")
 
-	# Aturan membangun tidak berubah: titik di dekat pagar tetap boleh, petaknya mengalah.
+	# Pagar tidak boleh hilang karena pemain membangun: yang menimpanya ditolak.
 	var edge := Vector2(signf(at.x) * 192, signf(at.y) * 288)
 	check(world.can_place(edge, "wall"), "tembok di tepi area bangun ditolak")
 	var before := Palisade.standing().size()
-	var made: Dictionary = world.Gen.node("house", Vector2(at.x, at.y - signf(at.y) * 70), 100)
-	Game.s.things = [made]
+	for k in Game.buildings:
+		var added := 0
+		var lost := 0
+		for x in range(-int(Village.build_half()), int(Village.build_half()), 24):
+			for y in range(-int(Village.build_half()), int(Village.build_half()), 24):
+				var q := Vector2(x, y)
+				if not world.can_place(q, k): continue
+				Game.s.things = [world.Gen.node(k, q, 100)]
+				added += 1
+				if Palisade.standing().size() != before: lost += 1
+				Game.s.things = []
+		check(added > 0 and lost == 0, "%s: %d dari %d lokasi menghilangkan pagar" % [k, lost, added])
+	# Save lama yang alas bangunannya sudah menimpa pagar: petak itu tetap mengalah.
+	Game.s.things = [world.Gen.node("house", at, 100)]
 	check(Palisade.standing().size() < before, "petak tidak mengalah pada bangunan")
-	check(not Palisade.standing().any(func(q): return Palisade.rect(q).intersects(Rect2(Solid.FOOT.house.position + Vector2(made.x, made.y), Solid.FOOT.house.size))), "pagar menimpa rumah")
 
 	# Tidak masuk save.
 	Game.s.things = village

@@ -1,4 +1,6 @@
 extends Node
+const Gapura = preload("res://scripts/world/gapura.gd")
+const Decor = preload("res://scripts/world/decor.gd")
 const Chest = preload("res://scripts/chest.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 const Save = preload("res://scripts/save.gd")
@@ -69,6 +71,8 @@ func fresh():
 	s.things.append_array(Gen.extra(resources, s.things))
 	Trees.mix(s.things, s.depleted)
 	Chest.add_village(s.things)
+	Decor.add_village(s.things, s.depleted)
+	Gapura.add_village(s.things)
 	s.mp = max_mp()
 
 func night(): return s.t > NIGHT

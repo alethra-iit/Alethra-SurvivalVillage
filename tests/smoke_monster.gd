@@ -62,7 +62,8 @@ func _ready():
 	# Animasi serang: semua monster punya 10 frame; monster tanpa "arc" memicu frame pukul.
 	for kind in Game.monsters:
 		var tex: Texture2D = load("res://assets/sprites/mon_%s.png" % kind)
-		check(tex.get_width() * 8 == tex.get_height() * 10, "10 frame " + kind)
+		var frames := 16 if Game.monsters[kind].has("boss") else 10
+		check(tex.get_width() * 8 == tex.get_height() * frames, "jumlah frame " + kind)
 		if Game.monsters[kind].has("arc"): continue
 		Game.s.things = []
 		main.enemies.clear()
@@ -72,5 +73,36 @@ func _ready():
 		m.tick(0.02, main.player, main.world)
 		check(m.lunge > 0.0 and m.swing == 0.0, "frame pukul " + kind)
 		check(m.Art._strike_frame(m, [0, 0])[1] == 7, "mulai frame 7 " + kind)
+		if not Game.monsters[kind].has("boss"): continue
+		# Serangan biasa berikutnya memakai gerakan kedua, lalu kembali ke pertama.
+		for want in [7, 13, 7]:
+			m.state = "chase"
+			m.lunge = 0.0
+			m.cd = 0.0
+			m.slam_cd = 99.0
+			if kind == "rift_lord": m.ring_cd = 99.0
+			main.player.dodge = 0.0
+			m.position = main.player.position + Vector2(20, 0)
+			m.tick(0.001, main.player, main.world)
+			check(m.state == "attack" and m.Art._strike_frame(m, [0, 0])[1] == want - 3, "ancang-ancang %d %s" % [want, kind])
+			m.windup = 0.01
+			m.tick(0.02, main.player, main.world)
+			check(m.Art._strike_frame(m, [0, 0])[1] == want, "pukul %d %s" % [want, kind])
+	# Serangan area bos memunculkan ledakan di titik sasarannya, lalu hilang.
+	for kind in ["crystal_golem", "rift_lord"]:
+		main.enemies.clear()
+		var boss = main.enemies.spawn(kind, main.player.position + Vector2(150, 0), false)
+		boss.slam_t = 0.01
+		boss.slam_at = main.player.position
+		boss.tick(0.02, main.player, main.world)
+		check(boss.burst_t > 0.0 and boss.burst_at == main.player.position, "ledakan hantaman " + kind)
+		boss.slam_cd = 99.0
+		if kind == "rift_lord":
+			boss.ring_t = 0.01
+			boss.tick(0.02, main.player, main.world)
+			check(boss.wave_t > 0.0, "ledakan cincin")
+			boss.ring_cd = 99.0
+		for i in 60: boss.tick(1.0 / 60.0, main.player, main.world)
+		check(boss.burst_t == 0.0, "ledakan selesai " + kind)
 	print("SMOKE MONSTER OK" if fails == 0 else "SMOKE MONSTER GAGAL")
 	get_tree().quit(1 if fails else 0)

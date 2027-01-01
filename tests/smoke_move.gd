@@ -49,15 +49,15 @@ func _ready():
 
 	# Lewat AKSI dengan titik di depan pemain.
 	w.start_move(bench)
-	main.player.position = Vector2(100, 100)
+	main.player.position = Vector2(60, -40)
 	main.player.face = Vector2.RIGHT
 	ContextAction.plan(main).run.call()
-	check(bench.x == 192.0 and bench.y == 100.0, "pasang lewat AKSI: %s,%s" % [bench.x, bench.y])
+	check(bench.x == 152.0 and bench.y == -40.0, "pasang lewat AKSI: %s,%s" % [bench.x, bench.y])
 
 	# Rotasi ikut tersimpan.
 	w.start_move(bench)
 	w.rotate_build()
-	check(w.finish_move(Vector2(150, 120)) and int(bench.rotation) == 1, "rotasi")
+	check(w.finish_move(Vector2(150, -30)) and int(bench.rotation) == 1, "rotasi")
 
 	# Mulai bangun baru membatalkan pindah: tidak boleh memindah bangunan lama.
 	w.start_move(house)

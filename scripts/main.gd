@@ -1,4 +1,5 @@
 extends Node2D
+const AreaFx = preload("res://scripts/enemies/area_fx.gd")
 const World = preload("res://scripts/world.gd")
 const Player = preload("res://scripts/player.gd")
 const Enemies = preload("res://scripts/enemies.gd")
@@ -45,7 +46,9 @@ func _ready():
 	enemies.y_sort_enabled = true
 	combat.z_index = 1
 	fx.z_index = 1
-	for n in [world, player, enemies, combat, fx, night]: add_child(n)
+	var area_fx = AreaFx.new()
+	area_fx.enemies = enemies
+	for n in [world, area_fx, player, enemies, combat, fx, night]: add_child(n)
 	# Efek cuaca di atas dunia, di bawah HUD (lapisan terpisah, ditambahkan lebih dulu).
 	var sky_layer = CanvasLayer.new()
 	add_child(sky_layer)

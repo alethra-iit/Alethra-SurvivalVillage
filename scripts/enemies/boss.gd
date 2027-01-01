@@ -4,6 +4,10 @@ extends "res://scripts/enemy.gd"
 var slam_cd := 3.0
 var slam_t := 0.0
 var slam_at := Vector2.ZERO
+# Ledakan di area hantaman setelah mendarat. Hanya gambar, tidak disimpan.
+const BURST := 0.55
+var burst_t := 0.0
+var burst_at := Vector2.ZERO
 var summoned := false
 var minion_request := 0  # dibaca enemies.gd
 
@@ -24,10 +28,15 @@ func restore(saved):
 
 func tick(delta, player, world):
 	slam_cd -= delta
+	burst_t = maxf(0.0, burst_t - delta)
 	if slam_t > 0.0:
 		# Berdiri diam selama menghantam; pemain bisa keluar dari lingkaran.
 		slam_t -= delta
-		if slam_t <= 0.0: lunge = SWING
+		if slam_t <= 0.0:
+			lunge = SWING
+			burst_t = BURST
+			burst_at = slam_at
+			if state != "attack": alt = false  # hantaman selalu memakai gerakan pertama
 		if slam_t <= 0.0 and player.position.distance_to(slam_at) < float(d.boss.slam_radius) and player.dodge <= 0:
 			strike(float(d.boss.slam_mult))
 		queue_redraw()

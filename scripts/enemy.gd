@@ -1,5 +1,6 @@
 extends Node2D
 # Satu monster. AI: patroli -> kejar -> serang -> kembali.
+const Gapura = preload("res://scripts/world/gapura.gd")
 const Solid = preload("res://scripts/world/solid.gd")
 const Art = preload("res://scripts/enemies/art.gd")
 const StrikeFx = preload("res://scripts/enemies/strike_fx.gd")
@@ -31,6 +32,9 @@ var aim := Vector2.DOWN
 var swing := 0.0
 # Sisa animasi serangan monster tanpa "arc". Hanya gambar: tidak menahan gerak, tidak disimpan.
 var lunge := 0.0
+# Bos bergantian memakai dua gerakan serang biasa. Hanya gambar, tidak disimpan.
+var alt := false
+var next_alt := false
 # Arah ke pemain selama dalam jangkauan (nol bila jauh); hanya untuk gambar, tidak disimpan.
 var face := Vector2.ZERO
 var aggro = 0.0  # dipukul dari jauh: tetap mengejar selama ini
@@ -58,6 +62,8 @@ func setup(k, at, is_raid):
 	windup = 0.0
 	swing = 0.0
 	lunge = 0.0
+	alt = false
+	next_alt = false
 	face = Vector2.ZERO
 	aggro = 0.0
 	nav.route = []
@@ -152,6 +158,8 @@ func tick(delta, player, world):
 				if cd <= 0 and player.dodge <= 0:
 					state = "attack"
 					windup = d.windup
+					alt = next_alt and d.has("boss")
+					next_alt = not next_alt
 					if dist > 0.1: aim = position.direction_to(player.position)
 			else: walk(player.position, speed() * delta, world, true)
 		"attack":
@@ -189,7 +197,7 @@ func raid_goal() -> Vector2:
 	var goal = Vector2.ZERO
 	var best = INF
 	for t in Areas.things():
-		if t.k == "farm" or not Game.buildings.has(t.k) or t.get("ruined", false) or BuildingSystem.is_segment(t.k): continue
+		if t.k == "farm" or not Game.buildings.has(t.k) or t.get("ruined", false) or BuildingSystem.is_segment(t.k) or Game.buildings[t.k].get("deco", false): continue
 		var at = Vector2(t.x, t.y)
 		var d = position.distance_squared_to(at)
 		if d < best:
@@ -205,7 +213,9 @@ func obstacle(p: Vector2):
 		if not Game.buildings.has(t.k) or t.get("ruined", false): continue
 		var d = p.distance_to(Vector2(t.x, t.y))
 		# Rumah besar menghalangi di seluruh alasnya, bukan hanya di tengah.
-		if Solid.DOORS.has(t.k) and Solid.hits(t, Solid.body(p).grow(2), []): d = 0.0
+		if (Solid.DOORS.has(t.k) or Game.buildings[t.k].get("deco", false)) and Solid.hits(t, Solid.body(p).grow(2), []): d = 0.0
+		# Seluruh bukaan gapura tertahan daun pintunya.
+		if t.k == Gapura.ID and Gapura.ground(t).grow(-14).intersects(Solid.body(p)): d = 0.0
 		if d < reach:
 			reach = d
 			found = t

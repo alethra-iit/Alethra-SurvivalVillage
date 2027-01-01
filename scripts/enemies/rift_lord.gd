@@ -3,6 +3,8 @@ extends "res://scripts/enemies/boss.gd"
 # ditambah cincin: aman hanya bila menempel pada boss atau berada di luar cincin.
 var ring_cd := 7.0
 var ring_t := 0.0
+var wave_t := 0.0  # ledakan di sepanjang cincin; hanya gambar
+var wave_at := Vector2.ZERO
 
 func setup(k, at, is_raid):
 	super.setup(k, at, is_raid)
@@ -17,9 +19,15 @@ func in_ring(p: Vector2) -> bool:
 
 func tick(delta, player, world):
 	ring_cd -= delta
+	wave_t = maxf(0.0, wave_t - delta)
 	if ring_t > 0.0:
 		ring_t -= delta
-		if ring_t <= 0.0: lunge = SWING
+		burst_t = maxf(0.0, burst_t - delta)  # boss.tick dilewati selama cincin
+		if ring_t <= 0.0:
+			lunge = SWING
+			wave_t = BURST
+			wave_at = position
+			if state != "attack": alt = false
 		if ring_t <= 0.0 and in_ring(player.position) and player.dodge <= 0:
 			strike(float(d.boss.ring_mult))
 		queue_redraw()

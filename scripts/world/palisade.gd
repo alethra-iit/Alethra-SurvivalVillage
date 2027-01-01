@@ -1,8 +1,9 @@
 extends RefCounted
 # Pagar kayu runcing hiasan di batas desa (Tahap 4A). Bukan bangunan: tidak masuk save,
 # tidak bisa diserang atau dipindah. Berdiri GAP px di luar area bangun, ikut melebar saat
-# level desa naik. Tengah tiap sisi (jalan) dan keempat sudut selalu terbuka. Petak yang
-# tertimpa bangunan, sumber daya, atau bibit disembunyikan, jadi aturan membangun tetap.
+# level desa naik. Tengah tiap sisi (jalan) dan keempat sudut selalu terbuka. Bangunan tidak
+# boleh diletakkan di atas petak; petak hanya disembunyikan bila alasnya sudah tertimpa
+# (save lama, pagar melebar, sumber daya, atau bibit).
 # Tahap 4B: celah tiap sisi diapit gerbang desa (petak pertama tembok batu, dua pilar, daun
 # pintu terbuka). Pintunya selalu terbuka; yang padat hanya tembok, pilar, dan daunnya.
 const Solid = preload("res://scripts/world/solid.gd")
@@ -11,13 +12,10 @@ const Lots = preload("res://scripts/world/lots.gd")
 const Village = preload("res://scripts/village_system.gd")
 
 const GAP := 60.0      # jarak garis pagar di luar area bangun
-const ROAD := 120.0    # pusat petak pertama dari tengah sisi: celah jalan 192 px
+const ROAD := 96.0     # pusat petak pertama: pas menempel di ujung gapura (gapura.gd)
 const CORNER := 72.0   # pusat petak terakhir paling jauh segini dari sudut
 const HALF := 10.0     # setengah tebal alas, sama dengan tembok kayu
 const STONE_HALF := 12.0
-const POST_ACROSS := 90.0  # pusat pilar dari tengah sisi mendatar; jalan berkelok sampai ±63 px
-const POST_ALONG := 90.0   # idem untuk sisi tegak
-const POST := Rect2(-16, -10, 32, 20)  # alas pilar
 
 static func line() -> float:
 	return Village.build_half() + GAP
@@ -37,46 +35,27 @@ static func pieces() -> Array:
 				var high: bool = (way > 0 and i == count - 1) or (way < 0 and i == 0)
 				out.append({"at":Vector2(t, side * h), "vertical":false, "start":low, "finish":high, "stone":i == 0})
 				out.append({"at":Vector2(side * h, t), "vertical":true, "start":low, "finish":high, "stone":i == 0})
-	return out + _gates(h)
-
-static func _gates(h: float) -> Array:
-	var out := []
-	for side in [-1.0, 1.0]:
-		for way in [-1.0, 1.0]:
-			# Sisi atas/bawah: daun terbuka serong, di sisi pilar yang menghadap bukaan.
-			var post := {"at":Vector2(way * POST_ACROSS, side * h), "vertical":false, "gate":0, "box":POST}
-			out.append(post)
-			out.append({"at":post.at, "vertical":false, "gate":1 if way < 0 else 2, "post":post,
-				"box":Rect2(12 if way < 0 else -30, 8, 18, 18)})
-			# Sisi kiri/kanan: daun tampak depan, menjorok ke luar desa.
-			post = {"at":Vector2(side * h, way * POST_ALONG), "vertical":true, "gate":0, "box":POST}
-			out.append(post)
-			out.append({"at":post.at, "vertical":true, "gate":3 if side > 0 else 4, "post":post,
-				"box":Rect2(16 if side > 0 else -40, -2, 24, 8)})
 	return out
 
 static func rect(piece: Dictionary) -> Rect2:
-	if piece.has("box"): return Rect2(piece.at + piece.box.position, piece.box.size)
 	var thick := STONE_HALF if piece.stone else HALF
 	var half := Vector2(thick, 24.0) if piece.vertical else Vector2(24.0, thick)
 	return Rect2(piece.at - half, half * 2)
 
+# Apakah benda "t" memakai tanah petak ini?
+static func _on(piece: Dictionary, t: Dictionary) -> bool:
+	if absf(t.x - piece.at.x) > 200.0 or absf(t.y - piece.at.y) > 200.0: return false
+	return Lots.ground(t).intersects(rect(piece).grow(-1 if t.k == "gapura" else 2))
+
 # false bila ada benda (atau bibit) di petak ini.
 static func shown(piece: Dictionary) -> bool:
-	if piece.has("post") and not shown(piece.post): return false  # daun ikut pilarnya
-	var area := rect(piece).grow(8)
 	for list in [Game.s.things, Game.s.depleted]:
-		for t in list:
-			var at := Vector2(t.x, t.y)
-			if absf(at.x - piece.at.x) > 200.0 or absf(at.y - piece.at.y) > 200.0: continue
-			var taken: Rect2
-			if Lots.big(t.k): taken = Lots.art(at, t.k).merge(Lots.lot(at, t.k))
-			elif Game.resources.has(t.k):
-				var foot: Rect2 = Solid.FOOT.get(t.k, Solid.DEFAULT)
-				taken = Rect2(foot.position + at, foot.size)
-			else: taken = Rect2(at - Vector2(24, 24), Vector2(48, 48))
-			if taken.intersects(area): return false
+		if list.any(func(t): return _on(piece, t)): return false
 	return true
+
+# Bangunan "t" yang mau diletakkan akan menghilangkan petak yang sedang berdiri.
+static func blocks_build(t: Dictionary) -> bool:
+	return standing().any(func(p): return _on(p, t))
 
 # Petak yang sedang berdiri. Hanya ada di Desa.
 static func standing() -> Array:

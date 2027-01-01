@@ -2,6 +2,7 @@ extends RefCounted
 # Bentuk dasar (yang menempel di tanah) tiap benda: dipakai collision dan urutan gambar.
 # Semua Rect2 relatif terhadap posisi benda, dalam piksel dunia.
 
+const Gapura = preload("res://scripts/world/gapura.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 
 # Kaki pemain/warga: sprite 16x20 (x2) berakhir 14 px di bawah posisi.
@@ -12,6 +13,18 @@ const S := 4
 const W := 8
 const DIRS := {1: Vector2(0, -48), 2: Vector2(48, 0), 4: Vector2(0, 48), 8: Vector2(-48, 0)}
 const FOOT := {
+	"deco_barrel": Rect2(-14, -7, 28, 14),
+	"deco_crate": Rect2(-16, -7, 32, 14),
+	"deco_fruit": Rect2(-16, -7, 32, 14),
+	"deco_flag_red": Rect2(-10, -5, 20, 10),
+	"deco_flag_blue": Rect2(-10, -5, 20, 10),
+	"deco_guardian": Rect2(-30, -10, 60, 20),
+	"deco_rooster": Rect2(-18, -8, 36, 16),
+	"deco_mill": Rect2(-88, -18, 176, 36),
+	"deco_torch": Rect2(-7, -4, 14, 8),
+	"deco_stack": Rect2(-24, -8, 48, 16),
+	"deco_stall_veg": Rect2(-32, -8, 64, 16),
+	"deco_stall_bread": Rect2(-32, -8, 64, 16),
 	"big_chest": Rect2(-40, -6, 80, 24),
 	"chest": Rect2(-22, -2, 44, 18),
 	"tree": Rect2(-9, 6, 18, 20), "ancient_tree": Rect2(-13, 8, 26, 22),
@@ -128,6 +141,11 @@ static func arms(t: Dictionary, things: Array) -> int:
 	for o in things:
 		if o.get("ruined", false) or not Game.buildings.get(o.k, {}).get("segment", false): continue
 		var diff := Vector2(o.x, o.y) - at
+		if o.k == Gapura.ID:
+			# Tembok menempel di ujung gapura (dua petak dari tengahnya).
+			for bit in DIRS:
+				if diff.distance_to(DIRS[bit] * 2.0) <= 4.0 and vertical(o) == (bit in [N, S]): out |= bit
+			continue
 		if diff.length_squared() > 50.0 * 50.0 or diff.length_squared() < 1.0: continue
 		for bit in DIRS:
 			if diff.distance_to(DIRS[bit]) > 4.0: continue
@@ -147,6 +165,7 @@ static func rects(t: Dictionary, things: Array) -> Array:
 	if t.k == "ancient_tree": return [TRUNK_ANCIENT]
 	if t.k == "tree": return [TRUNKS[Trees.shape(Vector2(t.x, t.y))]]
 	if SIDE_EXTRA.has(t.k) and not t.get("ruined", false): return [FOOT[t.k]] + SIDE_EXTRA[t.k]
+	if t.k == Gapura.ID: return Gapura.pillars(t)
 	if not is_wall(t.k): return [FOOT.get(t.k, DEFAULT)]
 	var h := wall_half(t.k)
 	var mask := arms(t, things)
@@ -168,7 +187,7 @@ static func reach(t: Dictionary, p: Vector2) -> float:
 
 static func hits(t: Dictionary, area: Rect2, things: Array) -> bool:
 	var at := Vector2(t.x, t.y)
-	if absf(at.x - area.get_center().x) > 90 or absf(at.y - area.get_center().y) > 60: return false
+	if absf(at.x - area.get_center().x) > 100 or absf(at.y - area.get_center().y) > 90: return false
 	for r in rects(t, things):
 		if Rect2(r.position + at, r.size).intersects(area): return true
 	return false

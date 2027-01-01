@@ -1,4 +1,6 @@
 extends RefCounted
+const Gapura = preload("res://scripts/world/gapura.gd")
+const Ruins = preload("res://scripts/world/ruins.gd")
 const Sprites = preload("res://scripts/art/sprites.gd")
 # Gambar peta, sumber daya, dan bangunan.
 const Defense = preload("res://scripts/defense/art.gd")
@@ -30,7 +32,7 @@ const CROWN_ANCIENT := [Rect2(-30, -50, 62, 54), Rect2(-50, -84, 102, 80), Rect2
 const DRAWN = ["farm", "wall", "stone_wall", "gate", "archer_tower", "barracks"]
 
 static func has_art(k: String) -> bool:
-	return Chest.KINDS.has(k) or k in DRAWN or k in Sprites.CELLS
+	return Chest.KINDS.has(k) or Decor.is_deco(k) or k == Gapura.ID or k in DRAWN or k in Sprites.CELLS
 
 static func box(w, p, x, y, c): w.draw_rect(Rect2(p - Vector2(x, y) / 2, Vector2(x, y)), c)
 
@@ -87,7 +89,7 @@ static func paint_ground(c: Node2D) -> void:
 		Defense.raid_marker(c)
 	for t in _seen(view):
 		var p := Vector2(t.x, t.y)
-		if t.get("ruined", false): structure(c, 1, p)
+		if t.get("ruined", false): Ruins.paint(c, t, Areas.things())
 		elif t.k == "farm":
 			structure(c, 3 if float(t.get("water", 0.0)) > 0.0 else 2, p)
 			# Belum dicangkul: rumput menutupi tanah.
@@ -114,22 +116,25 @@ static func build(w: Node2D) -> void:
 			else: _fade(item, t.k, p, player)
 		elif Solid.is_wall(t.k):
 			_wall(w, t, p, Solid.arms(t, things), _wall_links(t, things), player)
+		elif t.k == Gapura.ID:
+			_gapura(w, t, p, _someone_near(w, p, 96.0), player)
 		elif t.k == "gate":
 			_gate(w, t, p, _someone_near(w, p))
 		else:
 			var foot: Rect2 = Solid.FOOT.get(t.k, Solid.DEFAULT)
 			var item = w.place_item(p.x, p.y + foot.end.y - Solid.FEET, func(c):
 				if Chest.KINDS.has(t.k): Chest.paint(c, p, is_same(t, Chest.opened), Color.WHITE, t.k)
+				elif Decor.is_deco(t.k): Decor.paint(c, Decor.piece(t.k, p))
 				elif has_art(t.k): Sprites.prop(c, t.k, p)
 				if Game.buildings.has(t.k): Defense.damage_cracks(c, t, p))
-			_fade(item, t.k, p, player)
+			if not Decor.is_deco(t.k): _fade(item, t.k, p, player)
+			elif player.y < item.position.y: _fade_cover(item, Decor.art(t.k, p), player)
 			if t.k == "house":
 				var walk: Vector2 = p + Vector2(sin(Game.s.t * 40 + p.x) * 34, 34)
 				w.place_item(walk.x, walk.y, func(c):
 					var m := Sprites.walk("home%d" % int(p.x * 7 + p.y), walk)
 					Sprites.villager(c, walk, m[0], m[1], Color("c9a070"), int(p.x + p.y), 0.9))
 	_palisade(w, view, player)
-	_decor(w, view, player)
 	for d in Drops.here():
 		if view.has_point(Vector2(d.x, d.y)):
 			w.place_item(d.x, d.y, func(c): Drops.paint(c, d))
@@ -249,9 +254,6 @@ static func _palisade(w: Node2D, view: Rect2, player: Vector2) -> void:
 	for f in Palisade.standing():
 		var p: Vector2 = f.at
 		if not view.has_point(p): continue
-		if f.has("gate"):
-			_village_gate(w, f, p, player)
-			continue
 		var t := {"k":"stone_wall" if f.stone else "wall", "x":p.x, "y":p.y, "level":1}
 		t["hp"] = BuildingSystem.max_hp(t)
 		t["mirror"] = f.stone and not f.vertical and p.x < 0.0
@@ -261,20 +263,17 @@ static func _palisade(w: Node2D, view: Rect2, player: Vector2) -> void:
 		if f.vertical and f.finish: links &= ~Solid.S
 		_wall(w, t, p, mask, links, player)
 
-# Peti, tong, dan lapak; lapak dan tumpukan tembus pandang bila pemain di baliknya.
-static func _decor(w: Node2D, view: Rect2, player: Vector2) -> void:
-	for d in Decor.standing():
-		if not view.has_point(d.at): continue
-		var item: Node2D = w.place_item(d.at.x, Decor.rect(d).end.y - Solid.FEET, func(c): Decor.paint(c, d))
-		if player.y < item.position.y: _fade_cover(item, Decor.art(d), player)
-
-# Pilar dan daun gerbang desa diurutkan sendiri-sendiri menurut tepi depan alasnya.
-static func _village_gate(w: Node2D, f: Dictionary, p: Vector2, player: Vector2) -> void:
-	var cell: int = f.gate
-	# Pilar selalu di depan tembok pengapitnya (tepi depan tembok = STONE_HALF).
-	var front: float = maxf(f.box.end.y, Palisade.STONE_HALF + 1.0) if cell == 0 else f.box.end.y
-	var item: Node2D = w.place_item(p.x, p.y + front - Solid.FEET, func(c): Defense.village_gate(c, p, cell))
-	if cell == 0 and player.y < p.y: _fade_cover(item, Rect2(p + Vector2(-20, -94), Vector2(40, 104)), player)
+static func _gapura(w: Node2D, t: Dictionary, p: Vector2, open: bool, player: Vector2) -> void:
+	var down := Gapura.axis(t) == Vector2.DOWN
+	for i in 2:
+		var at: Vector2 = p + Gapura.axis(t) * (Gapura.POST if i == 1 else -Gapura.POST)
+		var item: Node2D = w.place_item(at.x, at.y + 12 - Solid.FEET, func(c):
+			if down: Gapura.short_post(c, at)
+			else: Defense.village_gate(c, at, 0)
+			if open: Defense.village_gate(c, at, 3 if down else 1 + i))
+		if player.y < at.y: _fade_cover(item, Rect2(at + Vector2(-20, -94), Vector2(40, 104)), player)
+	if not open:
+		w.place_item(p.x, p.y + (-50 if down else 9) - Solid.FEET, func(c): Gapura.door(c, t))
 
 static func _gate(w: Node2D, t: Dictionary, p: Vector2, open: bool) -> void:
 	if not Solid.vertical(t):
@@ -290,7 +289,12 @@ static func _segment_preview(c: Node2D, w, id: String, p: Vector2, tint: Color) 
 	t["hp"] = BuildingSystem.max_hp(t)
 	var things: Array = Game.s.things.filter(func(o): return not is_same(o, w.moving))
 	var ghost := Color(1, 1, 1, 0.55)
-	if id == "gate":
+	if id == Gapura.ID:
+		Gapura.door(c, t, ghost)
+		for s in [-1.0, 1.0]:
+			if Gapura.axis(t) == Vector2.DOWN: Gapura.short_post(c, p + Vector2(0, s * Gapura.POST), ghost)
+			else: Defense.village_gate(c, p + Vector2(s * Gapura.POST, 0), 0)
+	elif id == "gate":
 		Defense.gate_piece(c, t, p, false, 0, 40, ghost)
 	else:
 		var cell := Solid.arms(t, things)
@@ -321,7 +325,7 @@ static func paint_overlay(c: Node2D) -> void:
 	for t in _seen(view):
 		var p := Vector2(t.x, t.y)
 		if t.get("ruined", false):
-			c.draw_string(font, p + Vector2(-30, -14), "PUING", HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color("ffb0a0"))
+			c.draw_string(font, p + Vector2(-30, -44 if Lots.big(t.k) else -14), "PUING", HORIZONTAL_ALIGNMENT_CENTER, 60, 10, Color("ffb0a0"))
 			continue
 		# Darah bangunan hanya tampil bila pemain di dekatnya atau sedang diserang.
 		if Game.buildings.has(t.k) and (main.player.position.distance_to(p) < 100.0 or BuildingSystem.under_attack(t)): Defense.damage_bar(c, t, p)
@@ -362,8 +366,11 @@ static func paint_overlay(c: Node2D) -> void:
 			Sprites.prop(c, id, f, Color(1, 1, 1, 0.55))
 			c.draw_rect(Lots.lot(f, id), tint)
 			c.draw_rect(Lots.lot(f, id), Color.WHITE, false, 2)
-		elif Solid.is_wall(id) or id == "gate":
+		elif Solid.is_wall(id) or id == "gate" or id == Gapura.ID:
 			_segment_preview(c, w, id, f, tint)
+		elif Decor.is_deco(id):
+			Decor.paint(c, Decor.piece(id, f))
+			c.draw_rect(Lots.ground({"k":id, "x":f.x, "y":f.y}), tint)
 		else:
 			box(c, f, 48, 48, tint)
 			c.draw_arc(f, 30, 0, TAU, 32, Color.WHITE, 2)
@@ -378,6 +385,6 @@ static func visible_rect(w: Node2D) -> Rect2:
 	var center: Vector2 = w.get_parent().player.camera.get_screen_center_position()
 	return Rect2(center - size / 2.0, size).grow(224.0)  # menara menjulang 208 px
 
-static func _someone_near(w, p: Vector2) -> bool:
-	if w.get_parent().player.position.distance_to(p) < 52: return true
-	return w.guards.spots.values().any(func(at): return at.distance_to(p) < 40)
+static func _someone_near(w, p: Vector2, reach := 52.0) -> bool:
+	if w.get_parent().player.position.distance_to(p) < reach: return true
+	return w.guards.spots.values().any(func(at): return at.distance_to(p) < reach - 12.0)

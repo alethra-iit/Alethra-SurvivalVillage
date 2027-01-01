@@ -1,5 +1,6 @@
 extends RefCounted
 # Lahan bangunan besar (Rumah, Barak, Stasiun kerja, Kandang, Menara, Gudang): mencegah tumpang tindih dan menata ulang save lama.
+const Gapura = preload("res://scripts/world/gapura.gd")
 const Solid = preload("res://scripts/world/solid.gd")
 const Village = preload("res://scripts/village_system.gd")
 const Areas = preload("res://scripts/areas/areas.gd")
@@ -11,6 +12,17 @@ static func lot(at: Vector2, k := "house") -> Rect2:
 static func art(at: Vector2, k := "house") -> Rect2:
 	var a: Rect2 = Solid.BIG_ART[k]
 	return Rect2(a.position + at, a.size)
+
+# Petak tanah yang dipakai benda "t" (atap dan bagian gambar yang tinggi tidak dihitung).
+# Dipakai pagar dan hiasan desa: can_place menolaknya, jadi keduanya tidak hilang.
+static func ground(t: Dictionary) -> Rect2:
+	var at := Vector2(t.x, t.y)
+	if big(t.k): return lot(at, t.k)
+	if t.k == Gapura.ID: return Gapura.ground(t)
+	if Game.resources.has(t.k) or Solid.FOOT.has(t.k):
+		var f: Rect2 = Solid.FOOT.get(t.k, Solid.DEFAULT)
+		return Rect2(f.position + at, f.size)
+	return Rect2(at - Vector2(24, 24), Vector2(48, 48))
 
 static func big(k: String) -> bool:
 	return Solid.BIG_ART.has(k)
@@ -32,6 +44,7 @@ static func clash(at: Vector2, o: Dictionary, k := "house") -> bool:
 	if Game.resources.has(o.k):
 		var f: Rect2 = Solid.FOOT.get(o.k, Solid.DEFAULT)
 		return lot(at, k).intersects(Rect2(f.position + p, f.size))
+	if o.k == Gapura.ID: return lot(at, k).intersects(Gapura.ground(o))
 	if Game.buildings.get(o.k, {}).get("segment", false):
 		if k in Solid.TOWERS: return at.distance_to(p) < Solid.TOWER_WALL_GAP
 		return lot(at, k).intersects(Rect2(p - Vector2(24, 24), Vector2(48, 48)))

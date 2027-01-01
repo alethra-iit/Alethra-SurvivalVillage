@@ -107,7 +107,44 @@ def leaf_front(east):
     out = shadow((x0 + x1) / 2 + 2, base + 2, 8, 3); out.alpha_composite(im)
     return out
 
-sheet = Image.new("RGBA", (W * 5, H))
-for i, c in enumerate((pillar(), leaf_side(True), leaf_side(False), leaf_front(True), leaf_front(False))):
+def picket(im, x, base, colour, top):
+    """Satu bilah daun pintu: warna dan pita besi sama dengan daun yang terbuka."""
+    for y in range(top, base + 1):
+        c = colour
+        if y in (base - 5, base - 15): c = IRON[2]
+        if y in (base - 4, base - 14): c = IRON[0]
+        if y in (top, base): c = INK
+        im.putpixel((x, y), c)
+    im.putpixel((x, top - 1), INK)
+
+def closed_front():
+    """Dua daun tertutup (posisi mendatar), selebar bukaan."""
+    im = Image.new("RGBA", (W, H))
+    base = AY + 4
+    for x in range(W):
+        i = x if x < W // 2 else W - 1 - x
+        tones = (WOOD[3], WOOD[4], WOOD[2]) if x < W // 2 else (WOOD[2], WOOD[3], WOOD[1])
+        tall = i % 3 == 1
+        picket(im, x, base, INK if x in (W // 2 - 1, W // 2) else tones[i % 3], base - 20 - (2 if tall else 0))
+    out = shadow(26, base + 2, 22, 3); out.alpha_composite(im)
+    return out
+
+def closed_side():
+    """Daun tertutup posisi tegak: warna dan pita besi sama dengan daun tampak depan."""
+    im = Image.new("RGBA", (W, H)); g = ImageDraw.Draw(im)
+    x0, x1, top, base = 19, 28, 14, 70
+    for x in range(x0, x1 + 1):
+        g.line([(x, top), (x, base)], fill=(WOOD[1], WOOD[4], WOOD[3], WOOD[2])[(x - x0) % 4])
+    for y in range(top + 7, base, 7):   # sambungan antarbilah
+        g.line([(x0, y), (x1, y)], fill=WOOD[1]); g.line([(x0, y + 1), (x1, y + 1)], fill=WOOD[4])
+    for y in (top + 16, base - 18):     # dua pita besi, seperti daun yang terbuka
+        g.rectangle([x0, y, x1, y + 2], fill=IRON[1]); g.line([(x0, y), (x1, y)], fill=IRON[2])
+        for x in range(x0 + 2, x1, 4): g.point((x, y + 1), fill=IRON[3])
+    g.rectangle([x0, top, x1, base], outline=INK)
+    return im
+
+sheet = Image.new("RGBA", (W * 7, H))
+for i, c in enumerate((pillar(), leaf_side(True), leaf_side(False), leaf_front(True), leaf_front(False),
+                       closed_front(), closed_side())):
     sheet.paste(c, (i * W, 0))
 sheet.save("assets/sprites/village_gate.png")

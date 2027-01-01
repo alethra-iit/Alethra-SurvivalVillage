@@ -12,6 +12,10 @@ func _draw() -> void:
 	var left: float = e.swing if e.d.has("arc") else e.lunge
 	if left <= 0.0: return
 	var t: float = clampf(1.0 - left / e.SWING, 0.0, 1.0)
+	if e.alt:  # serangan kedua bos
+		if e.kind == "crystal_golem": _sweep(e.aim.angle(), t)
+		else: _lance(e.aim, t)
+		return
 	match e.kind:
 		"wolf": _bite(e.aim * 22.0 + Vector2(0, -4), t)
 		"orc": _chop(e.aim * 34.0 + Vector2(0, 18), t)
@@ -54,6 +58,48 @@ func _screech(at: Vector2, dir: Vector2, t: float) -> void:
 		var k := t * 1.6 - i * 0.25
 		if k <= 0.0 or k >= 1.0: continue
 		draw_arc(at, 4.0 + 20.0 * k, mid - 0.9, mid + 0.9, 12, Color(0.95, 0.75, 1.0, 1.0 - k), 2.0)
+
+# Sapuan kristal dari sisi kanan ke kiri: busur tebal, kristal mencuat, dan debu.
+func _sweep(mid: float, t: float) -> void:
+	var fade := 1.0 - t * t
+	var from := mid + 1.4
+	var end := from - 2.8 * minf(1.0, t * 1.8)
+	draw_set_transform(Vector2(0, 14), 0.0, Vector2(1.0, 0.65))
+	draw_arc(Vector2.ZERO, 66.0, end, from, 32, Color(0.1, 0.45, 0.62, 0.75 * fade), 26.0)
+	draw_arc(Vector2.ZERO, 70.0, end, from, 32, Color(0.35, 0.82, 0.95, 0.9 * fade), 15.0)
+	draw_arc(Vector2.ZERO, 78.0, end, from, 32, Color(0.95, 1.0, 1.0, fade), 4.0)
+	draw_set_transform(Vector2.ZERO)
+	var rise := sin(PI * minf(1.0, t * 1.1 + 0.15))
+	for i in 7:
+		var a := lerpf(from, mid - 1.4, i / 6.0)
+		if a < end: continue
+		var v := Vector2.from_angle(a) * Vector2(1.0, 0.65)
+		var p := Vector2(0, 14) + v * 80.0
+		var h := rise * (15.0 + 5.0 * (i % 3))
+		draw_circle(p + v * 14.0 * t, lerpf(6.0, 2.0, t), Color(0.86, 0.76, 0.52, 0.8 * fade))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-5, 2), p + Vector2(0, -h - 2.0), p + Vector2(5, 2)]), Color(0.45, 0.85, 0.98, fade))
+		draw_line(p, p + Vector2(0, -h), Color(0.95, 1.0, 1.0, fade), 2.0)
+
+# Semburan sihir lurus dari bola gabungan, meledak di ujungnya.
+func _lance(dir: Vector2, t: float) -> void:
+	var fade := 1.0 - t * t
+	var side := dir.orthogonal()
+	var from := dir * 40.0 + Vector2(0, -20)
+	var to := dir * lerpf(60.0, 104.0, minf(1.0, t * 2.5)) + Vector2(0, -6)
+	draw_line(from, to, Color(0.4, 0.08, 0.6, 0.7 * fade), lerpf(30.0, 10.0, t))
+	draw_line(from, to, Color(0.82, 0.35, 1.0, 0.9 * fade), lerpf(20.0, 6.0, t))
+	draw_line(from, to, Color(0.6, 1.0, 0.88, fade), lerpf(11.0, 3.0, t))
+	draw_line(from, to, Color(1, 1, 1, fade), lerpf(4.0, 1.0, t))
+	for i in 6:  # percikan berpilin di sepanjang sinar
+		var k := fmod(i / 6.0 + t * 1.5, 1.0)
+		var p := from.lerp(to, k) + side * sin(k * TAU * 2.0 + i) * 15.0
+		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(0.75, 1.0, 0.92, fade))
+	draw_circle(to, lerpf(12.0, 28.0, t), Color(0.75, 0.25, 0.95, 0.65 * fade))
+	draw_arc(to, lerpf(12.0, 40.0, t), 0, TAU, 32, Color(0.9, 1.0, 0.95, fade), 3.0)
+	for i in 8:
+		var v := Vector2.from_angle(i * TAU / 8.0 + t)
+		draw_line(to + v * (8.0 + 20.0 * t), to + v * (18.0 + 28.0 * t), Color(0.5, 1.0, 0.85, fade), 3.0)
+	draw_circle(to, lerpf(11.0, 2.0, t), Color(1, 0.95, 1.0, fade))
 
 # Retakan biru dan pecahan kristal mencuat dari tanah.
 func _shards(at: Vector2, t: float) -> void:

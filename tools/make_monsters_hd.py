@@ -539,7 +539,10 @@ def golem_body(a, fr, t, k):
     """Badan golem bersama; k = skala (1 = Golem Batu)."""
     # (tinju: maju, samping, tinggi; condong; turun badan)
     pose = {4: ((10, 22, 28), -1, 0), 5: ((4, 21, 47), -3, 1), 6: ((0, 19, 55), -4, 1.5),
-            7: ((17, 17, 40), 2, 0), 8: ((21, 13, 9), 6, -4), 9: ((17, 16, 12), 3, -2)}.get(fr)
+            7: ((17, 17, 40), 2, 0), 8: ((21, 13, 9), 6, -4), 9: ((17, 16, 12), 3, -2),
+            # 10-15: sapuan satu lengan (hanya bos): tangan kanan ditarik ke samping-belakang, lalu menyapu.
+            10: ((-6, 30, 34), -1, 0), 11: ((-15, 31, 39), -2, 0), 12: ((-19, 29, 42), -3, .5),
+            13: ((21, 35, 34), 1, -1), 14: ((35, 3, 31), 5, -2), 15: ((21, -24, 29), 3, -1)}.get(fr)
     s = 0 if pose else (0, 1, 0, -1)[fr]
     bob = pose[2] if pose else (0, .5, 1.5, .5)[fr]
     a.tilt = pose[1] * k if pose else 0
@@ -560,11 +563,18 @@ def golem_body(a, fr, t, k):
         sw = -s * side * 5
         R(-.5, side * 17, 37 + bob, 10.5, t, "pad%d" % side, 1)
         elbow, hand = (sw * .5, side * 21, 26 + bob), (sw + 2, side * 22, 15 + bob)
-        if pose:
+        if pose and fr < 10:
             f, r, z = pose[0]
             hand = (f, side * r, z)
             elbow = (f * .45, side * 23, (z + 37 + bob) / 2)
+        elif pose and side == 1:
+            f, r, z = hand = pose[0]
+            elbow = (f * .45, (r + 22) / 2 + 3, (z + 37 + bob) / 2)
+        elif pose:                                    # tangan kiri bertahan di depan
+            elbow, hand = (3, -23, 28 + bob), (12, -18, 27 + bob)
         R(*elbow, 6.5, t, "arm%d" % side)
+        if fr >= 13 and side == 1:                    # lengan terjulur: sambung lengan bawah
+            R(*((e + h) / 2 for e, h in zip(elbow, hand)), 7, t, "arm%d" % side)
         R(*hand, 9, t, "hand%d" % side, 1)
     R(4, 0, 47 + bob, 8.5, t, "head", 2)
     R(8, 0, 43 + bob, 4.5, t, "jaw", 2)
@@ -626,9 +636,12 @@ def rift_lord(d, fr):
     a = Art(d, 192, 152)
     # (tangan: maju, samping, tinggi; jari-jari bola; condong)
     pose = {4: ((14, 40, 68), 8, -1), 5: ((8, 38, 86), 10, -3), 6: ((4, 34, 96), 12, -4),
-            7: ((30, 30, 76), 12, 3), 8: ((44, 22, 52), 11, 6), 9: ((28, 32, 48), 8, 3)}.get(fr)
+            7: ((30, 30, 76), 12, 3), 8: ((44, 22, 52), 11, 6), 9: ((28, 32, 48), 8, 3),
+            # 10-15: kedua tangan mengumpulkan satu bola besar di depan dada, lalu mendorongnya.
+            10: ((24, 24, 58), 9, -1), 11: ((20, 17, 60), 13, -3), 12: ((16, 14, 62), 17, -4),
+            13: ((36, 13, 62), 16, 3), 14: ((48, 12, 60), 12, 7), 15: ((38, 20, 54), 7, 3)}.get(fr)
     s = 0 if pose else (0, 1, 0, -1)[fr]
-    bob = (2, 3, 4, 1, 0, 1)[fr - 4] if pose else (0, 2, 4, 2)[fr]
+    bob = (2, 3, 4, 1, 0, 1)[(fr - 4) % 6] if pose else (0, 2, 4, 2)[fr]
     a.tilt = pose[4 - 2] if pose else 0
     # Jubah: lapisan cincin dari ujung melebar ke pinggang.
     for n in range(15):
@@ -661,7 +674,9 @@ def rift_lord(d, fr):
         for c in (-1, 0, 1):
             a.limb(hand, (hand[0] + 6, hand[1] + c * 4, hand[2] - 8 + abs(c)), 2, .5, CREAM, "claw%d" % side, 2)
         orb = (hand[0] + 3, hand[1] + side * 2, hand[2] + 14 + (fr % 2) * 2)
-        a.ball(*orb, pose[1] if pose else 6.5, TEAL, "orb%d" % side, 3)
+        if fr < 10: a.ball(*orb, pose[1] if pose else 6.5, TEAL, "orb%d" % side, 3)
+    if fr >= 10:                                                          # bola gabungan
+        a.ball(pose[0][0] + 10, 0, pose[0][2] + 2, pose[1], TEAL, "orb", 3)
     a.limb((0, -15, 80 + bob), (0, 15, 80 + bob), 10, 10, MANTLE, "collar")
     z = 94 + bob
     a.ball(1, 0, z, 14, MANTLE, "head", 2)                                # tudung
@@ -692,12 +707,15 @@ KINDS = {"wolf": (wolf, 60), "skeleton": (skeleton, 60), "orc": (orc, 96),
          "stone_golem": (stone_golem, 96), "crystal_golem": (crystal_golem, 160),
          "rift_lord": (rift_lord, 192)}
 FRAMES = 10
+# Bos punya serangan kedua: 3 ancang-ancang (10-12) + 3 pukul (13-15).
+BOSS_FRAMES = {"crystal_golem": 16, "rift_lord": 16}
 
 def main():
     for kind, (render, n) in KINDS.items():
-        sheet = Image.new("RGBA", (n * FRAMES, n * 8))
+        frames = BOSS_FRAMES.get(kind, FRAMES)
+        sheet = Image.new("RGBA", (n * frames, n * 8))
         for d in range(8):
-            for fr in range(FRAMES): sheet.paste(render(d, fr), (fr * n, d * n))
+            for fr in range(frames): sheet.paste(render(d, fr), (fr * n, d * n))
         sheet.save("assets/sprites/mon_%s.png" % kind)
         print(kind)
 

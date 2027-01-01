@@ -51,3 +51,9 @@ Pasang di atas versi lama (jangan hapus aplikasi). Cadangkan dulu bila save pent
 3. Lawan Golem Kristal dan Penguasa Retakan: pukulan biasa, hantaman area, dan cincin harus beranimasi.
 4. Menghindar saat ancang-ancang: damage tidak boleh masuk.
 5. Muat save lama: progres harus tetap ada.
+
+## 1.19.50 - Serangan kedua bos
+1. DBG > panel dunia: "Boss Siap", lalu "Ke Boss". Diam di dekat Golem Kristal: pukulan biasa bergantian
+   hantaman dua tinju (pecahan kristal) dan sapuan satu lengan (busur sian).
+2. Panel cerita: "Ke Boss Akhir". Penguasa Retakan bergantian antara bola dua tangan dan semburan sihir besar.
+3. Hantaman area dan cincin tetap memakai gerakan lama. Damage sama seperti sebelumnya.
