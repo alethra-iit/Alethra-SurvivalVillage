@@ -117,11 +117,11 @@ plateau(head_w, 2.6); plateau(head_e, 2.4)
 plateau(ellipse(704,400,150,100,14), 0.0)        # Desa Utama + ladang
 
 # pantai landai; tempat lain berupa tebing laut
-h = h * (1 - beach_w) + beach_w * np.minimum(h, SEA - 0.25 + 2.95 * smooth(0, 20, coast))
+h = h * (1 - beach_w) + beach_w * np.minimum(h, SEA - 0.06 + 2.76 * smooth(0, 24, coast) ** 1.2)
 cliff_w = 1.8
 h = np.where(coast < 0, FLOOR + (h - FLOOR) * smooth(-cliff_w, 0, coast) * (1 - beach_w)
-             + beach_w * (np.maximum(SEA - 0.25 + coast * 0.22, FLOOR) - FLOOR * (1 - 0)) * 1.0, h)
-h = np.where((coast < 0) & (beach_w > 0.5), np.maximum(SEA - 0.25 + coast * 0.22, FLOOR), h)
+             + beach_w * (np.maximum(SEA - 0.16 + coast * 0.22, FLOOR) - FLOOR * (1 - 0)) * 1.0, h)
+h = np.where((coast < 0) & (beach_w > 0.5), np.maximum(SEA - 0.16 + coast * 0.22, FLOOR), h)
 h = np.maximum(h, FLOOR)
 
 # ---------------- jalan ----------------
@@ -213,6 +213,7 @@ h[(np.abs(gx) <= 23) & (np.abs(gz) <= 21)] = 0.0
 
 # ---------------- jembatan: di mana jalan melintasi air ----------------
 bridges = []
+ends = []
 for pts, ys in zip(roads, road_h):
     wet = [sample(river_d, *p) < 0.6 for p in pts]
     i = 0
@@ -227,12 +228,28 @@ for pts, ys in zip(roads, road_h):
         mid = (p + q) / 2
         if all(np.linalg.norm(mid - np.array([(o[0] + o[2]) / 2, (o[1] + o[3]) / 2])) > 7 for o in bridges):
             bridges.append([round(float(v), 2) for v in (p[0], p[1], q[0], q[1])] + [1.7, 0.0, 0])
+            ends.append((pts, a, b))
         i = j + 1
 stone = np.array(W(795,606))
 for b in bridges:
     if np.hypot((b[0] + b[2]) / 2 - stone[0], (b[1] + b[3]) / 2 - stone[1]) < 8:
         b[4], b[6] = 2.2, 1
     b[5] = round(max(sample(h, b[0], b[1]), sample(h, b[2], b[3]), 0.0), 2)
+
+# geser tiap ujung menyusuri jalan sampai seluruh lebar dek menapak daratan, lalu tambah 1 unit
+LAND = -0.15
+for b, (pts, i, j) in zip(bridges, ends):
+    def dry(k, m):
+        u = pts[k] - pts[m]
+        side = np.array([-u[1], u[0]]) / np.linalg.norm(u) * b[4]
+        return all(sample(h, *(pts[k] + side * o)) >= LAND for o in (-0.6, -0.3, 0, 0.3, 0.6))
+    for _ in range(3):  # arah dek berubah saat ujung bergeser
+        while i > 0 and not dry(i, j):
+            i -= 1
+        while j < len(pts) - 1 and not dry(j, i):
+            j += 1
+    p, q = pts[max(i - 2, 0)], pts[min(j + 2, len(pts) - 1)]
+    b[0:4] = [round(float(v), 2) for v in (p[0], p[1], q[0], q[1])]
 
 # ---------------- wilayah, warna ground, material ----------------
 # id, nama, warna rumput, (px, py, rx, ry)

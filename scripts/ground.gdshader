@@ -35,9 +35,9 @@ void fragment() {
 	col *= patch_n > 0.62 ? 1.12 : (patch_n < 0.36 ? 0.87 : 1.0);
 	if (m.g + rough * 0.8 > 0.5) {
 		col = texture(sand_tex, uv).rgb;
-		if (world_pos.y < -2.9) {
-			col *= 0.82; // pasir basah
-		}
+		// pasir basah: tipis, memudar ke arah darat, tepinya tidak rata
+		float wet = 1.0 - smoothstep(-3.17, -3.06, world_pos.y + rough * 0.14);
+		col *= mix(1.0, 0.92, floor(wet * 3.0 + 0.5) / 3.0);
 	}
 	float d = m.r * 8.0 + rough * 1.3;
 	if (d < 1.2) {

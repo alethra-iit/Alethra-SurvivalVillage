@@ -26,4 +26,23 @@ void fragment() {
 	}
 	ALBEDO = col;
 	ALPHA = mix(0.75, 0.95, clamp(depth * 2.0, 0.0, 1.0));
+	if (COLOR.g < 0.5) {
+		// laut: garis air maju mundur di pasir, dangkal bening, makin dalam makin pekat
+		float swell = sin(TIME * 1.1 + world_pos.x * 0.23) * 0.5 + 0.5;
+		float d = COLOR.b - 0.5 + (swell - 0.5) * 0.07 + (b - 0.5) * 0.025;
+		if (d < 0.0) {
+			discard;
+		}
+		col = mix(vec3(0.34, 0.80, 0.88), deep, smoothstep(0.05, 0.6, d));
+		if (a + b > 1.18) {
+			col += 0.10;
+		}
+		ALPHA = mix(0.48, 0.97, smoothstep(0.0, 0.35, d));
+		// buih tipis di ujung ombak dan satu garis ombak di belakangnya
+		if (d < 0.010 || (abs(d - 0.09 - (a - 0.5) * 0.08) < 0.009 && b > 0.45)) {
+			col = vec3(0.95, 0.98, 0.98);
+			ALPHA = 0.9;
+		}
+		ALBEDO = col;
+	}
 }

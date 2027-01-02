@@ -1,5 +1,27 @@
 # Catatan perubahan
 
+## Ketuk untuk pindah
+- Jari yang sedikit bergoyang kini tetap dihitung ketuk, bukan geser.
+- Tombol Pindah tidak lagi tampil saat menaruh benda.
+
+## Posisi dan ukuran tombol
+- Serang di bawah, Aksi di atasnya. Kedua tombol dan ikonnya diperkecil.
+
+## Tombol Serang terpisah
+- Serang punya tombol sendiri di atas tombol Aksi (PC: F). Tombol Aksi tidak lagi berubah jadi Serang saat monster dekat.
+
+## Pagar tegak ikut perspektif
+- Pagar tegak kini 3 pancang terpisah (tiap pancang punya collision, dalam satu body), termasuk pratinjau di mode bangun. Ukuran tapak, biaya, dan simpanan lama tidak berubah.
+
+## Pantai landai
+- Tepi pantai dilandaikan (data dipanggang ulang), air laut dangkal tembus pandang dengan ombak maju mundur, pasir basah diperhalus.
+
+## Air terjun lebih alami
+- Bibir dan dasar tidak segaris, jatuhan melengkung, ditambah batu, buih, dan percikan.
+
+## Perbaikan jembatan
+- Ujung jembatan digeser menyusuri jalan sampai menapak daratan (tools/build_world.py); data/world.json dan data/map.png dipanggang ulang.
+
 ## Dunia tersambung (ground dan terrain)
 - Tujuh map kecil diganti satu dunia sesuai gambar World Map: pegunungan, sungai, jembatan, air terjun, pantai, laut, hutan, dan lahan kota.
 - Terrain per chunk tanpa loading; benda alam memakai aset yang sudah ada.

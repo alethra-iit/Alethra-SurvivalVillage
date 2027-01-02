@@ -18,7 +18,7 @@ const KINDS := {
 	"stall": [Vector2i(120, 112), Vector3(2.2, 0.8, -0.2), 1.3],
 	"well": [Vector2i(96, 104), Vector3(1.8, 0.8, -0.1), 0.8],
 	"fence_h": [Vector2i(48, 48), Vector3(1.0, 0.3, 0.0), 0.3],
-	"fence_v": [Vector2i(16, 66), Vector3(0.3, 1.0, 0.0), 0.0], # 0 = tanpa bayangan
+	"fence_v": [Vector2i(16, 44), Vector3(0.3, 1.0, 0.0), 0.0], # 0 = tanpa bayangan
 	"crate": [Vector2i(44, 48), Vector3(0.8, 0.5, 0.0), 0.5],
 	"barrel": [Vector2i(36, 48), Vector3(0.65, 0.5, 0.0), 0.4],
 	"hay": [Vector2i(60, 48), Vector3(1.1, 0.6, 0.0), 0.65],
@@ -44,6 +44,10 @@ const KINDS := {
 	"cangkul": [Vector2i(32, 32), Vector3.ZERO, 0.0],
 	"penyiram": [Vector2i(32, 32), Vector3.ZERO, 0.0],
 }
+
+# Benda yang tersusun dari beberapa gambar sama: geser z tiap bagian dari titik benda.
+# Pagar tegak = 3 pancang, masing-masing di kedalamannya sendiri agar ikut perspektif.
+const PARTS := {"fence_v": [0.0, -1.0 / 3.0, -2.0 / 3.0]}
 
 static func rect(im: Image, x: int, y: int, w: int, h: int, c: String) -> void:
 	im.fill_rect(Rect2i(x, y, w, h).intersection(Rect2i(Vector2i.ZERO, im.get_size())), Color(c))
@@ -308,18 +312,7 @@ static func prop(im: Image, kind: String) -> void:
 			for i in 4:
 				stake(im, 1 + i * 12, 8 + (i % 2) * 2, 47)
 		"fence_v":
-			# Satu petak (1 unit = 34 piksel di layar): tiga pancang utuh berjejer ke belakang.
-			for foot in [0, 11, 22]: # turun dari yang paling belakang
-				var body := Image.create_empty(16, 44, false, Image.FORMAT_RGBA8)
-				stake(body, 3, 2, 43)
-				var edged: Image = body.duplicate()
-				Character.outline(edged)
-				for y in 44:
-					for x in 16:
-						# Garis tepi di dalam hanya untuk memisahkan dari pancang di belakang.
-						var p := Vector2i(x, y + foot)
-						if body.get_pixel(x, y).a > 0.0 or (edged.get_pixel(x, y).a > 0.0 and im.get_pixelv(p).a > 0.0):
-							im.set_pixelv(p, edged.get_pixel(x, y))
+			stake(im, 3, 4, 43) # satu pancang; disusun tiga lewat PARTS
 		"crate":
 			slab(im, 3, 6, 38, 12, WOOD)
 			slab(im, 3, 17, 38, 29, WOOD)

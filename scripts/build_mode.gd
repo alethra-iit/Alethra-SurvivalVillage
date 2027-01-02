@@ -22,6 +22,7 @@ const TYPES := {
 	"papan": {"name": "Papan Tanda", "art": "sign", "cost": {"kayu": 2}, "decor": true},
 }
 const STEP := 0.5 # kisi penempatan
+const TAP := 24.0 # jari boleh bergoyang sejauh ini dan tetap dihitung ketuk
 var world: World
 var player: Player
 var stick: Joystick
@@ -35,6 +36,7 @@ var buttons := {}
 var menu := BuildMenu.new()
 var finger := -1
 var last := Vector2.ZERO
+var start := Vector2.ZERO # titik awal sentuhan
 var moved := 0.0
 var picking := false # sedang memilih bangunan yang mau dipindah
 var moving: Array = [] # data simpanan bangunan yang sedang diangkat
@@ -98,11 +100,12 @@ func start_placing(id: String) -> void:
 	menu.hide()
 	for c: Control in [info, buttons.menu, buttons.batal, buttons.pasang]:
 		c.show()
+	buttons.pindah.hide()
 	buttons.putar.visible = TYPES[id].has("turn")
 	ghost = Billboard.sprite(Art.get_tex(TYPES[type].art))
 	ghost.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	ghost.no_depth_test = true
-	ghost.render_priority = 2
+	ghost.render_priority = 4
 	world.add_child(ghost)
 	area = MeshInstance3D.new()
 	area.mesh = PlaneMesh.new()
@@ -146,12 +149,15 @@ func pick(screen: Vector2) -> Dictionary:
 	var best := {}
 	for h: Dictionary in world.placed:
 		var tex := Art.get_tex(TYPES[h.entry[0]].art)
-		var foot: Vector3 = h.body.position
-		var base := cam.unproject_position(foot)
-		var unit := cam.unproject_position(foot + cam.global_basis.x).x - base.x
-		var size := tex.get_size() / Billboard.PPU * unit
-		var hit := Rect2(base - Vector2(size.x / 2, size.y), size).grow(16)
-		if hit.has_point(screen) and (best.is_empty() or foot.z > best.body.position.z):
+		var hit := Rect2()
+		for dz: float in Art.PARTS.get(TYPES[h.entry[0]].art, [0.0]):
+			var foot: Vector3 = h.body.position + world.part_offset(h.body.position, dz)
+			var base := cam.unproject_position(foot)
+			var unit := cam.unproject_position(foot + cam.global_basis.x).x - base.x
+			var size := tex.get_size() / Billboard.PPU * unit
+			var part := Rect2(base - Vector2(size.x / 2, size.y), size)
+			hit = part if hit.size == Vector2.ZERO else hit.merge(part)
+		if hit.grow(16).has_point(screen) and (best.is_empty() or h.body.position.z > best.body.position.z):
 			best = h
 	return best
 
@@ -195,6 +201,15 @@ func choose(id: String) -> void:
 	ghost.texture = tex
 	ghost.offset = Vector2(0, tex.get_height() / 2.0 - 1.0)
 	area.mesh.size = Vector2(footprint(Vector2.ZERO).size)
+	# Pratinjau benda bersusun: bagian tambahan jadi anak ghost, digambar di belakangnya.
+	for c in ghost.get_children():
+		c.free()
+	for i in range(1, Art.PARTS.get(TYPES[id].art, []).size()):
+		var s := Billboard.sprite(tex)
+		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		s.no_depth_test = true
+		s.render_priority = ghost.render_priority - i
+		ghost.add_child(s)
 	move_to(free)
 
 func move_to(p: Vector2) -> void:
@@ -207,6 +222,8 @@ func move_to(p: Vector2) -> void:
 		s.x += half if free.x >= s.x else -half
 	at = Vector3(s.x, world.terrain.height(s.x, s.y), s.y)
 	ghost.position = at
+	for i in ghost.get_child_count():
+		ghost.get_child(i).position = world.part_offset(at, Art.PARTS[TYPES[type].art][i + 1])
 	var c := footprint(s).get_center()
 	area.position = Vector3(c.x, at.y + 0.06, c.y)
 	refresh()
@@ -277,6 +294,8 @@ func refresh() -> void:
 	var why := problem(Vector2(at.x, at.z))
 	var color := Color("7dff7d") if why == "" and affordable() else Color("ff6a5c")
 	ghost.modulate = Color(color.lerp(Color.WHITE, 0.4), 0.8)
+	for c: Sprite3D in ghost.get_children():
+		c.modulate = ghost.modulate
 	area.material_override.albedo_color = Color(color, 0.45)
 	var cost: Dictionary = TYPES[type].cost
 	var parts: Array = cost.keys().map(func(k): return "%s %d/%d" % [Bag.NAMES[k], State.bag.total(k), cost[k]])
@@ -325,17 +344,21 @@ func _input(e: InputEvent) -> void:
 				return # sentuhan joystick bukan untuk menggeser benda
 			finger = e.index
 			last = e.position
+			start = e.position
 			moved = 0.0
 		elif not e.pressed and e.index == finger:
 			finger = -1
-			if moved < 16.0 and not e.canceled:
+			if moved < TAP and not e.canceled:
 				if not picking:
 					move_to(ground(e.position))
 				elif not pick(e.position).is_empty():
 					lift(pick(e.position))
 	elif e is InputEventScreenDrag and e.index == finger:
-		moved += e.position.distance_to(last)
+		# Jarak terjauh dari titik awal, bukan jumlah semua getaran.
+		moved = maxf(moved, e.position.distance_to(start))
 		if picking: # geser kamera
+			if moved < TAP:
+				return
 			at -= Vector3(ground(e.position).x - ground(last).x, 0, ground(e.position).y - ground(last).y)
 			at = at.clamp(Vector3(-18, -50, -18), Vector3(18, 50, 18))
 		else:

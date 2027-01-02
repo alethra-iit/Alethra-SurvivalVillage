@@ -167,6 +167,10 @@ func free_spot(p: Vector2) -> Vector2:
 				return q
 	return p
 
+# Posisi bagian relatif titik benda, mengikuti tinggi tanah di tempatnya sendiri.
+func part_offset(at: Vector3, dz: float) -> Vector3:
+	return Vector3(0, terrain.height(at.x, at.z + dz) - at.y, dz)
+
 # Mengembalikan node hanya untuk benda padat; gambar dan bayangan masuk ke decor.
 func spawn(kind: String, x: float, z: float, harvest := false, tint := Color.WHITE) -> Node3D:
 	var at := Vector3(x, terrain.height(x, z), z)
@@ -178,7 +182,10 @@ func spawn(kind: String, x: float, z: float, harvest := false, tint := Color.WHI
 		v = 1 if WorldData.ground(x, z) > 5.0 else 0 # pinus bersalju di ketinggian
 	var tex: Texture2D = Nature.tuft(Color(data.grass)) if kind == "grass" else Art.get_tex(kind, v)
 	tex = Wild.tinted(tex, tint)
-	var index := decor.sprite(tex, at)
+	var parts: Array = Art.PARTS.get(kind, [0.0])
+	var index := decor.sprite(tex, at + part_offset(at, parts[0]))
+	for i in range(1, parts.size()):
+		decor.sprite(tex, at + part_offset(at, parts[i]))
 	if kind == "lamp":
 		lights.append([at, Vector2(0, 1.6), 3.0, 1.0])
 	elif kind.begins_with("house_"): # dua jendela depan
@@ -203,6 +210,7 @@ func spawn(kind: String, x: float, z: float, harvest := false, tint := Color.WHI
 	var old := Vector3(old_radius * 2, old_radius * 2, 0) if old_radius > 0.0 else size
 	reserved.append(Rect2(x - old.x / 2, z + old.z - old.y / 2, old.x, old.y))
 	var cs := CollisionShape3D.new()
+	var body := StaticBody3D.new()
 	if radius > 0.0:
 		var c := CylinderShape3D.new()
 		c.radius = radius
@@ -218,9 +226,21 @@ func spawn(kind: String, x: float, z: float, harvest := false, tint := Color.WHI
 	if r > 0.0:
 		shade = decor.shadow(tex, terrain, at)
 	blocks.append(Rect2(x - size.x / 2, z + cs.position.z - size.y / 2, size.x, size.y))
-	var body := StaticBody3D.new()
 	body.position = at
 	body.add_child(cs)
+	# Benda bersusun: satu collision per bagian dalam satu body; gabungannya = tapak di atas.
+	if parts.size() > 1:
+		var deep := size.y / parts.size()
+		var slice := BoxShape3D.new()
+		slice.size = Vector3(size.x, 4, deep)
+		cs.shape = slice
+		var back := cs.position.z - size.y / 2
+		cs.position.z = back + deep / 2
+		for i in range(1, parts.size()):
+			var more := CollisionShape3D.new()
+			more.shape = slice
+			more.position.z = back + deep * (i + 0.5)
+			body.add_child(more)
 	decor.add_child(body) # ikut dilepas bersama gambarnya
 	if harvest:
 		gather.add(kind, at, tex, index, shade, body, v, tint)

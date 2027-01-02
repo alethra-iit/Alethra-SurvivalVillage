@@ -12,6 +12,7 @@ var zoom_in := TouchButton.new()
 var zoom_out := TouchButton.new()
 var fps := Label.new()
 var act := TouchButton.new()
+var atk := TouchButton.new() # Serang, terpisah dari Aksi
 const HAND := preload("res://assets/tangan.png") # ikon aksi tanpa alat
 const TALK := preload("res://assets/bicara.png") # ikon Bicara
 const BAG_ICON := preload("res://assets/tas.png")
@@ -29,6 +30,7 @@ var note_left := 0.0
 var dialog := DialogUI.new()
 var task := Label.new()
 var act_was_held := false
+var atk_was_held := false
 var worked := Vector2i(999, 999) # petak terakhir dikerjakan
 var cooldown := 0.0
 var farm_full := 0.0 # lama tulisan "Tas penuh" setelah panen gagal
@@ -94,16 +96,32 @@ func _ready() -> void:
 	# Tombol Aksi di sebelah kiri zoom; tahan untuk memukul berulang.
 	ui.add_child(act)
 	act.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	act.offset_left = -312
+	act.offset_left = -288
 	act.offset_right = -144
-	act.offset_top = -192
-	act.offset_bottom = -24
+	act.offset_top = -328
+	act.offset_bottom = -184
 	act.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	act.expand_icon = true
 	act.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	act.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	act.add_theme_constant_override("icon_max_width", 104)
-	# Tombol Tas di atas tombol Aksi.
+	act.add_theme_constant_override("icon_max_width", 80)
+	# Tombol Serang di bawah tombol Aksi (paling dekat jempol), berlatar merah agar tidak tertukar.
+	ui.add_child(atk)
+	atk.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	atk.offset_left = -288
+	atk.offset_right = -144
+	atk.offset_top = -168
+	atk.offset_bottom = -24
+	atk.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	atk.expand_icon = true
+	atk.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	atk.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	atk.add_theme_constant_override("icon_max_width", 80)
+	var red := StyleBoxFlat.new()
+	red.bg_color = Color(0.62, 0.2, 0.16, 0.65)
+	red.set_corner_radius_all(6)
+	for style: String in ["normal", "hover", "pressed"]:
+		atk.add_theme_stylebox_override(style, red)
 	ui.add_child(bag_button)
 	# Ikon saja, tanpa latar, di kiri slot cepat 1.
 	bag_button.icon = BAG_ICON
@@ -270,7 +288,7 @@ func open_inventory() -> void:
 
 # Kontrol di belakang layar tas disembunyikan dan dilepas.
 func show_controls(on: bool) -> void:
-	for b: TouchButton in [act, bag_button, zoom_in, zoom_out, cam_button, settings_button, map_button]:
+	for b: TouchButton in [act, atk, bag_button, zoom_in, zoom_out, cam_button, settings_button, map_button]:
 		b.release()
 		b.visible = on
 	stick.visible = on
@@ -519,32 +537,15 @@ func gathering(delta: float) -> void:
 	act_was_held = held
 	var item := State.bag.held()
 	player.pose = Character.pose(item)
+	cooldown -= delta
+	attack()
 	# NPC didahulukan; bicara hanya pada tekanan baru, bukan saat ditahan.
 	if world.npc and world.npc.near(player.position):
 		world.farm.point(Vector2i.ZERO, false)
 		show_action("Bicara", "", true)
-		cooldown -= delta
 		if pressed:
 			open_talk()
 		return
-	var foe := world.foe(player.position)
-	if foe: # monster dalam jangkauan didahulukan dari gathering
-		world.farm.point(Vector2i.ZERO, false)
-		var armed := State.bag.armed()
-		var weapon := str(State.bag.slots[Bag.WEAPON][0]) if armed else ""
-		show_action("Serang", weapon, armed)
-		player.pose = ""
-		cooldown -= delta
-		if not armed:
-			if pressed:
-				say("Pasang senjata di slot Senjata lewat Tas", 3.0)
-		elif held and cooldown <= 0.0:
-			cooldown = 0.6
-			var to := foe.position - player.position
-			# Sekop sebagai senjata memakai ayunan dari atas.
-			player.chop(Vector2(to.x, to.z), strike.bind(foe), "hoe_sekop" if weapon == "sekop" else "sword")
-		return
-	cooldown -= delta
 	var food := Survival.FOOD.has(item)
 	var o: Dictionary = g.target(player.position, item) if item in ["kapak", "beliung", "sekop"] else {}
 	var tile := Farm.front(player.position, player.dir)
@@ -635,13 +636,38 @@ func gathering(delta: float) -> void:
 		if pressed and missing != "":
 			say("Pilih %s di slot cepat" % Bag.NAMES[missing])
 
+# Serang punya tombol sendiri (PC: F). Tahan untuk memukul berulang; tanpa
+# monster di dekatnya, ayunan mengarah ke depan.
+func attack() -> void:
+	var foe := world.foe(player.position)
+	var armed := State.bag.armed()
+	var weapon := str(State.bag.slots[Bag.WEAPON][0]) if armed else ""
+	atk.icon = Art.get_tex(weapon) if armed else FIST
+	atk.self_modulate.a = 1.0 if armed else 0.55
+	if foe:
+		player.pose = ""
+	var held := atk.finger != -1 or Input.is_key_pressed(KEY_F)
+	var pressed := held and not atk_was_held
+	atk_was_held = held
+	if not armed:
+		if pressed:
+			say("Pasang senjata di slot Senjata lewat Tas", 3.0)
+	elif held and cooldown <= 0.0:
+		cooldown = 0.6
+		var aim := Vector2.from_angle(PI / 2 - player.dir * PI / 4)
+		var impact := Callable()
+		if foe:
+			var to := foe.position - player.position
+			aim = Vector2(to.x, to.z)
+			impact = strike.bind(foe)
+		# Sekop sebagai senjata memakai ayunan dari atas.
+		player.chop(aim, impact, "hoe_sekop" if weapon == "sekop" else "sword")
+
 # Tombol Aksi hanya ikon (text dipakai untuk memilih ikon); redup jika tidak bisa dipakai sekarang.
 func show_action(text: String, item: String, ready: bool) -> void:
 	# Tanpa alat (atau memegang benda yang tidak punya aksi): ikon tangan.
 	act.icon = HAND if item == "" or text == "Aksi" else Art.get_tex(item)
-	if text == "Serang" and item == "":
-		act.icon = FIST
-	elif text == "Bicara":
+	if text == "Bicara":
 		act.icon = TALK
 	act.self_modulate.a = 1.0 if ready else 0.55
 
