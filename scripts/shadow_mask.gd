@@ -4,14 +4,14 @@ class_name ShadowMask
 # Digabung dengan nilai terbesar, jadi pagar yang bertumpuk tidak menjadi belang,
 # tanpa draw call tambahan, dan otomatis mengikuti lereng.
 const RES := 24 # piksel bayangan per unit
-const SIDE := Terrain.HALF * 2 * RES
+const SIDE := Terrain.CHUNK * RES # satu gambar per chunk
 const LEAN := Vector2(0.55, -0.38) # jatuh bayangan per unit tinggi: kanan, belakang
 const CAST := 0.70 # kekuatan bayangan jatuh
 const CONTACT := 0.92 # kekuatan bayangan di kaki
 const LIFT := 16 # kolom sprite setinggi ini (piksel) dari kaki masih menyentuh tanah
 static var cache := {} # tekstur -> {"rect": Rect2i relatif kaki, "data": PackedByteArray}
 
-var stamps: Array = [] # [cetakan, posisi piksel]
+var stamps := {} # id -> [cetakan, posisi piksel di chunk ini]
 var hidden := {}
 var data := PackedByteArray()
 var image: Image
@@ -23,12 +23,14 @@ func _init() -> void:
 	image = Image.create_from_data(SIDE, SIDE, false, Image.FORMAT_RG8, data)
 	texture = ImageTexture.create_from_image(image)
 
-func add(tex: Texture2D, at: Vector3) -> int:
-	var s := stamp(tex)
-	var foot := Vector2i(((Vector2(at.x, at.z) + Vector2.ONE * Terrain.HALF) * RES).round())
-	stamps.append([s, foot + s.rect.position])
-	pending.append(area(stamps.size() - 1))
-	return stamps.size() - 1
+func add(id: int, s: Dictionary, corner: Vector2i) -> void:
+	stamps[id] = [s, corner]
+	pending.append(area(id))
+
+func remove(id: int) -> void:
+	pending.append(area(id))
+	stamps.erase(id)
+	hidden.erase(id)
 
 func hide(i: int, off: bool) -> void:
 	if off == hidden.has(i):
@@ -57,7 +59,7 @@ func refresh() -> void:
 			for y in range(r.position.y, r.end.y):
 				for x in range(r.position.x * 2, r.end.x * 2): # 2 byte per piksel
 					data[y * SIDE * 2 + x] = 0
-		for i in stamps.size():
+		for i: int in stamps:
 			if not hidden.has(i):
 				paint(i, r)
 	pending.clear()

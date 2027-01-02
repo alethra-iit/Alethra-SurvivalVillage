@@ -1,6 +1,7 @@
 class_name Combat
 # Aturan HP, senjata, monster, EXP, dan level. Angka cukup diubah di sini.
-const MAP := "hutan"
+const MAP := "hutan" # kunci save monster (dipertahankan)
+const HOME := Vector2(-126, -66) # pusat kawasan monster di Hutan Monster
 const BASE_HP := 100
 const HP_PER_LEVEL := 10
 const SWORD := 10 # Pedang Besi Tua, satu-satunya senjata
@@ -22,6 +23,9 @@ const SPOTS := [["lendir", Vector2(-8, 8)], ["lendir", Vector2(6, 7)], ["lendir"
 	["lendir", Vector2(2, 11)], ["lendir", Vector2(-9, -9)], ["lendir", Vector2(12, 9)],
 	["jamur", Vector2(13, -11)], ["jamur", Vector2(-13, 12)], ["jamur", Vector2(8, 15)]]
 static var calm := REGEN_WAIT
+
+static func near_spot(p: Vector2) -> bool:
+	return SPOTS.any(func(s): return p.distance_to(HOME + s[1]) < 2.0)
 
 static func max_hp() -> int:
 	return BASE_HP + (State.level - 1) * HP_PER_LEVEL

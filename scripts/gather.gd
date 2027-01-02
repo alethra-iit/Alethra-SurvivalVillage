@@ -22,10 +22,11 @@ var full := false # ada item di dekat pemain yang tidak muat di tas
 static func now() -> float:
 	return Time.get_unix_time_from_system()
 
-func add(kind: String, at: Vector3, tex: Texture2D, index: int, shade: int, body: StaticBody3D) -> void:
+func add(kind: String, at: Vector3, tex: Texture2D, index: int, shade: int, body: StaticBody3D,
+		v := 0, tint := Color.WHITE) -> void:
 	var left := Art.get_tex(RULES[kind].left)
 	var o := {"kind": kind, "at": at, "key": "%.2f,%.2f" % [at.x, at.z], "tex": tex, "i": index,
-		"shade": shade, "body": body, "block": world.blocks.back(), "hits": RULES[kind].hits,
+		"shade": shade, "body": body, "d": world.decor, "v": v, "tint": tint, "block": world.blocks.back(), "hits": RULES[kind].hits,
 		"left": left, "li": world.decor.sprite(left, at), "gone": false, "shake": 0.0}
 	if kind == "berrybush": # gambar kedua: tanaman tanpa buah
 		o.bare = Art.get_tex("berryempty")
@@ -33,9 +34,9 @@ func add(kind: String, at: Vector3, tex: Texture2D, index: int, shade: int, body
 	list.append(o)
 
 # Dipanggil setelah decor.commit(): terapkan keadaan dari save.
-func restore() -> void:
+func restore_from(first: int) -> void:
 	var gone: Dictionary = State.gone.get(world.id, {})
-	for o in list:
+	for o in list.slice(first):
 		if RULES[o.kind].tool == "sekop" and gone.has(o.key):
 			gone[o.key] = FOREVER
 		var until: float = gone.get(o.key, 0.0)
@@ -44,7 +45,9 @@ func restore() -> void:
 		else:
 			gone.erase(o.key)
 			draw(o)
-	world.decor.refresh_shadows()
+	world.terrain.shade.refresh()
+
+func restore_drops() -> void:
 	for d: Array in State.drops.get(world.id, []):
 		show_drop(d, Vector3.INF)
 
@@ -58,10 +61,10 @@ func picked(o: Dictionary) -> bool:
 func draw(o: Dictionary, shake := 0.0) -> void:
 	var at: Vector3 = o.at + Vector3(shake, 0, 0)
 	var bare: bool = o.has("bare") and picked(o)
-	world.decor.move(o.tex, o.i, Decor.AWAY if o.gone or bare else at)
+	o.d.move(o.tex, o.i, Decor.AWAY if o.gone or bare else at)
 	if o.has("bare"):
-		world.decor.move(o.bare, o.bi, at if bare and not o.gone else Decor.AWAY)
-	world.decor.move(o.left, o.li, o.at if o.gone and not removed(o) else Decor.AWAY)
+		o.d.move(o.bare, o.bi, at if bare and not o.gone else Decor.AWAY)
+	o.d.move(o.left, o.li, o.at if o.gone and not removed(o) else Decor.AWAY)
 
 func set_gone(o: Dictionary, gone: bool) -> void:
 	o.gone = gone
@@ -70,7 +73,7 @@ func set_gone(o: Dictionary, gone: bool) -> void:
 	o.hits = RULES[o.kind].hits
 	o.shake = 0.0
 	draw(o)
-	world.decor.hide_shadow(o.shade, gone)
+	o.d.hide_shadow(o.shade, gone)
 	o.body.get_child(0).set_deferred("disabled", gone)
 	if gone:
 		world.blocks.erase(o.block)
@@ -148,7 +151,7 @@ func hit(o: Dictionary, from := Vector3.ZERO) -> bool:
 		return false
 	State.gone.get_or_add(world.id, {})[o.key] = now() + rule.wait
 	set_gone(o, true)
-	world.decor.refresh_shadows()
+	world.terrain.shade.refresh()
 	if rule.tool == "sekop":
 		var items: Array = [rule.item]
 		if o.kind == "berrybush":
@@ -168,8 +171,8 @@ func hit(o: Dictionary, from := Vector3.ZERO) -> bool:
 	for i in rule.amount:
 		var k: float = i - (rule.amount - 1) / 2.0
 		var p := centre + (away.orthogonal() * k * 0.6 if wood else Vector2.from_angle(PI * 0.5 + k * 1.1) * 0.75)
-		p = world.free_spot(p.clamp(Vector2(-19, -19), Vector2(19, 19)))
-		if world.data.water and world.terrain.height(p.x, p.y) < Terrain.WATER_Y:
+		p = world.free_spot(p)
+		if WorldData.is_water(p):
 			p = Vector2(o.at.x, o.at.z)
 		var d := [rule.item, p.x, p.y]
 		saved.append(d)
@@ -185,10 +188,7 @@ func hit(o: Dictionary, from := Vector3.ZERO) -> bool:
 	return true
 
 static func variant(o: Dictionary) -> int:
-	for v in (3 if o.kind == "tree" else 2):
-		if Art.get_tex(o.kind, v) == o.tex:
-			return v
-	return 0
+	return o.v
 
 # Kartu digeser sepanjang garis pandang ke arah kamera (dan dikecilkan sebanding)
 # agar bagian di bawah pangkal tidak terpotong ground tanpa mengubah tampilan.
@@ -209,7 +209,8 @@ func pose(s: Sprite3D, base: Vector3, f: Dictionary) -> void:
 
 func fall(o: Dictionary, away: Vector2, done: Callable) -> void:
 	var list_f := Fallen.frames(o.kind, variant(o), away)
-	var s := Billboard.sprite(o.tex)
+	var s := Billboard.sprite(Art.get_tex(o.kind, o.v))
+	s.modulate = o.tint # gambar rubuh belum diwarnai: samakan lewat modulate
 	s.position = o.at
 	add_child(s)
 	var tw := s.create_tween()
@@ -274,7 +275,7 @@ func update(delta: float, player: Vector3) -> void:
 			o.shake = maxf(0.0, o.shake - delta)
 			draw(o, sin(o.shake * 60.0) * o.shake * 0.35)
 	if back:
-		world.decor.refresh_shadows()
+		world.terrain.shade.refresh()
 	full = false
 	for i in range(drops.size() - 1, -1, -1):
 		var d: Dictionary = drops[i]

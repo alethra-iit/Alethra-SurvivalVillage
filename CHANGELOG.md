@@ -1,5 +1,12 @@
 # Catatan perubahan
 
+## Dunia tersambung (ground dan terrain)
+- Tujuh map kecil diganti satu dunia sesuai gambar World Map: pegunungan, sungai, jembatan, air terjun, pantai, laut, hutan, dan lahan kota.
+- Terrain per chunk tanpa loading; benda alam memakai aset yang sudah ada.
+- Tombol Peta baru. Monster pindah ke Hutan Monster.
+- Jalan desa bertambah ke utara, barat, dan jalan melingkar; 4 pohon/batu/semak lama yang tertimpa tidak muncul lagi.
+- Tes di HP: FPS dan sendatan saat jalan di hutan lebat, jembatan, tepi tebing, buka save lama.
+
 ## Pagar tegak tanpa bayangan
 - Pagar tegak tidak lagi berbayangan.
 

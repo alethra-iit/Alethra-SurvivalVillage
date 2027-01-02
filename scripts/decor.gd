@@ -6,7 +6,7 @@ static var meshes := {} # tekstur -> quad, dipakai ulang antar map
 var spots := {} # tekstur -> Array[Vector3]
 const AWAY := Vector3(0, -500, 0) # shader mengabaikan skala, jadi dipindah jauh
 var batches := {} # tekstur -> MultiMesh
-var shade: ShadowMask # milik terrain, dipakai bersama semua Decor
+var shade: ShadowField # milik terrain, dipakai bersama semua Decor
 
 func move(tex: Texture2D, i: int, at: Vector3) -> void:
 	batches[tex].set_instance_transform(i, Transform3D(Basis(), at))

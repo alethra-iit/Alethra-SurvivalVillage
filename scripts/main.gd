@@ -39,6 +39,8 @@ const BASE_SIZE := 11.0
 const ZOOMS: Array[float] = [0.7, 0.85, 1.0, 1.2, 1.4] # makin besar makin jauh
 var zoom_step := 2
 var busy := false
+var map_button := TouchButton.new()
+var map_view := MapUI.new()
 var save_timer := 0.0
 
 func _ready() -> void:
@@ -193,9 +195,30 @@ func _ready() -> void:
 	settings.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	settings.closed.connect(show_controls.bind(true))
 	settings.chosen.connect(set_stick)
+	# Tombol Peta di bawah tombol Atur.
+	ui.add_child(map_button)
+	map_button.text = "Peta"
+	map_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	map_button.offset_left = -184
+	map_button.offset_right = -24
+	map_button.offset_top = 180
+	map_button.offset_bottom = 244
+	map_button.add_theme_font_size_override("font_size", 24)
+	map_button.pressed.connect(open_map)
+	ui.add_child(map_view)
+	map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_view.closed.connect(show_controls.bind(true))
 	stick.fixed = State.stick_fixed
 	stick.queue_redraw()
-	load_map(State.map, State.pos)
+	load_world(State.pos)
+
+func open_map() -> void:
+	if busy or inventory.visible or builder.visible or dialog.visible or settings.visible:
+		return
+	stick.reset()
+	player.input = Vector2.ZERO
+	show_controls(false)
+	map_view.open(Vector2(player.position.x, player.position.z))
 
 func open_settings() -> void:
 	if busy or inventory.visible or builder.visible or dialog.visible or settings.visible:
@@ -227,7 +250,10 @@ func end_talk() -> void:
 	show_controls(true)
 
 func open_builder() -> void:
-	if busy or inventory.visible or builder.visible or dialog.visible or State.map != "desa":
+	if busy or inventory.visible or builder.visible or dialog.visible:
+		return
+	if not World.in_village(player.position):
+		say("Membangun hanya bisa di Desa Utama")
 		return
 	stick.reset()
 	player.input = Vector2.ZERO
@@ -244,7 +270,7 @@ func open_inventory() -> void:
 
 # Kontrol di belakang layar tas disembunyikan dan dilepas.
 func show_controls(on: bool) -> void:
-	for b: TouchButton in [act, bag_button, zoom_in, zoom_out, cam_button, settings_button]:
+	for b: TouchButton in [act, bag_button, zoom_in, zoom_out, cam_button, settings_button, map_button]:
 		b.release()
 		b.visible = on
 	stick.visible = on
@@ -252,6 +278,13 @@ func show_controls(on: bool) -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.is_pressed() or e.is_echo():
+		return
+	if map_view.visible:
+		if e.keycode == KEY_M or e.is_action("ui_cancel"):
+			map_view.close()
+		return
+	if e.keycode == KEY_M:
+		open_map()
 		return
 	if settings.visible:
 		if e.is_action("ui_cancel"):
@@ -317,23 +350,24 @@ func survive(delta: float) -> void:
 	night.update(Survival.hour(), cam, world, player.position)
 	world.terrain.set_shadows(Night.shadows(Survival.hour()))
 
-func load_map(id: String, at: Vector2) -> void:
-	if world:
-		remove_child(world)
-		world.queue_free()
+func load_world(at: Vector2) -> void:
 	world = World.new()
 	add_child(world)
-	world.build(id)
+	world.build("desa")
 	player = Player.new()
 	world.add_child(player)
-	at = world.free_spot(at)
 	player.setup(world.terrain, at)
-	title.text = world.data.name
-	# Warna latar senada rumput agar tepi dunia tidak mencolok.
-	env.background_color = Color(world.data.grass).darkened(0.3)
-	State.map = id
+	env.background_color = Color("3480ba") # sewarna laut lepas
+	move_player(at)
+
+# Pindah seketika (memuat, pingsan): siapkan sekitar tujuan dulu.
+func move_player(at: Vector2) -> void:
+	world.stream(at, true)
+	at = world.free_spot(at)
+	player.teleport(at)
 	State.pos = at
 	State.save()
+	title.text = WorldData.region_name(at)
 	cam.position = cam_target()
 
 func apply_camera() -> void:
@@ -355,61 +389,30 @@ func change_zoom(step: int) -> void:
 		State.save()
 
 func cam_target() -> Vector3:
-	# Kamera berhenti di tepi map agar area kosong tidak terlihat.
 	var seen := builder.at if builder.visible else player.position
-	var view := get_viewport().get_visible_rect().size
-	var limit := maxf(0.0, Terrain.HALF - cam.size * view.x / view.y / 2.0)
 	var focus := seen + Vector3(0, 0.8, 0)
-	focus.x = clampf(focus.x, -limit, limit)
-	# Perspektif melihat lebih jauh ke atas layar daripada ke bawah.
-	# Batas mengikuti zoom: makin jauh pandangan, makin cepat kamera berhenti.
-	var k := cam.size / BASE_SIZE
-	if State.perspective:
-		focus.z = clampf(focus.z, -22.0 + 14.0 * k, 19.3 - 5.3 * k)
-	else:
-		focus.z = clampf(focus.z, -19.8 + 7.8 * k, 19.8 - 7.8 * k)
 	# Jarak perspektif dibuat agar ukuran karakter sama dengan kamera lama.
 	var distance := cam.size / 2.0 / tan(deg_to_rad(FOV / 2.0)) if State.perspective else 30.0
-	# Perspektif menyempit ke arah bawah layar: di sudut map, geser secukupnya
-	# agar pemain tidak keluar layar.
-	if State.perspective:
-		var depth := distance - (seen.z - focus.z) * cam.basis.z.z
-		var half := depth * tan(deg_to_rad(FOV / 2.0)) * view.x / view.y - 0.7
-		focus.x = clampf(focus.x, seen.x - half, seen.x + half)
 	return focus + cam.basis.z * distance
-
-# Keluar di tepi kanan berarti masuk dari tepi kiri map sebelah, di jalur yang sama.
-func travel(target: String) -> void:
-	busy = true
-	player.input = Vector2.ZERO
-	player.set_physics_process(false)
-	var tw := create_tween()
-	tw.tween_property(fade, "color:a", 1.0, 0.25)
-	await tw.finished
-	var step := Vector2(Maps.DATA[target].cell - Maps.DATA[State.map].cell)
-	var side := Vector2(absf(step.y), absf(step.x))
-	var lane := clampf(Vector2(player.position.x, player.position.z).dot(side), -1.0, 1.0)
-	load_map(target, -step * 17.5 + side * lane)
-	tw = create_tween()
-	tw.tween_property(fade, "color:a", 0.0, 0.25)
-	await tw.finished
-	busy = false
 
 func _process(delta: float) -> void:
 	fps_timer += delta
 	farm_full -= delta
 	world.farm.update()
+	# Chunk di sekitar pandangan dimuat sedikit demi sedikit.
+	var seen := builder.at if builder.visible else player.position
+	world.stream(Vector2(seen.x, seen.z))
 	if fps_timer >= 0.5:
 		fps_timer = 0.0
 		fps.text = "FPS %d" % Engine.get_frames_per_second()
+		title.text = WorldData.region_name(Vector2(player.position.x, player.position.z))
 	cam.size = lerpf(cam.size, BASE_SIZE * ZOOMS[zoom_step], 1.0 - exp(-12.0 * delta))
 	cam.position = cam.position.lerp(cam_target(), 1.0 - exp(-8.0 * delta))
 	survive(delta)
-	if world.npc:
-		world.npc.update(delta, player.position)
+	world.npc.update(delta, player.position)
 	if busy:
 		return
-	if dialog.visible or settings.visible:
+	if dialog.visible or settings.visible or map_view.visible:
 		player.input = Vector2.ZERO
 		world.gather.update(delta, player.position)
 		update_hud()
@@ -428,17 +431,11 @@ func _process(delta: float) -> void:
 	gathering(delta)
 	if fight(delta):
 		return
-	var p := Vector2(player.position.x, player.position.z)
-	State.pos = p
+	State.pos = Vector2(player.position.x, player.position.z)
 	save_timer += delta
 	if save_timer > 3.0:
 		save_timer = 0.0
 		State.save()
-	for target: String in world.data.exits:
-		var out: Vector2 = world.data.exits[target].normalized()
-		if p.dot(out) > 18.5 and absf(p.cross(out)) < 2.0:
-			travel(target)
-			return
 
 # Gerak pemain dari joystick atau keyboard.
 func steer() -> void:
@@ -480,6 +477,8 @@ func strike(foe: Monster) -> void:
 func fight(delta: float) -> bool:
 	Combat.advance(delta)
 	for foe in world.monsters:
+		if foe.position.distance_to(player.position) > 45.0:
+			continue
 		var n := foe.update(delta, player.position)
 		if n > 0:
 			Combat.hurt(n)
@@ -500,7 +499,7 @@ func defeat() -> void:
 	tw.tween_property(fade, "color:a", 1.0, 0.4)
 	await tw.finished
 	State.hp = Combat.max_hp()
-	load_map("desa", Vector2(0, 3))
+	move_player(Vector2(0, 3))
 	say("Kamu pingsan dan dibawa pulang ke desa.", 4.0)
 	tw = create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 0.4)
@@ -556,7 +555,7 @@ func gathering(delta: float) -> void:
 		verb = "Ratakan" # petak belum ditanami
 		need = "cangkul"
 	# Sekop mencabut tanaman beri; bibit di tangan berarti menanam.
-	if o.is_empty() and item == "sekop" and State.map == "desa" and State.plants.has(Farm.key(tile)):
+	if o.is_empty() and item == "sekop" and World.in_village(player.position) and State.plants.has(Farm.key(tile)):
 		verb = "Gali"
 		need = "sekop"
 	elif item == "bibitberi" and world.farm.can_plant(tile):
@@ -623,7 +622,7 @@ func gathering(delta: float) -> void:
 			player.chop(Vector2(to.x, to.z), func():
 				if not berry.gone and not g.picked(berry) and not g.pick(berry):
 					farm_full = 2.0, "reach")
-	elif item == "palu" and State.map == "desa":
+	elif item == "palu" and World.in_village(player.position):
 		show_action("Bangun", item, true)
 		if pressed:
 			open_builder()

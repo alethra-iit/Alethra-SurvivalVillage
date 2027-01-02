@@ -23,8 +23,8 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Semua sprite billboard sejajar layar, pivot di kaki.
 
 ## Dunia tersambung
-- Satu dunia; antar-desa selalu lewat map jalan (seperti Stardew Valley), tanpa lompat langsung.
-- Arah konsisten: keluar di timur, masuk dari barat di map sebelah. Atur di scripts/maps.gd (cell dan links).
+- Satu dunia terbuka seamless (menggantikan "antar-desa lewat map jalan"). Tanpa pindah scene, fade, atau loading.
+- Tata letak mengikuti gambar World Map kiriman pemilik (utara = -z). 4 piksel gambar = 1 unit; Desa Utama tetap di (0,0) agar save lama aman.
 
 ## Cara kerja
 - Lanjutkan proyek yang ada, jangan tulis ulang dari nol.
@@ -134,3 +134,11 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Item yang dipungut hanya menambah tumpukan sejenis yang sudah ada di slot cepat; slot cepat kosong hanya diisi pemain. Rapikan tidak mengubah slot cepat.
 - Pedang kini item tas yang tidak menumpuk (menggantikan "tidak masuk tas" di Tahap 11). Menyerang hanya bisa jika pedang terpasang di slot senjata. Save lama otomatis mendapat pedang di slot senjata.
 - Slot di layar main baru tampilan; mengetuk untuk memakai item belum dibuat.
+
+## Keputusan Tahap 16 (ground dunia)
+- Ukuran data 448x256 unit; terrain dipanggang tools/build_world.py ke data/ (jangan diedit tangan). export_presets.cfg harus tetap memuat data/*.bin dan data/world.json di include_filter.
+- Chunk 32x32 unit: mesh dibuat saat didekati (radius 72), benda alam dimuat radius 28 dan dilepas radius 40 (scripts/wild.gd).
+- Semua progres tetap memakai kunci map "desa"; posisi dan item dari map lama dipindahkan (Maps.OLD).
+- Tebing curam, puncak gunung, sungai, dan laut tidak bisa dipijak; seberangi sungai lewat jembatan.
+- Bangun dan bertani tetap hanya di Desa Utama. Lahan Kota Dwarf, Kota Manusia, Kerajaan, dan Desa Lain sengaja dikosongkan (Wild.PADS).
+- Lendir dan Jamur pindah dari Hutan Rindang ke Hutan Monster.

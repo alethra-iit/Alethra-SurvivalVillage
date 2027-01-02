@@ -30,7 +30,7 @@ func setup(w: World, i: int) -> void:
 	world = w
 	kind = Combat.SPOTS[i][0]
 	info = Combat.KINDS[kind]
-	home = w.free_spot(Combat.SPOTS[i][1])
+	home = w.free_spot(Combat.HOME + Combat.SPOTS[i][1])
 	key = "m%d" % i
 	sprite = Billboard.sprite(frame_tex(0, 0))
 	add_child(sprite)
@@ -80,8 +80,8 @@ func step(to: Vector2, speed: float, delta: float) -> void:
 	var next := from.move_toward(to, speed * delta)
 	# Meluncur di sepanjang penghalang: coba lurus, lalu per sumbu.
 	for p: Vector2 in [next, Vector2(next.x, from.y), Vector2(from.x, next.y)]:
-		if p != from and not world.covered(world.blocks, p, 0.25):
-			place(p.clamp(Vector2(-18.5, -18.5), Vector2(18.5, 18.5)))
+		if p != from and not world.covered(world.blocks, p, 0.25) and WorldData.walkable(p):
+			place(p)
 			return
 	goal = from
 

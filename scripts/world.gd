@@ -13,7 +13,8 @@ var id := ""
 var gather := Gather.new()
 var farm := Farm.new()
 var npc: Npc # hanya di Desa Utama
-var monsters: Array[Monster] = [] # hanya di Hutan Rindang
+var monsters: Array[Monster] = [] # di Hutan Monster
+var wild := Wild.new() # benda alam di luar desa, per chunk
 var weeds: Array = [] # [tekstur, indeks, posisi] rumput dan bunga
 var placed: Array[Dictionary] = [] # bangunan pemain, agar bisa dipindah
 var lights: Array = [] # cahaya malam: [titik kaki, geser (kanan, atas) sprite, radius, kekuatan]
@@ -22,10 +23,9 @@ func build(map_id: String) -> void:
 	id = map_id
 	gather.world = self
 	add_child(gather)
-	data = Maps.DATA[id].duplicate()
-	data.exits = Maps.exits(id)
+	data = Maps.DATA[id]
 	add_child(terrain)
-	terrain.build(data)
+	terrain.build()
 	add_child(decor)
 	for f in data.fixed:
 		spawn(f[0], f[1], f[2])
@@ -47,13 +47,14 @@ func build(map_id: String) -> void:
 				break
 			var p := Vector2(rng.randf_range(-19, 19), rng.randf_range(-19, 19))
 			var solid := kind in ["tree", "pine", "rock"]
-			if terrain.on_path(p) or (data.water and terrain.height(p.x, p.y) < Terrain.WATER_Y + 0.1):
+			if terrain.legacy_path(p):
 				continue
 			if solid and (p.length() < data.get("clear", 9.0) or used.any(func(u): return u.distance_to(p) < 1.6)):
 				continue
 			if solid:
 				used.append(p)
-			if not covered(built, p, 0.5) and not (kind == "flower" and behind_well(p)):
+			# Jalan baru dicek setelah acak, agar tata letak desa lama tidak bergeser.
+			if not covered(built, p, 0.5) and not (kind == "flower" and behind_well(p)) and WorldData.road_dist(p) > 1.6:
 				spawn(kind, p.x, p.y, solid)
 			left -= 1
 	# Semak memakai acak terpisah, jadi posisi pohon dan batu lama tidak bergeser.
@@ -66,53 +67,44 @@ func build(map_id: String) -> void:
 		if left == 0:
 			break
 		var p := Vector2(brng.randf_range(-18, 18), brng.randf_range(-18, 18))
-		if near_path(p) or (data.water and terrain.height(p.x, p.y) < Terrain.WATER_Y + 0.1):
+		if near_path(p):
 			continue
 		if used.any(func(u): return u.distance_to(p) < 1.4) or data.fixed.any(func(f): return Vector2(f[1], f[2]).distance_to(p) < 3.0):
 			continue
 		if data.get("boxes", []).any(func(b): return b.distance_to(p) < 1.8):
 			continue
 		used.append(p)
-		if not covered(built, p, 0.7):
+		if not covered(built, p, 0.7) and WorldData.road_dist(p) > 1.6:
 			# Jenis dipilih dari posisi agar sebaran lama tidak bergeser.
 			spawn("berrybush" if posmod(int(p.x * 5.0 + p.y * 3.0), 3) == 0 else "bush", p.x, p.y, true)
 		left -= 1
-	# Pagar alam di tepi map; hanya terbuka di jalur jalan.
-	for i in 27:
-		var v := -19.5 + i * 1.5
-		for p: Vector2 in [Vector2(v, -19.6), Vector2(v, 19.6), Vector2(-19.6, v), Vector2(19.6, v)]:
-			if not terrain.on_path(p) and not (data.water and terrain.height(p.x, p.y) < Terrain.WATER_Y):
-				spawn(data.border, p.x, p.y)
-	for target: String in data.exits:
-		var t: Vector2 = data.exits[target]
-		var at := t * 0.86 + Vector2(-t.y, t.x).normalized() * 1.9
-		var s := spawn("sign", at.x, at.y)
-		var label := Label3D.new()
-		label.text = "Ke " + Maps.DATA[target].name
-		label.font_size = 48
-		label.outline_size = 12
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position.y = 2.2
-		s.add_child(label)
 	decor.commit()
-	gather.restore()
+	gather.restore_from(0)
+	gather.restore_drops()
 	# Paling akhir, agar sebaran acak yang lama tidak bergeser.
-	if id == "desa":
-		for b: Array in State.builds:
-			if BuildMode.TYPES.has(b[0]):
-				add_building(b[0], Vector2(b[1], b[2]), b)
+	for b: Array in State.builds:
+		if BuildMode.TYPES.has(b[0]):
+			add_building(b[0], Vector2(b[1], b[2]), b)
 	farm.world = self
 	add_child(farm)
-	if id == "desa":
-		npc = Npc.new()
-		add_child(npc)
-		npc.setup(terrain)
-	if id == Combat.MAP:
-		for i in Combat.SPOTS.size():
-			var m := Monster.new()
-			add_child(m)
-			m.setup(self, i)
-			monsters.append(m)
+	npc = Npc.new()
+	add_child(npc)
+	npc.setup(terrain)
+	wild.world = self
+	add_child(wild)
+	for i in Combat.SPOTS.size():
+		var m := Monster.new()
+		add_child(m)
+		m.setup(self, i)
+		monsters.append(m)
+
+static func in_village(p: Vector3) -> bool:
+	return absf(p.x) <= 20.0 and absf(p.z) <= 20.0
+
+# Muat ground dan benda di sekitar titik pandang.
+func stream(p: Vector2, all := false) -> void:
+	terrain.stream(p, 999 if all else 1)
+	wild.stream(p, all)
 
 # Monster hidup terdekat dalam jangkauan pedang.
 func foe(from: Vector3) -> Monster:
@@ -130,12 +122,12 @@ func add_building(type: String, p: Vector2, entry: Array) -> void:
 	var shared := decor
 	decor = Decor.new()
 	add_child(decor)
-	var shades := terrain.shade.stamps.size()
+	var shades := terrain.shade.count()
 	var lamps := lights.size()
 	var body := spawn(BuildMode.TYPES[type].art, p.x, p.y)
 	decor.commit()
 	placed.append({"entry": entry, "decor": decor, "body": body, "block": blocks.back(), "reserved": reserved.back(),
-		"lights": lights.slice(lamps), "shades": range(shades, terrain.shade.stamps.size())})
+		"lights": lights.slice(lamps), "shades": range(shades, terrain.shade.count())})
 	decor = shared
 
 # Angkat bangunan pemain: gambar, collision, cahaya, dan bayangannya.
@@ -157,7 +149,7 @@ func behind_well(p: Vector2) -> bool:
 
 func near_path(p: Vector2) -> bool:
 	for o: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
-		if terrain.on_path(p + o):
+		if terrain.legacy_path(p + o):
 			return true
 	return false
 
@@ -166,25 +158,26 @@ func covered(list: Array, p: Vector2, margin: float) -> bool:
 
 # Posisi simpanan lama bisa kini tertimpa pagar/properti: geser ke titik kosong terdekat.
 func free_spot(p: Vector2) -> Vector2:
-	if not covered(blocks, p, 0.3):
+	if not covered(blocks, p, 0.3) and WorldData.walkable(p):
 		return p
-	for ring in range(1, 30):
+	for ring in range(1, 60):
 		for i in 16:
 			var q := p + Vector2.from_angle(i * TAU / 16) * ring * 0.25
-			if not covered(blocks, q, 0.3):
+			if not covered(blocks, q, 0.3) and WorldData.walkable(q):
 				return q
 	return p
 
 # Mengembalikan node hanya untuk benda padat; gambar dan bayangan masuk ke decor.
-func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
+func spawn(kind: String, x: float, z: float, harvest := false, tint := Color.WHITE) -> Node3D:
 	var at := Vector3(x, terrain.height(x, z), z)
 	# Variasi dipilih dari posisi, bukan dari acak penempatan.
 	var v := 0
 	if kind == "tree":
 		v = posmod(int(x * 7.0 + z * 13.0), 3)
 	elif kind == "pine":
-		v = 1 if data.name in ["Tanjakan Gunung", "Pegunungan Salju"] else 0
+		v = 1 if WorldData.ground(x, z) > 5.0 else 0 # pinus bersalju di ketinggian
 	var tex: Texture2D = Nature.tuft(Color(data.grass)) if kind == "grass" else Art.get_tex(kind, v)
+	tex = Wild.tinted(tex, tint)
 	var index := decor.sprite(tex, at)
 	if kind == "lamp":
 		lights.append([at, Vector2(0, 1.6), 3.0, 1.0])
@@ -192,7 +185,8 @@ func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 		for side: float in [-0.98, 0.8]:
 			lights.append([at, Vector2(side, 0.9), 1.6, 0.9])
 	if kind in ["grass", "flower"]:
-		weeds.append([tex, index, Vector2(x, z)])
+		if absf(x) < 21.0 and absf(z) < 21.0: # hanya rumput desa yang bisa dicangkul
+			weeds.append([tex, index, Vector2(x, z)])
 	var shade := -1
 	var info: Array = Art.KINDS.get(kind, [])
 	var r: float = info[2] if info else {"bush": 0.5, "berrybush": 0.5, "boxbush": 0.65}.get(kind, 0.0)
@@ -227,7 +221,7 @@ func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 	var body := StaticBody3D.new()
 	body.position = at
 	body.add_child(cs)
-	add_child(body)
+	decor.add_child(body) # ikut dilepas bersama gambarnya
 	if harvest:
-		gather.add(kind, at, tex, index, shade, body)
+		gather.add(kind, at, tex, index, shade, body, v, tint)
 	return body

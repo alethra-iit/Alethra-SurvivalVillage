@@ -44,9 +44,14 @@ func _ready() -> void:
 		level = maxi(1, int(d.get("level", 1))) # save lama: level 1, HP penuh
 		xp = maxi(0, int(d.get("xp", 0)))
 		hp = clampf(float(d.get("hp", Combat.BASE_HP + (level - 1) * Combat.HP_PER_LEVEL)), 1.0, Combat.BASE_HP + (level - 1) * Combat.HP_PER_LEVEL)
-	if d is Dictionary and Maps.DATA.has(d.get("map")):
-		map = d.map
+	if d is Dictionary:
 		pos = Vector2(d.get("x", 0.0), d.get("z", 3.0))
+		# Save versi map terpisah: pindahkan pemain dan item di tanah ke dunia tersambung.
+		pos += Maps.OLD.get(d.get("map"), Vector2.ZERO)
+		for old: String in Maps.OLD:
+			for item: Array in drops.get(old, []):
+				drops.get_or_add("desa", []).append([item[0], item[1] + Maps.OLD[old].x, item[2] + Maps.OLD[old].y])
+			drops.erase(old)
 
 var written := "" # isi terakhir, agar tidak menulis ulang saat tidak berubah
 

@@ -64,17 +64,17 @@ func move(motion: Vector3) -> void:
 		if motion.length_squared() < 1e-8:
 			return
 
-func wet(p: Vector3) -> bool:
-	return terrain.info.water and terrain.height(p.x, p.z) < Terrain.WATER_Y - 0.05
+func blocked(p: Vector3) -> bool:
+	return not WorldData.walkable(Vector2(p.x, p.z))
 
-# Di tepi air, belokkan gerak menyusuri garis pantai alih-alih berhenti total.
+# Di tepi air atau tebing, belokkan gerak menyusurinya alih-alih berhenti total.
 func shore(motion: Vector3) -> Vector3:
-	if not wet(position + motion):
+	if not blocked(position + motion):
 		return motion
 	for deg: float in [15.0, 30.0, 45.0, 60.0, 75.0]:
 		for side: float in [1.0, -1.0]:
 			var m := motion.rotated(Vector3.UP, deg_to_rad(deg) * side) * cos(deg_to_rad(deg))
-			if not wet(position + m):
+			if not blocked(position + m):
 				return m
 	return Vector3.ZERO
 
@@ -119,9 +119,7 @@ func _physics_process(delta: float) -> void:
 	var top := RUN_SPEED if sprint else SPEED
 	if v != Vector2.ZERO:
 		move(shore(Vector3(v.x, 0, v.y) * top * pace * delta))
-		position.x = clampf(position.x, -19.0, 19.0)
-		position.z = clampf(position.z, -19.0, 19.0)
-		if wet(position):
+		if blocked(position):
 			position = before
 		position.y = terrain.height(position.x, position.z)
 	if position != before: # bayangan hanya dibentuk ulang saat berpindah
