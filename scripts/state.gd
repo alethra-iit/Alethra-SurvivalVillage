@@ -9,6 +9,8 @@ var stick_fixed := true # joystick tetap atau mengikuti jempol
 var bag := Bag.new() # isi tas per slot
 var gone := {} # map -> {posisi: waktu muncul lagi}
 var builds: Array = [] # bangunan pemain di Desa Utama: [jenis, x, z]
+var picked := {} # map -> {posisi: waktu berbuah lagi}
+var plants := {} # tanaman beri yang ditanam: "x,z" -> [tahap, waktu]
 var farm := {} # ladang: "x,z" -> [tahap, waktu]
 var drops := {} # map -> [[nama, x, z]]
 var time := Survival.START # menit permainan sejak hari 1 pukul 00.00
@@ -30,6 +32,11 @@ func _ready() -> void:
 		builds = d.get("builds", [])
 		gone = d.get("gone", {})
 		drops = d.get("drops", {})
+		picked = d.get("picked", {})
+		plants = d.get("plants", {})
+		for m: String in d.get("dug", {}): # tunggul yang digali di versi sebelumnya
+			for k: String in d.dug[m]:
+				gone.get_or_add(m, {})[k] = Gather.FOREVER
 		farm = d.get("farm", {}) # save lama tidak punya kunci ini
 		time = maxf(0.0, float(d.get("time", Survival.START)))
 		food = clampf(float(d.get("food", Survival.FULL)), 0.0, Survival.FULL)
@@ -44,7 +51,7 @@ func _ready() -> void:
 var written := "" # isi terakhir, agar tidak menulis ulang saat tidak berubah
 
 func save() -> void:
-	var text := JSON.stringify({"map": map, "persp": perspective, "zoom": zoom, "stick_fixed": stick_fixed, "slots": bag.slots, "extra": bag.extra, "builds": builds, "gone": gone, "drops": drops, "farm": farm, "time": time, "food": food, "quest": quest, "level": level, "xp": xp, "hp": hp, "x": pos.x, "z": pos.y})
+	var text := JSON.stringify({"map": map, "persp": perspective, "zoom": zoom, "stick_fixed": stick_fixed, "slots": bag.slots, "extra": bag.extra, "hand": bag.hand, "builds": builds, "gone": gone, "drops": drops, "picked": picked, "plants": plants, "farm": farm, "time": time, "food": food, "quest": quest, "level": level, "xp": xp, "hp": hp, "x": pos.x, "z": pos.y})
 	if text == written:
 		return
 	var f := FileAccess.open(PATH, FileAccess.WRITE)

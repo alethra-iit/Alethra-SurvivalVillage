@@ -13,10 +13,10 @@ var walking := false
 var sprint := false # permintaan lari dari joystick atau Shift
 var running := false
 var pace := 1.0 # < 1 saat lapar
-var holding := true # membawa kapak
+var pose := "carry" # pose membawa item, lihat Character.pose()
 var chop_t := -1.0 # < 0 = tidak sedang menebang
 var chop_impact: Callable
-var tool := "chop" # animasi aksi: chop, hoe, water
+var tool := "chop" # animasi aksi: chop, hoe, water, sword, reach
 const CHOP_TIME: Array[float] = [0.07, 0.09, 0.13, 0.05, 0.16]
 
 func setup(ter: Terrain, at: Vector2) -> void:
@@ -137,4 +137,4 @@ func _physics_process(delta: float) -> void:
 	var fps := Character.WALK_FRAMES / (Character.RUN_TIME * RUN_SPEED if running else Character.WALK_TIME * SPEED)
 	t += delta * (fps * moved if walking else 3.0)
 	var count := Character.WALK_FRAMES if walking else Character.IDLE_FRAMES
-	show_frame(Character.get_tex(dir, int(t) % count, walking, "carry" if holding else "", "", running))
+	show_frame(Character.get_tex(dir, int(t) % count, walking, pose, "", running))

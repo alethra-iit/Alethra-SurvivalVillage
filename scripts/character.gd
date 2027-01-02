@@ -29,8 +29,17 @@ const CAN_HAND := [Vector3(7, 9, 24), Vector3(10, 7, 27), Vector3(12, 5, 27), Ve
 const CAN_TILT: Array[float] = [0.0, 0.3, 0.7, 0.7, 0.1]
 static var cache := {}
 static var legs_atlas: Image
+# Aksi "reach" (tanam, petik, panen): seberapa jauh menunduk di tiap frame.
+const REACH_ARM := 14.0 # panjang lengan di layar; sama di semua arah
+const REACH_LEAN: Array[float] = [0.3, 0.7, 1.0, 1.0, 0.6]
 # Tampilan NPC: warna baju. Kosong = pemain (tidak berubah).
 const SHIRT := {"": ["7d2c28", "a93e32", "cf5a42"], "darma": ["2f4a5e", "40677f", "5b8aa0"]}
+
+# Pose untuk item di tangan. Alat lain memakai "gerak_alat".
+static func pose(item: String) -> String:
+	if item == "kapak":
+		return "carry"
+	return "carry_" + item if item in Bag.TOOLS else ""
 
 static func sector(v: Vector2) -> int:
 	return posmod(roundi(atan2(v.x, v.y) / (PI / 4.0)), 8)
@@ -59,9 +68,14 @@ static func prewarm() -> void:
 			get_tex(d, i, false, "hoe")
 			get_tex(d, i, false, "water")
 			get_tex(d, i, false, "sword")
+			get_tex(d, i, false, "reach")
 
 static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", running := false) -> Image:
 	var shirt: Array = SHIRT[look]
+	var item := "" # "chop_beliung" = gerak menebang dengan beliung
+	if "_" in tool:
+		item = tool.get_slice("_", 1)
+		tool = tool.get_slice("_", 0)
 	# Kanvas dengan kapak diperlebar ke samping dan atas; garis kaki tetap sama.
 	var pad := Vector2i(16, 16) if tool != "" else Vector2i.ZERO
 	var im := Image.create_empty(48 + pad.x * 2, 72 + pad.y, false, Image.FORMAT_RGBA8)
@@ -77,6 +91,9 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 	var y := -bob if walking else bob # idle: napas turun
 	var back := running and f.y < -0.9 # lari menjauhi kamera: digambar khusus
 	var parts: Array = [] # [kedalaman, jenis, posisi]
+	var k := REACH_LEAN[frame] if tool == "reach" else 0.0
+	var lean := Vector2(f.x * 1.5, f.y * 0.5 + 1.5) * k # badan condong sedikit
+	var bow := Vector2(f.x * 3.0, f.y + 2.5) * k # kepala sedikit lebih jauh
 	if walking: # kedua kaki satu gambar, selalu di belakang badan
 		parts.append([-10.0, "legs", Vector2.ZERO])
 	for s: float in [-1.0, 1.0]:
@@ -99,12 +116,21 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 			parts.append([foot.y * 0.1, "leg", o + Vector2(24 + foot.x, 66 + foot.y * 0.35)])
 			if not carried:
 				parts.append([side.y * s * 6.0 + 0.5, "arm", o + Vector2(24 + hand.x, 47 + hand.y * 0.4 + y), s])
-	parts.append([0.0, "body", o + Vector2(24, 40 + y)])
+	parts.append([0.0, "body", o + Vector2(24, 40 + y) + lean])
 	if look == "": # ransel hanya milik pemain
-		parts.append([-f.y * 4.0, "bag", o + Vector2(24 - f.x * 8.0, 38 + y - f.y * 2.0)])
+		parts.append([-f.y * 4.0, "bag", o + Vector2(24 - f.x * 8.0, 38 + y - f.y * 2.0) + lean])
 	var axe_front: Array = []
 	var two := tool == "chop" or tool == "hoe" # gagang dipegang dua tangan
-	if tool != "":
+	if tool == "reach": # tangan kanan ke depan bawah, tangan kiri mengimbangi
+		var base := o + Vector2(24, 66)
+		for s: float in [-1.0, 1.0]: # -1 = kanan karakter
+			var rest := Vector3(0, -s * 11.0, 21)
+			var front := maxf(f.y, 0.0) # dari depan: tangan digeser ke depan dada agar terbaca
+			var goal := Vector3(13, 7.5 - 5.0 * front, 29 + 3.0 * front) if s < 0.0 else Vector3(2, -11, 21)
+			var hand := rest.lerp(goal, k)
+			var shoulder := project(base, f, Vector3(0, -s * 7.5, 33)) + lean
+			parts.append([ground(f, hand).y * 0.5 + 0.5, "reach_arm", shoulder + (project(base, f, hand) + lean - shoulder).limit_length(REACH_ARM), shoulder])
+	elif tool != "":
 		var hand: Vector3
 		var u := Vector3(1, 0, 0)
 		match tool:
@@ -123,7 +149,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 		var b := Vector3(maxf(u.z, 0.25), 0, -u.x) # mata selalu ke depan, ikut arah tebasan
 		b = (b - u * b.dot(u)).normalized()
 		var base := o + Vector2(24, 66 + y)
-		var held := [hand, u, b, f, base, tool, frame]
+		var held := [hand, u, b, f, base, item if item != "" else tool, frame]
 		var hands: Array = [[hand, -1.0]]
 		if two:
 			hands.append([hand + u * 5.0, 1.0])
@@ -159,6 +185,10 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 				for i in 12:
 					blob(im, shoulder.lerp(at, i / 12.0), 2.8, 2.8, shirt)
 				hand_shape(im, at, f, 1 if at.x - o.x < 24 else -1)
+			"reach_arm":
+				for i in 14:
+					blob(im, (p[3] as Vector2).lerp(at, i / 13.0), 2.8, 2.8, shirt)
+				hand_shape(im, at, f, 1 if at.x - o.x < 24 else -1)
 			"axe":
 				implement(im, p[3])
 			"body":
@@ -173,7 +203,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 					continue
 				blob(im, at, 6.0, 7.5, ["4b3021", "7a4c2a", "a26c3a"])
 				blob(im, at + Vector2(0, -3), 5.0, 3.0, ["5c3a24", "8d5f36", "bd8a4c"])
-	head(im, a, o + Vector2(24, 21 + y), not walking and frame == 3 and tool in ["", "carry"], look)
+	head(im, a, o + Vector2(24, 21 + y) + bow, not walking and frame == 3 and tool in ["", "carry"], look)
 	if not axe_front.is_empty():
 		implement(im, axe_front)
 		var grip := project(axe_front[4], f, axe_front[0])
@@ -255,8 +285,53 @@ static func implement(im: Image, held: Array) -> void:
 			can(im, held)
 		"sword":
 			sword(im, held)
+		"sekop", "beliung", "palu":
+			other_tool(im, held)
+		"cangkul":
+			hoe(im, held)
+		"penyiram":
+			can(im, held)
 		_:
 			axe(im, held)
+
+# Satu titik alat: u sepanjang gagang, b searah mata, w menyamping.
+static func dab(im: Image, held: Array, u: float, b: float, w: float, c: String) -> void:
+	var axis: Vector3 = held[1]
+	var across: Vector3 = held[2]
+	var p := project(held[4], held[3], held[0] + axis * u + across * b + axis.cross(across) * w)
+	put(im, int(round(p.x)), int(round(p.y)), c)
+	put(im, int(round(p.x)), int(round(p.y)) + 1, c)
+
+static func other_tool(im: Image, held: Array) -> void:
+	var hand: Vector3 = held[0]
+	var u: Vector3 = held[1]
+	for i in range(-5, 17):
+		blob(im, project(held[4], held[3], hand + u * i), 1.6, 1.6, ["5c3a24", "8d5f36", "bd8a4c"])
+	match held[5]:
+		"sekop":
+			for j in range(-6, 7): # pegangan melintang
+				dab(im, held, -5.0, j * 0.5, 0.0, "8d5f36")
+				dab(im, held, -5.0, 0.0, j * 0.5, "8d5f36")
+			for i in range(28, 49): # daun sekop, dua bidang agar terlihat dari semua arah
+				var at := i * 0.5
+				var half := int(minf(4.5, (24.5 - at) * 0.9) * 2.0)
+				for j in range(-half, half + 1):
+					var c := "ddd5bc" if j < -2 else ("a39a86" if j < 4 else "7d7566")
+					dab(im, held, at, j * 0.5, 0.0, c)
+					dab(im, held, at, 0.0, j * 0.5, c)
+		"beliung":
+			for j in range(-22, 23):
+				var k := j * 0.5
+				var at := 17.0 - k * k / 22.0
+				for t in range(-3, 4):
+					if absf(t * 0.6) <= 2.2 - absf(k) * 0.12:
+						dab(im, held, at + t * 0.6, k, 0.0, "ddd5bc" if t > 0 else "a39a86")
+						dab(im, held, at, k, t * 0.4, "a39a86")
+		"palu":
+			for i in range(26, 43):
+				for j in range(-12, 11):
+					for w: float in [-2.5, -1.5, 0.0, 1.5, 2.5]:
+						dab(im, held, i * 0.5, j * 0.5, w, "ddd5bc" if i > 38 else ("7d7566" if absi(j + 1) > 8 or i < 29 else "a39a86"))
 
 static func sword(im: Image, held: Array) -> void:
 	var hand: Vector3 = held[0]
@@ -289,7 +364,7 @@ static func can(im: Image, held: Array) -> void:
 	var hand: Vector3 = held[0]
 	var f: Vector2 = held[3]
 	var base: Vector2 = held[4]
-	var tilt: float = CAN_TILT[held[6]]
+	var tilt: float = CAN_TILT[held[6]] if held[5] == "water" else 0.0 # dibawa = tegak
 	var body := hand + Vector3(3, 0, -4)
 	var tip := body + Vector3(11, 0, 5 - tilt * 10.0)
 	for i in 9:

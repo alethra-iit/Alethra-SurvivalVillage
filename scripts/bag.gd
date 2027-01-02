@@ -9,20 +9,43 @@ const HOTBAR := 6
 const ALL := SIZE + HOTBAR
 const WEAPON := ALL - 1
 const WEAPONS := ["pedang"] # senjata tidak menumpuk
-const NAMES := {"kayu": "Kayu", "batu": "Batu", "wortel": "Wortel", "pedang": "Pedang"} # urutan ini dipakai saat merapikan
+const TOOLS := ["kapak", "sekop", "beliung", "palu", "cangkul", "penyiram"] # alat: satu per slot, selalu dimiliki
+const NAMES := {"kayu": "Kayu", "batu": "Batu", "wortel": "Wortel", "beri": "Buah Beri", "bibitberi": "Bibit Beri", "pedang": "Pedang", "kapak": "Kapak", "sekop": "Sekop", "beliung": "Beliung", "palu": "Palu", "cangkul": "Cangkul", "penyiram": "Penyiram"} # urutan ini dipakai saat merapikan
 var slots: Array = []
+var hand := 0 # slot cepat terpilih 0..4; -1 = tangan kosong
 var extra := {} # item yang tidak muat (dari save lama); masuk sendiri saat ada ruang
 
 func _init() -> void:
 	slots.resize(ALL)
 	slots[WEAPON] = ["pedang", 1]
+	for i in TOOLS.size():
+		# Lima alat pertama di slot cepat, sisanya di tas.
+		slots[SIZE + i if i < HOTBAR - 1 else i - HOTBAR + 1] = [TOOLS[i], 1]
 
 static func limit(name: String) -> int:
-	return 1 if name in WEAPONS else STACK
+	return 1 if name in WEAPONS or name in TOOLS else STACK
 
 # Senjata dipakai hanya jika terpasang di slot senjata.
 func armed() -> bool:
 	return slots[WEAPON] != null
+
+# Nama item di slot cepat terpilih; "" = tangan kosong.
+func held() -> String:
+	return "" if hand < 0 or slots[SIZE + hand] == null else str(slots[SIZE + hand][0])
+
+# Ketuk slot yang sama sekali lagi untuk mengosongkan tangan.
+func choose(n: int) -> void:
+	hand = -1 if hand == n else n
+	changed.emit()
+
+# Memakai satu item dari slot terpilih.
+func use_held() -> void:
+	var i := SIZE + hand
+	slots[i][1] -= 1
+	if slots[i][1] <= 0:
+		slots[i] = null
+	pour()
+	changed.emit()
 
 # Slot tas kosong pertama; slot cepat hanya diisi pemain sendiri.
 func free_slot() -> int:
@@ -58,7 +81,20 @@ func read(d: Dictionary) -> void:
 			slots[WEAPON] = ["pedang", 1]
 		else:
 			keep("pedang", 1)
+	for name: String in TOOLS: # save lama mendapat alatnya
+		if total(name) == 0:
+			keep(name, 1)
 	pour()
+	hand = clampi(int(d.get("hand", 0)), -1, HOTBAR - 2)
+	if not d.has("hand"): # save sebelum ada slot terpilih: alat dipindah ke slot cepat
+		for name: String in TOOLS:
+			for i in SIZE:
+				if slots[i] != null and slots[i][0] == name:
+					for j in range(SIZE, WEAPON):
+						if slots[j] == null:
+							slots[j] = slots[i]
+							slots[i] = null
+							break
 
 func keep(name: String, n: int) -> void:
 	if n > 0:

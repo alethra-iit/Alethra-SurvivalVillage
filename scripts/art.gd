@@ -35,6 +35,14 @@ const KINDS := {
 	"batu": [Vector2i(28, 22), Vector3.ZERO, 0.0],
 	"wortel": [Vector2i(28, 30), Vector3.ZERO, 0.0],
 	"pedang": [Vector2i(32, 32), Vector3.ZERO, 0.0],
+	"beri": [Vector2i(28, 30), Vector3.ZERO, 0.0],
+	"bibitberi": [Vector2i(28, 30), Vector3.ZERO, 0.0],
+	"kapak": [Vector2i(32, 32), Vector3.ZERO, 0.0],
+	"sekop": [Vector2i(32, 32), Vector3.ZERO, 0.0],
+	"beliung": [Vector2i(32, 32), Vector3.ZERO, 0.0],
+	"palu": [Vector2i(32, 32), Vector3.ZERO, 0.0],
+	"cangkul": [Vector2i(32, 32), Vector3.ZERO, 0.0],
+	"penyiram": [Vector2i(32, 32), Vector3.ZERO, 0.0],
 }
 
 static func rect(im: Image, x: int, y: int, w: int, h: int, c: String) -> void:
@@ -396,14 +404,81 @@ static func prop(im: Image, kind: String) -> void:
 			for i in 6: # gagang
 				rect(im, 8 - i, 21 + i, 3, 3, "8d5f36")
 			oval(im, 4, 28, 3, 3, STRAW)
+		"kapak", "sekop", "beliung", "palu", "cangkul", "penyiram":
+			tool_icon(im, kind)
+		"beri":
+			rect(im, 13, 4, 2, 9, "416a30")
+			oval(im, 19, 7, 5, 3, ["", "416a30", "5f8a37", "86a842"])
+			for p: Vector2i in [Vector2i(9, 17), Vector2i(19, 17), Vector2i(14, 23)]:
+				oval(im, p.x, p.y, 6, 6, ["", "953a26", "d8483c", "ee7a5c"])
+		"bibitberi": # tanaman cabutan dengan gumpalan tanah di akarnya
+			oval(im, 14, 22, 9, 6, ["", "3f2718", "5c3a24", "8d5f36"])
+			rect(im, 13, 9, 2, 10, "5c3a24")
+			for p: Vector2i in [Vector2i(9, 11), Vector2i(19, 12), Vector2i(14, 6)]:
+				oval(im, p.x, p.y, 5, 4, ["", "416a30", "5f8a37", "86a842"])
 		"flower":
 			rect(im, 11, 12, 2, 15, "416a30")
 			for o: Vector2i in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -5), Vector2i(0, 5)]:
 				oval(im, 12 + o.x, 11 + o.y, 4, 4, ["", "953a26", "d8483c", "ee7a5c"])
 			oval(im, 12, 11, 3, 3, STRAW)
 
+# Ikon alat 32x32: gagang miring ke kanan atas seperti pedang.
+# u = jarak sepanjang gagang, v = menyamping (negatif = kiri atas).
+static func tool_icon(im: Image, kind: String) -> void:
+	if kind == "penyiram":
+		rect(im, 9, 9, 11, 2, "7d7566") # pegangan atas
+		rect(im, 8, 10, 2, 5, "7d7566")
+		rect(im, 19, 10, 2, 5, "7d7566")
+		rect(im, 7, 14, 15, 14, "4d759c") # badan
+		rect(im, 7, 14, 15, 2, "9fd0d8")
+		rect(im, 7, 16, 3, 12, "6f9cc0")
+		rect(im, 18, 16, 4, 12, "3a5a78")
+		for i in 8: # corong
+			rect(im, 21 + i, 21 - i, 2, 3, "6f9cc0")
+		rect(im, 27, 10, 4, 7, "9fd0d8")
+	for y in (0 if kind == "penyiram" else 32):
+		for x in 32:
+			var u := ((x - 5) + (27 - y)) * 0.7071
+			var v := ((x - 5) - (27 - y)) * 0.7071
+			var c := ""
+			if u >= 0.0 and u <= (18.0 if kind == "sekop" else 25.0) and absf(v) <= 1.6:
+				c = WOOD[3] if v < 0.0 else WOOD[2]
+			var metal := false
+			match kind:
+				"kapak": # satu mata, melebar ke arah tajam
+					metal = v >= -9.0 and v <= 2.5 and absf(u - 22.0) <= 2.6 + maxf(0.0, -v - 2.0) * 0.55
+				"sekop": # daun meruncing dan pegangan melintang
+					metal = u >= 17.0 and u <= 31.0 and absf(v) <= minf(6.0, (31.0 - u) * 0.9)
+					if absf(u - 0.5) <= 1.3 and absf(v) <= 4.5:
+						c = WOOD[2]
+				"beliung": # dua ujung runcing melengkung
+					metal = absf(v) <= 12.0 and absf(u - 24.0 + v * v / 22.0) <= 2.6 - absf(v) * 0.14
+				"cangkul": # leher tipis dan bilah tegak lurus gagang
+					metal = (u >= 23.0 and u <= 26.0 and v >= -6.0 and v <= 1.6) or (u >= 18.0 and u <= 26.0 and v >= -10.0 and v <= -5.0)
+				"palu": # kepala balok
+					metal = u >= 20.0 and u <= 28.0 and v >= -9.0 and v <= 7.0
+			if metal:
+				c = STONE[2]
+				if (kind == "kapak" and v < -6.5) or (kind == "sekop" and v < -1.0) or (kind == "beliung" and u > 24.0 - v * v / 22.0) or (kind == "palu" and u > 25.5) or (kind == "cangkul" and u > 24.0):
+					c = STONE[4]
+				elif (kind == "sekop" and v > 2.0) or (kind == "palu" and (u < 22.0 or absf(v + 1.0) > 6.0)):
+					c = STONE[1]
+			if c != "":
+				im.set_pixel(x, y, Color(c))
+	# Garis tepi gelap agar terbaca di latar slot.
+	var solid := im.duplicate() as Image
+	for y in 32:
+		for x in 32:
+			if solid.get_pixel(x, y).a > 0.0:
+				continue
+			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var p := Vector2i(x, y) + d
+				if p.x >= 0 and p.x < 32 and p.y >= 0 and p.y < 32 and solid.get_pixel(p.x, p.y).a > 0.0:
+					im.set_pixel(x, y, Color(WOOD[0]))
+					break
+
 static func get_tex(kind: String, v := 0) -> ImageTexture:
-	if kind in ["tree", "pine", "bush", "boxbush"]:
+	if kind in ["tree", "pine", "bush", "berrybush", "berryempty", "berrybare", "boxbush"]:
 		return Nature.get_tex(kind, v)
 	if cache.has(kind):
 		return cache[kind]

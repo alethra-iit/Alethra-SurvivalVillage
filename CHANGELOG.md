@@ -1,5 +1,45 @@
 # Catatan perubahan
 
+## Menu Bangun bertab
+- Tombol Bangun membuka popup: Building, Alat, Hiasan, dengan bahan di bawah daftar.
+- Alat buatan masuk ke tas sebagai cadangan (alat awal tetap dimiliki).
+
+## Animasi menunduk
+- Aksi baru "reach": tangan kanan terjulur ke depan (turun sedikit) dan badan menunduk tipis, 5 frame, 8 arah.
+- Dipakai saat menanam, memetik beri, dan panen; hasilnya muncul di frame terakhir.
+- Tes di HP: tanam, petik, dan panen sambil menghadap beberapa arah.
+
+## Menanam dan memetik beri
+- Yang digali sekop (tunggul, semak, tanaman beri) tidak tumbuh lagi, dan tempatnya bisa dipakai.
+- Tanaman beri liar bisa dipetik (2 Buah Beri), lalu tampil kosong dan berbuah lagi setelah 180 detik.
+- Gali tanaman beri: dapat Bibit Beri; kalau masih berbuah, juga 2 Buah Beri.
+- Bibit ditanam di desa (rumput bebas atau petak kosong), gundul sampai disiram; 60 detik kemudian jadi tanaman beri berbuah.
+- Tes di HP: petik, gali, tanam, siram, petik lagi, gali tunggul lalu tunggu 2 menit, tutup dan buka game.
+
+## Sekop menggali, cangkul meratakan
+- Sekop: gali tunggul (1 kayu), semak liar (1 kayu), dan semak beri (2 beri). Semak tumbuh lagi setelah 180 detik.
+- Item baru Beri (makanan, kenyang +10). Sebagian semak liar jadi semak beri.
+- Cangkul meratakan petak yang belum ditanami (tekan lagi); untuk menanam, ganti ke tangan kosong atau item lain yang bukan makanan.
+- Tes di HP: tebang lalu gali tunggul, gali semak beri, makan beri, cangkul lalu ratakan.
+
+## Cangkul dan Penyiram
+- Dua item baru dengan ikon dan pose memegang. Cangkul untuk mencangkul petak, Penyiram untuk menyiram.
+- Sekop sekarang meratakan petak kosong kembali jadi rumput. Tanam dan panen tetap tanpa alat.
+- Save lama mendapat keduanya di tas; pindahkan ke slot cepat lewat Tas.
+- Tes di HP: cangkul, tanam, siram, panen, ratakan; cek pose memegang cangkul dan penyiram saat jalan dan lari.
+
+## Slot cepat terpilih
+- Ketuk slot 1-5 (PC: tombol 1-5) untuk memegang isinya; ketuk lagi untuk tangan kosong. Pilihan disimpan.
+- Tombol Aksi menampilkan ikon item dan aksinya: Kapak tebang pohon, Beliung pecah batu, Sekop gali petak, Palu bangun (desa), Wortel makan.
+- Tanam, siram, dan panen tetap lewat tombol Aksi tanpa alat khusus.
+- Tombol Makan dan Bangun dihapus. Alat di tas dipindah otomatis ke slot cepat yang kosong.
+- Tes di HP: pilih tiap slot, tebang, pecah batu, gali lalu tanam, makan, bangun rumah, serang lendir.
+
+## Ikon alat
+- Item baru Kapak, Sekop, Beliung, dan Palu dengan ikon sendiri; satu per slot, tanpa angka. Game baru dan save lama langsung mendapatkannya.
+- Baru ikon dan item: cara menebang, memukul batu, dan berladang belum berubah.
+- Tes di HP: buka Tas, cek empat ikon; pindahkan ke slot 1-5; coba pindahkan ke slot senjata (ditolak); tutup lalu buka game.
+
 ## Slot cepat dan slot senjata
 - Enam slot di bawah tengah layar: 1-5 bebas, 6 untuk senjata.
 - Layar Tas punya baris "Slot cepat" di bawah slot tas; item bisa dipindah bolak-balik.

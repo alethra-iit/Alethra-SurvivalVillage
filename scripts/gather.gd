@@ -1,10 +1,16 @@
 class_name Gather
 extends Node3D
 # Menebang pohon, memecah batu, item jatuh, dan muncul kembali.
+# Yang dicabut sekop tidak tumbuh lagi (sisa "left"-nya juga tidak digambar).
+const FOREVER := 1e12
+const FRUIT := 2 # buah per tanaman beri
+const REFRUIT := 180.0 # detik sampai tanaman yang dipetik berbuah lagi
 const RULES := {
-	"tree": {"axe": true, "hits": 3, "item": "kayu", "amount": 3, "wait": 90.0, "left": "stump", "verb": "Tebang"},
-	"pine": {"axe": true, "hits": 3, "item": "kayu", "amount": 3, "wait": 90.0, "left": "stump", "verb": "Tebang"},
-	"rock": {"hits": 4, "item": "batu", "amount": 2, "wait": 120.0, "left": "rubble", "verb": "Pecah"},
+	"tree": {"tool": "kapak", "hits": 3, "item": "kayu", "amount": 3, "wait": 90.0, "left": "stump", "verb": "Tebang"},
+	"pine": {"tool": "kapak", "hits": 3, "item": "kayu", "amount": 3, "wait": 90.0, "left": "stump", "verb": "Tebang"},
+	"rock": {"tool": "beliung", "hits": 4, "item": "batu", "amount": 2, "wait": 120.0, "left": "rubble", "verb": "Pecah"},
+	"bush": {"tool": "sekop", "hits": 2, "item": "kayu", "amount": 1, "wait": FOREVER, "left": "rubble", "verb": "Gali"},
+	"berrybush": {"tool": "sekop", "hits": 2, "item": "bibitberi", "amount": 1, "wait": FOREVER, "left": "rubble", "verb": "Gali"},
 }
 const REACH := 1.25 # jarak dari kaki pemain ke pusat objek
 const PICK := 1.0
@@ -21,28 +27,49 @@ func add(kind: String, at: Vector3, tex: Texture2D, index: int, shade: int, body
 	var o := {"kind": kind, "at": at, "key": "%.2f,%.2f" % [at.x, at.z], "tex": tex, "i": index,
 		"shade": shade, "body": body, "block": world.blocks.back(), "hits": RULES[kind].hits,
 		"left": left, "li": world.decor.sprite(left, at), "gone": false, "shake": 0.0}
+	if kind == "berrybush": # gambar kedua: tanaman tanpa buah
+		o.bare = Art.get_tex("berryempty")
+		o.bi = world.decor.sprite(o.bare, at)
 	list.append(o)
 
 # Dipanggil setelah decor.commit(): terapkan keadaan dari save.
 func restore() -> void:
 	var gone: Dictionary = State.gone.get(world.id, {})
 	for o in list:
+		if RULES[o.kind].tool == "sekop" and gone.has(o.key):
+			gone[o.key] = FOREVER
 		var until: float = gone.get(o.key, 0.0)
 		if until > now():
 			set_gone(o, true)
 		else:
 			gone.erase(o.key)
-			world.decor.move(o.left, o.li, Decor.AWAY)
+			draw(o)
 	world.decor.refresh_shadows()
 	for d: Array in State.drops.get(world.id, []):
 		show_drop(d, Vector3.INF)
 
+func removed(o: Dictionary) -> bool:
+	return float(State.gone.get(world.id, {}).get(o.key, 0.0)) >= FOREVER
+
+func picked(o: Dictionary) -> bool:
+	return State.picked.get(world.id, {}).has(o.key)
+
+# Gambar yang sedang tampil: utuh, tanpa buah, atau sisa (tunggul/puing).
+func draw(o: Dictionary, shake := 0.0) -> void:
+	var at: Vector3 = o.at + Vector3(shake, 0, 0)
+	var bare: bool = o.has("bare") and picked(o)
+	world.decor.move(o.tex, o.i, Decor.AWAY if o.gone or bare else at)
+	if o.has("bare"):
+		world.decor.move(o.bare, o.bi, at if bare and not o.gone else Decor.AWAY)
+	world.decor.move(o.left, o.li, o.at if o.gone and not removed(o) else Decor.AWAY)
+
 func set_gone(o: Dictionary, gone: bool) -> void:
 	o.gone = gone
+	if not gone:
+		o.digs = 0
 	o.hits = RULES[o.kind].hits
 	o.shake = 0.0
-	world.decor.move(o.tex, o.i, Decor.AWAY if gone else o.at)
-	world.decor.move(o.left, o.li, o.at if gone else Decor.AWAY)
+	draw(o)
 	world.decor.hide_shadow(o.shade, gone)
 	o.body.get_child(0).set_deferred("disabled", gone)
 	if gone:
@@ -50,34 +77,89 @@ func set_gone(o: Dictionary, gone: bool) -> void:
 	else:
 		world.blocks.append(o.block)
 
-static func flat(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length()
-
-func target(from: Vector3) -> Dictionary:
+# Tanaman beri liar berbuah terdekat dalam jangkauan.
+func ripe(from: Vector3) -> Dictionary:
 	var best := {}
 	var near := REACH
 	for o in list:
 		var d := flat(from, o.at)
-		if not o.gone and d <= near:
+		if o.kind == "berrybush" and not o.gone and not picked(o) and d <= near:
 			near = d
 			best = o
 	return best
+
+# false = tas penuh, buahnya tetap di tanaman.
+func pick(o: Dictionary) -> bool:
+	var left := State.bag.add("beri", FRUIT)
+	if left == FRUIT:
+		return false
+	State.bag.keep("beri", left)
+	State.picked.get_or_add(world.id, {})[o.key] = now() + REFRUIT
+	draw(o)
+	State.save()
+	return true
+
+# Item jatuh berjajar di sekitar titik asal.
+func drop(items: Array, at: Vector3) -> void:
+	for i in items.size():
+		var k: float = i - (items.size() - 1) / 2.0
+		var p := world.free_spot(Vector2(at.x, at.z) + Vector2.from_angle(PI * 0.5 + k * 1.1) * 0.5)
+		var d := [items[i], p.x, p.y]
+		State.drops.get_or_add(world.id, []).append(d)
+		show_drop(d, at)
+	State.save()
+
+static func flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+# tool "" = objek apa pun. Tunggul (pohon yang sudah tumbang) digali dengan sekop.
+func target(from: Vector3, tool := "") -> Dictionary:
+	var best := {}
+	var near := REACH
+	for o in list:
+		var d := flat(from, o.at)
+		var stump: bool = o.gone and tool in ["", "sekop"] and RULES[o.kind].left == "stump" and not removed(o)
+		if d <= near and (stump or (not o.gone and (tool == "" or RULES[o.kind].tool == tool))):
+			near = d
+			best = o
+	return best
+
+# Dua galian: tunggul hilang dan memberi 1 kayu. Pohon tetap tumbuh lagi sesuai waktunya.
+func dig(o: Dictionary) -> void:
+	if not o.gone or removed(o):
+		return
+	chips(o.at, Color("8d5f36"))
+	o.digs = int(o.get("digs", 0)) + 1
+	if o.digs < 2:
+		return
+	State.gone.get_or_add(world.id, {})[o.key] = FOREVER
+	draw(o)
+	drop(["kayu"], o.at)
 
 # Satu pukulan. Mengembalikan true jika objeknya hancur.
 func hit(o: Dictionary, from := Vector3.ZERO) -> bool:
 	o.hits -= 1
 	o.shake = 0.25
 	var rule: Dictionary = RULES[o.kind]
-	chips(o.at, Color("bd8a4c") if rule.item == "kayu" else Color("c4bba2"))
-	if rule.item == "kayu":
+	chips(o.at, Color({"kapak": "bd8a4c", "beliung": "c4bba2", "sekop": "8d5f36"}[rule.tool]))
+	if rule.tool == "kapak":
 		Fallen.frames(o.kind, variant(o), Vector2(o.at.x - from.x, o.at.z - from.z))
 	if o.hits > 0:
 		return false
+	State.gone.get_or_add(world.id, {})[o.key] = now() + rule.wait
 	set_gone(o, true)
 	world.decor.refresh_shadows()
-	State.gone.get_or_add(world.id, {})[o.key] = now() + rule.wait
+	if rule.tool == "sekop":
+		var items: Array = [rule.item]
+		if o.kind == "berrybush":
+			if not picked(o): # buah yang belum dipetik ikut jatuh
+				for i in FRUIT:
+					items.append("beri")
+			State.picked.get(world.id, {}).erase(o.key)
+		drop(items, o.at)
+		return true
 	# Kayu keluar di tempat tajuk mendarat; batu langsung di tempatnya.
-	var wood: bool = rule.item == "kayu"
+	var wood: bool = rule.tool == "kapak"
 	var away := Vector2.from_angle(snappedf(Vector2(o.at.x - from.x, o.at.z - from.z).angle(), PI / 4))
 	var centre := Vector2(o.at.x, o.at.z) + (away * 1.8 if wood else Vector2.ZERO)
 	var source: Vector3 = Vector3(centre.x, world.terrain.height(centre.x, centre.y), centre.y) if wood else o.at
@@ -176,8 +258,12 @@ func chips(at: Vector3, color: Color) -> void:
 
 func update(delta: float, player: Vector3) -> void:
 	var gone: Dictionary = State.gone.get(world.id, {})
+	var fruit: Dictionary = State.picked.get(world.id, {})
 	var back := false
 	for o in list:
+		if o.has("bare") and fruit.has(o.key) and now() >= float(fruit[o.key]):
+			fruit.erase(o.key) # berbuah lagi
+			draw(o)
 		if o.gone:
 			# Tunggu pemain menyingkir agar tidak terjepit.
 			if now() >= gone.get(o.key, 0.0) and flat(player, o.at) > 1.0:
@@ -186,7 +272,7 @@ func update(delta: float, player: Vector3) -> void:
 				back = true
 		elif o.shake > 0.0:
 			o.shake = maxf(0.0, o.shake - delta)
-			world.decor.move(o.tex, o.i, o.at + Vector3(sin(o.shake * 60.0) * o.shake * 0.35, 0, 0))
+			draw(o, sin(o.shake * 60.0) * o.shake * 0.35)
 	if back:
 		world.decor.refresh_shadows()
 	full = false

@@ -88,6 +88,24 @@ static func get_tex(kind: String, v := 0) -> ImageTexture:
 		"bush":
 			im = blank(60, 44)
 			crown(im, Vector2(30, 24), Vector2(20, 11), 18, 8.0, LEAF, rng)
+		"berrybush", "berryempty": # daun sama; yang kosong hanya tangkainya
+			im = blank(60, 44)
+			rng.seed = hash("beri")
+			crown(im, Vector2(30, 24), Vector2(20, 11), 18, 8.0, LEAF, rng)
+			for p: Vector2i in [Vector2i(17, 22), Vector2i(26, 16), Vector2i(36, 20), Vector2i(44, 26), Vector2i(23, 29), Vector2i(33, 30)]:
+				if kind == "berryempty":
+					dab(im, p.x + 1, p.y, 1, 3, Color("5c3a24"))
+					continue
+				dab(im, p.x, p.y, 4, 4, Color("953a26"))
+				dab(im, p.x, p.y, 3, 3, Color("d8483c"))
+				dab(im, p.x, p.y, 1, 1, Color("ee7a5c"))
+		"berrybare": # baru ditanam: ranting gundul
+			im = blank(60, 44)
+			for end: Vector2 in [Vector2(18, 24), Vector2(25, 17), Vector2(35, 19), Vector2(43, 27)]:
+				for i in 13:
+					var q := Vector2(30, 40).lerp(end, i / 12.0)
+					dab(im, int(q.x), int(q.y), 2, 2, Color("8d5f36"))
+				dab(im, int(end.x) - 1, int(end.y) - 2, 4, 3, Color("a8792c"))
 		"boxbush":
 			im = blank(64, 48)
 			for i in 5:

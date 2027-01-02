@@ -190,7 +190,7 @@ func _draw() -> void:
 	if selected != NONE and bag.slots[selected] != null:
 		var name: String = bag.slots[selected][0]
 		info = Bag.NAMES.get(name, name)
-		if not name in Bag.WEAPONS:
+		if Bag.limit(name) > 1:
 			info += " (total %d)" % bag.total(name)
 	if warning != "":
 		info = warning

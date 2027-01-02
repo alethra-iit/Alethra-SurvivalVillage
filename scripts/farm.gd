@@ -4,6 +4,12 @@ extends Node3D
 # tahap -1 = baru dicangkul, 0..3 = tumbuh (3 matang). Waktu 0 = tanah kering.
 const GROW := 30.0 # detik per tahap setelah disiram (jam perangkat)
 const RIPE := 3
+# Tahap tanaman beri yang ditanam: kering, disiram, berbuah, sudah dipetik.
+const DRY := 0
+const WATERED := 1
+const FRUITING := 2
+const PICKED := 3
+const BERRY_GROW := 60.0 # detik setelah disiram sampai jadi tanaman beri
 static var cache := {}
 var world: World
 var view: Node3D
@@ -36,13 +42,16 @@ func tillable(t: Vector2i) -> bool:
 	if world.blocks.any(func(b: Rect2): return r.intersects(b)):
 		return false
 	# Tempat tumbuh pohon/batu, walau sedang hilang.
-	return not world.gather.list.any(func(o): return r.intersects(o.block))
+	# Yang sudah dicabut sekop tidak menghalangi lagi.
+	return not world.gather.list.any(func(o): return r.intersects(o.block) and not world.gather.removed(o))
 
 # Kata kerja tombol Aksi untuk petak ini; "" = tidak ada.
 func verb(t: Vector2i) -> String:
 	var c = State.farm.get(key(t))
 	if world.id != "desa":
 		return ""
+	if State.plants.has(key(t)):
+		return {DRY: "Siram", FRUITING: "Petik"}.get(int(State.plants[key(t)][0]), "")
 	if c == null:
 		return "Cangkul" if tillable(t) else ""
 	if int(c[0]) < 0:
@@ -54,6 +63,8 @@ func verb(t: Vector2i) -> String:
 # Mengembalikan false jika panen gagal karena tas penuh.
 func act(t: Vector2i) -> bool:
 	var k := key(t)
+	if State.plants.has(k):
+		return tend(k, verb(t))
 	match verb(t):
 		"Cangkul":
 			State.farm[k] = [-1, 0]
@@ -71,6 +82,58 @@ func act(t: Vector2i) -> bool:
 	State.save()
 	return true
 
+func tend(k: String, action: String) -> bool:
+	match action:
+		"Siram":
+			State.plants[k] = [WATERED, Gather.now() + BERRY_GROW]
+		"Petik":
+			var left := State.bag.add("beri", Gather.FRUIT)
+			if left == Gather.FRUIT:
+				return false
+			State.bag.keep("beri", left)
+			State.plants[k] = [PICKED, Gather.now() + Gather.REFRUIT]
+		_:
+			return true
+	rebuild()
+	State.save()
+	return true
+
+# Bibit beri bisa ditanam di petak kosong atau tanah rumput yang bebas.
+func can_plant(t: Vector2i) -> bool:
+	if State.plants.has(key(t)):
+		return false
+	return empty(t) or (not State.farm.has(key(t)) and tillable(t))
+
+func plant(t: Vector2i) -> void:
+	if can_plant(t):
+		State.farm.erase(key(t))
+		State.plants[key(t)] = [DRY, 0]
+		rebuild()
+		State.save()
+
+# Sekop mencabut tanaman; buah yang belum dipetik ikut jatuh.
+func uproot(t: Vector2i) -> void:
+	var k := key(t)
+	if not State.plants.has(k):
+		return
+	var items: Array = ["bibitberi"]
+	if int(State.plants[k][0]) == FRUITING:
+		for i in Gather.FRUIT:
+			items.append("beri")
+	State.plants.erase(k)
+	world.gather.drop(items, centre(t))
+	rebuild()
+
+# Petak kosong dikembalikan jadi rumput (cangkul).
+func empty(t: Vector2i) -> bool:
+	return world.id == "desa" and State.farm.has(key(t)) and int(State.farm[key(t)][0]) < 0
+
+func flatten(t: Vector2i) -> void:
+	if empty(t):
+		State.farm.erase(key(t))
+		rebuild()
+		State.save()
+
 # Naikkan tahap yang waktunya sudah lewat; tanah kering lagi.
 func update() -> void:
 	if world.id != "desa":
@@ -80,6 +143,11 @@ func update() -> void:
 		if float(c[1]) > 0.0 and Gather.now() >= float(c[1]):
 			c[0] = mini(int(c[0]) + 1, RIPE)
 			c[1] = 0
+			grown = true
+	for p: Array in State.plants.values():
+		if int(p[0]) in [WATERED, PICKED] and Gather.now() >= float(p[1]):
+			p[0] = FRUITING
+			p[1] = 0
 			grown = true
 	if grown:
 		rebuild()
@@ -109,6 +177,15 @@ func rebuild() -> void:
 		ground["wet" if float(c[1]) > 0.0 else "dry"].append(centre(t) + Vector3(0, 0.02, 0))
 		if int(c[0]) >= 0:
 			crops.sprite(crop(int(c[0])), centre(t) + Vector3(0, 0, 0.15))
+	for k: String in State.plants:
+		var xz := k.split(",")
+		var t := Vector2i(int(xz[0]), int(xz[1]))
+		var stage := int(State.plants[k][0])
+		used[t] = true
+		if stage < FRUITING:
+			ground["wet" if stage == WATERED else "dry"].append(centre(t) + Vector3(0, 0.02, 0))
+		var look: String = ["berrybare", "berrybare", "berrybush", "berryempty"][stage]
+		crops.sprite(Art.get_tex(look), centre(t) + Vector3(0, 0, 0.15))
 	crops.commit()
 	for kind: String in ground:
 		var mm := MultiMesh.new()

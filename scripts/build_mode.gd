@@ -3,8 +3,23 @@ extends Control
 # Mode bangun di Desa Utama: geser pratinjau, cek tabrakan dan bahan, lalu pasang.
 signal closed
 const TYPES := {
-	"rumah": {"name": "Rumah", "art": "house_tile", "cost": {"kayu": 20, "batu": 10}},
+	"rumah": {"name": "Rumah Genteng", "art": "house_tile", "cost": {"kayu": 20, "batu": 10}},
+	"rumah_jerami": {"name": "Rumah Jerami", "art": "house_thatch", "cost": {"kayu": 22, "batu": 6}},
+	"rumah_papan": {"name": "Rumah Papan", "art": "house_plank", "cost": {"kayu": 25, "batu": 5}},
 	"gudang": {"name": "Gudang", "art": "storehouse", "cost": {"kayu": 15, "batu": 6}},
+	"kincir": {"name": "Kincir", "art": "windmill", "cost": {"kayu": 25, "batu": 15}},
+	"lapak": {"name": "Lapak", "art": "stall", "cost": {"kayu": 12, "batu": 2}},
+	"sumur": {"name": "Sumur", "art": "well", "cost": {"kayu": 6, "batu": 14}},
+	"pagar": {"name": "Pagar Datar", "art": "fence_h", "cost": {"kayu": 2}, "decor": true},
+	"pagar_tegak": {"name": "Pagar Tegak", "art": "fence_v", "cost": {"kayu": 1}, "decor": true},
+	"lampu": {"name": "Lampu", "art": "lamp", "cost": {"kayu": 2, "batu": 2}, "decor": true},
+	"panji": {"name": "Panji", "art": "banner", "cost": {"kayu": 3}, "decor": true},
+	"tong": {"name": "Tong", "art": "barrel", "cost": {"kayu": 3}, "decor": true},
+	"peti": {"name": "Peti Kayu", "art": "crate", "cost": {"kayu": 3}, "decor": true},
+	"harta": {"name": "Peti Harta", "art": "chest", "cost": {"kayu": 5, "batu": 2}, "decor": true},
+	"jerami": {"name": "Jerami", "art": "hay", "cost": {"kayu": 2}, "decor": true},
+	"kayubakar": {"name": "Kayu Bakar", "art": "woodpile", "cost": {"kayu": 4}, "decor": true},
+	"papan": {"name": "Papan Tanda", "art": "sign", "cost": {"kayu": 2}, "decor": true},
 }
 const STEP := 0.5 # kisi penempatan
 var world: World
@@ -16,6 +31,7 @@ var ghost: Sprite3D
 var area: MeshInstance3D
 var info := Label.new()
 var buttons := {}
+var menu := BuildMenu.new()
 var finger := -1
 var last := Vector2.ZERO
 var moved := 0.0
@@ -29,7 +45,7 @@ func _ready() -> void:
 	info.add_theme_font_size_override("font_size", 28)
 	info.add_theme_constant_override("outline_size", 10)
 	info.add_theme_color_override("font_outline_color", Color("4a3040"))
-	for b: Array in [["rumah", 0, 24], ["gudang", 0, 208], ["batal", 1, -376], ["pasang", 1, -192]]:
+	for b: Array in [["menu", 0, 24], ["batal", 1, -376], ["pasang", 1, -192]]:
 		var button := TouchButton.new()
 		add_child(button)
 		buttons[b[0]] = button
@@ -40,8 +56,10 @@ func _ready() -> void:
 		button.offset_right = b[2] + 168
 		button.offset_top = -120
 		button.offset_bottom = -24
-	buttons.rumah.pressed.connect(choose.bind("rumah"))
-	buttons.gudang.pressed.connect(choose.bind("gudang"))
+	buttons.menu.pressed.connect(show_menu, CONNECT_DEFERRED)
+	add_child(menu)
+	menu.place_wanted.connect(start_placing)
+	menu.closed.connect(close)
 	buttons.batal.pressed.connect(close)
 	buttons.pasang.pressed.connect(place)
 	hide()
@@ -49,7 +67,24 @@ func _ready() -> void:
 func open(w: World, p: Player) -> void:
 	world = w
 	player = p
-	finger = -1
+	at = player.position
+	show()
+	get_tree().quit_on_go_back = false
+	show_menu()
+
+static func is_decor(id: String) -> bool:
+	return TYPES[id].get("decor", false)
+
+func show_menu() -> void:
+	stop_placing()
+	at = player.position
+	menu.open()
+
+func start_placing(id: String) -> void:
+	type = id
+	menu.hide()
+	for c: Control in [info] + buttons.values():
+		c.show()
 	ghost = Billboard.sprite(Art.get_tex(TYPES[type].art))
 	ghost.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	ghost.no_depth_test = true
@@ -62,22 +97,28 @@ func open(w: World, p: Player) -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	area.material_override = m
 	world.add_child(area)
-	show()
-	get_tree().quit_on_go_back = false
 	choose(type)
 	move_to(start_spot())
 
 func close() -> void:
 	if not visible:
 		return
-	for b: TouchButton in buttons.values():
-		b.release()
-	ghost.queue_free()
-	area.queue_free()
-	finger = -1
+	stop_placing()
+	menu.hide()
 	hide()
 	get_tree().set_deferred("quit_on_go_back", true)
 	closed.emit()
+
+func stop_placing() -> void:
+	for b: TouchButton in buttons.values():
+		b.release()
+		b.hide()
+	info.hide()
+	finger = -1
+	if is_instance_valid(ghost):
+		ghost.queue_free()
+		area.queue_free()
+	ghost = null
 
 # Titik kosong terdekat di sekitar pemain, agar pratinjau langsung bisa dipakai.
 func start_spot() -> Vector2:
@@ -95,8 +136,6 @@ func choose(id: String) -> void:
 	ghost.texture = tex
 	ghost.offset = Vector2(0, tex.get_height() / 2.0 - 1.0)
 	area.mesh.size = Vector2(footprint(Vector2.ZERO).size)
-	for key: String in TYPES:
-		buttons[key].self_modulate = Color("ffd27a") if key == id else Color.WHITE
 	move_to(free)
 
 func move_to(p: Vector2) -> void:
@@ -117,7 +156,7 @@ func footprint(p: Vector2) -> Rect2:
 # Kosong berarti posisi boleh dipakai.
 func problem(p: Vector2) -> String:
 	var r := footprint(p)
-	var wide := r.grow(0.3)
+	var wide := r.grow(-0.01 if is_decor(type) else 0.3) # hiasan boleh berdempetan
 	if wide.position.x < -18.5 or wide.position.y < -18.5 or wide.end.x > 18.5 or wide.end.y > 18.5:
 		return "Terlalu dekat tepi desa"
 	for i in 9:
@@ -132,8 +171,12 @@ func problem(p: Vector2) -> String:
 		var xz := k.split(",")
 		if r.intersects(Rect2(int(xz[0]), int(xz[1]), 1, 1)):
 			return "Tidak boleh di ladang"
+	for k: String in State.plants:
+		var xz := k.split(",")
+		if r.intersects(Rect2(int(xz[0]), int(xz[1]), 1, 1)):
+			return "Ada tanaman beri"
 	# Pohon/batu yang sedang hilang akan muncul lagi di tempat yang sama.
-	if world.gather.list.any(func(o): return wide.intersects(o.block)):
+	if world.gather.list.any(func(o): return wide.intersects(o.block) and not world.gather.removed(o)):
 		return "Tempat pohon atau batu tumbuh"
 	if world.gather.drops.any(func(d): return wide.has_point(Vector2(d.to.x, d.to.z))):
 		return "Ambil dulu item di tanah"
@@ -144,6 +187,9 @@ func affordable() -> bool:
 	return cost.keys().all(func(k): return State.bag.total(k) >= cost[k])
 
 func refresh() -> void:
+	if menu.visible:
+		menu.refresh()
+		return
 	var why := problem(Vector2(at.x, at.z))
 	var color := Color("7dff7d") if why == "" and affordable() else Color("ff6a5c")
 	ghost.modulate = Color(color.lerp(Color.WHITE, 0.4), 0.8)
@@ -158,7 +204,7 @@ func refresh() -> void:
 
 func place() -> void:
 	var p := Vector2(at.x, at.z)
-	if not visible or problem(p) != "" or not affordable():
+	if not visible or menu.visible or problem(p) != "" or not affordable():
 		return
 	for k: String in TYPES[type].cost:
 		State.bag.take(k, TYPES[type].cost[k])
@@ -175,7 +221,7 @@ func ground(screen: Vector2) -> Vector2:
 
 # Seret = geser pratinjau (jari tidak menutupinya); ketuk = pindah ke titik itu.
 func _input(e: InputEvent) -> void:
-	if not visible:
+	if not visible or menu.visible:
 		return
 	if e is InputEventScreenTouch:
 		if e.pressed and (finger == -1 or finger == e.index):

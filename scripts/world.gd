@@ -74,7 +74,8 @@ func build(map_id: String) -> void:
 			continue
 		used.append(p)
 		if not covered(built, p, 0.7):
-			spawn("bush", p.x, p.y)
+			# Jenis dipilih dari posisi agar sebaran lama tidak bergeser.
+			spawn("berrybush" if posmod(int(p.x * 5.0 + p.y * 3.0), 3) == 0 else "bush", p.x, p.y, true)
 		left -= 1
 	# Pagar alam di tepi map; hanya terbuka di jalur jalan.
 	for i in 27:
@@ -177,14 +178,14 @@ func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 		weeds.append([tex, index, Vector2(x, z)])
 	var shade := -1
 	var info: Array = Art.KINDS.get(kind, [])
-	var r: float = info[2] if info else {"bush": 0.5, "boxbush": 0.65}.get(kind, 0.0)
+	var r: float = info[2] if info else {"bush": 0.5, "berrybush": 0.5, "boxbush": 0.65}.get(kind, 0.0)
 	# size: lebar, dalam, geser z
 	var size := Vector3.ZERO
 	if info:
 		size = info[1]
 	elif kind == "boxbush":
 		size = Vector3(1.2, 0.45, 0)
-	var radius: float = {"tree": 0.22, "pine": 0.22, "bush": 0.3, "rock": 0.45}.get(kind, 0.0)
+	var radius: float = {"tree": 0.22, "pine": 0.22, "bush": 0.3, "berrybush": 0.3, "rock": 0.45}.get(kind, 0.0)
 	if radius == 0.0 and size.x <= 0.0:
 		return null
 	var old_radius := 0.5 if kind == "rock" else radius

@@ -13,14 +13,14 @@ static func write(c: CanvasItem, text: String, r: Rect2, px: int, align := HORIZ
 	c.draw_string_outline(font, base, text, align, r.size.x, px, 8, Color("4a3040"))
 	c.draw_string(font, base, text, align, r.size.x, px, color)
 
-# Ikon item dan jumlahnya; senjata tidak memakai angka.
+# Ikon item dan jumlahnya; senjata dan alat tidak memakai angka.
 static func stack(c: CanvasItem, s: Array, r: Rect2) -> void:
 	if Art.KINDS.has(s[0]):
 		var tex := Art.get_tex(s[0])
 		var big := tex.get_size() * 2.0
-		var lift := Vector2.ZERO if s[0] in Bag.WEAPONS else Vector2(0, 8)
+		var lift := Vector2.ZERO if Bag.limit(s[0]) == 1 else Vector2(0, 8)
 		c.draw_texture_rect(tex, Rect2((r.get_center() - big / 2.0 - lift).floor(), big), false)
-	if not s[0] in Bag.WEAPONS:
+	if Bag.limit(s[0]) > 1:
 		write(c, str(s[1]), Rect2(r.position + Vector2(0, r.size.y - 34), Vector2(r.size.x - 6, 32)), 26, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # Latar slot i: slot senjata berwarna merah, slot cepat bernomor 1-5.

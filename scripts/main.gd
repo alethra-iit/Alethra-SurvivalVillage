@@ -20,13 +20,12 @@ var hotbar := HotbarUI.new()
 var builder := BuildMode.new()
 var night := Night.new()
 var status := StatusUI.new()
-var eat_button := TouchButton.new()
 var note := Label.new()
 var note_left := 0.0
-var build_button := TouchButton.new()
 var dialog := DialogUI.new()
 var task := Label.new()
 var act_was_held := false
+var worked := Vector2i(999, 999) # petak terakhir dikerjakan
 var cooldown := 0.0
 var farm_full := 0.0 # lama tulisan "Tas penuh" setelah panen gagal
 var fps_timer := 0.0
@@ -94,6 +93,10 @@ func _ready() -> void:
 	act.offset_top = -192
 	act.offset_bottom = -24
 	act.add_theme_font_size_override("font_size", 34)
+	act.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	act.expand_icon = true
+	act.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	act.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	# Tombol Tas di atas tombol Aksi.
 	ui.add_child(bag_button)
 	bag_button.text = "Tas"
@@ -104,25 +107,6 @@ func _ready() -> void:
 	bag_button.offset_bottom = -216
 	bag_button.add_theme_font_size_override("font_size", 34)
 	bag_button.pressed.connect(open_inventory)
-	ui.add_child(build_button)
-	build_button.text = "Bangun"
-	build_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	build_button.offset_left = -312
-	build_button.offset_right = -144
-	build_button.offset_top = -408
-	build_button.offset_bottom = -320
-	build_button.add_theme_font_size_override("font_size", 34)
-	build_button.pressed.connect(open_builder)
-	# Tombol Makan di atas zoom.
-	ui.add_child(eat_button)
-	eat_button.text = "Makan"
-	eat_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	eat_button.offset_left = -136
-	eat_button.offset_right = -24
-	eat_button.offset_top = -336
-	eat_button.offset_bottom = -248
-	eat_button.add_theme_font_size_override("font_size", 28)
-	eat_button.pressed.connect(eat)
 	ui.add_child(status)
 	status.position = Vector2(24, 100)
 	ui.add_child(note)
@@ -248,13 +232,11 @@ func open_inventory() -> void:
 
 # Kontrol di belakang layar tas disembunyikan dan dilepas.
 func show_controls(on: bool) -> void:
-	for b: TouchButton in [act, bag_button, eat_button, zoom_in, zoom_out, cam_button, settings_button]:
+	for b: TouchButton in [act, bag_button, zoom_in, zoom_out, cam_button, settings_button]:
 		b.release()
 		b.visible = on
 	stick.visible = on
 	hotbar.visible = on
-	build_button.release()
-	build_button.visible = on and State.map == "desa"
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.is_pressed() or e.is_echo():
@@ -274,6 +256,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			builder.close()
 	elif e.keycode == KEY_B and not inventory.visible:
 		open_builder()
+	elif e.keycode >= KEY_1 and e.keycode <= KEY_5 and not inventory.visible:
+		hotbar.choose(e.keycode - KEY_1)
 	elif e.keycode == KEY_E and not inventory.visible:
 		eat()
 	elif e.keycode == KEY_I and not inventory.visible:
@@ -285,16 +269,17 @@ func say(text: String, seconds := 2.0) -> void:
 	note.text = text
 	note_left = seconds
 
-func eat() -> void:
+func eat(from_hand := false) -> void:
 	if busy or inventory.visible or builder.visible or dialog.visible:
 		return
-	var why := Survival.eat()
+	var food := State.bag.held() if from_hand else "wortel"
+	var why := Survival.eat(food, from_hand)
 	if why != "":
 		say(why)
 		return
-	say("Nyam! Kenyang +%d" % Survival.FOOD.wortel)
-	# Wortel kecil naik di atas kepala.
-	var s := Billboard.sprite(Art.get_tex("wortel"))
+	say("Nyam! Kenyang +%d" % Survival.FOOD[food])
+	# Makanan kecil naik di atas kepala.
+	var s := Billboard.sprite(Art.get_tex(food))
 	s.position = Vector3(0, 1.6, 0)
 	s.no_depth_test = true
 	player.add_child(s)
@@ -307,7 +292,7 @@ func survive(delta: float) -> void:
 	var before := State.food
 	Survival.advance(delta)
 	if before > Survival.LOW and State.food <= Survival.LOW:
-		say("Perut mulai lapar. Makan wortel.", 4.0)
+		say("Perut mulai lapar. Pilih wortel di slot cepat.", 4.0)
 	elif before > 0.0 and State.food <= 0.0:
 		say("Sangat lapar: jalan jadi pelan", 4.0)
 	player.pace = Survival.speed()
@@ -316,7 +301,6 @@ func survive(delta: float) -> void:
 	note.visible = note_left > 0.0 and free_view
 	task.text = Quest.tracker()
 	task.visible = free_view
-	eat_button.self_modulate.a = 1.0 if State.bag.total("wortel") > 0 else 0.55
 	status.refresh()
 	night.update(Survival.hour(), cam, world, player.position)
 	world.terrain.set_shadows(Night.shadows(Survival.hour()))
@@ -337,7 +321,6 @@ func load_map(id: String, at: Vector2) -> void:
 	env.background_color = Color(world.data.grass).darkened(0.3)
 	State.map = id
 	State.pos = at
-	build_button.visible = id == "desa"
 	State.save()
 	cam.position = cam_target()
 
@@ -502,12 +485,12 @@ func gathering(delta: float) -> void:
 	var held := act.finger != -1 or Input.is_action_pressed("ui_accept")
 	var pressed := held and not act_was_held
 	act_was_held = held
+	var item := State.bag.held()
+	player.pose = Character.pose(item)
 	# NPC didahulukan; bicara hanya pada tekanan baru, bukan saat ditahan.
 	if world.npc and world.npc.near(player.position):
 		world.farm.point(Vector2i.ZERO, false)
-		act.text = "Bicara"
-		act.self_modulate.a = 1.0
-		player.holding = true
+		show_action("Bicara", "", true)
 		cooldown -= delta
 		if pressed:
 			open_talk()
@@ -515,10 +498,9 @@ func gathering(delta: float) -> void:
 	var foe := world.foe(player.position)
 	if foe: # monster dalam jangkauan didahulukan dari gathering
 		world.farm.point(Vector2i.ZERO, false)
-		act.text = "Serang"
 		var armed := State.bag.armed()
-		act.self_modulate.a = 1.0 if armed else 0.55
-		player.holding = false
+		show_action("Serang", "pedang" if armed else "", armed)
+		player.pose = ""
 		cooldown -= delta
 		if not armed:
 			if pressed:
@@ -528,46 +510,102 @@ func gathering(delta: float) -> void:
 			var to := foe.position - player.position
 			player.chop(Vector2(to.x, to.z), strike.bind(foe), "sword")
 		return
-	var o := g.target(player.position)
-	# Pohon/batu didahulukan; selain itu petak ladang di depan pemain.
-	var tile := Farm.front(player.position, player.dir)
-	var verb := world.farm.verb(tile) if o.is_empty() else ""
-	world.farm.point(tile, verb != "")
-	act.text = verb if o.is_empty() else Gather.RULES[o.kind].verb
-	if act.text == "":
-		act.text = "Aksi"
-	act.self_modulate.a = 0.55 if o.is_empty() and verb == "" else 1.0
 	cooldown -= delta
-	if held and cooldown <= 0.0 and not o.is_empty():
-		cooldown = 0.45
-		var to: Vector3 = o.at - player.position
-		var aim := Vector2(to.x, to.z)
-		if Gather.RULES[o.kind].has("axe"):
+	var food := Survival.FOOD.has(item)
+	var o: Dictionary = g.target(player.position, item) if item in ["kapak", "beliung", "sekop"] else {}
+	var tile := Farm.front(player.position, player.dir)
+	# Petak ladang: cangkul dan siram butuh alat; tanam dan panen tidak.
+	var verb := world.farm.verb(tile) if o.is_empty() and not food else ""
+	var need: String = {"Cangkul": "cangkul", "Siram": "penyiram"}.get(verb, "")
+	if item == "cangkul" and verb != "" and world.farm.empty(tile):
+		verb = "Ratakan" # petak belum ditanami
+		need = "cangkul"
+	# Sekop mencabut tanaman beri; bibit di tangan berarti menanam.
+	if o.is_empty() and item == "sekop" and State.map == "desa" and State.plants.has(Farm.key(tile)):
+		verb = "Gali"
+		need = "sekop"
+	elif item == "bibitberi" and world.farm.can_plant(tile):
+		verb = "Tanam"
+		need = "bibitberi"
+	var missing := "" # alat yang kurang untuk petak di depan
+	if need != "" and item != need:
+		missing = need
+		verb = ""
+	# Tanaman beri liar berbuah bisa dipetik tanpa alat.
+	var berry := g.ripe(player.position) if o.is_empty() and verb == "" and not food else {}
+	world.farm.point(tile, verb != "")
+	if food:
+		show_action("Makan", item, State.food <= Survival.FULL - 5.0)
+		if pressed:
+			eat(true)
+	elif not o.is_empty():
+		show_action("Gali" if o.gone else Gather.RULES[o.kind].verb, item, true)
+		if held and cooldown <= 0.0:
 			cooldown = 0.55
-			player.chop(aim, func():
-				if not o.gone:
-					g.hit(o, player.position))
-		else:
-			player.swing(aim)
-			g.hit(o)
-	elif held and cooldown <= 0.0 and verb != "":
-		cooldown = 0.55
-		var to := Farm.centre(tile) - player.position
-		var aim := Vector2(to.x, to.z)
-		var farm := world.farm
-		var apply := func():
-			if not farm.act(tile):
-				farm_full = 2.0
-		match verb:
-			"Cangkul":
-				player.chop(aim, apply, "hoe")
-			"Siram":
-				player.chop(aim, apply, "water")
-			_:
-				player.swing(aim)
-				apply.call()
-	# Saat sasarannya batu, kapak disimpan dulu.
-	player.holding = o.is_empty() or Gather.RULES[o.kind].has("axe")
+			var to: Vector3 = o.at - player.position
+			var stump: bool = o.gone
+			var motion: String = {"kapak": "chop", "beliung": "chop_beliung", "sekop": "hoe_sekop"}[item]
+			player.chop(Vector2(to.x, to.z), func():
+				if stump:
+					g.dig(o)
+				elif not o.gone:
+					g.hit(o, player.position), motion)
+	elif verb != "":
+		show_action(verb, need, true)
+		# Meratakan selalu butuh tekanan baru; tahan tombol tidak bolak-balik di petak sama.
+		if held and cooldown <= 0.0 and (pressed or (verb != "Ratakan" and need != "bibitberi" and (verb != "Cangkul" or tile != worked))):
+			cooldown = 0.55
+			worked = tile
+			var to := Farm.centre(tile) - player.position
+			var aim := Vector2(to.x, to.z)
+			var farm := world.farm
+			var apply := func():
+				if not farm.act(tile):
+					farm_full = 2.0
+			match verb:
+				"Cangkul":
+					player.chop(aim, apply, "hoe")
+				"Ratakan":
+					player.chop(aim, farm.flatten.bind(tile), "hoe")
+				"Siram":
+					player.chop(aim, apply, "water")
+				"Gali":
+					player.chop(aim, farm.uproot.bind(tile), "hoe_sekop")
+				"Tanam" when need == "bibitberi":
+					player.chop(aim, func():
+						# Slot bisa diganti selagi menunduk: cek lagi sebelum memakai bibit.
+						if State.bag.held() == "bibitberi" and farm.can_plant(tile):
+							farm.plant(tile)
+							State.bag.use_held()
+							State.save(), "reach")
+				_: # tanam, petik, panen
+					player.chop(aim, apply, "reach")
+	elif not berry.is_empty():
+		show_action("Petik", "", true)
+		if held and cooldown <= 0.0:
+			cooldown = 0.55
+			var to: Vector3 = berry.at - player.position
+			player.chop(Vector2(to.x, to.z), func():
+				if not berry.gone and not g.picked(berry) and not g.pick(berry):
+					farm_full = 2.0, "reach")
+	elif item == "palu" and State.map == "desa":
+		show_action("Bangun", item, true)
+		if pressed:
+			open_builder()
+	else:
+		var idle: String = {"kapak": "Tebang", "beliung": "Pecah", "sekop": "Gali", "palu": "Bangun", "cangkul": "Cangkul", "penyiram": "Siram", "bibitberi": "Tanam"}.get(item, "Aksi")
+		show_action(idle, item, false)
+		var near := g.target(player.position)
+		if not near.is_empty():
+			missing = "sekop" if near.gone else Gather.RULES[near.kind].tool
+		if pressed and missing != "":
+			say("Pilih %s di slot cepat" % Bag.NAMES[missing])
+
+# Tulisan dan ikon tombol Aksi; redup jika tidak bisa dipakai sekarang.
+func show_action(text: String, item: String, ready: bool) -> void:
+	act.text = text
+	act.icon = Art.get_tex(item) if item != "" else null
+	act.self_modulate.a = 1.0 if ready else 0.55
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:

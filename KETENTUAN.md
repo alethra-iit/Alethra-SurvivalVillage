@@ -62,7 +62,7 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Hanya pohon/batu sebaran yang bisa digarap; pagar alam di tepi map tidak.
 - Item diambil otomatis saat didekati. Jumlahnya ("items"), objek hilang ("gone"), dan item di tanah ("drops") disimpan di save.
 - Waktu muncul memakai jam perangkat; objek tidak muncul selama pemain berdiri di titiknya.
-- Alat digambar sebagai bagian frame karakter (scripts/character.gd): bawa diam 4, bawa jalan 12, tebang 5, semuanya 8 arah; jangan menempelkan sprite alat yang diputar. Kapak selalu dibawa, disimpan saat sasaran batu; kerusakan dihitung pada frame kena. Batu belum memakai alat. Sekop dan beliung belum dibuat.
+- Alat digambar sebagai bagian frame karakter (scripts/character.gd): bawa diam 4, bawa jalan 12, tebang 5, semuanya 8 arah; jangan menempelkan sprite alat yang diputar. Alat yang dipegang mengikuti slot cepat terpilih (State.bag.held()); pohon butuh kapak, batu butuh beliung, mencangkul butuh cangkul, menyiram butuh penyiram, cangkul juga meratakan petak belum ditanami; sekop menggali tunggul dan semak; kerusakan dihitung pada frame kena.
 - Pohon rubuh menjauhi pemain (8 arah) memakai sprite 2D per arah yang digambar dari titik 3D (scripts/fallen.gd); jangan memutar sprite pohon berdiri; kayu keluar di tempat tajuk mendarat.
 - Posisi alat ditentukan dalam 3D (depan, kanan, tinggi) lalu diproyeksikan dengan Character.project() untuk semua arah; selalu di tangan kanan.
 
