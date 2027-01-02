@@ -5,6 +5,8 @@ const N := HALF * 2 + 1
 const WATER_Y := -0.35
 var h := PackedFloat32Array()
 var info: Dictionary
+var shade := ShadowMask.new() # bayangan benda diam
+var ground: ShaderMaterial
 static var noise_tex: ImageTexture
 
 func build(data: Dictionary) -> void:
@@ -33,6 +35,7 @@ func build(data: Dictionary) -> void:
 	st.index()
 	st.generate_normals()
 	var mat := ground_material(data)
+	ground = mat
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
@@ -60,6 +63,8 @@ func ground_material(data: Dictionary) -> ShaderMaterial:
 		n.frequency = 0.04
 		noise_tex = ImageTexture.create_from_image(n.get_seamless_image(128, 128))
 	mat.set_shader_parameter("noise_tex", noise_tex)
+	mat.set_shader_parameter("shadow_tex", shade.texture)
+	mat.set_shader_parameter("map_half", float(HALF))
 	var ends := PackedVector2Array(data.exits.values())
 	mat.set_shader_parameter("road_count", ends.size())
 	ends.resize(4)
@@ -71,6 +76,9 @@ func on_path(p: Vector2) -> bool:
 		if Geometry2D.get_closest_point_to_segment(p, Vector2.ZERO, t).distance_to(p) < 1.2:
 			return true
 	return false
+
+func set_shadows(strength: float) -> void:
+	ground.set_shader_parameter("shadow_strength", strength)
 
 # Interpolasi mengikuti segitiga mesh, jadi kaki sprite tepat di permukaan.
 func height(x: float, z: float) -> float:

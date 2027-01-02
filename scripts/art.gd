@@ -16,7 +16,7 @@ const KINDS := {
 	"storehouse": [Vector2i(160, 150), Vector3(2.8, 1.3, -0.55), 1.7],
 	"windmill": [Vector2i(160, 208), Vector3(1.8, 1.0, -0.3), 1.3],
 	"stall": [Vector2i(120, 112), Vector3(2.2, 0.8, -0.2), 1.3],
-	"well": [Vector2i(72, 92), Vector3(1.2, 0.8, -0.1), 0.8],
+	"well": [Vector2i(96, 104), Vector3(1.8, 0.8, -0.1), 0.8],
 	"fence_h": [Vector2i(48, 48), Vector3(1.0, 0.3, 0.0), 0.3],
 	"fence_v": [Vector2i(16, 44), Vector3(0.3, 0.4, 0.0), 0.2],
 	"crate": [Vector2i(44, 48), Vector3(0.8, 0.5, 0.0), 0.5],
@@ -34,6 +34,7 @@ const KINDS := {
 	"kayu": [Vector2i(32, 22), Vector3.ZERO, 0.0],
 	"batu": [Vector2i(28, 22), Vector3.ZERO, 0.0],
 	"wortel": [Vector2i(28, 30), Vector3.ZERO, 0.0],
+	"pedang": [Vector2i(32, 32), Vector3.ZERO, 0.0],
 }
 
 static func rect(im: Image, x: int, y: int, w: int, h: int, c: String) -> void:
@@ -225,18 +226,65 @@ static func stall(im: Image) -> void:
 			var c := ("6f9cc0" if y < 36 else "4d759c") if blue else ("f1dfb0" if y < 36 else "c2a673")
 			rect(im, x, y, 1, 1, c)
 
+# Sumur: badan batu bundar, bibir batu tebal, dua tiang, katrol, dan atap genteng.
 static func well(im: Image) -> void:
-	for x in [10, 56]:
-		slab(im, x, 22, 6, 50, WOOD)
-	slab(im, 14, 36, 44, 5, WOOD)
-	rect(im, 35, 40, 2, 16, "d8c69a")
-	slab(im, 30, 54, 12, 11, WOOD)
-	oval(im, 36, 66, 31, 10, STONE)
-	oval(im, 36, 66, 22, 6, ["", "1f3040", "2f5068", "4a7890"])
-	bricks(im, 6, 69, 60, 18, STONE)
-	oval(im, 36, 86, 30, 5, STONE)
-	roof_cap(im, 36, 2, 30, 35, TILE)
-	rect(im, 2, 29, 68, 3, TILE[0])
+	# Badan silinder: susunan batu melengkung, terang di kiri, gelap di kanan.
+	for x in range(18, 78):
+		var u := (x + 0.5 - 48.0) / 30.0
+		var curve := sqrt(1.0 - u * u)
+		var turn := asin(u) # sambungan merapat ke tepi agar terlihat bulat
+		var tone := 3 if u < -0.45 else (2 if u < 0.4 else 1)
+		for y in range(78, int(93.0 + 10.0 * curve) + 1):
+			var k := y - 12 - int(9.0 * curve)
+			var row := floori((k - 60) / 8.0)
+			var joint := posmod(k - 60, 8) == 0 or posmod(int((turn + row * 0.22) * 40.0), 18) < 2
+			var t := tone - 1 if joint else tone
+			if y < 82 + int(9.0 * curve):
+				t -= 1 # bayangan di bawah bibir
+			rect(im, x, y, 1, 1, STONE[clampi(t, 0, 4)])
+	# Bibir batu dan lubang berisi air.
+	for y in range(65, 91):
+		for x in range(15, 81):
+			var p := Vector2(x + 0.5 - 48.0, y + 0.5 - 77.0)
+			var outer := Vector2(p.x / 33.0, p.y / 12.0).length()
+			if outer > 1.0:
+				continue
+			var inner := Vector2(p.x / 24.0, p.y / 7.5).length()
+			var c: String = STONE[3]
+			if inner <= 1.0:
+				if Vector2(p.x / 24.0, (p.y - 4.0) / 7.5).length() > 1.0:
+					c = STONE[0] if p.x > -8 else STONE[1] # dinding dalam belakang
+				else:
+					c = "2f5068" if p.x + p.y * 2.0 > -6.0 else "4a7890"
+			elif posmod(int(atan2(p.y / 12.0, p.x / 33.0) * 30.0), 16) < 1:
+				c = STONE[1]
+			elif outer > 0.9:
+				c = STONE[2] if p.y < 3.0 else STONE[1]
+			elif inner < 1.12:
+				c = STONE[2]
+			elif p.x + p.y < -8.0:
+				c = STONE[4]
+			rect(im, x, y, 1, 1, c)
+	# Dua tiang panjang di samping lingkaran, berdiri di tanah.
+	for x in [6, 83]:
+		slab(im, x, 30, 7, 63, WOOD)
+		slab(im, x - 2, 91, 11, 5, STONE)
+	# Poros katrol, engkol, gulungan tali, dan ember.
+	slab(im, 11, 38, 74, 6, WOOD)
+	slab(im, 41, 36, 14, 10, STRAW)
+	for x in [44, 48, 52]:
+		rect(im, x, 37, 1, 8, STRAW[1])
+	rect(im, 90, 40, 4, 2, "3a3430")
+	rect(im, 92, 40, 2, 9, "3a3430")
+	rect(im, 47, 46, 2, 14, "d8c69a")
+	for i in 5:
+		rect(im, 42 + i, 62 - i, 1, 1, "3a3430")
+		rect(im, 53 - i, 62 - i, 1, 1, "3a3430")
+	slab(im, 41, 62, 14, 12, WOOD)
+	rect(im, 41, 65, 14, 2, "4a4844")
+	rect(im, 41, 70, 14, 2, "4a4844")
+	# Atap genteng, sama gayanya dengan rumah.
+	roof(im, 7, 30, 16, 46, "tile")
 
 # Satu pancang pagar dengan ujung runcing.
 static func stake(im: Image, x: int, top: int, bottom: int) -> void:
@@ -338,6 +386,16 @@ static func prop(im: Image, kind: String) -> void:
 				rect(im, 14 - half, 11 + i, 3, 1, "f8a63c")
 			for x in [8, 13, 18]:
 				rect(im, x, 2 if x == 13 else 4, 3, 10, "5f8a37")
+		"pedang":
+			for i in 17: # bilah miring ke kanan atas
+				rect(im, 11 + i, 18 - i, 3, 3, "c4bba2")
+				rect(im, 11 + i, 18 - i, 1, 2, "eef6f4")
+				rect(im, 13 + i, 20 - i, 1, 1, "7d7566")
+			for i in 9: # pelindung tangan, melintang
+				rect(im, 6 + i, 15 + i, 3, 3, "e0b23c")
+			for i in 6: # gagang
+				rect(im, 8 - i, 21 + i, 3, 3, "8d5f36")
+			oval(im, 4, 28, 3, 3, STRAW)
 		"flower":
 			rect(im, 11, 12, 2, 15, "416a30")
 			for o: Vector2i in [Vector2i(-5, 0), Vector2i(5, 0), Vector2i(0, -5), Vector2i(0, 5)]:

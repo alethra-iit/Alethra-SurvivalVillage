@@ -2,22 +2,28 @@ class_name Joystick
 extends Control
 const R := 90.0
 const DEAD := 0.14 # zona mati: getaran jempol tidak menggerakkan karakter
+var fixed := true # pangkal diam di tempat; false = muncul di bawah jempol
 var value := Vector2.ZERO
 var finger := -1
 var origin := Vector2.ZERO
 var knob := Vector2.ZERO # posisi tombol relatif terhadap pangkal, -1..1
+
+func base() -> Vector2:
+	return Vector2(170, size.y - 170)
+
+# Mode tetap hanya menerima sentuhan di sekitar pangkal.
+func accepts(at: Vector2) -> bool:
+	return at.distance_to(base()) <= R * 2.0 if fixed else at.x < size.x * 0.5
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		# Indeks sama ditekan lagi = kejadian lepas sebelumnya hilang; lepaskan dulu.
 		if e.pressed and e.index == finger:
 			reset()
-		if e.pressed and finger == -1 and e.position.x < size.x * 0.5:
+		if e.pressed and finger == -1 and is_visible_in_tree() and accepts(e.position):
 			finger = e.index
-			origin = e.position
-			knob = Vector2.ZERO
-			value = Vector2.ZERO
-			queue_redraw()
+			origin = base() if fixed else e.position
+			drag(e.position)
 		elif not e.pressed and e.index == finger:
 			reset()
 	elif e is InputEventScreenDrag and e.index == finger:
@@ -26,7 +32,9 @@ func _input(e: InputEvent) -> void:
 func drag(at: Vector2) -> void:
 	var d: Vector2 = at - origin
 	# Pangkal mengikuti jempol, jadi balik arah tidak perlu menggeser jauh.
-	if d.length() > R:
+	if fixed:
+		d = d.limit_length(R)
+	elif d.length() > R:
 		origin = at - d.limit_length(R)
 		d = at - origin
 	knob = d / R
@@ -45,6 +53,6 @@ func _notification(what: int) -> void:
 		reset()
 
 func _draw() -> void:
-	var c := origin if finger != -1 else Vector2(170, size.y - 170)
+	var c := origin if finger != -1 else base()
 	draw_circle(c, R, Color(1, 1, 1, 0.18))
 	draw_circle(c + knob * R, 38, Color(1, 0.93, 0.75, 0.75))

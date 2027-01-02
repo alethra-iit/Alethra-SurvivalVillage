@@ -6,6 +6,9 @@ uniform sampler2D road_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform vec2 ends[4];
 uniform int road_count = 0;
+uniform sampler2D shadow_tex : filter_linear, repeat_disable;
+uniform float map_half = 20.0;
+uniform float shadow_strength = 1.0; // bayangan jatuh; 0 di malam hari
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -38,5 +41,9 @@ void fragment() {
 	}
 	vec3 light = normalize(vec3(-0.5, 0.75, -0.35));
 	col *= clamp(1.0 + (dot(normalize(world_normal), light) - light.y) * 0.6, 0.75, 1.2);
+	// Bayangan menggelapkan warna ground (sedikit keunguan), teksturnya tetap terlihat.
+	vec2 sh = texture(shadow_tex, world_pos.xz / (map_half * 2.0) + 0.5).rg;
+	float s = max(sh.r * shadow_strength, sh.g);
+	col *= mix(vec3(1.0), vec3(0.36, 0.38, 0.56), s);
 	ALBEDO = col;
 }

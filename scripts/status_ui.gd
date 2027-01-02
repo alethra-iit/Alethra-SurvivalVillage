@@ -9,7 +9,7 @@ func _ready() -> void:
 
 # Digambar ulang hanya saat tampilannya berubah.
 func refresh() -> void:
-	var now := "%s|%d" % [Survival.clock(), ceili(State.food)]
+	var now := "%s|%d|%d|%d|%d" % [Survival.clock(), ceili(State.food), ceili(State.hp), State.level, State.xp]
 	if now != shown:
 		shown = now
 		queue_redraw()
@@ -31,3 +31,11 @@ func _draw() -> void:
 	draw_rect(Rect2(BAR.position, Vector2(BAR.size.x * k, 5)), color.lightened(0.3))
 	var word := "Kenyang" if State.food > Survival.LOW else ("Lapar" if State.food > 0.0 else "Sangat lapar")
 	write(word, Vector2(BAR.end.x + 14, BAR.end.y - 2), 24)
+	# HP, level, dan EXP.
+	var hp := Rect2(BAR.position + Vector2(0, 32), BAR.size)
+	write("HP", Vector2(-2, hp.end.y - 2), 22)
+	draw_rect(hp.grow(4), Color("3f2718"))
+	draw_rect(hp, Color("5c3a24"))
+	draw_rect(Rect2(hp.position, Vector2(hp.size.x * State.hp / Combat.max_hp(), hp.size.y)), Color("cf5a42"))
+	write("%d/%d" % [ceili(State.hp), Combat.max_hp()], Vector2(hp.end.x + 14, hp.end.y - 2), 24)
+	write("Level %d   EXP %d/%d" % [State.level, State.xp, Combat.need()], Vector2(0, hp.end.y + 32), 24)

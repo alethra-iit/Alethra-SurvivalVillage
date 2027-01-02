@@ -3,6 +3,8 @@ var world: World
 var player: Player
 var cam := Camera3D.new()
 var stick := Joystick.new()
+var settings := SettingsUI.new()
+var settings_button := TouchButton.new()
 var title := Label.new()
 var fade := ColorRect.new()
 var cam_button := TouchButton.new()
@@ -14,6 +16,7 @@ var bag := Label.new()
 var bag_button := TouchButton.new()
 var full_note := Label.new()
 var inventory := InventoryUI.new()
+var hotbar := HotbarUI.new()
 var builder := BuildMode.new()
 var night := Night.new()
 var status := StatusUI.new()
@@ -125,8 +128,8 @@ func _ready() -> void:
 	ui.add_child(note)
 	note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	note.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	note.offset_top = -136
-	note.offset_bottom = -96
+	note.offset_top = -188 # di atas slot cepat
+	note.offset_bottom = -148
 	note.add_theme_font_size_override("font_size", 30)
 	note.add_theme_constant_override("outline_size", 10)
 	note.add_theme_color_override("font_outline_color", Color("4a3040"))
@@ -135,8 +138,8 @@ func _ready() -> void:
 	full_note.text = "Tas penuh"
 	full_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	full_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	full_note.offset_top = -90
-	full_note.offset_bottom = -50
+	full_note.offset_top = -146
+	full_note.offset_bottom = -106
 	full_note.add_theme_font_size_override("font_size", 32)
 	full_note.add_theme_constant_override("outline_size", 10)
 	full_note.add_theme_color_override("font_outline_color", Color("4a3040"))
@@ -159,6 +162,9 @@ func _ready() -> void:
 	title.add_theme_constant_override("outline_size", 10)
 	title.add_theme_color_override("font_outline_color", Color("4a3040"))
 	fade.color = Color(0.1, 0.07, 0.12, 0)
+	ui.add_child(hotbar)
+	hotbar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hotbar.setup(State.bag)
 	# Terakhir ditambahkan: menerima sentuhan lebih dulu daripada joystick dan tombol.
 	ui.add_child(inventory)
 	inventory.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -168,7 +174,7 @@ func _ready() -> void:
 	builder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	builder.closed.connect(show_controls.bind(true))
 	ui.add_child(task)
-	task.position = Vector2(24, 170)
+	task.position = Vector2(24, 240)
 	task.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	task.add_theme_font_size_override("font_size", 24)
 	task.add_theme_constant_override("outline_size", 8)
@@ -177,7 +183,37 @@ func _ready() -> void:
 	dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog.closed.connect(end_talk)
 	dialog.accepted.connect(func(): say(Quest.act(), 3.0))
+	# Tombol Atur di bawah tombol kamera.
+	ui.add_child(settings_button)
+	settings_button.text = "Atur"
+	settings_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	settings_button.offset_left = -184
+	settings_button.offset_right = -24
+	settings_button.offset_top = 100
+	settings_button.offset_bottom = 164
+	settings_button.add_theme_font_size_override("font_size", 24)
+	settings_button.pressed.connect(open_settings)
+	ui.add_child(settings)
+	settings.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	settings.closed.connect(show_controls.bind(true))
+	settings.chosen.connect(set_stick)
+	stick.fixed = State.stick_fixed
+	stick.queue_redraw()
 	load_map(State.map, State.pos)
+
+func open_settings() -> void:
+	if busy or inventory.visible or builder.visible or dialog.visible or settings.visible:
+		return
+	stick.reset()
+	player.input = Vector2.ZERO
+	show_controls(false)
+	settings.open(State.stick_fixed)
+
+func set_stick(fixed: bool) -> void:
+	State.stick_fixed = fixed
+	stick.fixed = fixed
+	stick.reset()
+	State.save()
 
 func open_talk() -> void:
 	if busy or inventory.visible or builder.visible or dialog.visible:
@@ -212,15 +248,20 @@ func open_inventory() -> void:
 
 # Kontrol di belakang layar tas disembunyikan dan dilepas.
 func show_controls(on: bool) -> void:
-	for b: TouchButton in [act, bag_button, eat_button, zoom_in, zoom_out, cam_button]:
+	for b: TouchButton in [act, bag_button, eat_button, zoom_in, zoom_out, cam_button, settings_button]:
 		b.release()
 		b.visible = on
 	stick.visible = on
+	hotbar.visible = on
 	build_button.release()
 	build_button.visible = on and State.map == "desa"
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.is_pressed() or e.is_echo():
+		return
+	if settings.visible:
+		if e.is_action("ui_cancel"):
+			settings.close()
 		return
 	if dialog.visible:
 		if e.is_action("ui_accept"):
@@ -271,13 +312,14 @@ func survive(delta: float) -> void:
 		say("Sangat lapar: jalan jadi pelan", 4.0)
 	player.pace = Survival.speed()
 	note_left -= delta
-	var free_view := not inventory.visible and not builder.visible and not dialog.visible
+	var free_view := not inventory.visible and not builder.visible and not dialog.visible and not settings.visible
 	note.visible = note_left > 0.0 and free_view
 	task.text = Quest.tracker()
 	task.visible = free_view
 	eat_button.self_modulate.a = 1.0 if State.bag.total("wortel") > 0 else 0.55
 	status.refresh()
 	night.update(Survival.hour(), cam, world, player.position)
+	world.terrain.set_shadows(Night.shadows(Survival.hour()))
 
 func load_map(id: String, at: Vector2) -> void:
 	if world:
@@ -372,7 +414,7 @@ func _process(delta: float) -> void:
 		world.npc.update(delta, player.position)
 	if busy:
 		return
-	if dialog.visible:
+	if dialog.visible or settings.visible:
 		player.input = Vector2.ZERO
 		world.gather.update(delta, player.position)
 		update_hud()
@@ -393,6 +435,8 @@ func _process(delta: float) -> void:
 	else:
 		player.sprint = Input.is_key_pressed(KEY_SHIFT)
 	gathering(delta)
+	if fight(delta):
+		return
 	var p := Vector2(player.position.x, player.position.z)
 	State.pos = p
 	save_timer += delta
@@ -404,6 +448,48 @@ func _process(delta: float) -> void:
 		if p.dot(out) > 18.5 and absf(p.cross(out)) < 2.0:
 			travel(target)
 			return
+
+func strike(foe: Monster) -> void:
+	var me := Vector2(player.position.x, player.position.z)
+	if foe.dead or me.distance_to(foe.flat()) > Combat.REACH + 0.4:
+		return
+	if not foe.hit(Combat.damage(), me):
+		return
+	Combat.popup(world, foe.position, "+%d EXP" % foe.info.xp, Color("ffd23c"))
+	if Combat.gain(foe.info.xp):
+		say("Naik ke level %d! HP penuh." % State.level, 3.0)
+	State.save()
+
+# Monster diam selama tas atau dialog terbuka. true = pemain kalah.
+func fight(delta: float) -> bool:
+	Combat.advance(delta)
+	for foe in world.monsters:
+		var n := foe.update(delta, player.position)
+		if n > 0:
+			Combat.hurt(n)
+			Combat.popup(world, player.position, "-%d" % n, Color("ff7a5c"))
+			player.sprite.modulate = Color(1, 0.4, 0.4)
+			player.sprite.create_tween().tween_property(player.sprite, "modulate", Color.WHITE, 0.3)
+	if State.hp > 0.0:
+		return false
+	defeat()
+	return true
+
+# Kalah: kembali ke Desa Utama dengan HP penuh. Item, EXP, dan level tetap.
+func defeat() -> void:
+	busy = true
+	player.input = Vector2.ZERO
+	player.set_physics_process(false)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.4)
+	await tw.finished
+	State.hp = Combat.max_hp()
+	load_map("desa", Vector2(0, 3))
+	say("Kamu pingsan dan dibawa pulang ke desa.", 4.0)
+	tw = create_tween()
+	tw.tween_property(fade, "color:a", 0.0, 0.4)
+	await tw.finished
+	busy = false
 
 func update_hud() -> void:
 	bag.text = "Kayu %d   Batu %d   Wortel %d" % [State.bag.total("kayu"), State.bag.total("batu"), State.bag.total("wortel")]
@@ -425,6 +511,22 @@ func gathering(delta: float) -> void:
 		cooldown -= delta
 		if pressed:
 			open_talk()
+		return
+	var foe := world.foe(player.position)
+	if foe: # monster dalam jangkauan didahulukan dari gathering
+		world.farm.point(Vector2i.ZERO, false)
+		act.text = "Serang"
+		var armed := State.bag.armed()
+		act.self_modulate.a = 1.0 if armed else 0.55
+		player.holding = false
+		cooldown -= delta
+		if not armed:
+			if pressed:
+				say("Pasang senjata di slot Senjata lewat Tas", 3.0)
+		elif held and cooldown <= 0.0:
+			cooldown = 0.6
+			var to := foe.position - player.position
+			player.chop(Vector2(to.x, to.z), strike.bind(foe), "sword")
 		return
 	var o := g.target(player.position)
 	# Pohon/batu didahulukan; selain itu petak ladang di depan pemain.

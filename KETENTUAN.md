@@ -102,5 +102,33 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Bicara lewat tombol Aksi (berubah jadi "Bicara"), didahulukan dari gathering dan ladang.
 - Tampilan NPC dibuat dari parameter look di scripts/character.gd; bingkai pemain tidak berubah.
 
+## Keputusan Tahap 11 (tempur)
+- Angka HP, pedang, monster, EXP, level, dan titik muncul ada di scripts/combat.gd; AI dan sprite monster di scripts/monster.gd.
+- HP 100 (+10 per level). Satu senjata: pedang (10 serang, +2 per level), selalu dimiliki, tidak masuk tas, hanya tampak saat mengayun.
+- Satu monster: Lendir Hutan, 6 ekor, hanya di Hutan Rindang. HP 30, serang 8, EXP 10, muncul lagi 60 detik (jam perangkat).
+- Jamur Liar (3 ekor, Hutan Rindang): HP 45, serang 12, EXP 18, muncul lagi 90 detik; menyeruduk lurus setelah ancang-ancang. Sprite di assets/jamur.png dipotong dari lembar kiriman pemilik proyek (menggantikan "satu monster").
+- Butuh EXP = level x 30; naik level memulihkan HP. HP pulih 3/detik setelah 6 detik tidak terkena.
+- Kalah: kembali ke Desa Utama dengan HP penuh; item, EXP, dan level tetap.
+- Siluet tembus pohon/rumah pada monster hanya tampak jika jaraknya ke pemain maksimal 3,5 (Combat.GHOST_NEAR); lebih jauh, monster tertutup objek seperti biasa.
+- Monster diam saat tas atau dialog terbuka. Monster dalam jangkauan didahulukan dari gathering ("Serang").
+- HP hanya berkurang oleh monster; lapar tetap hanya memperlambat (menggantikan "tidak ada HP" di Tahap 9).
+- Save: kunci "level", "xp", "hp"; save lama = level 1, HP penuh.
+
 ## Keputusan kaki karakter
 - Kaki jalan dan lari memakai assets/kaki.png (potongan dari GIF acuan pemilik proyek; baris 0..7 jalan, 8..15 lari, kolom = frame). Badan, lengan, kepala, dan alat tetap digambar scripts/character.gd. Ubah bentuk kaki di PNG, bukan dengan rumus.
+
+## Keputusan bayangan pohon
+- Pohon (tree dan pine) tidak memakai bayangan di tanah. Benda lain tetap berbayangan.
+
+## Keputusan bayangan benda
+- Bayangan benda diam mengikuti bentuk sprite (jatuh ke kanan-belakang, cahaya kiri atas) ditambah bayangan kontak di kaki (scripts/shadow_mask.gd), bukan tapak collision. Digambar ke satu mask per map yang dibaca ground.gdshader, jadi tidak menumpuk/belang. Karakter dan monster tetap memakai bayangan lembut. Di malam hari bayangan jatuh benda diam disembunyikan (Night.shadows), bayangan di kaki tetap; bayangan karakter, NPC, dan monster tetap.
+
+## Keputusan joystick
+- Bawaan Tetap (sentuhan diterima dalam radius 2x dari pangkal). Pilihan Mengikuti jempol di menu Atur (scripts/settings_ui.gd), disimpan di save "stick_fixed".
+
+## Keputusan slot cepat dan slot senjata
+- Enam slot 1x6 di bawah tengah layar (scripts/hotbar_ui.gd): slot 1-5 bebas, slot 6 khusus senjata. Gambar kotak bersama layar tas di scripts/slot_art.gd.
+- Isinya bagian dari State.bag (indeks 24-29), jadi tetap dihitung untuk makan, quest, dan membangun. Diatur dari layar Tas di bawah slot tas (ketuk atau seret).
+- Item yang dipungut hanya menambah tumpukan sejenis yang sudah ada di slot cepat; slot cepat kosong hanya diisi pemain. Rapikan tidak mengubah slot cepat.
+- Pedang kini item tas yang tidak menumpuk (menggantikan "tidak masuk tas" di Tahap 11). Menyerang hanya bisa jika pedang terpasang di slot senjata. Save lama otomatis mendapat pedang di slot senjata.
+- Slot di layar main baru tampilan; mengetuk untuk memakai item belum dibuat.

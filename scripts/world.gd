@@ -13,6 +13,7 @@ var id := ""
 var gather := Gather.new()
 var farm := Farm.new()
 var npc: Npc # hanya di Desa Utama
+var monsters: Array[Monster] = [] # hanya di Hutan Rindang
 var weeds: Array = [] # [tekstur, indeks, posisi] rumput dan bunga
 var lights: Array = [] # cahaya malam: [titik kaki, geser (kanan, atas) sprite, radius, kekuatan]
 
@@ -52,7 +53,7 @@ func build(map_id: String) -> void:
 				continue
 			if solid:
 				used.append(p)
-			if not covered(built, p, 0.5):
+			if not covered(built, p, 0.5) and not (kind == "flower" and behind_well(p)):
 				spawn(kind, p.x, p.y, solid)
 			left -= 1
 	# Semak memakai acak terpisah, jadi posisi pohon dan batu lama tidak bergeser.
@@ -105,6 +106,23 @@ func build(map_id: String) -> void:
 		npc = Npc.new()
 		add_child(npc)
 		npc.setup(terrain)
+	if id == Combat.MAP:
+		for i in Combat.SPOTS.size():
+			var m := Monster.new()
+			add_child(m)
+			m.setup(self, i)
+			monsters.append(m)
+
+# Monster hidup terdekat dalam jangkauan pedang.
+func foe(from: Vector3) -> Monster:
+	var best: Monster = null
+	var near := Combat.REACH
+	for m in monsters:
+		var d := m.flat().distance_to(Vector2(from.x, from.z))
+		if not m.dead and d <= near:
+			near = d
+			best = m
+	return best
 
 # Bangunan pemain memakai Decor sendiri, jadi bisa ditambah tanpa memuat ulang map.
 func add_building(type: String, p: Vector2) -> void:
@@ -114,6 +132,10 @@ func add_building(type: String, p: Vector2) -> void:
 	spawn(BuildMode.TYPES[type].art, p.x, p.y)
 	decor.commit()
 	decor = shared
+
+# Bunga di belakang sumur menyembul di sela tiang dan atap.
+func behind_well(p: Vector2) -> bool:
+	return data.fixed.any(func(f): return f[0] == "well" and Rect2(f[1] - 1.5, f[2] - 3.0, 3.0, 3.0).has_point(p))
 
 func near_path(p: Vector2) -> bool:
 	for o: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
@@ -155,9 +177,7 @@ func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 		weeds.append([tex, index, Vector2(x, z)])
 	var shade := -1
 	var info: Array = Art.KINDS.get(kind, [])
-	var r: float = info[2] if info else {"tree": 1.1, "pine": 0.9, "bush": 0.5, "boxbush": 0.65}.get(kind, 0.0)
-	if r > 0.0:
-		shade = decor.shadow(r, terrain, at)
+	var r: float = info[2] if info else {"bush": 0.5, "boxbush": 0.65}.get(kind, 0.0)
 	# size: lebar, dalam, geser z
 	var size := Vector3.ZERO
 	if info:
@@ -182,6 +202,9 @@ func spawn(kind: String, x: float, z: float, harvest := false) -> Node3D:
 		b.size = Vector3(size.x, 4, size.y)
 		cs.shape = b
 	cs.position.z = minf(size.z, FRONT - size.y / 2)
+	# Bayangan mengikuti bentuk gambar, bukan collision.
+	if r > 0.0:
+		shade = decor.shadow(tex, terrain, at)
 	blocks.append(Rect2(x - size.x / 2, z + cs.position.z - size.y / 2, size.x, size.y))
 	var body := StaticBody3D.new()
 	body.position = at

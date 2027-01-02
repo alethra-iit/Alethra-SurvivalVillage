@@ -4,9 +4,11 @@ extends Control
 # Sentuhan ditangani sendiri; selama terbuka tidak diteruskan ke kontrol di bawahnya.
 signal closed
 const COLS := 6
-const CELL := 100.0
+const CELL := 88.0
 const GAP := 10.0
-const PANEL := Vector2(698, 644)
+const PANEL := Vector2(698, 694)
+const GRID := Vector2(60, 80)
+const HOTBAR_Y := 504.0 # di bawah slot tas, dipisah garis
 const DRAG_START := 18.0 # geser sejauh ini baru dianggap menyeret, bukan mengetuk
 const CLOSE := -2
 const SPLIT := -3
@@ -20,6 +22,7 @@ var pressed_on := NONE
 var press_at := Vector2.ZERO
 var drag_at := Vector2.ZERO
 var dragging := false
+var warning := ""
 
 func setup(items: Bag) -> void:
 	bag = items
@@ -31,6 +34,7 @@ func setup(items: Bag) -> void:
 
 func open() -> void:
 	selected = NONE
+	warning = ""
 	cancel()
 	show()
 	get_tree().quit_on_go_back = false # tombol kembali Android menutup tas
@@ -52,23 +56,26 @@ func panel_rect() -> Rect2:
 	return Rect2(((size - PANEL) / 2.0).floor(), PANEL)
 
 func slot_rect(i: int) -> Rect2:
-	var at := panel_rect().position + Vector2(24, 92)
-	return Rect2(at + Vector2(i % COLS, i / COLS) * (CELL + GAP), Vector2(CELL, CELL))
+	var at := panel_rect().position + GRID
+	var cell := Vector2(i % COLS, i / COLS) * (CELL + GAP)
+	if i >= Bag.SIZE:
+		cell = Vector2((i - Bag.SIZE) * (CELL + GAP), HOTBAR_Y - GRID.y)
+	return Rect2(at + cell, Vector2(CELL, CELL))
 
 func button_rect(id: int) -> Rect2:
 	var p := panel_rect()
 	match id:
 		CLOSE:
-			return Rect2(p.position + Vector2(PANEL.x - 100, 12), Vector2(76, 68))
+			return Rect2(p.position + Vector2(PANEL.x - 100, 10), Vector2(76, 60))
 		SPLIT:
-			return Rect2(p.end - Vector2(364, 96), Vector2(164, 76))
-	return Rect2(p.end - Vector2(188, 96), Vector2(164, 76))
+			return Rect2(p.end - Vector2(364, 82), Vector2(164, 66))
+	return Rect2(p.end - Vector2(188, 82), Vector2(164, 66))
 
 func hit(at: Vector2) -> int:
 	for id: int in [CLOSE, SPLIT, TIDY]:
 		if button_rect(id).has_point(at):
 			return id
-	for i in Bag.SIZE:
+	for i in Bag.ALL:
 		# Celah antarslot ikut dihitung agar jari tidak mudah meleset.
 		if slot_rect(i).grow(GAP / 2.0).has_point(at):
 			return i
@@ -108,12 +115,12 @@ func release(on: int) -> void:
 	cancel()
 	if was_dragging:
 		if on >= 0 and on != from:
-			bag.move(from, on)
+			try_move(from, on)
 			selected = NONE
-			State.save()
 		return
 	if on != from: # jari bergeser ke luar sasaran: batal
 		return
+	warning = ""
 	if on == CLOSE or on == OUTSIDE:
 		close()
 	elif on == SPLIT:
@@ -130,9 +137,19 @@ func release(on: int) -> void:
 			selected = on if bag.slots[on] != null else NONE
 		else:
 			if selected != on:
-				bag.move(selected, on)
-				State.save()
+				try_move(selected, on)
 			selected = NONE
+
+# false = ditolak karena slot senjata hanya untuk senjata.
+func try_move(from: int, to: int) -> bool:
+	warning = ""
+	if not bag.can_move(from, to):
+		warning = "Khusus senjata"
+		queue_redraw()
+		return false
+	bag.move(from, to)
+	State.save()
+	return true
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible:
@@ -143,23 +160,10 @@ func _notification(what: int) -> void:
 # --- gambar ---
 
 func box(r: Rect2, fill: String, light: String, dark: String) -> void:
-	draw_rect(r.grow(4), Color("3f2718"))
-	draw_rect(r, Color(dark))
-	draw_rect(Rect2(r.position, r.size - Vector2(4, 4)), Color(light))
-	draw_rect(r.grow(-4), Color(fill))
+	SlotArt.box(self, r, fill, light, dark)
 
 func write(text: String, r: Rect2, px: int, align := HORIZONTAL_ALIGNMENT_CENTER, color := Color("fff4d6")) -> void:
-	var font := ThemeDB.fallback_font
-	var base := Vector2(r.position.x, r.get_center().y + (font.get_ascent(px) - font.get_descent(px)) / 2.0)
-	draw_string_outline(font, base, text, align, r.size.x, px, 8, Color("4a3040"))
-	draw_string(font, base, text, align, r.size.x, px, color)
-
-func stack(s: Array, r: Rect2) -> void:
-	if Art.KINDS.has(s[0]):
-		var tex := Art.get_tex(s[0])
-		var big := tex.get_size() * 2.0
-		draw_texture_rect(tex, Rect2((r.get_center() - big / 2.0 - Vector2(0, 8)).floor(), big), false)
-	write(str(s[1]), Rect2(r.position + Vector2(0, r.size.y - 36), Vector2(r.size.x - 8, 32)), 28, HORIZONTAL_ALIGNMENT_RIGHT)
+	SlotArt.write(self, text, r, px, align, color)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.07, 0.12, 0.6))
@@ -167,19 +171,30 @@ func _draw() -> void:
 	box(p, "8d5f36", "bd8a4c", "5c3a24")
 	write("Tas", Rect2(p.position + Vector2(24, 14), Vector2(200, 64)), 40, HORIZONTAL_ALIGNMENT_LEFT)
 	write("%d/%d slot" % [bag.used(), Bag.SIZE], Rect2(p.position + Vector2(130, 14), Vector2(220, 64)), 24, HORIZONTAL_ALIGNMENT_LEFT)
-	for i in Bag.SIZE:
+	# Pemisah antara slot tas dan slot cepat.
+	var line := p.position + Vector2(24, HOTBAR_Y - 34)
+	draw_rect(Rect2(line, Vector2(PANEL.x - 48, 4)), Color("5c3a24"))
+	draw_rect(Rect2(line + Vector2(0, 4), Vector2(PANEL.x - 48, 2)), Color("dcae6a"))
+	write("Slot cepat", Rect2(p.position + Vector2(GRID.x, HOTBAR_Y - 28), Vector2(240, 24)), 22, HORIZONTAL_ALIGNMENT_LEFT)
+	for i in Bag.ALL:
 		var r := slot_rect(i)
-		box(r, "e2cb97", "c2a673", "f1dfb0") # cekung: terang di kanan bawah
-		if i == selected or (dragging and i == hit(drag_at)):
+		SlotArt.cell(self, r, i)
+		var aimed := dragging and i == hit(drag_at) and bag.can_move(pressed_on, i)
+		if i == selected or aimed:
 			draw_rect(r.grow(1), Color("f7b83c"), false, 6.0)
 		if bag.slots[i] != null and not (dragging and i == pressed_on):
-			stack(bag.slots[i], r)
+			SlotArt.stack(self, bag.slots[i], r)
+		SlotArt.tag(self, r, i)
 
 	var info := "Ketuk atau seret item"
 	if selected != NONE and bag.slots[selected] != null:
 		var name: String = bag.slots[selected][0]
-		info = "%s (total %d)" % [Bag.NAMES.get(name, name), bag.total(name)]
-	write(info, Rect2(p.position + Vector2(24, PANEL.y - 90), Vector2(300, 64)), 24, HORIZONTAL_ALIGNMENT_LEFT)
+		info = Bag.NAMES.get(name, name)
+		if not name in Bag.WEAPONS:
+			info += " (total %d)" % bag.total(name)
+	if warning != "":
+		info = warning
+	write(info, Rect2(p.position + Vector2(24, PANEL.y - 82), Vector2(300, 66)), 24, HORIZONTAL_ALIGNMENT_LEFT)
 
 	for b: Array in [[CLOSE, "X", true], [SPLIT, "Bagi dua", bag.can_split(selected)], [TIDY, "Rapikan", bag.used() > 0]]:
 		var r := button_rect(b[0])
@@ -193,4 +208,4 @@ func _draw() -> void:
 		write(b[1], r, 30, HORIZONTAL_ALIGNMENT_CENTER, Color("fff4d6") if on else Color("c4bba2"))
 
 	if dragging: # di atas jari agar tetap terlihat
-		stack(bag.slots[pressed_on], Rect2(drag_at - Vector2(CELL / 2.0, CELL), Vector2(CELL, CELL)))
+		SlotArt.stack(self, bag.slots[pressed_on], Rect2(drag_at - Vector2(CELL / 2.0, CELL), Vector2(CELL, CELL)))

@@ -26,6 +26,10 @@ static func tint(hour: float) -> Color:
 			return (a[1] as Color).lerp(KEYS[i][1], (hour - a[0]) / (KEYS[i][0] - a[0]))
 	return DARK
 
+# Kekuatan bayangan jatuh benda diam: memudar saat senja, hilang sejak sekitar 18.30.
+static func shadows(hour: float) -> float:
+	return clampf((tint(hour).get_luminance() - 0.7) / 0.2, 0.0, 1.0)
+
 # Cahaya hangat dari lampu, jendela rumah, dan lentera kecil pemain.
 func update(hour: float, cam: Camera3D, world: World, player: Vector3) -> void:
 	var color := tint(hour)

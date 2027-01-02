@@ -1,47 +1,23 @@
 class_name Decor
 extends Node3D
-# Benda diam digambar berkelompok: satu MultiMesh per tekstur dan satu mesh
-# untuk semua bayangan, jadi draw call puluhan, bukan ratusan.
+# Benda diam digambar berkelompok: satu MultiMesh per tekstur, jadi draw call puluhan, bukan ratusan.
 const SHADER := preload("res://scripts/sprite_batch.gdshader")
 static var meshes := {} # tekstur -> quad, dipakai ulang antar map
 var spots := {} # tekstur -> Array[Vector3]
-var shades := SurfaceTool.new()
-var shaded := false
 const AWAY := Vector3(0, -500, 0) # shader mengabaikan skala, jadi dipindah jauh
 var batches := {} # tekstur -> MultiMesh
-var count := 0 # jumlah bayangan
-var hidden := {}
-var arrays: Array
-var verts: PackedVector3Array
-var shade_mesh := ArrayMesh.new()
-var dirty := false
+var shade: ShadowMask # milik terrain, dipakai bersama semua Decor
 
 func move(tex: Texture2D, i: int, at: Vector3) -> void:
 	batches[tex].set_instance_transform(i, Transform3D(Basis(), at))
 
 func hide_shadow(i: int, off: bool) -> void:
-	if off:
-		hidden[i] = true
-	else:
-		hidden.erase(i)
-	dirty = true
+	if i >= 0: # pohon tidak punya bayangan
+		shade.hide(i, off)
 
-# Verteks bayangan yang disembunyikan disatukan ke satu titik; draw call tetap.
 func refresh_shadows() -> void:
-	if not dirty:
-		return
-	dirty = false
-	var v := verts.duplicate()
-	var n := v.size() / count
-	for i: int in hidden:
-		for k in n:
-			v[i * n + k] = v[i * n]
-	arrays[Mesh.ARRAY_VERTEX] = v
-	shade_mesh.clear_surfaces()
-	shade_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-
-func _init() -> void:
-	shades.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if shade:
+		shade.refresh()
 
 func sprite(tex: Texture2D, at: Vector3) -> int:
 	if not spots.has(tex):
@@ -49,11 +25,10 @@ func sprite(tex: Texture2D, at: Vector3) -> int:
 	spots[tex].append(at)
 	return spots[tex].size() - 1
 
-func shadow(radius: float, terrain: Terrain, at: Vector3) -> int:
-	shaded = true
-	Billboard.shadow_quads(shades, Vector2(radius * 2.6, radius * 1.7), terrain, at, Vector3(at.x, 0, at.z))
-	count += 1
-	return count - 1
+# Bayangan dibentuk dari siluet sprite, lihat shadow_mask.gd.
+func shadow(tex: Texture2D, terrain: Terrain, at: Vector3) -> int:
+	shade = terrain.shade
+	return shade.add(tex, at)
 
 # Ukuran dan pivot sama persis dengan Billboard.sprite().
 static func quad(tex: Texture2D) -> QuadMesh:
@@ -81,11 +56,4 @@ func commit() -> void:
 		mi.multimesh = mm
 		mi.extra_cull_margin = 5.0 # quad diputar ke kamera di shader
 		add_child(mi)
-	if shaded:
-		var s := MeshInstance3D.new()
-		arrays = shades.commit_to_arrays()
-		verts = arrays[Mesh.ARRAY_VERTEX]
-		shade_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		s.mesh = shade_mesh
-		s.material_override = Billboard.shadow_material()
-		add_child(s)
+	refresh_shadows()

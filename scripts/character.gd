@@ -35,7 +35,7 @@ const SHIRT := {"": ["7d2c28", "a93e32", "cf5a42"], "darma": ["2f4a5e", "40677f"
 static func sector(v: Vector2) -> int:
 	return posmod(roundi(atan2(v.x, v.y) / (PI / 4.0)), 8)
 
-# tool: "" (kosong), "carry" (bawa kapak), "chop", "hoe", atau "water".
+# tool: "" (kosong), "carry" (bawa kapak), "chop", "hoe", "water", atau "sword".
 static func get_tex(dir: int, frame: int, walking: bool, tool := "", look := "", running := false) -> ImageTexture:
 	var key := "%d_%d_%s_%s_%s_%s" % [dir, frame, walking, tool, look, running]
 	if not cache.has(key):
@@ -58,6 +58,7 @@ static func prewarm() -> void:
 			get_tex(d, i, false, "chop")
 			get_tex(d, i, false, "hoe")
 			get_tex(d, i, false, "water")
+			get_tex(d, i, false, "sword")
 
 static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", running := false) -> Image:
 	var shirt: Array = SHIRT[look]
@@ -81,7 +82,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 	for s: float in [-1.0, 1.0]:
 		var foot := side * s * 4.5
 		var hand := side * s * 11.0
-		var carried := not (tool == "" or (tool in ["carry", "water"] and s > 0.0))
+		var carried := not (tool == "" or (tool in ["carry", "water", "sword"] and s > 0.0))
 		if walking:
 			var u := fposmod(float(frame) / WALK_FRAMES + (0.0 if s > 0.0 else 0.5), 1.0)
 			if back: # urutan kaki kiri/kanan mengikuti GIF tampak belakang
@@ -110,7 +111,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 			"carry":
 				hand = CARRY_HAND
 				u = CARRY_AIM.normalized()
-			"chop":
+			"chop", "sword":
 				hand = CHOP_HAND[frame]
 				u = CHOP_AIM[frame].normalized()
 			"hoe":
@@ -252,8 +253,23 @@ static func implement(im: Image, held: Array) -> void:
 			hoe(im, held)
 		"water":
 			can(im, held)
+		"sword":
+			sword(im, held)
 		_:
 			axe(im, held)
+
+static func sword(im: Image, held: Array) -> void:
+	var hand: Vector3 = held[0]
+	var u: Vector3 = held[1]
+	var b: Vector3 = held[2]
+	var f: Vector2 = held[3]
+	var base: Vector2 = held[4]
+	for i in range(-4, 4):
+		blob(im, project(base, f, hand + u * i), 1.6, 1.6, ["5c3a24", "8d5f36", "bd8a4c"])
+	for w in range(-5, 6): # pelindung tangan
+		blob(im, project(base, f, hand + u * 4.0 + b * w), 1.4, 1.4, ["b08428", "e0b23c", "f8d86a"])
+	for i in range(5, 27):
+		blob(im, project(base, f, hand + u * i), 2.0 if i < 23 else 1.2, 2.0 if i < 23 else 1.2, ["7d7566", "c4bba2", "eef6f4"])
 
 static func hoe(im: Image, held: Array) -> void:
 	var hand: Vector3 = held[0]
