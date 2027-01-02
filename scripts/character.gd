@@ -25,6 +25,10 @@ const CARRY_AIM := Vector3(-0.5, 0.42, 0.76) # bersandar ke belakang-luar bahu k
 # Cangkul: kedua tangan, mata menyentuh tanah di depan. Gembor: tangan kanan.
 const HOE_HAND := [Vector3(8, 4, 24), Vector3(3, 7, 31), Vector3(0, 7, 38), Vector3(10, 4, 30), Vector3(9, 1, 22)]
 const HOE_AIM := [Vector3(0.6, 0.1, 0.7), Vector3(-0.1, 0.2, 0.95), Vector3(-0.6, 0.2, 0.7), Vector3(0.85, 0.1, 0.4), Vector3(0.63, 0, -0.78)]
+# Menggali dengan sekop: siap, angkat, tusuk tanah, congkel, lempar tanah.
+const DIG_HAND := [Vector3(7, 3, 30), Vector3(7, 3, 35), Vector3(8, 3, 22), Vector3(5, 4, 20), Vector3(7, 7, 29)]
+const DIG_AIM := [Vector3(0.45, 0, -0.89), Vector3(0.25, 0, -0.97), Vector3(0.4, 0, -0.92), Vector3(0.85, 0, -0.52), Vector3(0.6, 0.78, 0.15)]
+const DIG_LEAN: Array[float] = [0.2, 0.0, 0.9, 0.8, 0.2]
 const CAN_HAND := [Vector3(7, 9, 24), Vector3(10, 7, 27), Vector3(12, 5, 27), Vector3(12, 5, 26), Vector3(9, 8, 24)]
 const CAN_TILT: Array[float] = [0.0, 0.3, 0.7, 0.7, 0.1]
 static var cache := {}
@@ -91,7 +95,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 	var y := -bob if walking else bob # idle: napas turun
 	var back := running and f.y < -0.9 # lari menjauhi kamera: digambar khusus
 	var parts: Array = [] # [kedalaman, jenis, posisi]
-	var k := REACH_LEAN[frame] if tool == "reach" else 0.0
+	var k := REACH_LEAN[frame] if tool == "reach" else (DIG_LEAN[frame] if tool == "dig" else 0.0)
 	var lean := Vector2(f.x * 1.5, f.y * 0.5 + 1.5) * k # badan condong sedikit
 	var bow := Vector2(f.x * 3.0, f.y + 2.5) * k # kepala sedikit lebih jauh
 	if walking: # kedua kaki satu gambar, selalu di belakang badan
@@ -120,7 +124,7 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 	if look == "": # ransel hanya milik pemain
 		parts.append([-f.y * 4.0, "bag", o + Vector2(24 - f.x * 8.0, 38 + y - f.y * 2.0) + lean])
 	var axe_front: Array = []
-	var two := tool == "chop" or tool == "hoe" # gagang dipegang dua tangan
+	var two := tool in ["chop", "hoe", "dig"] # gagang dipegang dua tangan
 	if tool == "reach": # tangan kanan ke depan bawah, tangan kiri mengimbangi
 		var base := o + Vector2(24, 66)
 		for s: float in [-1.0, 1.0]: # -1 = kanan karakter
@@ -145,11 +149,14 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 				u = HOE_AIM[frame].normalized()
 			"water":
 				hand = CAN_HAND[frame]
+			"dig":
+				hand = DIG_HAND[frame]
+				u = DIG_AIM[frame].normalized()
 		# Mata kapak tegak lurus gagang, menghadap arah tebasan.
 		var b := Vector3(maxf(u.z, 0.25), 0, -u.x) # mata selalu ke depan, ikut arah tebasan
 		b = (b - u * b.dot(u)).normalized()
 		var base := o + Vector2(24, 66 + y)
-		var held := [hand, u, b, f, base, item if item != "" else tool, frame]
+		var held := [hand, u, b, f, base, item if item != "" else tool, frame, tool == "dig"]
 		var hands: Array = [[hand, -1.0]]
 		if two:
 			hands.append([hand + u * 5.0, 1.0])
@@ -278,6 +285,10 @@ static func project(base: Vector2, f: Vector2, p: Vector3) -> Vector2:
 	return base + Vector2(g.x, g.y * 0.5 - p.z)
 
 static func implement(im: Image, held: Array) -> void:
+	if held[7]:
+		other_tool(im, held)
+		dirt(im, held)
+		return
 	match held[5]:
 		"hoe":
 			hoe(im, held)
@@ -332,6 +343,23 @@ static func other_tool(im: Image, held: Array) -> void:
 				for j in range(-12, 11):
 					for w: float in [-2.5, -1.5, 0.0, 1.5, 2.5]:
 						dab(im, held, i * 0.5, j * 0.5, w, "ddd5bc" if i > 38 else ("7d7566" if absi(j + 1) > 8 or i < 29 else "a39a86"))
+
+# Gumpalan tanah: muncul saat tusuk, terangkat saat congkel, terlempar di akhir.
+static func dirt(im: Image, held: Array) -> void:
+	var f: Vector2 = held[3]
+	var base: Vector2 = held[4]
+	var tip: Vector3 = held[0] + held[1] * 22.0
+	var clods: Array = []
+	match held[6]:
+		2:
+			for s: float in [-5.0, 0.0, 5.0]:
+				clods.append([Vector3(tip.x, tip.y + s, 1), 2.6 if s == 0.0 else 1.8])
+		3:
+			clods = [[tip + Vector3(0, -1, 3), 3.6], [tip + Vector3(1, 2, 2), 2.6], [Vector3(tip.x - 3, tip.y, 1), 2.0]]
+		4:
+			clods = [[tip + Vector3(0, 3, 4), 3.0], [tip + Vector3(2, 8, 5), 2.4], [tip + Vector3(-2, 11, 1), 1.8], [tip + Vector3(3, 6, -3), 1.6]]
+	for c: Array in clods:
+		blob(im, project(base, f, c[0]), c[1], c[1] * 0.8, ["3a2418", "6b4426", "94653a"])
 
 static func sword(im: Image, held: Array) -> void:
 	var hand: Vector3 = held[0]

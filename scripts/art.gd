@@ -18,7 +18,7 @@ const KINDS := {
 	"stall": [Vector2i(120, 112), Vector3(2.2, 0.8, -0.2), 1.3],
 	"well": [Vector2i(96, 104), Vector3(1.8, 0.8, -0.1), 0.8],
 	"fence_h": [Vector2i(48, 48), Vector3(1.0, 0.3, 0.0), 0.3],
-	"fence_v": [Vector2i(16, 44), Vector3(0.3, 0.4, 0.0), 0.2],
+	"fence_v": [Vector2i(16, 66), Vector3(0.3, 1.0, 0.0), 0.2],
 	"crate": [Vector2i(44, 48), Vector3(0.8, 0.5, 0.0), 0.5],
 	"barrel": [Vector2i(36, 48), Vector3(0.65, 0.5, 0.0), 0.4],
 	"hay": [Vector2i(60, 48), Vector3(1.1, 0.6, 0.0), 0.65],
@@ -308,7 +308,18 @@ static func prop(im: Image, kind: String) -> void:
 			for i in 4:
 				stake(im, 1 + i * 12, 8 + (i % 2) * 2, 47)
 		"fence_v":
-			stake(im, 3, 2, 43) # satu pancang; dipasang rapat oleh world.gd
+			# Satu petak (1 unit = 34 piksel di layar): tiga pancang utuh berjejer ke belakang.
+			for foot in [0, 11, 22]: # turun dari yang paling belakang
+				var body := Image.create_empty(16, 44, false, Image.FORMAT_RGBA8)
+				stake(body, 3, 2, 43)
+				var edged: Image = body.duplicate()
+				Character.outline(edged)
+				for y in 44:
+					for x in 16:
+						# Garis tepi di dalam hanya untuk memisahkan dari pancang di belakang.
+						var p := Vector2i(x, y + foot)
+						if body.get_pixel(x, y).a > 0.0 or (edged.get_pixel(x, y).a > 0.0 and im.get_pixelv(p).a > 0.0):
+							im.set_pixelv(p, edged.get_pixel(x, y))
 		"crate":
 			slab(im, 3, 6, 38, 12, WOOD)
 			slab(im, 3, 17, 38, 29, WOOD)
@@ -328,10 +339,37 @@ static func prop(im: Image, kind: String) -> void:
 				rect(im, x, 10, 1, 35, WOOD[1])
 			oval(im, 18, 9, 13, 5, WOOD)
 		"hay":
-			oval(im, 30, 30, 27, 16, STRAW)
-			oval(im, 28, 20, 19, 13, STRAW)
-			for i in 70:
-				rect(im, 9 + posmod(hash(i), 40), 12 + posmod(hash(i * 17), 30), 1, 5, STRAW[1] if i % 2 else STRAW[4])
+			# Bal jerami tampak depan: badan 3D, batang jerami, tepi acak, tali tipis.
+			for y in range(10, 45):
+				var inset := maxi(0, (22 - y) / 2) + (y * 7) % 3
+				rect(im, 4 + inset, y, 52 - inset - maxi(0, (22 - y) / 2) - (y * 5) % 3, 1, STRAW[3] if y < 23 else "c0832c")
+			# Batang jerami miring dan saling silang.
+			for i in 300:
+				var x := 7 + ((i * i * 131 + i * 7919) % 10007) % 43
+				var y := 11 + ((i * i * 59 + i * 4271) % 9973) % 32
+				var dy: int = [-1, 0, 1, 0, -1][i % 5]
+				var c: String = [STRAW[4], STRAW[2], STRAW[4], STRAW[3]][i % 4]
+				if y >= 23:
+					c = [STRAW[3], STRAW[1], "e0a23a", STRAW[0]][i % 4]
+				for k in 3 + i % 3:
+					rect(im, x + k, y + dy * (k / 2), 1, 1, c)
+			# Bayangan di bawah tepi depan dan di dasar.
+			for x in range(7, 53):
+				rect(im, x, 23 + (x * 3) % 2, 1, 1, STRAW[1])
+				if x % 3 != 0:
+					rect(im, x, 43, 1, 2, STRAW[0])
+			# Ujung jerami mencuat keluar.
+			for i in 9:
+				rect(im, 2 + (i * 5) % 3, 22 + i * 5 / 2, 4, 1, STRAW[3 + i % 2])
+				rect(im, 54, 23 + i * 5 / 2, 2 + (i * 7) % 4, 1, STRAW[2 + i % 2])
+				rect(im, 14 + i * 4, 7 + i % 3, 1, 4, STRAW[3 + i % 2])
+				rect(im, 8 + i * 5, 43, 1, 3 + i % 2, STRAW[2])
+			# Dua tali tipis yang menjepit jerami.
+			for x in [18, 40]:
+				var lean := 1 if x < 30 else -1
+				for y in range(10, 45):
+					var at: int = x + lean * (maxi(0, 22 - y) / 4)
+					rect(im, at, y, 2, 1, "7a4a24" if y < 23 else "4e2c16")
 		"woodpile":
 			for row in 3:
 				for i in 4 - row:

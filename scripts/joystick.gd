@@ -9,7 +9,7 @@ var origin := Vector2.ZERO
 var knob := Vector2.ZERO # posisi tombol relatif terhadap pangkal, -1..1
 
 func base() -> Vector2:
-	return Vector2(170, size.y - 170)
+	return Vector2(205, size.y - 185)
 
 # Mode tetap hanya menerima sentuhan di sekitar pangkal.
 func accepts(at: Vector2) -> bool:

@@ -1,5 +1,32 @@
 # Catatan perubahan
 
+## Kecepatan disejajarkan dengan animasi
+- Jalan 2,2 (sebelumnya 4,5), lari 4,0 (sebelumnya 6,5). Tidak ada lagi kecepatan analog, jadi animasi tidak slowmo.
+- Tempo animasi tetap: jalan 0,83 detik, lari 0,56 detik per siklus.
+
+## Sekop: senjata dan animasi gali
+- Sekop bisa dipasang di slot senjata; menyerang memakai ayunan sekop yang lama.
+- Menggali memakai animasi baru: tusuk, congkel, lempar tanah.
+
+## Ikon tinju
+- Tombol Serang tanpa senjata memakai ikon tinju.
+
+## Ikon tangan
+- Tombol aksi memakai ikon tangan untuk aksi tanpa alat.
+
+## Sudut pagar rata
+- Pagar tegak mengunci 0,15 di kiri/kanan garis kisi, sehingga tepinya rata dengan ujung pagar mendatar.
+
+## Pindah bangunan
+- Tombol Pindah di kiri bawah menu Bangun: ketuk bangunan buatan sendiri, geser, lalu Pasang. Tanpa biaya bahan; Batal mengembalikan.
+
+## Pagar bisa diputar
+- Menu Bangun hanya punya satu "Pagar"; tombol Putar mengganti arah mendatar/tegak.
+- Pagar tegak punya gambar dan collision baru (1 unit ke belakang).
+
+## Posisi joystick
+- Joystick Tetap digeser ke kanan 35 dan ke atas 15.
+
 ## Menu Bangun bertab
 - Tombol Bangun membuka popup: Building, Alat, Hiasan, dengan bahan di bawah daftar.
 - Alat buatan masuk ke tas sebagai cadangan (alat awal tetap dimiliki).

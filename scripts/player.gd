@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody3D
-const SPEED := 4.5
-const RUN_SPEED := 6.5
+const SPEED := 2.2
+const RUN_SPEED := 4.0
 var terrain: Terrain
 var input := Vector2.ZERO
 var sprite: Sprite3D
@@ -113,7 +113,8 @@ func _physics_process(delta: float) -> void:
 		chop_t = -1.0
 		walking = false
 		running = false
-	var v := input.limit_length()
+	# Tanpa kecepatan di antaranya: diam, jalan, atau lari, agar tidak slowmo.
+	var v := input.normalized() if input.length() > 0.1 else Vector2.ZERO
 	var before := position
 	var top := RUN_SPEED if sprint else SPEED
 	if v != Vector2.ZERO:
@@ -134,7 +135,8 @@ func _physics_process(delta: float) -> void:
 		walking = now
 		t = 0.0
 	running = walking and sprint
-	var fps := Character.WALK_FRAMES / (Character.RUN_TIME * RUN_SPEED if running else Character.WALK_TIME * SPEED)
-	t += delta * (fps * moved if walking else 3.0)
+	# Tempo langkah tetap sesuai sprite; hanya melambat saat lapar (pace).
+	var fps := Character.WALK_FRAMES / (Character.RUN_TIME if running else Character.WALK_TIME)
+	t += delta * (fps * pace if walking else 3.0)
 	var count := Character.WALK_FRAMES if walking else Character.IDLE_FRAMES
 	show_frame(Character.get_tex(dir, int(t) % count, walking, pose, "", running))

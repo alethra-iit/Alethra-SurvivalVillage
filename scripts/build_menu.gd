@@ -78,7 +78,7 @@ func open() -> void:
 func list() -> Array:
 	if tab == 1:
 		return CRAFT.keys()
-	return BuildMode.TYPES.keys().filter(func(k): return BuildMode.is_decor(k) == (tab == 2))
+	return BuildMode.TYPES.keys().filter(func(k): return BuildMode.is_decor(k) == (tab == 2) and not BuildMode.TYPES[k].get("hidden", false))
 
 func show_tab(i: int) -> void:
 	tab = i

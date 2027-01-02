@@ -15,6 +15,7 @@ var farm := Farm.new()
 var npc: Npc # hanya di Desa Utama
 var monsters: Array[Monster] = [] # hanya di Hutan Rindang
 var weeds: Array = [] # [tekstur, indeks, posisi] rumput dan bunga
+var placed: Array[Dictionary] = [] # bangunan pemain, agar bisa dipindah
 var lights: Array = [] # cahaya malam: [titik kaki, geser (kanan, atas) sprite, radius, kekuatan]
 
 func build(map_id: String) -> void:
@@ -32,9 +33,8 @@ func build(map_id: String) -> void:
 		var a: Vector2 = f[0]
 		var b: Vector2 = f[1]
 		var flat := is_equal_approx(a.y, b.y)
-		var gap := 1.0 if flat else 0.34
-		for i in int(a.distance_to(b) / gap) + (0 if flat else 1):
-			var p := a.move_toward(b, i * gap + (0.5 if flat else 0.0))
+		for i in (int(a.distance_to(b)) if flat else ceili(a.distance_to(b))):
+			var p := a.move_toward(b, i + (0.5 if flat else 1.0))
 			spawn("fence_h" if flat else "fence_v", p.x, p.y)
 	var built := reserved.duplicate()
 	var rng := RandomNumberGenerator.new()
@@ -100,7 +100,7 @@ func build(map_id: String) -> void:
 	if id == "desa":
 		for b: Array in State.builds:
 			if BuildMode.TYPES.has(b[0]):
-				add_building(b[0], Vector2(b[1], b[2]))
+				add_building(b[0], Vector2(b[1], b[2]), b)
 	farm.world = self
 	add_child(farm)
 	if id == "desa":
@@ -126,13 +126,30 @@ func foe(from: Vector3) -> Monster:
 	return best
 
 # Bangunan pemain memakai Decor sendiri, jadi bisa ditambah tanpa memuat ulang map.
-func add_building(type: String, p: Vector2) -> void:
+func add_building(type: String, p: Vector2, entry: Array) -> void:
 	var shared := decor
 	decor = Decor.new()
 	add_child(decor)
-	spawn(BuildMode.TYPES[type].art, p.x, p.y)
+	var shades := terrain.shade.stamps.size()
+	var lamps := lights.size()
+	var body := spawn(BuildMode.TYPES[type].art, p.x, p.y)
 	decor.commit()
+	placed.append({"entry": entry, "decor": decor, "body": body, "block": blocks.back(), "reserved": reserved.back(),
+		"lights": lights.slice(lamps), "shades": range(shades, terrain.shade.stamps.size())})
 	decor = shared
+
+# Angkat bangunan pemain: gambar, collision, cahaya, dan bayangannya.
+func remove_building(h: Dictionary) -> void:
+	placed.erase(h)
+	h.decor.queue_free()
+	h.body.queue_free()
+	blocks.erase(h.block)
+	reserved.erase(h.reserved)
+	for l: Array in h.lights:
+		lights.erase(l)
+	for i: int in h.shades:
+		terrain.shade.hide(i, true)
+	terrain.shade.refresh()
 
 # Bunga di belakang sumur menyembul di sela tiang dan atap.
 func behind_well(p: Vector2) -> bool:

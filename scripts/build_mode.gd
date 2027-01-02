@@ -10,8 +10,8 @@ const TYPES := {
 	"kincir": {"name": "Kincir", "art": "windmill", "cost": {"kayu": 25, "batu": 15}},
 	"lapak": {"name": "Lapak", "art": "stall", "cost": {"kayu": 12, "batu": 2}},
 	"sumur": {"name": "Sumur", "art": "well", "cost": {"kayu": 6, "batu": 14}},
-	"pagar": {"name": "Pagar Datar", "art": "fence_h", "cost": {"kayu": 2}, "decor": true},
-	"pagar_tegak": {"name": "Pagar Tegak", "art": "fence_v", "cost": {"kayu": 1}, "decor": true},
+	"pagar": {"name": "Pagar", "art": "fence_h", "cost": {"kayu": 2}, "decor": true, "turn": "pagar_tegak"},
+	"pagar_tegak": {"name": "Pagar", "art": "fence_v", "cost": {"kayu": 2}, "decor": true, "turn": "pagar", "hidden": true},
 	"lampu": {"name": "Lampu", "art": "lamp", "cost": {"kayu": 2, "batu": 2}, "decor": true},
 	"panji": {"name": "Panji", "art": "banner", "cost": {"kayu": 3}, "decor": true},
 	"tong": {"name": "Tong", "art": "barrel", "cost": {"kayu": 3}, "decor": true},
@@ -35,6 +35,8 @@ var menu := BuildMenu.new()
 var finger := -1
 var last := Vector2.ZERO
 var moved := 0.0
+var picking := false # sedang memilih bangunan yang mau dipindah
+var moving: Array = [] # data simpanan bangunan yang sedang diangkat
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -45,7 +47,7 @@ func _ready() -> void:
 	info.add_theme_font_size_override("font_size", 28)
 	info.add_theme_constant_override("outline_size", 10)
 	info.add_theme_color_override("font_outline_color", Color("4a3040"))
-	for b: Array in [["menu", 0, 24], ["batal", 1, -376], ["pasang", 1, -192]]:
+	for b: Array in [["menu", 0, 24], ["batal", 1, -376], ["pasang", 1, -192], ["putar", 1, -560], ["pindah", 0, 24]]:
 		var button := TouchButton.new()
 		add_child(button)
 		buttons[b[0]] = button
@@ -60,7 +62,10 @@ func _ready() -> void:
 	add_child(menu)
 	menu.place_wanted.connect(start_placing)
 	menu.closed.connect(close)
+	move_child(buttons.pindah, -1) # di atas lapisan gelap popup
+	buttons.pindah.pressed.connect(start_picking, CONNECT_DEFERRED)
 	buttons.batal.pressed.connect(close)
+	buttons.putar.pressed.connect(rotate_piece)
 	buttons.pasang.pressed.connect(place)
 	hide()
 
@@ -79,12 +84,14 @@ func show_menu() -> void:
 	stop_placing()
 	at = player.position
 	menu.open()
+	buttons.pindah.show()
 
 func start_placing(id: String) -> void:
 	type = id
 	menu.hide()
-	for c: Control in [info] + buttons.values():
+	for c: Control in [info, buttons.menu, buttons.batal, buttons.pasang]:
 		c.show()
+	buttons.putar.visible = TYPES[id].has("turn")
 	ghost = Billboard.sprite(Art.get_tex(TYPES[type].art))
 	ghost.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	ghost.no_depth_test = true
@@ -100,6 +107,11 @@ func start_placing(id: String) -> void:
 	choose(type)
 	move_to(start_spot())
 
+# Ganti arah benda yang bisa diputar (pagar); tiap arah punya gambar dan collision sendiri.
+func rotate_piece() -> void:
+	if is_instance_valid(ghost) and TYPES[type].has("turn"):
+		choose(TYPES[type].turn)
+
 func close() -> void:
 	if not visible:
 		return
@@ -109,7 +121,47 @@ func close() -> void:
 	get_tree().set_deferred("quit_on_go_back", true)
 	closed.emit()
 
+func start_picking() -> void:
+	if not visible or not menu.visible:
+		return
+	menu.hide()
+	buttons.pindah.release()
+	buttons.pindah.hide()
+	picking = true
+	finger = -1
+	for c: Control in [info, buttons.menu, buttons.batal]:
+		c.show()
+	info.text = "Ketuk bangunan yang mau dipindah\nGeser untuk melihat sekitar" if not world.placed.is_empty() else "Belum ada bangunan buatanmu"
+
+# Bangunan yang gambarnya kena ketukan; bila bertumpuk, yang paling depan.
+func pick(screen: Vector2) -> Dictionary:
+	var cam := get_viewport().get_camera_3d()
+	var best := {}
+	for h: Dictionary in world.placed:
+		var tex := Art.get_tex(TYPES[h.entry[0]].art)
+		var foot: Vector3 = h.body.position
+		var base := cam.unproject_position(foot)
+		var unit := cam.unproject_position(foot + cam.global_basis.x).x - base.x
+		var size := tex.get_size() / Billboard.PPU * unit
+		var hit := Rect2(base - Vector2(size.x / 2, size.y), size).grow(16)
+		if hit.has_point(screen) and (best.is_empty() or foot.z > best.body.position.z):
+			best = h
+	return best
+
+func lift(h: Dictionary) -> void:
+	var entry: Array = h.entry
+	world.remove_building(h)
+	picking = false
+	start_placing(entry[0])
+	moving = entry
+	move_to(Vector2(entry[1], entry[2]))
+
 func stop_placing() -> void:
+	picking = false
+	# Batal memindah: kembalikan ke tempat semula.
+	if not moving.is_empty():
+		world.add_building(moving[0], Vector2(moving[1], moving[2]), moving)
+		moving = []
 	for b: TouchButton in buttons.values():
 		b.release()
 		b.hide()
@@ -141,6 +193,11 @@ func choose(id: String) -> void:
 func move_to(p: Vector2) -> void:
 	free = p.clamp(Vector2(-18, -18), Vector2(18, 18))
 	var s := free.snappedf(STEP)
+	# Pagar tegak digeser setengah lebarnya ke kiri/kanan garis kisi, agar tepinya rata
+	# dengan ujung pagar mendatar di sudut.
+	if TYPES[type].art == "fence_v":
+		var half: float = Art.KINDS.fence_v[1].x / 2.0
+		s.x += half if free.x >= s.x else -half
 	at = Vector3(s.x, world.terrain.height(s.x, s.y), s.y)
 	ghost.position = at
 	var c := footprint(s).get_center()
@@ -165,7 +222,9 @@ func problem(p: Vector2) -> String:
 				return "Tidak boleh di jalan"
 	if wide.intersects(Rect2(player.position.x - 0.3, player.position.z - 0.3, 0.6, 0.6)):
 		return "Terlalu dekat dengan pemain"
-	if world.blocks.any(func(b: Rect2): return wide.intersects(b)):
+	# Pagar boleh sedikit bertumpuk agar sudutnya bisa rapat.
+	var fence: bool = TYPES[type].has("turn")
+	if world.blocks.any(func(b: Rect2): return r.intersection(b).get_area() > 0.05 if fence else wide.intersects(b)):
 		return "Menabrak benda lain"
 	for k: String in State.farm:
 		var xz := k.split(",")
@@ -183,12 +242,16 @@ func problem(p: Vector2) -> String:
 	return ""
 
 func affordable() -> bool:
+	if not moving.is_empty():
+		return true # memindah tidak memakai bahan
 	var cost: Dictionary = TYPES[type].cost
 	return cost.keys().all(func(k): return State.bag.total(k) >= cost[k])
 
 func refresh() -> void:
 	if menu.visible:
 		menu.refresh()
+		return
+	if not is_instance_valid(ghost):
 		return
 	var why := problem(Vector2(at.x, at.z))
 	var color := Color("7dff7d") if why == "" and affordable() else Color("ff6a5c")
@@ -199,6 +262,8 @@ func refresh() -> void:
 	if why == "" and not affordable():
 		why = "Bahan kurang"
 	info.text = "%s: %s\n%s" % [TYPES[type].name, ", ".join(parts), why if why != "" else "Geser untuk mengatur, lalu tekan Pasang"]
+	if not moving.is_empty():
+		info.text = "Pindah %s\n%s" % [TYPES[type].name, why if why != "" else "Geser ke tempat baru, lalu tekan Pasang"]
 	buttons.pasang.disabled = why != ""
 	buttons.pasang.modulate.a = 0.5 if why != "" else 1.0
 
@@ -206,11 +271,19 @@ func place() -> void:
 	var p := Vector2(at.x, at.z)
 	if not visible or menu.visible or problem(p) != "" or not affordable():
 		return
-	for k: String in TYPES[type].cost:
-		State.bag.take(k, TYPES[type].cost[k])
-	State.builds.append([type, p.x, p.y])
+	var entry := moving
+	if entry.is_empty():
+		for k: String in TYPES[type].cost:
+			State.bag.take(k, TYPES[type].cost[k])
+		entry = [type, p.x, p.y]
+		State.builds.append(entry)
+	else:
+		entry[0] = type
+		entry[1] = p.x
+		entry[2] = p.y
+		moving = []
 	State.save()
-	world.add_building(type, p)
+	world.add_building(type, p, entry)
 	close()
 
 # Titik di ground yang tampak pada posisi layar.
@@ -225,7 +298,7 @@ func _input(e: InputEvent) -> void:
 		return
 	if e is InputEventScreenTouch:
 		if e.pressed and (finger == -1 or finger == e.index):
-			if buttons.values().any(func(b): return b.get_global_rect().has_point(e.position)):
+			if buttons.values().any(func(b): return b.visible and b.get_global_rect().has_point(e.position)):
 				return
 			finger = e.index
 			last = e.position
@@ -233,10 +306,17 @@ func _input(e: InputEvent) -> void:
 		elif not e.pressed and e.index == finger:
 			finger = -1
 			if moved < 16.0 and not e.canceled:
-				move_to(ground(e.position))
+				if not picking:
+					move_to(ground(e.position))
+				elif not pick(e.position).is_empty():
+					lift(pick(e.position))
 	elif e is InputEventScreenDrag and e.index == finger:
 		moved += e.position.distance_to(last)
-		move_to(free + ground(e.position) - ground(last))
+		if picking: # geser kamera
+			at -= Vector3(ground(e.position).x - ground(last).x, 0, ground(e.position).y - ground(last).y)
+			at = at.clamp(Vector3(-18, -50, -18), Vector3(18, 50, 18))
+		else:
+			move_to(free + ground(e.position) - ground(last))
 		last = e.position
 
 func _notification(what: int) -> void:

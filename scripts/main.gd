@@ -12,6 +12,8 @@ var zoom_in := TouchButton.new()
 var zoom_out := TouchButton.new()
 var fps := Label.new()
 var act := TouchButton.new()
+const HAND := preload("res://assets/tangan.png") # ikon aksi tanpa alat
+const FIST := preload("res://assets/tinju.png") # ikon Serang tanpa senjata
 var bag := Label.new()
 var bag_button := TouchButton.new()
 var full_note := Label.new()
@@ -499,7 +501,8 @@ func gathering(delta: float) -> void:
 	if foe: # monster dalam jangkauan didahulukan dari gathering
 		world.farm.point(Vector2i.ZERO, false)
 		var armed := State.bag.armed()
-		show_action("Serang", "pedang" if armed else "", armed)
+		var weapon := str(State.bag.slots[Bag.WEAPON][0]) if armed else ""
+		show_action("Serang", weapon, armed)
 		player.pose = ""
 		cooldown -= delta
 		if not armed:
@@ -508,7 +511,8 @@ func gathering(delta: float) -> void:
 		elif held and cooldown <= 0.0:
 			cooldown = 0.6
 			var to := foe.position - player.position
-			player.chop(Vector2(to.x, to.z), strike.bind(foe), "sword")
+			# Sekop sebagai senjata memakai ayunan dari atas.
+			player.chop(Vector2(to.x, to.z), strike.bind(foe), "hoe_sekop" if weapon == "sekop" else "sword")
 		return
 	cooldown -= delta
 	var food := Survival.FOOD.has(item)
@@ -544,7 +548,7 @@ func gathering(delta: float) -> void:
 			cooldown = 0.55
 			var to: Vector3 = o.at - player.position
 			var stump: bool = o.gone
-			var motion: String = {"kapak": "chop", "beliung": "chop_beliung", "sekop": "hoe_sekop"}[item]
+			var motion: String = {"kapak": "chop", "beliung": "chop_beliung", "sekop": "dig_sekop"}[item]
 			player.chop(Vector2(to.x, to.z), func():
 				if stump:
 					g.dig(o)
@@ -570,7 +574,7 @@ func gathering(delta: float) -> void:
 				"Siram":
 					player.chop(aim, apply, "water")
 				"Gali":
-					player.chop(aim, farm.uproot.bind(tile), "hoe_sekop")
+					player.chop(aim, farm.uproot.bind(tile), "dig_sekop")
 				"Tanam" when need == "bibitberi":
 					player.chop(aim, func():
 						# Slot bisa diganti selagi menunduk: cek lagi sebelum memakai bibit.
@@ -604,7 +608,10 @@ func gathering(delta: float) -> void:
 # Tulisan dan ikon tombol Aksi; redup jika tidak bisa dipakai sekarang.
 func show_action(text: String, item: String, ready: bool) -> void:
 	act.text = text
-	act.icon = Art.get_tex(item) if item != "" else null
+	# Tanpa alat (atau memegang benda yang tidak punya aksi): ikon tangan.
+	act.icon = HAND if item == "" or text == "Aksi" else Art.get_tex(item)
+	if text == "Serang" and item == "":
+		act.icon = FIST
 	act.self_modulate.a = 1.0 if ready else 0.55
 
 func _notification(what: int) -> void:
