@@ -24,6 +24,7 @@ const TYPES := {
 const STEP := 0.5 # kisi penempatan
 var world: World
 var player: Player
+var stick: Joystick
 var type := "rumah"
 var at := Vector3.ZERO
 var free := Vector2.ZERO # posisi sebelum dikunci ke kisi
@@ -47,7 +48,7 @@ func _ready() -> void:
 	info.add_theme_font_size_override("font_size", 28)
 	info.add_theme_constant_override("outline_size", 10)
 	info.add_theme_color_override("font_outline_color", Color("4a3040"))
-	for b: Array in [["menu", 0, 24], ["batal", 1, -376], ["pasang", 1, -192], ["putar", 1, -560], ["pindah", 0, 24]]:
+	for b: Array in [["menu", 1, -744], ["batal", 1, -376], ["pasang", 1, -192], ["putar", 1, -560], ["pindah", 0, 0]]:
 		var button := TouchButton.new()
 		add_child(button)
 		buttons[b[0]] = button
@@ -58,6 +59,12 @@ func _ready() -> void:
 		button.offset_right = b[2] + 168
 		button.offset_top = -120
 		button.offset_bottom = -24
+	# Di dalam popup, tepat di atas tombol Pasang.
+	buttons.pindah.set_anchors_preset(Control.PRESET_CENTER)
+	buttons.pindah.offset_left = 190
+	buttons.pindah.offset_right = 410
+	buttons.pindah.offset_top = 152
+	buttons.pindah.offset_bottom = 208
 	buttons.menu.pressed.connect(show_menu, CONNECT_DEFERRED)
 	add_child(menu)
 	menu.place_wanted.connect(start_placing)
@@ -84,7 +91,7 @@ func show_menu() -> void:
 	stop_placing()
 	at = player.position
 	menu.open()
-	buttons.pindah.show()
+	buttons.pindah.visible = menu.tab != 1 # tidak ada di tab Alat
 
 func start_placing(id: String) -> void:
 	type = id
@@ -204,6 +211,19 @@ func move_to(p: Vector2) -> void:
 	area.position = Vector3(c.x, at.y + 0.06, c.y)
 	refresh()
 
+# Taruh benda tepat di depan pemain (8 arah), dengan sedikit jarak.
+func follow(input: Vector2) -> void:
+	var me := Vector2(player.position.x, player.position.z)
+	if picking: # belum memilih benda: kamera ikut pemain
+		at = player.position
+		return
+	if not is_instance_valid(ghost):
+		return
+	var d := Vector2.from_angle(PI / 2 - Character.sector(input) * PI / 4)
+	var r := footprint(Vector2.ZERO)
+	var reach := absf(d.x) * r.size.x / 2 + absf(d.y) * r.size.y / 2 + 0.8
+	move_to(me + d * reach - r.get_center())
+
 # Sama dengan tapak collision yang dibuat World.spawn().
 func footprint(p: Vector2) -> Rect2:
 	var size: Vector3 = Art.KINDS[TYPES[type].art][1]
@@ -250,6 +270,7 @@ func affordable() -> bool:
 func refresh() -> void:
 	if menu.visible:
 		menu.refresh()
+		buttons.pindah.visible = menu.tab != 1
 		return
 	if not is_instance_valid(ghost):
 		return
@@ -261,9 +282,9 @@ func refresh() -> void:
 	var parts: Array = cost.keys().map(func(k): return "%s %d/%d" % [Bag.NAMES[k], State.bag.total(k), cost[k]])
 	if why == "" and not affordable():
 		why = "Bahan kurang"
-	info.text = "%s: %s\n%s" % [TYPES[type].name, ", ".join(parts), why if why != "" else "Geser untuk mengatur, lalu tekan Pasang"]
+	info.text = "%s: %s\n%s" % [TYPES[type].name, ", ".join(parts), why if why != "" else "Jalan atau geser layar, lalu tekan Pasang"]
 	if not moving.is_empty():
-		info.text = "Pindah %s\n%s" % [TYPES[type].name, why if why != "" else "Geser ke tempat baru, lalu tekan Pasang"]
+		info.text = "Pindah %s\n%s" % [TYPES[type].name, why if why != "" else "Jalan atau geser layar, lalu tekan Pasang"]
 	buttons.pasang.disabled = why != ""
 	buttons.pasang.modulate.a = 0.5 if why != "" else 1.0
 
@@ -300,6 +321,8 @@ func _input(e: InputEvent) -> void:
 		if e.pressed and (finger == -1 or finger == e.index):
 			if buttons.values().any(func(b): return b.visible and b.get_global_rect().has_point(e.position)):
 				return
+			if stick.visible and stick.accepts(e.position):
+				return # sentuhan joystick bukan untuk menggeser benda
 			finger = e.index
 			last = e.position
 			moved = 0.0

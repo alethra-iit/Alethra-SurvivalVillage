@@ -1,5 +1,25 @@
 # Catatan perubahan
 
+## Pagar tegak tanpa bayangan
+- Pagar tegak tidak lagi berbayangan.
+
+## Tombol Tas
+- Hanya ikon tas (assets/tas.png), tanpa latar, di kiri slot cepat 1.
+
+## Tombol Aksi tanpa teks
+- Tombol Aksi hanya menampilkan ikon. Ikon baru untuk Bicara: balon obrolan putih bertitik tiga (assets/bicara.png).
+
+## Menu Bangun
+- Tombol Pindah di dalam popup, di atas tombol Pasang, hanya di tab Building dan Hiasan.
+- Objek yang bahannya belum cukup tampil redup (semua tab).
+
+## Joystick di mode bangun
+- Saat menaruh atau memindah, joystick menggerakkan pemain dan benda ikut di depannya. Seret layar hanya menggeser benda.
+- Tombol Menu dipindah ke kanan agar tidak menutupi joystick.
+
+## Ayunan lengan selang-seling
+- Saat jalan dan lari, tangan yang maju kini berlawanan dengan kaki yang maju.
+
 ## Kecepatan disejajarkan dengan animasi
 - Jalan 2,2 (sebelumnya 4,5), lari 4,0 (sebelumnya 6,5). Tidak ada lagi kecepatan analog, jadi animasi tidak slowmo.
 - Tempo animasi tetap: jalan 0,83 detik, lari 0,56 detik per siklus.

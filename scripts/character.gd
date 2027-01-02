@@ -111,7 +111,8 @@ static func draw(dir: int, frame: int, walking: bool, tool := "", look := "", ru
 			if not carried:
 				var depth := side.y * s * 6.0 + 0.5
 				# Lengan berlawanan dengan kaki di sisi yang sama.
-				var w := -cos(TAU * u) if running else -foot_x(u)
+				# Fase lari mengikuti kaki.png; tampak belakang punya fase sendiri.
+				var w := cos(TAU * (u - (0.29 if back else 0.125))) if running else foot_x(u)
 				if back: # tangan yang maju tertutup badan
 					parts.append([-1.0 if w > 0.0 else 0.5, "back_arm", Vector2.ZERO, s, w])
 				else:

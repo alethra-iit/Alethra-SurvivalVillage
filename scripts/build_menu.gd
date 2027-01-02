@@ -56,7 +56,7 @@ func _ready() -> void:
 	info.bbcode_enabled = true
 	info.mouse_filter = MOUSE_FILTER_IGNORE
 	info.add_theme_font_size_override("normal_font_size", 28)
-	action = button("", Rect2(620, 492, 220, 84), use)
+	action = button("", Rect2(620, 520, 220, 56), use)
 	hide()
 
 # Ditunda satu frame agar sentuhan yang sama tidak mengenai tombol yang baru muncul.
@@ -114,8 +114,6 @@ func select(id: String) -> void:
 	if id != selected:
 		note = ""
 	selected = id
-	for k: String in items:
-		items[k].self_modulate = Color("ffd27a") if k == id else Color.WHITE
 	refresh()
 
 func problem() -> String:
@@ -126,7 +124,17 @@ func problem() -> String:
 		return "Tas penuh"
 	return ""
 
+# Objek yang bahannya belum cukup tampil redup; yang dipilih tetap keemasan.
+func tint() -> void:
+	for id: String in items:
+		var need: Dictionary = CRAFT[id] if tab == 1 else BuildMode.TYPES[id].cost
+		var color := Color("ffd27a") if id == selected else Color.WHITE
+		if not need.keys().all(func(k): return State.bag.total(k) >= need[k]):
+			color *= Color(0.5, 0.5, 0.5, 0.75)
+		items[id].self_modulate = color
+
 func refresh() -> void:
+	tint()
 	var need := cost()
 	var parts: Array = need.keys().map(func(k): return "[color=%s]%s %d/%d[/color]" % ["#9dff9d" if State.bag.total(k) >= need[k] else "#ff9a8a", Bag.NAMES[k], State.bag.total(k), need[k]])
 	var why := problem()

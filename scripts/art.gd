@@ -18,7 +18,7 @@ const KINDS := {
 	"stall": [Vector2i(120, 112), Vector3(2.2, 0.8, -0.2), 1.3],
 	"well": [Vector2i(96, 104), Vector3(1.8, 0.8, -0.1), 0.8],
 	"fence_h": [Vector2i(48, 48), Vector3(1.0, 0.3, 0.0), 0.3],
-	"fence_v": [Vector2i(16, 66), Vector3(0.3, 1.0, 0.0), 0.2],
+	"fence_v": [Vector2i(16, 66), Vector3(0.3, 1.0, 0.0), 0.0], # 0 = tanpa bayangan
 	"crate": [Vector2i(44, 48), Vector3(0.8, 0.5, 0.0), 0.5],
 	"barrel": [Vector2i(36, 48), Vector3(0.65, 0.5, 0.0), 0.4],
 	"hay": [Vector2i(60, 48), Vector3(1.1, 0.6, 0.0), 0.65],

@@ -13,6 +13,8 @@ var zoom_out := TouchButton.new()
 var fps := Label.new()
 var act := TouchButton.new()
 const HAND := preload("res://assets/tangan.png") # ikon aksi tanpa alat
+const TALK := preload("res://assets/bicara.png") # ikon Bicara
+const BAG_ICON := preload("res://assets/tas.png")
 const FIST := preload("res://assets/tinju.png") # ikon Serang tanpa senjata
 var bag := Label.new()
 var bag_button := TouchButton.new()
@@ -94,20 +96,25 @@ func _ready() -> void:
 	act.offset_right = -144
 	act.offset_top = -192
 	act.offset_bottom = -24
-	act.add_theme_font_size_override("font_size", 34)
 	act.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	act.expand_icon = true
 	act.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	act.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	act.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	act.add_theme_constant_override("icon_max_width", 104)
 	# Tombol Tas di atas tombol Aksi.
 	ui.add_child(bag_button)
-	bag_button.text = "Tas"
-	bag_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bag_button.offset_left = -312
-	bag_button.offset_right = -144
-	bag_button.offset_top = -304
-	bag_button.offset_bottom = -216
-	bag_button.add_theme_font_size_override("font_size", 34)
+	# Ikon saja, tanpa latar, di kiri slot cepat 1.
+	bag_button.icon = BAG_ICON
+	bag_button.expand_icon = true
+	bag_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bag_button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for style: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		bag_button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	bag_button.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bag_button.offset_left = -360
+	bag_button.offset_right = -276
+	bag_button.offset_top = -98
+	bag_button.offset_bottom = -14
 	bag_button.pressed.connect(open_inventory)
 	ui.add_child(status)
 	status.position = Vector2(24, 100)
@@ -158,7 +165,10 @@ func _ready() -> void:
 	inventory.closed.connect(show_controls.bind(true))
 	ui.add_child(builder)
 	builder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	builder.closed.connect(show_controls.bind(true))
+	builder.stick = stick
+	builder.closed.connect(func():
+		stick.fixed = State.stick_fixed
+		show_controls(true))
 	ui.add_child(task)
 	task.position = Vector2(24, 240)
 	task.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -406,19 +416,15 @@ func _process(delta: float) -> void:
 		return
 	if inventory.visible or builder.visible: # dunia tetap berjalan, pemain diam
 		player.input = Vector2.ZERO
+		if builder.visible:
+			build_walk()
 		world.farm.point(Vector2i.ZERO, false)
 		world.gather.update(delta, player.position)
 		update_hud()
 		if builder.visible:
 			builder.refresh()
 		return
-	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	player.input = stick.value if stick.value != Vector2.ZERO else keys
-	# Lari: joystick didorong penuh (berhenti lari bila ditarik di bawah 85%), atau Shift di PC.
-	if stick.value != Vector2.ZERO:
-		player.sprint = stick.value.length() > (0.85 if player.sprint else 0.98)
-	else:
-		player.sprint = Input.is_key_pressed(KEY_SHIFT)
+	steer()
 	gathering(delta)
 	if fight(delta):
 		return
@@ -433,6 +439,31 @@ func _process(delta: float) -> void:
 		if p.dot(out) > 18.5 and absf(p.cross(out)) < 2.0:
 			travel(target)
 			return
+
+# Gerak pemain dari joystick atau keyboard.
+func steer() -> void:
+	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	player.input = stick.value if stick.value != Vector2.ZERO else keys
+	# Lari: joystick didorong penuh (berhenti lari bila ditarik di bawah 85%), atau Shift di PC.
+	if stick.value != Vector2.ZERO:
+		player.sprint = stick.value.length() > (0.85 if player.sprint else 0.98)
+	else:
+		player.sprint = Input.is_key_pressed(KEY_SHIFT)
+
+# Saat menaruh atau memindah, pemain tetap bisa berjalan dan benda ikut di depannya.
+# Seret layar hanya menggeser benda; pemain diam.
+func build_walk() -> void:
+	var on := not builder.menu.visible
+	if stick.visible != on:
+		stick.reset()
+		stick.visible = on
+	if not on:
+		return
+	stick.fixed = true # separuh layar lain tetap bisa diseret
+	steer()
+	State.pos = Vector2(player.position.x, player.position.z)
+	if player.input != Vector2.ZERO:
+		builder.follow(player.input)
 
 func strike(foe: Monster) -> void:
 	var me := Vector2(player.position.x, player.position.z)
@@ -605,13 +636,14 @@ func gathering(delta: float) -> void:
 		if pressed and missing != "":
 			say("Pilih %s di slot cepat" % Bag.NAMES[missing])
 
-# Tulisan dan ikon tombol Aksi; redup jika tidak bisa dipakai sekarang.
+# Tombol Aksi hanya ikon (text dipakai untuk memilih ikon); redup jika tidak bisa dipakai sekarang.
 func show_action(text: String, item: String, ready: bool) -> void:
-	act.text = text
 	# Tanpa alat (atau memegang benda yang tidak punya aksi): ikon tangan.
 	act.icon = HAND if item == "" or text == "Aksi" else Art.get_tex(item)
 	if text == "Serang" and item == "":
 		act.icon = FIST
+	elif text == "Bicara":
+		act.icon = TALK
 	act.self_modulate.a = 1.0 if ready else 0.55
 
 func _notification(what: int) -> void:

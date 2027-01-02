@@ -121,9 +121,11 @@ Gambar dipakai sebagai acuan gaya saja. Semua aset harus buatan sendiri atau ber
 - Pohon (tree dan pine) tidak memakai bayangan di tanah. Benda lain tetap berbayangan.
 
 ## Keputusan bayangan benda
+- Pengecualian: pagar tegak tidak memakai bayangan.
 - Bayangan benda diam mengikuti bentuk sprite (jatuh ke kanan-belakang, cahaya kiri atas) ditambah bayangan kontak di kaki (scripts/shadow_mask.gd), bukan tapak collision. Digambar ke satu mask per map yang dibaca ground.gdshader, jadi tidak menumpuk/belang. Karakter dan monster tetap memakai bayangan lembut. Di malam hari bayangan jatuh benda diam disembunyikan (Night.shadows), bayangan di kaki tetap; bayangan karakter, NPC, dan monster tetap.
 
 ## Keputusan joystick
+- Di mode bangun/pindah joystick tetap aktif (selalu mode Tetap): pemain berjalan, benda ikut di depannya. Seret layar menggeser benda saja.
 - Bawaan Tetap (sentuhan diterima dalam radius 2x dari pangkal). Pilihan Mengikuti jempol di menu Atur (scripts/settings_ui.gd), disimpan di save "stick_fixed".
 
 ## Keputusan slot cepat dan slot senjata
